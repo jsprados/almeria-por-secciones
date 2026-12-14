@@ -2,6 +2,9 @@
 // Evolución, pirámide y Buscar.
 // Script clásico: lo carga js/carga.js, en orden, cuando ya están M (manifiesto) y UJ (unidades).
 // ---------- evolución (E9): colores fijos por papel, provincia siempre, la unidad siempre en la leyenda
+// fuente abreviada de cada punto de la serie (antes, todo lo que no era Atlas ni elecciones se rotulaba «Censo»)
+const FTE_C={adrh:'Atlas',censo:'Censo',epabra:'IECA, EPABRA',alq:'SERPAVI',sima:'IECA, SIMA',simap:'IECA, SIMA',vt:'INE, viviendas turísticas',est:'IECA, Directorio',degurba:'IECA, DEGURBA'};
+const fteC=(s,p)=>s.g==='elec'?(s.tabla||(/^a/.test(String(p))?'SIEL':'Ministerio del Interior')):(FTE_C[s.g]||s.g);
 function marcas(lo,hi){const r=hi-lo||Math.abs(hi)||1,e=Math.pow(10,Math.floor(Math.log10(r/5))),m=r/5/e,p=(m<1.5?1:m<2.25?2:m<3.5?2.5:m<7.5?5:10)*e;const a=Math.floor(
  lo/p)*p,b=Math.ceil(hi/p)*p,t=[];for(let v=a;v<=b+p/2;v+=p)t.push(+v.toFixed(10));return {t,p}}
 const unidadEje=I=>I.f===eur?' €':I.f===pct||I.pp?' %':I.u==='años'?' años':I.u==='veces'?' veces':'';
@@ -38,7 +41,7 @@ function evolucion(){
   const nombre=R0.nom;
   if(esc1&&R0.c!==S.c){const ul=mias.flatMap(x=>x.s.per.map((y,i)=>[y,x.v[i]])).filter(([y,v])=>v!=null).sort((a,b)=>cmpP(b[0],a[0]))[0];ley.push({...R0,txt:`${nombre}: otra escala, no se dibuja${ul?` (${nf(ul[1])} en ${perC(ul[0])})`:''}`});continue}
   if(!conV.length){const m=mias[0];ley.push({...R0,txt:`${nombre}: sin valores publicados${m?': '+resumenEstados(m.sts,m.s.per):''}`});continue}
-  for(const x of conV){ser.push(x);const nada=!x.v.some(v=>v!=null);ley.push({...R0,s:x.s,txt:`${nombre}${dos?` (${x.s.g==='adrh'?'Atlas':'Censo'})`:''}${nada?`: sin valores publicados: ${resumenEstados(x.sts,x.s.per)}`:x.v.some(v=>v==null)?`; ${resumenEstados(x.sts,x.s.per)}`:''}`,dash:dos&&x.s.g===`censo`})}}
+  for(const x of conV){ser.push(x);const nada=!x.v.some(v=>v!=null);ley.push({...R0,s:x.s,txt:`${nombre}${dos?` (${fteC(x.s,'')})`:''}${nada?`: sin valores publicados: ${resumenEstados(x.sts,x.s.per)}`:x.v.some(v=>v==null)?`; ${resumenEstados(x.sts,x.s.per)}`:''}`,dash:dos&&x.s.g===`censo`})}}
  const pts=ser.flatMap(x=>[...x.v.filter(v=>v!=null),...x.cot.filter(Boolean).map(r=>r[0])]);
  const lg=`<ul class="leg">${ley.map(x=>`<li><span class="sw" style="background:${x.dash?'transparent':x.col};border:2px ${x.dash?'dashed':'solid'} ${x.col}"></span><span>${esc(x.txt)}</span><small></small></li>`).join('')}</ul>`+cmpCtl();
  if(XS.length<2||!pts.length){box.innerHTML=`<h2>Evolución</h2>${lg}<p class="meta">Sin serie de varios años para esta unidad e indicador: algunos indicadores solo se publican o se ofrecen para un año (los cruces por edad, sexo y nacionalidad, solo 2024), y en algunos años un agregado propio no llega al 95 % de la población cubierta.</p>`;if($(`calc-e`))$(`calc-e`).innerHTML='';cmpEngancha();return}
@@ -60,16 +63,16 @@ function evolucion(){
   const eti=[];
   ser.forEach(x=>{const dash=x.s.g==='censo'&&dos?' stroke-dasharray="6 4"':'';let d='',pen=false;x.v.forEach((v,i)=>{if(v==null){pen=false;return}d+=(pen?'L':'M')+X(
  x.s.per[i])+' '+Yv(v)+' ';pen=true});
-   g+=`<path d="${d}" fill="none" stroke="${x.col}" stroke-width="${x.rol==='Unidad'?2.6:2}"${dash}/>`+x.v.map((v,i)=>v==null?'':`<circle cx="${X(x.s.per[i])}" cy="${Yv(v)}" r="${x.rol===`Unidad`?3.6:3}" fill="${x.col}"><title>${esc(nm(x.c))}, ${esc(perC(x.s.per[i]))} (${x.s.g==='elec'?(x.s.tabla||'IECA'):x.s.g===`adrh`?`Atlas`:`Censo`}): ${esc(I.f(v))}</title></circle>`).join('')
+   g+=`<path d="${d}" fill="none" stroke="${x.col}" stroke-width="${x.rol==='Unidad'?2.6:2}"${dash}/>`+x.v.map((v,i)=>v==null?'':`<circle cx="${X(x.s.per[i])}" cy="${Yv(v)}" r="${x.rol===`Unidad`?3.6:3}" fill="${x.col}"><title>${esc(nm(x.c))}, ${esc(perC(x.s.per[i]))} (${fteC(x.s,x.s.per[i])}): ${esc(I.f(v))}</title></circle>`).join('')
     +x.cot.map((r,i)=>!r?'':`<circle cx="${X(x.s.per[i])}" cy="${Yv(r[0])}" r="4.2" fill="${css('--pan')}" stroke="${x.col}" stroke-width="2"><title>${esc(nm(x.c))}, ${esc(perC(x.s.per[i]))}: ${esc(fmt(I,r))} (cota del ${ORG()})</title></circle>`).join('');
-   const li=x.v.map((v,i)=>[v,i]).filter(([v])=>v!=null).pop();if(li)eti.push({x:X(x.s.per[li[1]]),y:Yv(li[0]),t:x.nom+(dos?` (${x.s.g==='adrh'?'Atlas':'Censo'})`:''),col:x.col})});
+   const li=x.v.map((v,i)=>[v,i]).filter(([v])=>v!=null).pop();if(li)eti.push({x:X(x.s.per[li[1]]),y:Yv(li[0]),t:x.nom+(dos?` (${fteC(x.s,'')})`:''),col:x.col})});
   eti.sort((a,b)=>a.y-b.y);for(let i=1;i<eti.length;i++)if(eti[i].y-eti[i-1].y<15)eti[i].y=eti[i-1].y+15;
   for(const e of eti)g+=ancho?`<text x="${W-R0+8}" y="${e.y+4}" font-size="13" font-weight="600" fill="${e.col}">${esc(e.t.length>22?e.t.slice(0,21)+'…':e.t)}</text><line x1="${e.x+5}" x2="${W-R0+4}" y1="${e.y}" y2="${e.y}" stroke="${line}"/>`:'';
   sv.innerHTML=g};
  evolucion.ro?.disconnect();evolucion.ro=new ResizeObserver(draw);evolucion.ro.observe(sv);
 }
 // M04 y T04b: la tabla de datos del gráfico de evolución, con el estado de cada celda (cota, oculto, sin dato) como en el resto de la página
-function tablaEv(I,XS,ser,dos){if(!ser.length)return '';const col=x=>`${x.nom}${dos?` (${x.s.g==='adrh'?'Atlas':'Censo'})`:''}`;
+function tablaEv(I,XS,ser,dos){if(!ser.length)return '';const col=x=>`${x.nom}${dos?` (${fteC(x.s,'')})`:''}`;
  return `<details class="mas"><summary>Tabla de datos del gráfico</summary><div class="scroll"><table><caption class="meta" style="text-align:left;padding:0 0 6px">${esc(I.t)} (${esc(I.u)}), por ${todosAnios(XS)?'año':'periodo'}. Celda vacía: la fuente no tiene ese ${todosAnios(XS)?'año':'periodo'}.</caption><thead><tr><th scope="col">${todosAnios(XS)?'Año':'Periodo'}</th>${ser.map(x=>`<th scope="col">${esc(col(x))}</th>`).join('')}</tr></thead><tbody>${XS.map(y=>`<tr><th scope="row">${esc(perC(y))}</th>${ser.map(x=>{const i=x.s.per.indexOf(y);return `<td class="r">${i<0?'':esc(fmt(I,recF(x.s.f,U[x.c].l,x.c,y)))}</td>`}).join('')}</tr>`).join('')}</tbody></table></div></details>`}
 // ---------- pirámide (E11): porcentajes de la unidad, dos tonos que no son el acento, contorno de la provincia del mismo año
 async function perfil(){

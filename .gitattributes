@@ -1,0 +1,5 @@
+# Ficheros generados: GitHub los pliega en los diff y no los cuenta en las estadísticas de lenguaje
+datos/**/*.json linguist-generated=true
+geo/*.json      linguist-generated=true
+fondo/**        linguist-generated=true
+*.webp          binary

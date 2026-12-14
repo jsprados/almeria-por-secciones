@@ -1,0 +1,198 @@
+#!/usr/bin/env python3
+"""Comprobaciones de integridad del repositorio «Almería por secciones».
+
+Uso: python3 herramientas/comprueba_repositorio.py [raíz] [--json salida.json]
+
+No sustituye al validador del contrato de datos (P05): comprueba que lo que se publica en
+GitHub Pages es coherente consigo mismo, con reglas que no cambian al añadir bloques.
+
+Errores (salida con código 1):
+  E01  un fichero .json no se puede leer
+  E02  una entrada de manifiesto.ficheros no tiene fichero ni paquete ni es virtual
+  E03  una ruta de geometría del manifiesto no existe y no la cubre el almacén anual
+  E04  un módulo de js/carga.js no existe
+  E05  una lámina de fondo/indice.json no existe
+  E06  un fichero de indicador no declara procedencia (fuente, indicador, unidad, niveles, consulta)
+  E07  estado de un valor fuera de la lista admitida
+  E08  «dato» sin número (salvo indicadores de categoría con sus categorías declaradas)
+  E09  estado sin valor (oculto, sin_dato, no_procede, no_calculable) que trae un valor
+  E10  código del INE con formato distinto del de su nivel (texto de 2, 5, 7 o 10 cifras)
+  E11  fila de valores con longitud distinta del número de años o periodos del fichero
+  E12  agregado propio publicado como «dato» con cobertura de población inferior al 95 %
+Avisos (no cambian el código de salida):
+  A01  fichero de datos/ que el manifiesto no lista (auxiliares conocidos aparte)
+  A02  cota sin valor publicado (la cota es el valor publicado: debería traerlo)
+"""
+import glob, json, os, re, sys
+
+ESTADOS = {'dato', 'cota_inferior', 'cota_superior', 'oculto', 'sin_dato', 'no_procede', 'no_calculable'}
+SIN_VALOR = {'oculto', 'sin_dato', 'no_procede', 'no_calculable'}
+COTAS = {'cota_inferior', 'cota_superior'}
+COD_INE = {'provincia': r'04', 'municipio': r'04\d{3}', 'distrito': r'04\d{5}', 'seccion': r'04\d{8}'}
+PROPIOS = {'comarca', 'provincia', 'arciprestazgo', 'areass', 'zonass', 'zonacap', 'pjud', 'dsalud', 'zbs', 'barrio'}
+PROC = ('fuente', 'indicador', 'unidad', 'niveles', 'consulta')
+AUX = {'manifiesto', 'unidades', 'comprobaciones', 'extremos', 'ficha', 'perfil'}
+UMBRAL = 95.0
+
+
+def main():
+    args = sys.argv[1:]
+    salida = None
+    if '--json' in args:
+        i = args.index('--json'); salida = args[i + 1]; del args[i:i + 2]
+    R = os.path.abspath(args[0] if args else os.path.join(os.path.dirname(__file__), '..'))
+    err, av, info = [], [], []
+    E = lambda c, f, d: err.append({'regla': c, 'fichero': f, 'detalle': d})
+    A = lambda c, f, d: av.append({'regla': c, 'fichero': f, 'detalle': d})
+    rel = lambda p: os.path.relpath(p, R).replace(os.sep, '/')
+
+    # E01: todos los .json se leen
+    J = {}
+    for p in sorted(glob.glob(os.path.join(R, '**', '*.json'), recursive=True)) + [os.path.join(R, '.zenodo.json')]:
+        if '/.git/' in p or not os.path.exists(p):
+            continue
+        try:
+            with open(p, encoding='utf-8') as f:
+                J[rel(p)] = json.load(f)
+        except Exception as e:  # noqa: BLE001
+            E('E01', rel(p), str(e)[:200])
+    info.append(f'{len(J)} ficheros .json leídos')
+    M = J.get('datos/manifiesto.json')
+    if not isinstance(M, dict):
+        E('E01', 'datos/manifiesto.json', 'no existe o no es un objeto')
+        return fin(err, av, info, salida)
+
+    # E02 / A01: manifiesto.ficheros frente a datos/
+    fich = M.get('ficheros', {})
+    for k, v in fich.items():
+        if os.path.exists(os.path.join(R, 'datos', k + '.json')) or v.get('virtual'):
+            continue
+        paq = v.get('paquete')
+        P = J.get(f'datos/{paq}.json') if paq else None
+        if not (isinstance(P, dict) and k in P.get('indicadores', {})):
+            E('E02', 'datos/manifiesto.json', f'ficheros.{k}: sin datos/{k}.json' + (f' ni datos/{paq}.json con ese indicador' if paq else ''))
+    paquetes = {v.get('paquete') for v in fich.values() if v.get('paquete')}
+    for r_, D in J.items():
+        if not r_.startswith('datos/') or r_.count('/') != 1:
+            continue
+        k = r_[6:-5]
+        if k not in fich and k not in AUX and k not in paquetes:
+            A('A01', r_, 'el manifiesto no lo lista en «ficheros»')
+
+    # E03: geometría
+    alm = set()
+    for n, a in (M.get('almacen_geometria') or {}).items():
+        if not os.path.exists(os.path.join(R, a['fichero'])):
+            E('E03', 'datos/manifiesto.json', f'almacen_geometria.{n}: no existe {a["fichero"]}')
+        for y in a.get('anios', []):
+            g = (M['geometria'].get(n) or {}).get(str(y))
+            if g:
+                alm.add(g['fichero'])
+
+    def rutas(o):
+        if isinstance(o, dict):
+            for x in o.values():
+                yield from rutas(x)
+        elif isinstance(o, list):
+            for x in o:
+                yield from rutas(x)
+        elif isinstance(o, str) and re.fullmatch(r'geo/[\w.-]+\.json', o):
+            yield o
+    geo = set(rutas(M.get('geometria', {}))) | set(rutas(M.get('fuentes', {})))
+    for g in sorted(geo):
+        if not os.path.exists(os.path.join(R, g)) and g not in alm:
+            E('E03', 'datos/manifiesto.json', f'{g} no existe y el almacén anual no lo cubre')
+    info.append(f'{len(geo)} rutas de geometría en el manifiesto, {len(alm)} servidas por el almacén anual')
+
+    # E04: módulos JS
+    carga = open(os.path.join(R, 'js', 'carga.js'), encoding='utf-8').read()
+    m = re.search(r'MODULOS\s*=\s*\[([^\]]*)\]', carga)
+    mods = re.findall(r'"(\w+)"', m.group(1)) if m else []
+    for n in mods:
+        if not os.path.exists(os.path.join(R, 'js', n + '.js')):
+            E('E04', 'js/carga.js', f'no existe js/{n}.js')
+    info.append(f'{len(mods)} módulos en js/carga.js')
+
+    # E05: láminas del fondo
+    F = J.get('fondo/indice.json') or {}
+    nl = 0
+    for capa, zs in F.items():
+        if not isinstance(zs, dict):
+            continue
+        for z, ls in zs.items():
+            for k in (ls if isinstance(ls, dict) else {}):
+                nl += 1
+                if not os.path.exists(os.path.join(R, 'fondo', capa, z, k + '.webp')):
+                    E('E05', 'fondo/indice.json', f'no existe fondo/{capa}/{z}/{k}.webp')
+    info.append(f'{nl} láminas en fondo/indice.json')
+
+    # E06-E12: ficheros de indicador (sueltos o dentro de un paquete)
+    def indicadores():
+        for r_, D in J.items():
+            if not r_.startswith('datos/') or not isinstance(D, dict):
+                continue
+            if 'valores' in D and 'procedencia' in D and r_.count('/') == 1:
+                yield r_, D
+            elif 'indicadores' in D:
+                for k, X in D['indicadores'].items():
+                    if isinstance(X, dict) and 'valores' in X:
+                        X.setdefault('procedencia', D.get('procedencia'))
+                        yield f'{r_}#{k}', X
+    n_ind = n_val = n_cob = 0
+    for r_, D in indicadores():
+        n_ind += 1
+        P = D.get('procedencia') or {}
+        falta = [k for k in PROC if k not in P]
+        if falta:
+            E('E06', r_, 'procedencia sin ' + ', '.join(falta))
+        cats = {c['id'] for c in P.get('categorias', []) if isinstance(c, dict)}
+        ids = [str(p['id']) for p in D['periodos']] if D.get('periodos') else [str(y) for y in D.get('anios', [])]
+        cob = D.get('cobertura_agregado') or {}
+        for lv, us in D['valores'].items():
+            pat = COD_INE.get(lv)
+            for u, fila in us.items():
+                if pat and not re.fullmatch(pat, u):
+                    E('E10', r_, f'{lv} {u!r}')
+                if len(fila) != len(ids):
+                    E('E11', r_, f'{lv} {u}: {len(fila)} valores para {len(ids)} periodos')
+                c_u = cob[lv].get(u) if isinstance(cob.get(lv), dict) and u in cob[lv] else cob.get(u)
+                for i, c in enumerate(fila):
+                    n_val += 1
+                    v, s = c[0], c[1]
+                    y = ids[i] if i < len(ids) else '?'
+                    if s not in ESTADOS:
+                        E('E07', r_, f'{lv} {u} {y}: estado {s!r}')
+                    elif s == 'dato' and not (isinstance(v, (int, float)) and not isinstance(v, bool)) and not (v in cats):
+                        E('E08', r_, f'{lv} {u} {y}: {v!r}')
+                    elif s in SIN_VALOR and v is not None:
+                        E('E09', r_, f'{lv} {u} {y}: {s} con valor {v!r}')
+                    elif s in COTAS and v is None:
+                        A('A02', r_, f'{lv} {u} {y}: {s} sin valor')
+                    if s == 'dato' and lv in PROPIOS and isinstance(c_u, dict):
+                        x = c_u.get(y) if y in c_u else (c_u if 'pob_cubierta_pct' in c_u else None)
+                        if isinstance(x, dict) and x.get('pob_cubierta_pct') is not None:
+                            n_cob += 1
+                            if x['pob_cubierta_pct'] < UMBRAL:
+                                E('E12', r_, f'{lv} {u} {y}: publicado con {x["pob_cubierta_pct"]} % de población cubierta')
+    info.append(f'{n_ind} indicadores, {n_val} valores, {n_cob} agregados propios con cobertura declarada')
+    return fin(err, av, info, salida)
+
+
+def fin(err, av, info, salida):
+    print('COMPROBACIONES DEL REPOSITORIO')
+    for i in info:
+        print('  ·', i)
+    for t, xs, s in (('ERRORES', err, '✗'), ('AVISOS', av, '!')):
+        print(f'\n{t}: {len(xs)}')
+        for x in xs[:200]:
+            print(f'  {s} [{x["regla"]}] {x["fichero"]}: {x["detalle"]}')
+        if len(xs) > 200:
+            print(f'  … y {len(xs) - 200} más')
+    if salida:
+        with open(salida, 'w', encoding='utf-8') as f:
+            json.dump({'errores': err, 'avisos': av, 'info': info}, f, ensure_ascii=False, indent=1)
+    return 1 if err else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

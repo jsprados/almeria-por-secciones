@@ -1,0 +1,31 @@
+name: Comprobaciones
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  integridad:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Integridad de datos, manifiesto, geometría y fondo
+        run: python3 herramientas/comprueba_repositorio.py --json comprobaciones.json
+      - name: Sintaxis de los módulos JavaScript
+        run: for f in js/*.js; do node --check "$f"; done
+      - name: Informe
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: comprobaciones
+          path: comprobaciones.json
+          if-no-files-found: ignore
