@@ -3,3 +3,6 @@ datos/**/*.json linguist-generated=true
 geo/*.json      linguist-generated=true
 fondo/**        linguist-generated=true
 *.webp          binary
+# Bibliotecas de terceros: no cuentan en las estadísticas de lenguaje
+vendor/**       linguist-vendored=true
+*.woff2         binary

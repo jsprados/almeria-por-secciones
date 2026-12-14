@@ -8,8 +8,8 @@
 <link rel="icon" href="data:,">
 <meta name="claude:search" content="Atlas estadístico de la provincia de Almería por sección censal, distrito, municipio y agrupaciones propias (comarca, arciprestazgo, servicios sociales, partido judicial, salud y barrios de la capital), con renta, población y desigualdad del INE, empleo, pensiones, alquiler, nacionalidad por país y actividad económica del IECA, y resultados electorales oficiales. Se elige una unidad y un bloque y se ven su ficha, un mapa coroplético, el ranking y la evolución. Sistema de datos territoriales, al estilo de un anuario estadístico.">
 <script>
-// E14: hojas de estilo externas sin bloquear el primer pintado (la página se lee sin ellas)
-for(const h of ['https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700&display=swap','https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css']){const l=document.createElement('link');l.rel='stylesheet';l.href=h;document.head.appendChild(l)}
+// E14: hojas de estilo de la tipografía y del mapa sin bloquear el primer pintado (la página se lee sin ellas); alojadas en vendor/
+for(const h of ['vendor/schibsted-grotesk/schibsted-grotesk.css','vendor/leaflet/leaflet.min.css']){const l=document.createElement('link');l.rel='stylesheet';l.href=h;document.head.appendChild(l)}
 </script>
 <link rel="stylesheet" href="estilos.css">
 </head>
