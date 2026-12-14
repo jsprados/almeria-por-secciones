@@ -15,6 +15,7 @@ con datos oficiales del INE, el IECA, el Ministerio del Interior y la Junta de A
 ![JavaScript](https://img.shields.io/badge/JavaScript-vanilla-F7DF1E?logo=javascript&logoColor=black)
 ![Datos](https://img.shields.io/badge/datos-INE_·_IECA_·_Interior_·_SIEL-1f6feb)
 [![Licencia](https://img.shields.io/badge/licencia-CC_BY--SA_3.0-lightgrey)](LICENSE)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25206360.svg)](https://doi.org/10.5281/zenodo.25206360)
 
 </div>
 
@@ -96,7 +97,9 @@ python3 -m http.server 8000
 
 ### Cómo citar
 
-> Fernández-Prados, J. S. (2026). *Almería por secciones: atlas estadístico de la provincia de Almería por sección censal* [Aplicación web]. https://github.com/jsprados/almeria-por-secciones
+> Fernández-Prados, J. S. (2026). *Almería por secciones: atlas estadístico de la provincia de Almería por sección censal* [Aplicación web]. Zenodo. https://doi.org/10.5281/zenodo.25206360
+
+El DOI anterior apunta siempre a la última versión; cada versión tiene además su propio DOI en [Zenodo](https://doi.org/10.5281/zenodo.25206360). GitHub ofrece la cita en APA y BibTeX en el botón *Cite this repository*.
 
 ## Créditos y licencias de los datos
 
