@@ -3,7 +3,7 @@
 // Script clásico: lo carga js/carga.js, en orden, cuando ya están M (manifiesto) y UJ (unidades).
 // ---------- evolución (E9): colores fijos por papel, provincia siempre, la unidad siempre en la leyenda
 // fuente abreviada de cada punto de la serie (antes, todo lo que no era Atlas ni elecciones se rotulaba «Censo»)
-const FTE_C={adrh:'Atlas',censo:'Censo',epabra:'IECA, EPABRA',alq:'SERPAVI',sima:'IECA, SIMA',simap:'IECA, SIMA',vt:'INE, viviendas turísticas',est:'IECA, Directorio',degurba:'IECA, DEGURBA'};
+const FTE_C={adrh:'Atlas',censo:'Censo',epabra:'IECA, EPABRA',alq:'SERPAVI',sima:'IECA, SIMA',simap:'IECA, SIMA',vt:'INE, viviendas turísticas',est:'IECA, Directorio',degurba:'IECA, DEGURBA',degurbam:'IECA, grado de urbanización'};
 const fteC=(s,p)=>s.g==='elec'?(s.tabla||(/^a/.test(String(p))?'SIEL':'Ministerio del Interior')):(FTE_C[s.g]||s.g);
 function marcas(lo,hi){const r=hi-lo||Math.abs(hi)||1,e=Math.pow(10,Math.floor(Math.log10(r/5))),m=r/5/e,p=(m<1.5?1:m<2.25?2:m<3.5?2.5:m<7.5?5:10)*e;const a=Math.floor(
  lo/p)*p,b=Math.ceil(hi/p)*p,t=[];for(let v=a;v<=b+p/2;v+=p)t.push(+v.toFixed(10));return {t,p}}

@@ -2227,6 +2227,25 @@
    "descripcion": "",
    "nombra_datos": [],
    "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-github/genera_degurba_municipal.py",
+   "origen": "escrito en el repositorio el 2026-12-14",
+   "sha256": "9491ef10a18571f5c33627e039a3fc62c6761018e0dca8cd3d5ccc48d24ef08e",
+   "lineas": 172,
+   "descripcion": "Grado de urbanización oficial del IECA por municipio y provincia (14-12-2026).",
+   "nombra_datos": [
+    "dgm1",
+    "dgm2",
+    "dgmau",
+    "dgmcu",
+    "dgmru",
+    "ideg1",
+    "manifiesto",
+    "pob",
+    "unidades"
+   ],
+   "nombra_geo": []
   }
  ]
 }

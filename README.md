@@ -53,7 +53,7 @@ Se elige una **unidad territorial** y un **bloque temático**, y la página mues
 | Alquiler de vivienda | Ministerio de Vivienda y Agenda Urbana, SERPAVI, vía IECA (SIMA) | 2022-2024 |
 | Empleo y pensiones | IECA, Explotación estadística del Padrón y registros administrativos de Andalucía (EPABRA) | 2016-2024 |
 | Nacionalidad por país | IECA, SIMA: Censo Anual por secciones (2021-2025) y Padrón municipal por secciones (2016-2020), sin encadenar | 2016-2025 |
-| Grado de urbanización | Clasificación propia a partir de la malla DEGURBA de 250 m del IECA | 2024 |
+| Grado de urbanización | Por sección, clasificación propia a partir de la malla DEGURBA de 250 m del IECA; por municipio y provincia, la clasificación oficial del IECA (consultas BADEA 6803, 83338, 19824 y 19825) | 2024 (municipio, también 2002) |
 | Actividad económica | Agregado propio a partir del Directorio de empresas y establecimientos con actividad económica en Andalucía (IECA) | 2024 |
 | Elecciones | Ministerio del Interior, resultados por mesa agregados a sección: generales (Congreso y Senado) de 2016, abril y noviembre de 2019 y 2023, municipales de 2019 y 2023 y europeas de 2019 y 2024 | 2016-2024 |
 | Elecciones autonómicas | Junta de Andalucía, Sistema de Información Electoral de Andalucía (SIEL) | 2018, 2022 y 2026 |

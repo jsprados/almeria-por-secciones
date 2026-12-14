@@ -27,10 +27,11 @@ Las tablas originales del INE, del IECA, del Ministerio del Interior y del SIEL 
 | `atlas-ieca` | IECA: cliente BADEA, EPABRA (empleo y pensiones), SERPAVI (alquiler), SIMA (nacionalidad), Directorio de establecimientos (actividad) |
 | `atlas-estudios` | Estudios y actividad (Censo 66637 a 66640), empaquetados en `censo_666xx.json` |
 | `atlas-agregados` | Agregados ampliados en niveles propios (umbrales, fuentes de ingreso, cruces, segregación) y `manifiesto_nuevo.py` |
+| `atlas-github` | Grado de urbanización oficial del IECA por municipio y provincia (`dgm1`, `dgm2`, `dgmcu`, `dgmau`, `dgmru`), con el contraste frente a la clasificación propia por sección y frente a Eurostat (LAU 2024) |
 
 ## Lo que falta
 
-- Grado de urbanización (`ideg1`, `ideg2`, `idgau`, `idgcu`, `idgru`): no hay script en el proyecto.
+- Grado de urbanización por sección, clasificación propia (`ideg1`, `ideg2`, `idgau`, `idgcu`, `idgru`): no hay script en el proyecto. El municipal oficial sí (`atlas-github`).
 - `scripts/manifiesto.py`, que el manifiesto declara como generador (`generado_por`): no está. `atlas-agregados/scripts/manifiesto_nuevo.py` solo añade las entradas de su fase.
 - Las 67 láminas de `fondo/` y su `indice.json`: no hay script.
 - `d4_no_calculable.py` y `comprobar_clases.cjs`, citados en fases anteriores: no están.
