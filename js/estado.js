@@ -1,0 +1,47 @@
+// Almería por secciones · js/estado.js
+// Foco, estado de la dirección (enrutado), cambio de tema y arranque.
+// Script clásico: lo carga js/carga.js, en orden, cuando ya están M (manifiesto) y UJ (unidades).
+// ---------- foco (D5): tras cada repintado vuelve al control equivalente
+function foco(){const a=document.activeElement;if(!a||a===document.body)return null;if(a.id)return {id:a.id};const g=a.parentElement?.closest('[id]');if(!g)return null;
+ if(a.dataset.k!=null)return {g:g.id,k:a.dataset.k};if(a.dataset.c!=null)return {g:g.id,c:a.dataset.c};if(a.dataset.b!=null)return {g:`tabs`,k:a.dataset.b};return null}
+function reFoco(f){if(!f)return;const q=f.id?$(f.id):$(f.g)?.querySelector(f.k!=null?`[data-k="${CSS.escape(f.k)}"]`:`[data-c="${CSS.escape(f.c)}"]`);const el=q||document.querySelector(`#tabs [aria-selected=true]`);if(el&&document.activeElement!==el)el.focus({preventScroll:true})}
+// ---------- enrutado
+// M05: la dirección también guarda el ámbito del ranking y la población mínima (~r=ámbito.mínimo), además de los tramos (~t=); las direcciones antiguas siguen valiendo
+const rkSuf=()=>(S.a&&S.a!==RAIZ)||PMIN?`~r=${S.a||RAIZ}.${PMIN||0}`:'';
+// M15: unidad de comparación libre de la Evolución, en el sufijo ~v=código
+const cvSuf=()=>CMPV&&U[CMPV]&&CMPV!==S.c?`~v=${CMPV}`:'';
+function cvLee(sufs){const v=sufs.find(x=>x.startsWith('v='));CMPV=v&&U[v.slice(2)]?v.slice(2):null}
+const H=()=>[S.b,S.i,S.l,S.c,S.y].join('-')+tmSuf()+rkSuf()+cvSuf();
+const marcaH=()=>{try{if(location.hash.slice(1)!==H())history.replaceState(null,'','#'+H())}catch(e){}};
+function rkLee(sufs){S.a=RAIZ;PMIN=0;const r=sufs.find(x=>x.startsWith('r='));if(!r)return;const m=/^r=([a-z]+)\.(\d+)$/.exec(r);if(!m)return;if(LV[m[1]])S.a=m[1];if([0,BASE,2*BASE,10*BASE,25,50,250].includes(+m[2]))PMIN=+m[2]}
+let GEN=0;
+// D1 c): el estado se normaliza antes de pintar; devuelve los avisos para #wl
+function norm(){
+ const av=[];if(!BLK.some(b=>b.k===S.b))S.b='ficha';
+ const B=BLK.find(b=>b.k===S.b);if(!U[S.c])S.c='04013';S.l=U[S.c].l;S.fb=null;
+ if(B.ind){
+  if(!B.ind.includes(S.i)){const o=IND[S.i];S.i=B.ind[0];if(o)av.push(`${o.t} no pertenece al bloque ${B.t}: se muestra ${IND[S.i].t}.`)}
+  const I=ind();
+  if(levOff(I,S.l)){S.fb=sustituto(I,S.c);const pv=S.l===RAIZ;av.push(`${pv?nm(S.c):LVN[S.l]+' '+nm(S.c)}: sin dato ${deX(sujeto(S.i)[0])}. ${levOff(I,S.l)}`+(S.fb.lv?` El mapa y el ranking muestran ${S.fb.codes.length===1?`${pv?art(S.fb.lv):'su'} ${art(S.fb.lv)==='la'?'única':'único'} ${min(LV[S.fb.lv].nombre)}`:`${pv?'los':'sus'} ${S.fb.codes.length} ${PL[S.fb.lv]}`}${pv?` de ${art(RAIZ)} ${cto(RAIZ)}`:''}.`:` Ningún ámbito inferior tiene dato.`))}
+  const lv=effLv();if(lv){const ys=yearsFor(I,lv);if(ys.length&&!ys.includes(S.y)){const o=S.y;S.y=ys.includes(UA)?UA:ys[ys.length-1];av.push(`${I.t} no tiene dato de ${perC(o)} en este ámbito: se muestra ${perC(S.y)}.`)}}
+ }
+ return av}
+function fromHash(){const [h0,...sufs]=location.hash.slice(1).split('~'),p=h0.split('-');if(p.length!==5)return;tmLee(sufs.find(x=>x.startsWith('t=')),p[1]);rkLee(sufs);cvLee(sufs);const b=VIEJO[p[0]]||p[0];if(BLK.some(x=>x.k===b)&&IND[p[1]]&&U[p[3]]){S.b=b;S.i=p[
+ 1];S.l=U[p[3]].l;S.c=p[3];const n=+p[4];S.y=n?String(n):PER[p[4]]?p[4]:UA}}
+async function go(aviso){
+ const f=foco(),g=++GEN,av=norm();if(aviso)av.unshift(aviso);
+ const B=BLK.find(b=>b.k===S.b);tabs();head();bar();$('wl').textContent=av.join(' ');$('status').textContent='';
+ try{if(location.hash.slice(1)!==H())history.replaceState(null,'','#'+H())}catch(e){}
+ reFoco(f);
+ try{if(S.b==='ficha')await ficha();else if(S.b==='buscar')await buscar();else if(S.b==='zona')await zona();else if(S.b==='metodo')await metodo();else await bloque(B)}
+ catch(e){if(g===GEN)$('status').textContent='No se pudo cargar ('+e.message+').'}
+ if(g===GEN)reFoco(f);
+}
+window.addEventListener('hashchange',()=>{if(location.hash.slice(1)!==H()){fromHash();go()}});
+// los colores que se calculan al pintar (mapa, tramas, gráficos) se vuelven a calcular si cambia el tema
+const reTema=()=>{if(Object.keys(U).length)go()};
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',reTema)}catch(e){}
+new MutationObserver(reTema).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+// T01: unidades.json ya lo leyó carga.js (UJ); comprobaciones.json solo lo usa Método y se pide al abrirlo
+Promise.all([loadF('pob'),loadF('den'),loadF('cpob')]).then(()=>{U=UJ.unidades;UP=UJ.procedencia||{};
+ indexar();indexQ();fromHash();go()}).catch(e=>{$(`status`).textContent=`No se pudo cargar (`+e.message+').'});

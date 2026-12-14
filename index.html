@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Almería por secciones</title>
+<meta name="claude:search" content="Atlas estadístico de la provincia de Almería por sección censal, distrito, municipio y agrupaciones propias (comarca, arciprestazgo, servicios sociales, partido judicial, salud y barrios de la capital), con renta, población y desigualdad del INE, empleo, pensiones, alquiler, nacionalidad por país y actividad económica del IECA, y resultados electorales oficiales. Se elige una unidad y un bloque y se ven su ficha, un mapa coroplético, el ranking y la evolución. Sistema de datos territoriales, al estilo de un anuario estadístico.">
+<script>
+// E14: hojas de estilo externas sin bloquear el primer pintado (la página se lee sin ellas)
+for(const h of ['https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700&display=swap','https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css']){const l=document.createElement('link');l.rel='stylesheet';l.href=h;document.head.appendChild(l)}
+</script>
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<header class="band top">
+<h1>Almería por secciones</h1>
+<p class="sub">Renta, población, empleo, alquiler, actividad económica y resultados electorales por sección censal, con sus agregados hasta la provincia: Atlas de renta y Censo Anual de Población del INE, Ministerio del Interior, Junta de Andalucía y su Instituto de Estadística y Cartografía (IECA), y Ministerio de Vivienda y Agenda Urbana.</p>
+</header>
+<div id="barra" role="region" aria-label="Unidad territorial y bloque">
+<div class="bar band" role="group" aria-label="Unidad territorial">
+<div class="amb"><span class="lbl solo-d" id="lvl">Ámbito</span><div class="seg solo-d" id="lv" role="group" aria-labelledby="lvl"></div><label class="lbl solo-m" for="lvs">Ámbito</label><select class="solo-m" id="lvs"></select></div>
+<div class="srch"><label class="lbl" for="q">Unidad: nombre o código</label><div class="cbx" id="cbx"><input id="q" type="text" role="combobox" aria-autocomplete="list" aria-haspopup="listbox" aria-expanded="false" aria-controls="qlist" autocomplete="off" spellcheck="false"><button type="button" id="qb" class="qb" tabindex="-1" aria-label="Mostrar todas las unidades" aria-controls="qlist" aria-expanded="false"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M3.5 6l4.5 4.5L12.5 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div id="qpop" class="qpop" hidden><div class="qtop"><p id="qn" class="qn" aria-live="polite"></p><button type="button" id="qx" class="qx" aria-label="Cerrar la lista de unidades">×</button></div><div id="qhd" class="qhd" aria-hidden="true" hidden></div><ul id="qlist" role="listbox" aria-label="Unidades"></ul></div></div></div>
+</div>
+<nav class="tabs band" id="tabs" role="tablist" aria-label="Bloques"></nav>
+</div>
+<p class="why band" id="wl" aria-live="polite"></p>
+<section class="head" id="head" aria-label="Información básica" tabindex="0"></section>
+<main class="band" id="main"><p id="status" aria-live="polite">Cargando los datos de la unidad…</p><div id="view" role="tabpanel"></div></main>
+<footer class="band notes" id="foot">
+<p id="pie">Seccionado cedido por el Instituto Nacional de Estadística.</p>
+</footer>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs id="pat"></defs></svg>
+<script src="js/carga.js"></script>
+</body>
+</html>
