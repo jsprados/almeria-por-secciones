@@ -1,0 +1,38 @@
+# Scripts de construcción
+
+Esta carpeta reúne los scripts con los que se construyeron `datos/` y `geo/` entre el 5 y el 14 de diciembre de 2026. La página no los usa.
+
+**Estado: archivo, no cadena reproducible.** Cada script está tal como se ejecutó en su fase de trabajo, en una carpeta con el nombre de esa fase (`atlas-sid`, `atlas-p06`…). Muchos escriben sobre una copia del sitio de la fase anterior. 38 de ellos llevan rutas absolutas del entorno en que se ejecutaron (`/mnt/project-files/…`, `/home/user/…`). Hoy no hay una orden única que regenere el sitio desde las tablas originales. `INDICE.json` da, para cada script, su huella sha256, su primera línea de descripción y los ficheros de `datos/` y `geo/` que nombra. Que un script nombre un fichero no prueba que lo genere: puede solo leerlo.
+
+Las tablas originales del INE, del IECA, del Ministerio del Interior y del SIEL no están en el repositorio por su tamaño. Los scripts las leen con el nombre con que se aportaron, por ejemplo `30842.json` (tabla 30842 del INE, descarga `DATOS_TABLA/30842?tip=AM`). La procedencia de cada fichero de `datos/` da la tabla, la fecha de consulta y, si existe, la huella de los crudos (`sha256_crudos`).
+
+## Fases, en el orden en que se aplicaron
+
+| Carpeta | Qué construye |
+|---|---|
+| `atlas-menu` | Primer borrador: renta 30842 por sección, municipio y distrito (sustituido por `atlas-sid`) |
+| `atlas-sid` | Base del sitio: ADRH (30842, 30843, 30844, 30847, 30849, 30850, 37680), Censo Anual (69106, 69107, 69109, 66475), comarca y arciprestazgo, agregados propios, seccionados anuales 2016-2024 (`build_geo_hist.py`) |
+| `atlas-p05` | Contrato de datos: esquemas JSON, `valida_datos.py` y partición de la página en módulos JS (`partir.mjs`, `izado.mjs`) |
+| `atlas-p06`, `atlas-p07` | Áreas y zonas de servicios sociales; centros y zonas de Almería capital |
+| `atlas-p08`, `atlas-p08-salud` | Partidos judiciales; distritos sanitarios y zonas básicas de salud |
+| `atlas-p09` | Regla 4 (cotas y ocultos fuera de los agregados, cobertura mínima del 95 %); `pipeline_herencia/` guarda las copias parcheadas de los scripts anteriores |
+| `atlas-p10`, `atlas-p11`, `atlas-p12` | Elecciones: generales (IECA y después Interior por mesa), municipales y europeas, autonómicas (SIEL) |
+| `atlas-barrios` | Barrios de Almería capital desde el plano de Wikimedia Commons: georreferencia, asignación sección-barrio y agregados |
+| `atlas-p22-selector` | Extremos garantizados por cota (excepción D2) |
+| `atlas-auditoria`, `atlas-auditoria2` | Correcciones de las auditorías: almacén anual de geometría (`t02_almacen.py`), controles y `ficha.json` |
+| `atlas-oda` | Vulnerabilidad y riesgo de pobreza (`rrh`) |
+| `atlas-mojonera` | Segregación por nacionalidad (66475) |
+| `atlas-llegada` | Año de llegada a España (70513) |
+| `atlas-vivtur` | Viviendas turísticas (INE, tabla 5) |
+| `atlas-ieca` | IECA: cliente BADEA, EPABRA (empleo y pensiones), SERPAVI (alquiler), SIMA (nacionalidad), Directorio de establecimientos (actividad) |
+| `atlas-estudios` | Estudios y actividad (Censo 66637 a 66640), empaquetados en `censo_666xx.json` |
+| `atlas-agregados` | Agregados ampliados en niveles propios (umbrales, fuentes de ingreso, cruces, segregación) y `manifiesto_nuevo.py` |
+
+## Lo que falta
+
+- Grado de urbanización (`ideg1`, `ideg2`, `idgau`, `idgcu`, `idgru`): no hay script en el proyecto.
+- `scripts/manifiesto.py`, que el manifiesto declara como generador (`generado_por`): no está. `atlas-agregados/scripts/manifiesto_nuevo.py` solo añade las entradas de su fase.
+- Las 67 láminas de `fondo/` y su `indice.json`: no hay script.
+- `d4_no_calculable.py` y `comprobar_clases.cjs`, citados en fases anteriores: no están.
+
+El control vigente del repositorio es `herramientas/comprueba_repositorio.py`. Los `valida_datos.py` de esta carpeta son las versiones de cada fase, con esquemas anteriores a los niveles y estados añadidos después.

@@ -1,0 +1,18 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "esquemas/auxiliares.schema.json",
+ "title": "Ficheros auxiliares de datos/: comprobaciones.json, extremos.json y perfil.json",
+ "description": "Contrato mínimo: cada fichero declara su procedencia (regla del proyecto) y tiene las claves que la página lee.",
+ "$defs": {
+  "comprobaciones": {"type": "object", "required": ["procedencia", "union", "cobertura"], "properties": {"procedencia": {"type": "object", "minProperties": 1}}},
+  "extremos": {"type": "object", "required": ["procedencia", "resumen"], "properties": {"procedencia": {"type": "object", "required": ["script"]}, "resumen": {"type": "object"}}},
+  "perfil": {
+   "type": "object", "required": ["procedencia", "grupos", "nacionalidades", "u"],
+   "properties": {
+    "procedencia": {"type": "object", "required": ["fuente", "tablas", "anios", "consulta"]},
+    "grupos": {"type": "array", "items": {"type": "string"}}, "nacionalidades": {"type": "array", "items": {"type": "string"}},
+    "u": {"type": "object", "propertyNames": {"pattern": "^(04([0-9]{3}([0-9]{2}([0-9]{3})?)?)?|C[0-9]{2}|A[0-9]{2})$"}, "additionalProperties": {"type": "object", "propertyNames": {"pattern": "^[0-9]{4}$"}}}
+   }
+  }
+ }
+}

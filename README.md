@@ -80,7 +80,8 @@ almeria-por-secciones/
 ├── datos/            # un .json por indicador + manifiesto.json
 ├── geo/              # geometrías de cada escala territorial
 ├── fondo/            # índice y 67 teselas .webp de fondo cartográfico
-└── herramientas/     # comprobaciones de integridad (no las usa la página)
+├── herramientas/     # comprobaciones de integridad (no las usa la página)
+└── scripts/          # scripts de construcción archivados por fase (no los usa la página)
 ```
 
 Sin dependencias que instalar ni paso de compilación: Leaflet 1.9.4 se carga desde cdnjs.
@@ -104,7 +105,7 @@ python3 -m http.server 8000
 python3 herramientas/comprueba_repositorio.py
 ```
 
-Los scripts que generan `datos/` y `geo/` a partir de las tablas originales todavía no están en el repositorio.
+Los scripts con los que se construyeron `datos/` y `geo/` están archivados en [`scripts/`](scripts/LEEME.md), por fases y con su huella; todavía no forman una cadena que regenere el sitio con una sola orden.
 
 ## Autoría
 

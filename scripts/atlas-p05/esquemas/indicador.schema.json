@@ -1,0 +1,415 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "esquemas/indicador.schema.json",
+ "title": "Fichero de indicador (datos/<id>.json)",
+ "description": "Contrato de datos P05. valores[nivel][código] es una lista con un registro por año o periodo, en el orden de «anios» o «periodos». Las comprobaciones entre ficheros (manifiesto, unidades, geometría) las hace scripts/valida_datos.py.",
+ "type": "object",
+ "required": [
+  "procedencia",
+  "valores"
+ ],
+ "oneOf": [
+  {
+   "required": [
+    "anios"
+   ],
+   "not": {
+    "required": [
+     "periodos"
+    ]
+   }
+  },
+  {
+   "required": [
+    "periodos"
+   ],
+   "not": {
+    "required": [
+     "anios"
+    ]
+   }
+  }
+ ],
+ "additionalProperties": false,
+ "properties": {
+  "procedencia": {
+   "$ref": "#/$defs/procedencia"
+  },
+  "anios": {
+   "$ref": "#/$defs/anios"
+  },
+  "periodos": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "required": [
+     "id"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+$"
+     }
+    }
+   }
+  },
+  "valores": {
+   "type": "object",
+   "minProperties": 1,
+   "additionalProperties": false,
+   "properties": {
+    "provincia": {
+     "$ref": "#/$defs/nivel",
+     "propertyNames": {
+      "pattern": "^04$"
+     }
+    },
+    "comarca": {
+     "$ref": "#/$defs/nivel",
+     "propertyNames": {
+      "pattern": "^C[0-9]{2}$"
+     }
+    },
+    "arciprestazgo": {
+     "$ref": "#/$defs/nivel",
+     "propertyNames": {
+      "pattern": "^A[0-9]{2}$"
+     }
+    },
+    "municipio": {
+     "$ref": "#/$defs/nivel",
+     "propertyNames": {
+      "pattern": "^04[0-9]{3}$"
+     }
+    },
+    "distrito": {
+     "$ref": "#/$defs/nivel",
+     "propertyNames": {
+      "pattern": "^04[0-9]{5}$"
+     }
+    },
+    "seccion": {
+     "$ref": "#/$defs/nivel",
+     "propertyNames": {
+      "pattern": "^04[0-9]{8}$"
+     }
+    }
+   }
+  },
+  "cobertura_agregado": {
+   "description": "Cobertura de los agregados propios. Hay dos formas en uso: por unidad (la que lee la página: cobertura_agregado[código].pob_cubierta_pct) y por nivel y año. scripts/valida_datos.py marca la segunda porque la página no la lee.",
+   "oneOf": [
+    {
+     "title": "por unidad",
+     "type": "object",
+     "propertyNames": {
+      "pattern": "^(04|C[0-9]{2}|A[0-9]{2})$"
+     },
+     "additionalProperties": {
+      "type": "object",
+      "required": [
+       "unidades",
+       "pob_cubierta_pct",
+       "excluidos"
+      ],
+      "properties": {
+       "unidades": {
+        "type": "integer",
+        "minimum": 1
+       },
+       "pob_cubierta_pct": {
+        "type": [
+         "number",
+         "null"
+        ],
+        "minimum": 0,
+        "maximum": 100
+       },
+       "excluidos": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       }
+      }
+     }
+    },
+    {
+     "title": "por nivel y año",
+     "type": "object",
+     "propertyNames": {
+      "enum": [
+       "provincia",
+       "comarca",
+       "arciprestazgo"
+      ]
+     },
+     "additionalProperties": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "object",
+       "propertyNames": {
+        "pattern": "^[0-9]{4}$"
+       },
+       "additionalProperties": {
+        "$ref": "#/$defs/cobertura"
+       }
+      }
+     }
+    }
+   ]
+  },
+  "motivos": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "string",
+    "minLength": 1
+   }
+  }
+ },
+ "$defs": {
+  "anios": {
+   "type": "array",
+   "minItems": 1,
+   "uniqueItems": true,
+   "items": {
+    "type": "integer",
+    "minimum": 2000,
+    "maximum": 2100
+   }
+  },
+  "fecha": {
+   "type": "string",
+   "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+  },
+  "procedencia": {
+   "type": "object",
+   "required": [
+    "fuente",
+    "tabla",
+    "unidad",
+    "niveles",
+    "consulta"
+   ],
+   "anyOf": [
+    {
+     "required": [
+      "indicador"
+     ]
+    },
+    {
+     "required": [
+      "umbral",
+      "sexo",
+      "grupo"
+     ]
+    }
+   ],
+   "properties": {
+    "fuente": {
+     "type": "string",
+     "minLength": 1
+    },
+    "tabla": {
+     "type": "string",
+     "pattern": "^[0-9]{5}$"
+    },
+    "indicador": {
+     "type": "string",
+     "minLength": 1
+    },
+    "unidad": {
+     "type": "string",
+     "minLength": 1
+    },
+    "niveles": {
+     "type": "array",
+     "minItems": 1,
+     "uniqueItems": true,
+     "items": {
+      "enum": [
+       "provincia",
+       "comarca",
+       "arciprestazgo",
+       "municipio",
+       "distrito",
+       "seccion"
+      ]
+     }
+    },
+    "anios": {
+     "$ref": "#/$defs/anios"
+    },
+    "consulta": {
+     "$ref": "#/$defs/fecha"
+    },
+    "umbral": {
+     "type": "string"
+    },
+    "sexo": {
+     "enum": [
+      "T",
+      "H",
+      "M"
+     ]
+    },
+    "grupo": {
+     "type": "string"
+    },
+    "fichero_origen": {
+     "type": "string"
+    },
+    "derivado": {
+     "type": "string"
+    },
+    "agregado": {
+     "type": "string"
+    },
+    "agregados": {
+     "type": "string"
+    },
+    "cobertura": {
+     "type": "string"
+    },
+    "referencia": {
+     "type": "string"
+    },
+    "aviso_unidad": {
+     "type": "string"
+    }
+   }
+  },
+  "nivel": {
+   "type": "object",
+   "minProperties": 1,
+   "additionalProperties": {
+    "type": "array",
+    "minItems": 1,
+    "items": {
+     "$ref": "#/$defs/registro"
+    }
+   }
+  },
+  "registro": {
+   "description": "[valor, estado] o [valor, estado, motivo]. dato: número (o categoría, texto); cotas: número (tope publicado); oculto y sin_dato: sin valor; no_calculable y no_procede: sin valor y con motivo opcional.",
+   "type": "array",
+   "minItems": 2,
+   "maxItems": 3,
+   "oneOf": [
+    {
+     "prefixItems": [
+      {
+       "type": [
+        "number",
+        "string"
+       ]
+      },
+      {
+       "const": "dato"
+      },
+      {
+       "type": [
+        "string",
+        "array"
+       ]
+      }
+     ]
+    },
+    {
+     "prefixItems": [
+      {
+       "type": "number"
+      },
+      {
+       "enum": [
+        "cota_inferior",
+        "cota_superior"
+       ]
+      }
+     ],
+     "maxItems": 2
+    },
+    {
+     "prefixItems": [
+      {
+       "type": "null"
+      },
+      {
+       "enum": [
+        "oculto",
+        "sin_dato"
+       ]
+      },
+      {
+       "type": "string"
+      }
+     ]
+    },
+    {
+     "prefixItems": [
+      {
+       "type": "null"
+      },
+      {
+       "enum": [
+        "no_calculable",
+        "no_procede"
+       ]
+      },
+      {
+       "type": "string",
+       "minLength": 1
+      }
+     ]
+    }
+   ]
+  },
+  "cobertura": {
+   "type": "object",
+   "required": [
+    "miembros",
+    "excluidos",
+    "pob_cubierta_pct",
+    "estado"
+   ],
+   "properties": {
+    "miembros": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "excluidos": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "pob_cubierta_pct": {
+     "type": [
+      "number",
+      "null"
+     ],
+     "minimum": 0,
+     "maximum": 100
+    },
+    "estado": {
+     "enum": [
+      "dato",
+      "oculto",
+      "sin_dato",
+      "cota_inferior",
+      "cota_superior",
+      "no_calculable",
+      "no_procede"
+     ]
+    },
+    "sin_poblacion_conocida": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    }
+   }
+  }
+ }
+}
