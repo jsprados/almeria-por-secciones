@@ -9,6 +9,6 @@ Página publicada: https://claude.ai/artifact/NjNt88iHum4RrimKnrkp6g (versión 1
 - `index.html`, `estilos.css`, `js/`: la página (Leaflet 1.9.4 desde cdnjs, sin compilación).
 - `datos/`: un `.json` por indicador, con su procedencia, y `manifiesto.json`.
 - `geo/`: geometrías.
-- `fondo/indice.json`: índice de las teselas de fondo. Las 67 teselas `.webp` (unos 38 MB) no están en este repositorio; se sirven desde la página publicada.
+- `fondo/`: índice (`indice.json`) y las 67 teselas `.webp` de fondo (unos 38 MB), con el mismo sha256 que en la página publicada.
 
 Seccionado cedido por el Instituto Nacional de Estadística. Datos del IECA con licencia CC BY 4.0.
