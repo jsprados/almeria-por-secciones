@@ -1,0 +1,2251 @@
+{
+ "generado": "2026-12-14",
+ "nota": "«nombra» = el script contiene el nombre del fichero como literal: puede escribirlo o solo leerlo. No es una prueba de que lo genere.",
+ "scripts": [
+  {
+   "ruta": "scripts/atlas-agregados/scripts/control_cruces.py",
+   "origen": "/mnt/project-files/atlas-agregados/scripts/control_cruces.py",
+   "sha256": "fedc3305cc26044fc4996067496122ba8871111e186ef095d155facb5ed835e3",
+   "lineas": 33,
+   "descripcion": "",
+   "nombra_datos": [
+    "ext",
+    "m18",
+    "m65a",
+    "pob"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-agregados/scripts/control_mun.py",
+   "origen": "/mnt/project-files/atlas-agregados/scripts/control_mun.py",
+   "sha256": "920133362c8caa347201ef489874181003c2f6a1695869055b4ec6eb96b7404c",
+   "lineas": 54,
+   "descripcion": "Control: ¿reproduce la media ponderada de las secciones el valor publicado del municipio?",
+   "nombra_datos": [
+    "pob",
+    "rbp",
+    "rnp"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-agregados/scripts/genera_adrh.py",
+   "origen": "/mnt/project-files/atlas-agregados/scripts/genera_adrh.py",
+   "sha256": "112e4066cd36228a4356da0d6c788cb61fc39592d34247a0f16c6f6ae6f18b72",
+   "lineas": 72,
+   "descripcion": "Genera agregados propios (regla 4) para indicadores ADRH que la página no agregaba.",
+   "nombra_datos": [
+    "ext",
+    "fdes",
+    "fopr",
+    "fotr",
+    "fpen",
+    "fsal",
+    "m18",
+    "m65a",
+    "manifiesto",
+    "pob",
+    "r140",
+    "r160",
+    "r200",
+    "r40",
+    "r50",
+    "r60",
+    "rbp",
+    "rnp",
+    "ruc",
+    "u10",
+    "u5",
+    "u75"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-agregados/scripts/genera_censo.py",
+   "origen": "/mnt/project-files/atlas-agregados/scripts/genera_censo.py",
+   "sha256": "af803b197f519fe6b1981c9b5c6f07ef733490044cac2a65f983c75646c6c623",
+   "lineas": 46,
+   "descripcion": "Agregados propios de porcentajes del Censo/IECA que solo llegaban a comarca y provincia.",
+   "nombra_datos": [
+    "cext",
+    "cpob"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-agregados/scripts/genera_n60.py",
+   "origen": "/mnt/project-files/atlas-agregados/scripts/genera_n60.py",
+   "sha256": "6b51b0053e1c3ab47460a463d9b81f778f39a42d3ed3bf6ba0582b42175eb772",
+   "lineas": 29,
+   "descripcion": "n60e y n60x son el mismo dato que xr60Tesp y xr60Text (comprobado: 0 diferencias en municipio, distrito y sección con valor):",
+   "nombra_datos": [
+    "bpn",
+    "n60e",
+    "n60x",
+    "xr60Tesp",
+    "xr60Text"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-agregados/scripts/genera_segreg.py",
+   "origen": "/mnt/project-files/atlas-agregados/scripts/genera_segreg.py",
+   "sha256": "9501d740ffb0f71e79b684aa52d1e7a20b35880c4b392b5e9048dde93ae1efbc",
+   "lineas": 88,
+   "descripcion": "Extiende el bloque Segregación (Censo 66475) a todos los ámbitos propios, con el mismo método de build_segreg.py",
+   "nombra_datos": [
+    "cafr",
+    "cext",
+    "cidm",
+    "cidx",
+    "cism",
+    "cmar",
+    "cpob",
+    "ext",
+    "unidades"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-agregados/scripts/integridad.py",
+   "origen": "/mnt/project-files/atlas-agregados/scripts/integridad.py",
+   "sha256": "9742ce7312f184cdb116e4f8624545e70c1286f870846705ca1ad601e2627332",
+   "lineas": 22,
+   "descripcion": "",
+   "nombra_datos": [
+    "ficha",
+    "manifiesto"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-agregados/scripts/manifiesto_nuevo.py",
+   "origen": "/mnt/project-files/atlas-agregados/scripts/manifiesto_nuevo.py",
+   "sha256": "398dd74ad3c70a3aec8ffd159bd2e772c6038079c288beb2a25859b8759189d8",
+   "lineas": 22,
+   "descripcion": "Actualiza datos/manifiesto.json para los ficheros regenerados: agregado_propio (años con algún valor en ámbitos propios),",
+   "nombra_datos": [
+    "bpn",
+    "cidm",
+    "manifiesto",
+    "u5",
+    "xr60Text"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-agregados/scripts/motor.py",
+   "origen": "/mnt/project-files/atlas-agregados/scripts/motor.py",
+   "sha256": "504fc40c3f4b8c5cfb9c94b41b4804415e29638d3949d37a66baf6bb75e0dfbf",
+   "lineas": 50,
+   "descripcion": "Motor de agregados propios (regla 4) para Almería por secciones.",
+   "nombra_datos": [
+    "unidades"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-agregados/scripts/p6p10/build_ficha.py",
+   "origen": "/mnt/project-files/atlas-agregados/scripts/p6p10/build_ficha.py",
+   "sha256": "6d6b70fae0dd8fa831278522aa8841b705c44ad8a9f4a88e9d77a6e57f909602",
+   "lineas": 22,
+   "descripcion": "P6: extracto para la ficha. Copia literal de las celdas del último periodo que muestra la ficha; no calcula nada.",
+   "nombra_datos": [
+    "ficha"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-agregados/scripts/valida_motor.py",
+   "origen": "/mnt/project-files/atlas-agregados/scripts/valida_motor.py",
+   "sha256": "f265020fac9a6d20c9d2895db88c7a959cfe4dae4c59b8b20da90f8dca654191",
+   "lineas": 33,
+   "descripcion": "Reproduce los agregados publicados de rnp, m65a, ext, edad, u5 (2024) con el motor: si no coincide, el motor no vale.",
+   "nombra_datos": [
+    "edad",
+    "m65a",
+    "pob",
+    "rbp",
+    "rnh",
+    "rnp",
+    "thog",
+    "u5",
+    "unip"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-auditoria/scripts/integridad.py",
+   "origen": "/mnt/project-files/atlas-auditoria/scripts/integridad.py",
+   "sha256": "62fe07e463b2c1963f692701684014ec6d73250ae4d21c0f9c0055ff04e20a4f",
+   "lineas": 27,
+   "descripcion": "Compara dos copias del sitio: todos los valores no textuales de datos/ y geo/ deben ser idénticos. Informa de claves añadidas o quitadas y de cadenas cambiadas.",
+   "nombra_datos": [],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-auditoria/tanda2/scripts/integridad.py",
+   "origen": "/mnt/project-files/atlas-auditoria/tanda2/scripts/integridad.py",
+   "sha256": "62fe07e463b2c1963f692701684014ec6d73250ae4d21c0f9c0055ff04e20a4f",
+   "lineas": 27,
+   "descripcion": "Compara dos copias del sitio: todos los valores no textuales de datos/ y geo/ deben ser idénticos. Informa de claves añadidas o quitadas y de cadenas cambiadas.",
+   "nombra_datos": [],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-auditoria/tanda2/scripts/t02_almacen.py",
+   "origen": "/mnt/project-files/atlas-auditoria/tanda2/scripts/t02_almacen.py",
+   "sha256": "1e99c92d3e91e411818a06cd3b5a5c8bd44ab4ae8d3004fa3f4ce9a5c6f63f0d",
+   "lineas": 46,
+   "descripcion": "T02: almacén de geometrías únicas por nivel con índice por año.",
+   "nombra_datos": [
+    "manifiesto"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-auditoria2/scripts/controles.py",
+   "origen": "/mnt/project-files/atlas-auditoria2/scripts/controles.py",
+   "sha256": "4605c17d98814e37b8ca56346d60aec7af9d5546bb2ebb616f0012476a630465",
+   "lineas": 55,
+   "descripcion": "1 controles de población",
+   "nombra_datos": [
+    "bpn",
+    "cpob",
+    "n60e",
+    "n60x",
+    "pob",
+    "rbh",
+    "rbp",
+    "rnh",
+    "rnp",
+    "thog",
+    "unidades"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-auditoria2/scripts/forense_datos.py",
+   "origen": "/mnt/project-files/atlas-auditoria2/scripts/forense_datos.py",
+   "sha256": "f10e3892a0e0169bc070b186df7af546487347d60bf8d22420a9df3d90603efe",
+   "lineas": 50,
+   "descripcion": "resumen",
+   "nombra_datos": [
+    "manifiesto",
+    "unidades"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-auditoria2/scripts/integridad2.py",
+   "origen": "/mnt/project-files/atlas-auditoria2/scripts/integridad2.py",
+   "sha256": "a2ce182896281def2910ae48cd32f178436035ccbd7d471b80ee5c2450f41413",
+   "lineas": 18,
+   "descripcion": "Compara valores y estados de todos los ficheros de datos entre dos copias del sitio",
+   "nombra_datos": [],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-auditoria2/scripts/p6p10/build_ficha.py",
+   "origen": "/mnt/project-files/atlas-auditoria2/scripts/p6p10/build_ficha.py",
+   "sha256": "1980bb86ac51bc2a8473ca5205cfa3fa55684d662fa60b35f0c68d5ccf886418",
+   "lineas": 22,
+   "descripcion": "P6: extracto para la ficha. Copia literal de las celdas del último periodo que muestra la ficha; no calcula nada.",
+   "nombra_datos": [
+    "ficha"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-barrios/scripts/asigna.py",
+   "origen": "/mnt/project-files/atlas-barrios/scripts/asigna.py",
+   "sha256": "6c1db9b43e5917bf9c55e06bff7c27453e33c11ca93c7fbaec82e90369ea3384",
+   "lineas": 30,
+   "descripcion": "",
+   "nombra_datos": [],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-barrios/scripts/b_agregados.py",
+   "origen": "/mnt/project-files/atlas-barrios/scripts/b_agregados.py",
+   "sha256": "e9acf21980e083ae95eba89911513003ee5c7dc1b8a3c50918fd3acc7db46022",
+   "lineas": 204,
+   "descripcion": "Barrios de Almería capital: agregados propios por barrio (ADRH, Censo, perfil) sobre el sitio base.",
+   "nombra_datos": [
+    "cden",
+    "cdep",
+    "cenv",
+    "cext",
+    "cm15",
+    "cm65",
+    "cmasc",
+    "cnx",
+    "cpob",
+    "den",
+    "edad",
+    "ext",
+    "m18",
+    "m65a",
+    "manifiesto",
+    "perfil",
+    "pob",
+    "rbh",
+    "rbp",
+    "rnh",
+    "rnp",
+    "thog",
+    "u10",
+    "u5",
+    "u75",
+    "unidades",
+    "unip"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-barrios/scripts/b_asignacion.py",
+   "origen": "/mnt/project-files/atlas-barrios/scripts/b_asignacion.py",
+   "sha256": "27278ed1e3a17bfedc9af10469dede5e30fcbf28af5f0959a2a3f404acedf151",
+   "lineas": 45,
+   "descripcion": "Barrios de Almería capital: asignación sección -> barrio (seccionado INE 2026).",
+   "nombra_datos": [
+    "cpob"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-barrios/scripts/b_periferia.py",
+   "origen": "/mnt/project-files/atlas-barrios/scripts/b_periferia.py",
+   "sha256": "3e51b2a87c6c9a53dbd995643096e951ee8143c2a870fd1109df2358c2355881",
+   "lineas": 40,
+   "descripcion": "Barrios: cubre las secciones que el plano deja fuera (estado «fuera» de b_asignacion.py) con el callejero del INE a 31-12-2024.",
+   "nombra_datos": [],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-barrios/scripts/b_registro.py",
+   "origen": "/mnt/project-files/atlas-barrios/scripts/b_registro.py",
+   "sha256": "9c45ff12df1c093c50c723b91bf154e50c14b7424133a1243eb81ad2ab1d3bed",
+   "lineas": 105,
+   "descripcion": "Barrios: registro (unidades.json), geometría (geo/barrio_2026.json), manifiesto y comprobaciones sobre OUT (ya con b_agregados.py).",
+   "nombra_datos": [
+    "comprobaciones",
+    "manifiesto",
+    "unidades"
+   ],
+   "nombra_geo": [
+    "barrio_2026",
+    "seccion_2026"
+   ]
+  },
+  {
+   "ruta": "scripts/atlas-barrios/scripts/b_registro_plano.py",
+   "origen": "/mnt/project-files/atlas-barrios/scripts/b_registro_plano.py",
+   "sha256": "2635f1cab7d1259e3c9c96d7d21064341d4c693b9526868c39d39dfab251b193",
+   "lineas": 90,
+   "descripcion": "Barrios: registro (unidades.json), geometría (geo/barrio_2026.json), manifiesto y comprobaciones sobre OUT (ya con b_agregados.py).",
+   "nombra_datos": [
+    "comprobaciones",
+    "manifiesto",
+    "unidades"
+   ],
+   "nombra_geo": [
+    "barrio_2026",
+    "seccion_2026"
+   ]
+  },
+  {
+   "ruta": "scripts/atlas-barrios/scripts/b_tabla.py",
+   "origen": "/mnt/project-files/atlas-barrios/scripts/b_tabla.py",
+   "sha256": "33e7b70e5365598a98d0a2a479668c16ca8746604e9095a30ec5740f6d0a2cf2",
+   "lineas": 12,
+   "descripcion": "Barrios: tabla sección-unidad final (tras b_periferia.py). Uso: python3 -I b_tabla.py ASIGNACION_BARRIOS.json CSV",
+   "nombra_datos": [],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-barrios/scripts/clasifica.py",
+   "origen": "/mnt/project-files/atlas-barrios/scripts/clasifica.py",
+   "sha256": "28ddb634c573cd3415fd7cad3fc46c9d3d3d075dd8b64300e176f2972a35afe5",
+   "lineas": 21,
+   "descripcion": "",
+   "nombra_datos": [
+    "cpob"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-barrios/scripts/compara.py",
+   "origen": "/mnt/project-files/atlas-barrios/scripts/compara.py",
+   "sha256": "4251876be158585719ce437a4084fa237fc2576fff8c53a5d364c0988265f94c",
+   "lineas": 21,
+   "descripcion": "only compare zones whose name exists in the SVG",
+   "nombra_datos": [
+    "unidades"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-barrios/scripts/geo2.py",
+   "origen": "/mnt/project-files/atlas-barrios/scripts/geo2.py",
+   "sha256": "c1cc7dd9f8a9ab9bdb658ae8cc1aaee7783f90ea8b7bebea2c898bed7892e14d",
+   "lineas": 44,
+   "descripcion": "densify",
+   "nombra_datos": [],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-barrios/scripts/georef.py",
+   "origen": "/mnt/project-files/atlas-barrios/scripts/georef.py",
+   "sha256": "ab6a1e524e6237a2e0467a19d78d79a6787d17a58538f3efa2b9bdddc717dd8f",
+   "lineas": 41,
+   "descripcion": "SVG sample points: boundary pixels between labelled regions & outer zone boundary",
+   "nombra_datos": [],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-barrios/scripts/name.py",
+   "origen": "/mnt/project-files/atlas-barrios/scripts/name.py",
+   "sha256": "bbd6e6a8f24c085fcf307bb6b4981a1707a5c9a36517a65ee91ce2935309ae79",
+   "lineas": 14,
+   "descripcion": "",
+   "nombra_datos": [],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-barrios/scripts/overlay.py",
+   "origen": "/mnt/project-files/atlas-barrios/scripts/overlay.py",
+   "sha256": "c9bf0b6140dbc49fc6b931dd1d385409e31945f2386c59ca9e5e7909dfa71a68",
+   "lineas": 14,
+   "descripcion": "",
+   "nombra_datos": [],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-barrios/scripts/parse.py",
+   "origen": "/mnt/project-files/atlas-barrios/scripts/parse.py",
+   "sha256": "bace0271909f273416916501b03b7e7415d3e02ef46acbd85243bdb80bf30b2b",
+   "lineas": 27,
+   "descripcion": "",
+   "nombra_datos": [],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-barrios/scripts/refine.py",
+   "origen": "/mnt/project-files/atlas-barrios/scripts/refine.py",
+   "sha256": "34a1b997e66853ae44112eef0c060e83965430c38f75345a0ad71b0bf51c0667",
+   "lineas": 20,
+   "descripcion": "similarity only",
+   "nombra_datos": [],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-barrios/scripts/seg.py",
+   "origen": "/mnt/project-files/atlas-barrios/scripts/seg.py",
+   "sha256": "7a9cd5b7e659203bad43af9ac12e93529dfed6895b6f112d3781050327ef7d49",
+   "lineas": 22,
+   "descripcion": "remove text groups: <g ... id=\"textNNNN\" ...> ... </g> (non-nested)",
+   "nombra_datos": [],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-barrios/scripts/textes.py",
+   "origen": "/mnt/project-files/atlas-barrios/scripts/textes.py",
+   "sha256": "514b0fa352df8c57b11e403642f101bb320d41b9c5263b77abb0564ab2c20c1d",
+   "lineas": 14,
+   "descripcion": "",
+   "nombra_datos": [],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-barrios/scripts/vis.py",
+   "origen": "/mnt/project-files/atlas-barrios/scripts/vis.py",
+   "sha256": "f17ef149bbf6aabe5f10cc85e735f89639f0336254154f0705dcc83fff90459e",
+   "lineas": 17,
+   "descripcion": "interior point: pixel with max distance transform",
+   "nombra_datos": [],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-estudios/scripts/build_estudios.py",
+   "origen": "/mnt/project-files/atlas-estudios/scripts/build_estudios.py",
+   "sha256": "5bd2570e47f1b15c425682809cc27660c6924c7e772dd587ff256ebcba9836b5",
+   "lineas": 163,
+   "descripcion": "Nivel de formación (tablas 66637 y 66638) y relación con la actividad (66639 y 66640) del Censo Anual de Población,",
+   "nombra_datos": [
+    "caact",
+    "caest",
+    "caina",
+    "caocu",
+    "caocuE",
+    "caocuH",
+    "caocuM",
+    "caocuX",
+    "capar",
+    "caparE",
+    "caparH",
+    "caparM",
+    "caparX",
+    "capen",
+    "cedbg",
+    "cedpri",
+    "cedpriX",
+    "ceds1",
+    "ceds2",
+    "cedsup",
+    "cedsupE",
+    "cedsupH",
+    "cedsupM",
+    "cedsupX",
+    "cpob",
+    "est",
+    "unidades"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-estudios/scripts/carga.py",
+   "origen": "/mnt/project-files/atlas-estudios/scripts/carga.py",
+   "sha256": "c2806cf7554b45ed1a97c28106103313a354afc594d3df108f621ef91a30e07a",
+   "lineas": 18,
+   "descripcion": "",
+   "nombra_datos": [],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-estudios/scripts/control.py",
+   "origen": "/mnt/project-files/atlas-estudios/scripts/control.py",
+   "sha256": "6e3f37da63266bfbe546737626fb42f2f71d26b848e4d5e02f2917752e8a2a3d",
+   "lineas": 38,
+   "descripcion": "69109 edades",
+   "nombra_datos": [],
+   "nombra_geo": [
+    "seccion_anual"
+   ]
+  },
+  {
+   "ruta": "scripts/atlas-estudios/scripts/empaqueta.py",
+   "origen": "/mnt/project-files/atlas-estudios/scripts/empaqueta.py",
+   "sha256": "31e285c74c1fee3766127a41c1ffaa362832d65c47b72effd8dfd1e7325ecd5d",
+   "lineas": 12,
+   "descripcion": "Agrupa los 24 ficheros de indicador en 4 paquetes, uno por tabla del INE (límite de 512 ficheros por versión del artefacto).",
+   "nombra_datos": [],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-estudios/scripts/integra.py",
+   "origen": "/mnt/project-files/atlas-estudios/scripts/integra.py",
+   "sha256": "bf3f0ee7745559922c0f7ec661daaa73f2800969d28062ae98259060eeb7aaa7",
+   "lineas": 78,
+   "descripcion": "// Nivel de formación y relación con la actividad (Censo 66637-66640, 2021-2024): recuentos sumados por unidad (atlas-estudios/scripts/build_estudios.py)",
+   "nombra_datos": [
+    "caact",
+    "caest",
+    "caina",
+    "caocu",
+    "caocuE",
+    "caocuH",
+    "caocuM",
+    "caocuX",
+    "capar",
+    "caparE",
+    "caparH",
+    "caparM",
+    "caparX",
+    "capen",
+    "cedbg",
+    "cedpri",
+    "cedpriX",
+    "ceds1",
+    "ceds2",
+    "cedsup",
+    "cedsupE",
+    "cedsupH",
+    "cedsupM",
+    "cedsupX",
+    "cm15",
+    "comprobaciones",
+    "manifiesto"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-ieca/scripts/agrega.py",
+   "origen": "/mnt/project-files/atlas-ieca/scripts/agrega.py",
+   "sha256": "e014eb019b992719d0251ab1f00cfb85f7b3f3a7180ee5f6fc907ff269480c74",
+   "lineas": 57,
+   "descripcion": "Agregación exacta de recuentos por sección a todos los niveles, con la misma regla que build_oda.py:",
+   "nombra_datos": [
+    "cpob",
+    "unidades"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-ieca/scripts/ieca/badea.py",
+   "origen": "/mnt/project-files/atlas-ieca/scripts/ieca/badea.py",
+   "sha256": "0dcad19bb51b359410eeeebfdb549461c6c5ec83affee1341acc8a0a41a96582",
+   "lineas": 312,
+   "descripcion": "Cliente de la API BADEA del IECA para las secciones censales de Almería.",
+   "nombra_datos": [],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-ieca/scripts/ieca/catalogo.py",
+   "origen": "/mnt/project-files/atlas-ieca/scripts/ieca/catalogo.py",
+   "sha256": "4d826753bc18ac364ba84892e21ab326a6db6b20f5b6eb9f2cd2c7e2368a7e4f",
+   "lineas": 57,
+   "descripcion": "Genera config/ieca_consultas.yaml desde config/anexo_a.yaml, con metainfo real de cada id.",
+   "nombra_datos": [],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-ieca/scripts/ine_ogc.py",
+   "origen": "/mnt/project-files/atlas-ieca/scripts/ine_ogc.py",
+   "sha256": "3ffe0b4605c2bdf0fef2567f54570002ca69b9bc13bcf3158c20a563c4aff35c",
+   "lineas": 27,
+   "descripcion": "Descarga un seccionado de la API OGC Features del INE para Almería (bbox + filtro CPRO=04), guardando cada página cruda con SHA-256.",
+   "nombra_datos": [],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-ieca/scripts/p2/build_p2.py",
+   "origen": "/mnt/project-files/atlas-ieca/scripts/p2/build_p2.py",
+   "sha256": "0ed88ec184f280b8edb15fe1f988b4352ef2aef2fd5ac696e00aefaa8d613edb",
+   "lineas": 155,
+   "descripcion": "Prompt 2: ficheros datos/{i*}.json de EPABRA (IECA) por sección, 2016-2024, con topes, estados y casado.",
+   "nombra_datos": [
+    "iact",
+    "ianc",
+    "ides",
+    "idld",
+    "idnh",
+    "iemd",
+    "iemp",
+    "iesu",
+    "ifes",
+    "ip60",
+    "ipaf",
+    "ipco",
+    "ipld",
+    "ipme",
+    "ipso"
+   ],
+   "nombra_geo": [
+    "seccion_anual"
+   ]
+  },
+  {
+   "ruta": "scripts/atlas-ieca/scripts/p2/descarga_p2.py",
+   "origen": "/mnt/project-files/atlas-ieca/scripts/p2/descarga_p2.py",
+   "sha256": "9f10682f516d241489d1dba5bdbbe3ba532934db6f3793d9d65f916c0d11176c",
+   "lineas": 14,
+   "descripcion": "Prompt 2: descarga las 36 consultas EPABRA (Anexo A) para Almería.",
+   "nombra_datos": [],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-ieca/scripts/p2/topes.py",
+   "origen": "/mnt/project-files/atlas-ieca/scripts/p2/topes.py",
+   "sha256": "8e806f1d21a5fbe52f49562c132bb8dabd43b86eb78143c59abaeb205ae3901a",
+   "lineas": 30,
+   "descripcion": "Prompt 2, paso 4: mínimo y máximo válidos de Andalucía por indicador y año (shapefile EPABRA) y cuántas secciones los comparten.",
+   "nombra_datos": [
+    "iact",
+    "ianc",
+    "ides",
+    "idld",
+    "idnh",
+    "iemd",
+    "iemp",
+    "iesu",
+    "ifes",
+    "ip60",
+    "ipaf",
+    "ipco",
+    "ipld",
+    "ipme",
+    "ipso"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-ieca/scripts/p3/build_p3.py",
+   "origen": "/mnt/project-files/atlas-ieca/scripts/p3/build_p3.py",
+   "sha256": "6d4854464ef9300b61af2f7ba33e2d43ec53d101dbcf9a5436e52e0de96962ca",
+   "lineas": 129,
+   "descripcion": "Prompt 3: alquiler de vivienda (SERPAVI vía IECA, SIMA) 2022-2024 por sección y distrito (seccionado 2021) y por municipio y provincia.",
+   "nombra_datos": [
+    "alqc_m2",
+    "alqc_mes",
+    "alqc_n",
+    "alqc_sup",
+    "alqu_m2",
+    "unidades"
+   ],
+   "nombra_geo": [
+    "distrito_anual",
+    "seccion_anual"
+   ]
+  },
+  {
+   "ruta": "scripts/atlas-ieca/scripts/p3/descarga_p3.py",
+   "origen": "/mnt/project-files/atlas-ieca/scripts/p3/descarga_p3.py",
+   "sha256": "ac4e5660c2c1e34a56c393b6346edcb0350bd92c6dedf7a7e0d539de69bdaff0",
+   "lineas": 23,
+   "descripcion": "Prompt 3: alquiler por sección y distrito (104203, 113204, 121064) y por municipio/provincia (102084, 87775).",
+   "nombra_datos": [],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-ieca/scripts/p3/descarga_p3b.py",
+   "origen": "/mnt/project-files/atlas-ieca/scripts/p3/descarga_p3b.py",
+   "sha256": "421e03d23539e722d2592dfb324120a3b468aa4fa710fb0432d774765b4e372b",
+   "lineas": 17,
+   "descripcion": "Prompt 3b: municipio y provincia de 102084 (colectiva) y 87775 (unifamiliar); como control, municipio y provincia (P2_, P3_) de las consultas por sección.",
+   "nombra_datos": [],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-ieca/scripts/p4/build_p4.py",
+   "origen": "/mnt/project-files/atlas-ieca/scripts/p4/build_p4.py",
+   "sha256": "d76423f1b036aaba36721e87c7a6a13485c7880d04dc3b530567279c3d5e7e0c",
+   "lineas": 162,
+   "descripcion": "Prompt 4: nacionalidad por país y lugar de nacimiento (IECA, SIMA, explotación del Censo Anual 2021-2025) por sección,",
+   "nombra_datos": [
+    "lnmm",
+    "lnmp",
+    "lnoc",
+    "lnpc",
+    "nd228",
+    "ni228",
+    "np228",
+    "nq228",
+    "unidades"
+   ],
+   "nombra_geo": [
+    "seccion_2026",
+    "seccion_anual"
+   ]
+  },
+  {
+   "ruta": "scripts/atlas-ieca/scripts/p4/build_p4_padron.py",
+   "origen": "/mnt/project-files/atlas-ieca/scripts/p4/build_p4_padron.py",
+   "sha256": "5979b6c90084fa5053d49ba3ce37c7647aae72bbf5bcfb6498e50512fde61e3e",
+   "lineas": 66,
+   "descripcion": "Prompt 4: Padrón 2016-2020 (IECA, SIMA, explotación del Padrón) por país, fuente aparte: no se encadena con el Censo 2021-2025.",
+   "nombra_datos": [
+    "ppob",
+    "unidades"
+   ],
+   "nombra_geo": [
+    "seccion_anual"
+   ]
+  },
+  {
+   "ruta": "scripts/atlas-ieca/scripts/p4/control_p4.py",
+   "origen": "/mnt/project-files/atlas-ieca/scripts/p4/control_p4.py",
+   "sha256": "a2879a9356b50283b8a657b851f1de7f24b7b1db4b0f98b03445b78836fbdf08",
+   "lineas": 104,
+   "descripcion": "Prompt 4, pasos 2 y 3: cuadre total = partes y control sección a sección con el Censo del INE (66475 y 66474).",
+   "nombra_datos": [],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-ieca/scripts/p4/descarga_p4.py",
+   "origen": "/mnt/project-files/atlas-ieca/scripts/p4/descarga_p4.py",
+   "sha256": "02387ea468056e300be30bd3927dbfcedc85d8484d34d878d083bd6ff0393f59",
+   "lineas": 50,
+   "descripcion": "Prompt 4: descarga «Ambos sexos» de nacionalidad (todos los nodos) y lugar de nacimiento, 2016-2025.",
+   "nombra_datos": [],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-ieca/scripts/p5/control_p5.py",
+   "origen": "/mnt/project-files/atlas-ieca/scripts/p5/control_p5.py",
+   "sha256": "d4dff48d314924b5efc1372b7e4865b4484adf018135df4b031645589879b43c",
+   "lineas": 40,
+   "descripcion": "Prompt 5: coherencia ITAEPA trimestral frente a EPABRA anual (1 de enero). Para cada año y trimestre del ITAEPA, cuántas secciones",
+   "nombra_datos": [],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-ieca/scripts/p5/descarga_p5.py",
+   "origen": "/mnt/project-files/atlas-ieca/scripts/p5/descarga_p5.py",
+   "sha256": "025bac6cf6120c4a715845d0ddee57e1696eb1ced2a2b133d2b11f750b37aec3",
+   "lineas": 13,
+   "descripcion": "Prompt 5: descarga ITAEPA trimestral (Anexo A) por sección para Almería.",
+   "nombra_datos": [],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-ieca/scripts/p6/asigna.py",
+   "origen": "/mnt/project-files/atlas-ieca/scripts/p6/asigna.py",
+   "sha256": "0af1533bf0c37cdcb26288f6ecaa732ddb83da13a2798c5ce4277d378a746f1e",
+   "lineas": 31,
+   "descripcion": "Prompt 6, pasos 1-2: asignación punto en polígono de los establecimientos de Almería a las secciones de 2024 (INE, sin simplificar).",
+   "nombra_datos": [],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-ieca/scripts/p6/build_p6.py",
+   "origen": "/mnt/project-files/atlas-ieca/scripts/p6/build_p6.py",
+   "sha256": "535aa0fa6e8534f0c6bdb55ac858b4df634c8f1b7baeea883a3ca622093ae10a",
+   "lineas": 63,
+   "descripcion": "Prompt 6: indicadores de establecimientos de personas jurídicas por sección (agregado propio), 2024.",
+   "nombra_datos": [
+    "comprobaciones",
+    "e10p",
+    "eadm",
+    "eagr",
+    "eban",
+    "ecom",
+    "econ",
+    "ehos",
+    "eind",
+    "einf",
+    "emil",
+    "eserv",
+    "est",
+    "etra",
+    "unidades"
+   ],
+   "nombra_geo": [
+    "seccion_anual"
+   ]
+  },
+  {
+   "ruta": "scripts/atlas-ieca/scripts/p8/integra_datos.py",
+   "origen": "/mnt/project-files/atlas-ieca/scripts/p8/integra_datos.py",
+   "sha256": "054d87c37ce7497c76ccb07aa543359b8cf77bc38f7bddb8b62bb8c63ca71ccc",
+   "lineas": 86,
+   "descripcion": "P8 (1/2): monta sitio_final = base_2d38 + ficheros IECA; añade fuentes y ficheros al manifiesto y los controles a comprobaciones.json.",
+   "nombra_datos": [
+    "comprobaciones",
+    "e10p",
+    "eadm",
+    "eagr",
+    "eban",
+    "ecom",
+    "econ",
+    "ehos",
+    "eind",
+    "einf",
+    "emil",
+    "eserv",
+    "est",
+    "etra",
+    "iact",
+    "ianc",
+    "ides",
+    "idld",
+    "idnh",
+    "iemd",
+    "iemp",
+    "iesu",
+    "ifes",
+    "ip60",
+    "ipaf",
+    "ipco",
+    "ipld",
+    "ipme",
+    "ipso",
+    "lnmm",
+    "lnmp",
+    "lnoc",
+    "lnpc",
+    "manifiesto",
+    "np228"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-llegada/scripts/build_llegada.py",
+   "origen": "/mnt/project-files/atlas-llegada/scripts/build_llegada.py",
+   "sha256": "14019e7200a1abdfd876dccfcadde189747555bc31afcc63cc574faa45c5b38b",
+   "lineas": 114,
+   "descripcion": "Año de llegada a España (Censo Anual de Población, tabla 70513, 1 de enero 2021-2025), en todos los ámbitos del atlas.",
+   "nombra_datos": [
+    "cl0110",
+    "cl1120",
+    "cla01",
+    "clr",
+    "clsv",
+    "cpob",
+    "unidades"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-llegada/scripts/casado.py",
+   "origen": "/mnt/project-files/atlas-llegada/scripts/casado.py",
+   "sha256": "e641ea1e994be3e936c816be3991adc74dae4a06ff7e1313e16de9c9eb3fc818",
+   "lineas": 31,
+   "descripcion": "",
+   "nombra_datos": [
+    "cpob"
+   ],
+   "nombra_geo": [
+    "seccion_2026",
+    "seccion_anual"
+   ]
+  },
+  {
+   "ruta": "scripts/atlas-menu/build.py",
+   "origen": "/mnt/project-files/atlas-menu/build.py",
+   "sha256": "fdc59679bb86445272eb1e15184f0f5bedae224c87b69758c0f885dae31ac3bc",
+   "lineas": 197,
+   "descripcion": "---------- 30842",
+   "nombra_datos": [
+    "comprobaciones",
+    "den",
+    "ext",
+    "mduc",
+    "pob",
+    "rbh",
+    "rbp",
+    "rnh",
+    "rnp",
+    "ruc"
+   ],
+   "nombra_geo": [
+    "comarca_lim2026"
+   ]
+  },
+  {
+   "ruta": "scripts/atlas-mojonera/scripts/build_segreg.py",
+   "origen": "/mnt/project-files/atlas-mojonera/scripts/build_segreg.py",
+   "sha256": "3ad4994b8a6ed6aeadfc465156564e93cf4f56eb8cb426e08b2b09114be5085e",
+   "lineas": 96,
+   "descripcion": "Bloque «Segregación» (Censo Anual 66475, nacionalidad, 1 de enero 2021-2026) para toda la provincia.",
+   "nombra_datos": [
+    "cafr",
+    "cidm",
+    "cidx",
+    "cism",
+    "clqm",
+    "cmar",
+    "cpob",
+    "unidades"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-mojonera/scripts/c66475.py",
+   "origen": "/mnt/project-files/atlas-mojonera/scripts/c66475.py",
+   "sha256": "fd1ac234f088276680dec9066deeaf30bfef35a6c035f1ea8f30729c9b3a898e",
+   "lineas": 31,
+   "descripcion": "",
+   "nombra_datos": [],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-mojonera/scripts/casa2.py",
+   "origen": "/mnt/project-files/atlas-mojonera/scripts/casa2.py",
+   "sha256": "eb5c16557797480cd218109c2778155d3ab8bb6d6862bbcc682f5cdc22ef15b9",
+   "lineas": 59,
+   "descripcion": "calles compartidas entre unidades",
+   "nombra_datos": [],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-mojonera/scripts/tfm_calles.py",
+   "origen": "/mnt/project-files/atlas-mojonera/scripts/tfm_calles.py",
+   "sha256": "9b4f11e189637b35b7e78268f01e991bdf0d33771767573cf23ea28eb5e20a4d",
+   "lineas": 19,
+   "descripcion": "Listas de calles por barrio/diseminado transcritas de las tablas 5-19 del TFM (Pérez Moreno, 2024)",
+   "nombra_datos": [],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-oda/scripts/build_oda.py",
+   "origen": "/mnt/project-files/atlas-oda/scripts/build_oda.py",
+   "sha256": "22b3e4d13f748c219f37a3534dc59f4af5c2184607971757afb41f7bf4ae7c4a",
+   "lineas": 196,
+   "descripcion": "Indicadores nuevos de los informes V y VI del Observatorio de Desigualdad de Andalucía (A1 a A5), en todos los ámbitos.",
+   "nombra_datos": [
+    "bpn",
+    "bps",
+    "cida",
+    "cidam",
+    "cidmn",
+    "cidn",
+    "cmnx",
+    "cnaf",
+    "cnam",
+    "cnas",
+    "cneu",
+    "cnoe",
+    "cpob",
+    "manifiesto",
+    "n60e",
+    "n60x",
+    "rnh",
+    "rrh",
+    "unidades",
+    "xr60Ha1864",
+    "xr60Ma1864"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-oda/scripts/build_rrh.py",
+   "origen": "/mnt/project-files/atlas-oda/scripts/build_rrh.py",
+   "sha256": "12275731c598c61514e6d5ecad33e11c18d7f56d110acdb263010e1c5c938522",
+   "lineas": 47,
+   "descripcion": "A1: renta neta media por hogar relativa al municipio (índice, municipio = 100).",
+   "nombra_datos": [
+    "manifiesto",
+    "rnh",
+    "rrh"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-p05/banco/compara.py",
+   "origen": "/mnt/project-files/atlas-p05/banco/compara.py",
+   "sha256": "8df9755775620a91fc03601a4e37e979cfe80d015d0a648d16b1724f9d9ed13e",
+   "lineas": 22,
+   "descripcion": "Compara dos ejecuciones del banco de regresión. Uso: python3 compara.py antes.json despues.json [informe.md]",
+   "nombra_datos": [],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-p05/esquemas/auxiliares.schema.json",
+   "origen": "/mnt/project-files/atlas-p05/esquemas/auxiliares.schema.json",
+   "sha256": "c7f2a1407fb6f0936210e37767e0217ce55de817d3cee7975ccdd3c4f47375a6",
+   "lineas": 18,
+   "descripcion": "",
+   "nombra_datos": [
+    "comprobaciones",
+    "extremos",
+    "perfil"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-p05/esquemas/geometria.schema.json",
+   "origen": "/mnt/project-files/atlas-p05/esquemas/geometria.schema.json",
+   "sha256": "d6bf0cc384f0d2bd2161e9977d966a4e06c53318a0b6f82c8c54c789376d62d4",
+   "lineas": 49,
+   "descripcion": "",
+   "nombra_datos": [],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-p05/esquemas/indicador.schema.json",
+   "origen": "/mnt/project-files/atlas-p05/esquemas/indicador.schema.json",
+   "sha256": "563794232ce52b0db40cca45eef03bdac103b402f4dbd3510cb06646d37333d4",
+   "lineas": 414,
+   "descripcion": "",
+   "nombra_datos": [
+    "unidades"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-p05/esquemas/manifiesto.schema.json",
+   "origen": "/mnt/project-files/atlas-p05/esquemas/manifiesto.schema.json",
+   "sha256": "75e90179db8736b700a36c6227945c7999fe4dede5a7a1f6084298c1d9f61efe",
+   "lineas": 413,
+   "descripcion": "",
+   "nombra_datos": [
+    "manifiesto"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-p05/esquemas/unidades.schema.json",
+   "origen": "/mnt/project-files/atlas-p05/esquemas/unidades.schema.json",
+   "sha256": "e077aadb93f6e38804f1426e0378836c307860f01059cd085323789a00094f12",
+   "lineas": 68,
+   "descripcion": "",
+   "nombra_datos": [
+    "unidades"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-p05/scripts/equivalencia.mjs",
+   "origen": "/mnt/project-files/atlas-p05/scripts/equivalencia.mjs",
+   "sha256": "63b5c78d6f979aa3728d957b0eea668487a1c07c2f66529db5d1bb0e01f6d1e2",
+   "lineas": 21,
+   "descripcion": "Comprueba que los js/*.js dicen lo mismo que el script único: quita comentarios, deshace las uniones `+\\n` y '+\\n'",
+   "nombra_datos": [],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-p05/scripts/izado.mjs",
+   "origen": "/mnt/project-files/atlas-p05/scripts/izado.mjs",
+   "sha256": "8c090cd254540c73ef017a2142f1ce912a983dd27fd7a77777f2bfa36a44f899",
+   "lineas": 46,
+   "descripcion": "Detecta funciones que el código de carga de un tramo llama antes de que su tramo se cargue (P05). Uso: node scripts/izado.mjs <index.html de referencia>",
+   "nombra_datos": [],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-p05/scripts/partir.mjs",
+   "origen": "/mnt/project-files/atlas-p05/scripts/partir.mjs",
+   "sha256": "c685d668b64b41cbb8b1eed072e32f12302455d01103c13216ed91ec2eb59f03",
+   "lineas": 152,
+   "descripcion": "P05: parte el index.html de una sola pieza en index.html, estilos.css y js/*.js sin tocar lo que hace el código.",
+   "nombra_datos": [
+    "manifiesto",
+    "unidades"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-p05/scripts/valida_datos.py",
+   "origen": "/mnt/project-files/atlas-p05/scripts/valida_datos.py",
+   "sha256": "c596d911002be44c503dd8ed08df363876c22dc2caee4242d3d71450bf33c58f",
+   "lineas": 357,
+   "descripcion": "Valida el contrato de datos de «Almería por secciones» (P05).",
+   "nombra_datos": [
+    "comprobaciones",
+    "extremos",
+    "manifiesto",
+    "perfil",
+    "unidades"
+   ],
+   "nombra_geo": [
+    "distrito_2026",
+    "seccion_2026"
+   ]
+  },
+  {
+   "ruta": "scripts/atlas-p06/scripts/p06_agregados.py",
+   "origen": "/mnt/project-files/atlas-p06/scripts/p06_agregados.py",
+   "sha256": "6f550c10bd1b8fadb1259fcbda1735869c646d27838362c2cdc8b8931f0e4045",
+   "lineas": 297,
+   "descripcion": "P06 · Agregados de área y zona básica de servicios sociales, con las reglas de comarca y arciprestazgo.",
+   "nombra_datos": [
+    "cden",
+    "cdep",
+    "cenv",
+    "cext",
+    "cm15",
+    "cm65",
+    "cmasc",
+    "cnx",
+    "cpob",
+    "den",
+    "edad",
+    "ext",
+    "m18",
+    "m65a",
+    "manifiesto",
+    "perfil",
+    "pob",
+    "rbh",
+    "rbp",
+    "rnh",
+    "rnp",
+    "thog",
+    "u10",
+    "u5",
+    "u75",
+    "unidades",
+    "unip"
+   ],
+   "nombra_geo": [
+    "arciprestazgo_2026",
+    "areass_2026",
+    "seccion_2026",
+    "zonass_2026"
+   ]
+  },
+  {
+   "ruta": "scripts/atlas-p06/scripts/p06_asignacion.py",
+   "origen": "/mnt/project-files/atlas-p06/scripts/p06_asignacion.py",
+   "sha256": "31c7bd33b0dfde86d3b6c331a38ee7250cd106bdf25ccb1c1c82e5fdf50464e7",
+   "lineas": 97,
+   "descripcion": "P06 · Asignación del ámbito «Servicios sociales» (áreas y zonas básicas).",
+   "nombra_datos": [
+    "unidades"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-p06/scripts/p06_registro.py",
+   "origen": "/mnt/project-files/atlas-p06/scripts/p06_registro.py",
+   "sha256": "156d77f40c62d7bb1ceaad13802f17966189816f91608e6dcc10be846992c68c",
+   "lineas": 91,
+   "descripcion": "P06 · Registro (P02), unidades, manifiesto y comprobaciones del ámbito «Servicios sociales».",
+   "nombra_datos": [
+    "comprobaciones",
+    "manifiesto",
+    "unidades"
+   ],
+   "nombra_geo": [
+    "areass_2026",
+    "zonass_2026"
+   ]
+  },
+  {
+   "ruta": "scripts/atlas-p06/scripts/valida_datos.py",
+   "origen": "/mnt/project-files/atlas-p06/scripts/valida_datos.py",
+   "sha256": "28ffd7e27be4b14118f2ed72488895797347f5c559f939642da0a3490a200e4f",
+   "lineas": 357,
+   "descripcion": "Valida el contrato de datos de «Almería por secciones» (P05).",
+   "nombra_datos": [
+    "comprobaciones",
+    "extremos",
+    "manifiesto",
+    "perfil",
+    "unidades"
+   ],
+   "nombra_geo": [
+    "distrito_2026",
+    "seccion_2026"
+   ]
+  },
+  {
+   "ruta": "scripts/atlas-p07/scripts/p07_agregados.py",
+   "origen": "/mnt/project-files/atlas-p07/scripts/p07_agregados.py",
+   "sha256": "08f72b6a9c76e7327fc1da88c4e9d7cceb40bcc05f17e7c8d754437dcc864588",
+   "lineas": 171,
+   "descripcion": "P07 · Agregados de los cuatro centros de Almería capital (SZ01-SZ04, con prorrateo) y del nivel «zona de la capital» (ZC01-ZC40).",
+   "nombra_datos": [
+    "cden",
+    "cdep",
+    "cenv",
+    "cext",
+    "cm15",
+    "cm65",
+    "cmasc",
+    "cnx",
+    "cpob",
+    "den",
+    "edad",
+    "ext",
+    "m18",
+    "m65a",
+    "perfil",
+    "pob",
+    "rbh",
+    "rbp",
+    "rnh",
+    "rnp",
+    "thog",
+    "u10",
+    "u5",
+    "u75",
+    "unidades",
+    "unip"
+   ],
+   "nombra_geo": [
+    "zonacap_2026",
+    "zonass_2026"
+   ]
+  },
+  {
+   "ruta": "scripts/atlas-p07/scripts/p07_capital.py",
+   "origen": "/mnt/project-files/atlas-p07/scripts/p07_capital.py",
+   "sha256": "668f3fab288be4537d4d353b5b62c512cf4d3826e03068a05ed1f758f5695d81",
+   "lineas": 160,
+   "descripcion": "P07 · Almería capital: estado final de las 135 secciones respecto a los cuatro centros de servicios sociales",
+   "nombra_datos": [
+    "comprobaciones",
+    "cpob"
+   ],
+   "nombra_geo": [
+    "seccion_2026",
+    "zonacap_2026"
+   ]
+  },
+  {
+   "ruta": "scripts/atlas-p07/scripts/p07_registro.py",
+   "origen": "/mnt/project-files/atlas-p07/scripts/p07_registro.py",
+   "sha256": "0b52b274500c7b5dc90a3ab54346536beadbbc515f16d0e21c57415331b94cb3",
+   "lineas": 105,
+   "descripcion": "P07 · Registro, unidades, manifiesto, comprobaciones y ficheros finales sobre el sitio de P06.",
+   "nombra_datos": [
+    "comprobaciones",
+    "manifiesto",
+    "unidades"
+   ],
+   "nombra_geo": [
+    "zonacap_2026",
+    "zonass_2026"
+   ]
+  },
+  {
+   "ruta": "scripts/atlas-p07/scripts/valida_datos.py",
+   "origen": "/mnt/project-files/atlas-p07/scripts/valida_datos.py",
+   "sha256": "fcb98e5f0339be71d65747a885797d7ff7e0595542b2818dd32531b0edc78972",
+   "lineas": 359,
+   "descripcion": "Valida el contrato de datos de «Almería por secciones» (P05).",
+   "nombra_datos": [
+    "comprobaciones",
+    "extremos",
+    "manifiesto",
+    "perfil",
+    "unidades"
+   ],
+   "nombra_geo": [
+    "distrito_2026",
+    "seccion_2026"
+   ]
+  },
+  {
+   "ruta": "scripts/atlas-p08-salud/scripts/p08_agregados.py",
+   "origen": "/mnt/project-files/atlas-p08-salud/scripts/p08_agregados.py",
+   "sha256": "5843a242096fc747b688512548bcb8d31a2780062b3fefa9cfe71111c854f8b0",
+   "lineas": 281,
+   "descripcion": "P08 · Agregados de distrito de atención primaria y zona básica de salud (municipios enteros), con las reglas de comarca y arciprestazgo.",
+   "nombra_datos": [
+    "cden",
+    "cdep",
+    "cenv",
+    "cext",
+    "cm15",
+    "cm65",
+    "cmasc",
+    "cnx",
+    "cpob",
+    "den",
+    "edad",
+    "ext",
+    "m18",
+    "m65a",
+    "manifiesto",
+    "perfil",
+    "pob",
+    "rbh",
+    "rbp",
+    "rnh",
+    "rnp",
+    "thog",
+    "u10",
+    "u5",
+    "u75",
+    "unidades",
+    "unip"
+   ],
+   "nombra_geo": [
+    "arciprestazgo_2026",
+    "dsalud_2026",
+    "seccion_2026",
+    "zbs_2026"
+   ]
+  },
+  {
+   "ruta": "scripts/atlas-p08-salud/scripts/p08_asignacion.py",
+   "origen": "/mnt/project-files/atlas-p08-salud/scripts/p08_asignacion.py",
+   "sha256": "6fa8beaeff13a7b8bdaf06a46b5459cf742a414935554d81afa3bd05ee324871",
+   "lineas": 82,
+   "descripcion": "P08 · Salud. Contraste de fuentes, unión por código INE con tabla de alias explícita y cobertura.",
+   "nombra_datos": [
+    "unidades"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-p08-salud/scripts/p08_esquemas.py",
+   "origen": "/mnt/project-files/atlas-p08-salud/scripts/p08_esquemas.py",
+   "sha256": "2e22338937a2c3112bad62269cc04af4e7d32f4f609615e687c64804e0a83f94",
+   "lineas": 33,
+   "descripcion": "P08 · Amplía los esquemas JSON y el validador de P07 con los niveles dsalud (SD1-SD3) y zbs (ZB01-ZB20).",
+   "nombra_datos": [],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-p08-salud/scripts/p08_fuentes.py",
+   "origen": "/mnt/project-files/atlas-p08-salud/scripts/p08_fuentes.py",
+   "sha256": "63ae0f4aaa94364c8413f6f04c54f0610b349fdb98742bb7d821da288d15134d",
+   "lineas": 74,
+   "descripcion": "P08 · Salud. Transcripción de las fuentes y contraste.",
+   "nombra_datos": [],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-p08-salud/scripts/p08_registro.py",
+   "origen": "/mnt/project-files/atlas-p08-salud/scripts/p08_registro.py",
+   "sha256": "acc435777a79cbb6c67969e0c42d5d97703c511bae4df9c4f324c87eba2c22f8",
+   "lineas": 130,
+   "descripcion": "P08 · Registro (P02), unidades, manifiesto, comprobaciones y polígono «sin zona» del esquema «Salud».",
+   "nombra_datos": [
+    "comprobaciones",
+    "manifiesto",
+    "unidades"
+   ],
+   "nombra_geo": [
+    "dsalud_2026",
+    "seccion_2026",
+    "zbs_2026"
+   ]
+  },
+  {
+   "ruta": "scripts/atlas-p08-salud/scripts/p08_todo.sh",
+   "origen": "/mnt/project-files/atlas-p08-salud/scripts/p08_todo.sh",
+   "sha256": "889bc73b51d20fd64fde1338292c4e9f4d88a46850a99074567ae4ed0a91d591",
+   "lineas": 10,
+   "descripcion": "!/bin/bash",
+   "nombra_datos": [],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-p08-salud/scripts/valida_datos.py",
+   "origen": "/mnt/project-files/atlas-p08-salud/scripts/valida_datos.py",
+   "sha256": "de57f90ce702522e0f6488ce834451840206721fa23d1c5c5171fa4cfe752634",
+   "lineas": 359,
+   "descripcion": "Valida el contrato de datos de «Almería por secciones» (P05).",
+   "nombra_datos": [
+    "comprobaciones",
+    "extremos",
+    "manifiesto",
+    "perfil",
+    "unidades"
+   ],
+   "nombra_geo": [
+    "distrito_2026",
+    "seccion_2026"
+   ]
+  },
+  {
+   "ruta": "scripts/atlas-p08/scripts/p08_asignacion.py",
+   "origen": "/mnt/project-files/atlas-p08/scripts/p08_asignacion.py",
+   "sha256": "5432c9a5c6a41995a1e07f52e8ba28d59d073c9cf7309406205dfa45f4fa9a85",
+   "lineas": 81,
+   "descripcion": "P08 · Asignación municipio -> partido judicial (Almería) y contraste de fuentes.",
+   "nombra_datos": [
+    "unidades"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-p08/scripts/p08_construye.py",
+   "origen": "/mnt/project-files/atlas-p08/scripts/p08_construye.py",
+   "sha256": "3c77b7a2a38c2eb9c1c6a2ae5fd743d1ce45b2fc7daaf81d7e0934031dff0053",
+   "lineas": 168,
+   "descripcion": "P08 · Esquema «Partidos judiciales»: agregados, geometría disuelta, registro (P02), manifiesto y comprobaciones.",
+   "nombra_datos": [
+    "comprobaciones",
+    "den",
+    "edad",
+    "ext",
+    "m18",
+    "m65a",
+    "manifiesto",
+    "perfil",
+    "pob",
+    "rbh",
+    "rbp",
+    "rnh",
+    "rnp",
+    "thog",
+    "u10",
+    "u5",
+    "u75",
+    "unidades",
+    "unip"
+   ],
+   "nombra_geo": [
+    "pjud_2026"
+   ]
+  },
+  {
+   "ruta": "scripts/atlas-p08/scripts/p08_monta.sh",
+   "origen": "/mnt/project-files/atlas-p08/scripts/p08_monta.sh",
+   "sha256": "3dcc9ccb94d7f6f47629f1fdaa9f3046df283f7236259b6a820b2c413066eee0",
+   "lineas": 19,
+   "descripcion": "!/bin/bash",
+   "nombra_datos": [],
+   "nombra_geo": [
+    "pjud_2026"
+   ]
+  },
+  {
+   "ruta": "scripts/atlas-p08/scripts/valida_datos.py",
+   "origen": "/mnt/project-files/atlas-p08/scripts/valida_datos.py",
+   "sha256": "0359d54bd48cd4b42c981a729491ee41849a20156dbc406a6c05e8d777cde5ca",
+   "lineas": 359,
+   "descripcion": "Valida el contrato de datos de «Almería por secciones» (P05).",
+   "nombra_datos": [
+    "comprobaciones",
+    "extremos",
+    "manifiesto",
+    "perfil",
+    "unidades"
+   ],
+   "nombra_geo": [
+    "distrito_2026",
+    "seccion_2026"
+   ]
+  },
+  {
+   "ruta": "scripts/atlas-p09/pipeline_herencia/atlas-p06_scripts_p06_agregados.py",
+   "origen": "/mnt/project-files/atlas-p09/pipeline_herencia/atlas-p06_scripts_p06_agregados.py",
+   "sha256": "04833da744ce359c1b53e715799ff8e983d629800f799ad14f2035b3dd8dea2b",
+   "lineas": 299,
+   "descripcion": "P06 · Agregados de área y zona básica de servicios sociales, con las reglas de comarca y arciprestazgo.",
+   "nombra_datos": [
+    "cden",
+    "cdep",
+    "cenv",
+    "cext",
+    "cm15",
+    "cm65",
+    "cmasc",
+    "cnx",
+    "cpob",
+    "den",
+    "edad",
+    "ext",
+    "m18",
+    "m65a",
+    "manifiesto",
+    "perfil",
+    "pob",
+    "rbh",
+    "rbp",
+    "rnh",
+    "rnp",
+    "thog",
+    "u10",
+    "u5",
+    "u75",
+    "unidades",
+    "unip"
+   ],
+   "nombra_geo": [
+    "arciprestazgo_2026",
+    "areass_2026",
+    "seccion_2026",
+    "zonass_2026"
+   ]
+  },
+  {
+   "ruta": "scripts/atlas-p09/pipeline_herencia/atlas-p07_scripts_p07_agregados.py",
+   "origen": "/mnt/project-files/atlas-p09/pipeline_herencia/atlas-p07_scripts_p07_agregados.py",
+   "sha256": "5f03cdc0ae599e22387b59e20bb6ba19ec53e6299757ff16360284983d32e8d6",
+   "lineas": 171,
+   "descripcion": "P07 · Agregados de los cuatro centros de Almería capital (SZ01-SZ04, con prorrateo) y del nivel «zona de la capital» (ZC01-ZC40).",
+   "nombra_datos": [
+    "cden",
+    "cdep",
+    "cenv",
+    "cext",
+    "cm15",
+    "cm65",
+    "cmasc",
+    "cnx",
+    "cpob",
+    "den",
+    "edad",
+    "ext",
+    "m18",
+    "m65a",
+    "perfil",
+    "pob",
+    "rbh",
+    "rbp",
+    "rnh",
+    "rnp",
+    "thog",
+    "u10",
+    "u5",
+    "u75",
+    "unidades",
+    "unip"
+   ],
+   "nombra_geo": [
+    "zonacap_2026",
+    "zonass_2026"
+   ]
+  },
+  {
+   "ruta": "scripts/atlas-p09/pipeline_herencia/atlas-p08-salud_scripts_p08_agregados.py",
+   "origen": "/mnt/project-files/atlas-p09/pipeline_herencia/atlas-p08-salud_scripts_p08_agregados.py",
+   "sha256": "758b409dcfb1943a7572381497953b252e7179e662a23cce607407c7f9be509b",
+   "lineas": 283,
+   "descripcion": "P08 · Agregados de distrito de atención primaria y zona básica de salud (municipios enteros), con las reglas de comarca y arciprestazgo.",
+   "nombra_datos": [
+    "cden",
+    "cdep",
+    "cenv",
+    "cext",
+    "cm15",
+    "cm65",
+    "cmasc",
+    "cnx",
+    "cpob",
+    "den",
+    "edad",
+    "ext",
+    "m18",
+    "m65a",
+    "manifiesto",
+    "perfil",
+    "pob",
+    "rbh",
+    "rbp",
+    "rnh",
+    "rnp",
+    "thog",
+    "u10",
+    "u5",
+    "u75",
+    "unidades",
+    "unip"
+   ],
+   "nombra_geo": [
+    "arciprestazgo_2026",
+    "dsalud_2026",
+    "seccion_2026",
+    "zbs_2026"
+   ]
+  },
+  {
+   "ruta": "scripts/atlas-p09/pipeline_herencia/atlas-p08_scripts_p08_construye.py",
+   "origen": "/mnt/project-files/atlas-p09/pipeline_herencia/atlas-p08_scripts_p08_construye.py",
+   "sha256": "dcf47477330805bd94d21c0361e1537307ca516a4181e3f6bb37d26ab156b40c",
+   "lineas": 168,
+   "descripcion": "P08 · Esquema «Partidos judiciales»: agregados, geometría disuelta, registro (P02), manifiesto y comprobaciones.",
+   "nombra_datos": [
+    "comprobaciones",
+    "den",
+    "edad",
+    "ext",
+    "m18",
+    "m65a",
+    "manifiesto",
+    "perfil",
+    "pob",
+    "rbh",
+    "rbp",
+    "rnh",
+    "rnp",
+    "thog",
+    "u10",
+    "u5",
+    "u75",
+    "unidades",
+    "unip"
+   ],
+   "nombra_geo": [
+    "pjud_2026"
+   ]
+  },
+  {
+   "ruta": "scripts/atlas-p09/pipeline_herencia/atlas-sid_build_30850.py",
+   "origen": "/mnt/project-files/atlas-p09/pipeline_herencia/atlas-sid_build_30850.py",
+   "sha256": "f6194473f4d697c77b4524a7205bce76e2475a4857f040bbea1db17b87c69b20",
+   "lineas": 154,
+   "descripcion": "--- arciprestazgo: same assignment as build_censo",
+   "nombra_datos": [
+    "den",
+    "edad",
+    "ext",
+    "m18",
+    "m65a",
+    "pob",
+    "rbh",
+    "rbp",
+    "rnh",
+    "rnp",
+    "thog",
+    "unidades",
+    "unip"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-p09/pipeline_herencia/atlas-sid_build_adrh2_write.py",
+   "origen": "/mnt/project-files/atlas-p09/pipeline_herencia/atlas-sid_build_adrh2_write.py",
+   "sha256": "a2936caab1cb999069c2b824c20f03d181ceb7c0e84aaeda16953b77bba1820e",
+   "lineas": 42,
+   "descripcion": "",
+   "nombra_datos": [
+    "fdes",
+    "fopr",
+    "fotr",
+    "fpen",
+    "fsal",
+    "gini",
+    "n60e",
+    "n60x",
+    "p8020",
+    "pob",
+    "r140",
+    "r160",
+    "r200",
+    "r40",
+    "r50",
+    "r60",
+    "u10",
+    "u5",
+    "u75",
+    "unidades"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-p09/pipeline_herencia/atlas-sid_build_arc_adrh.py",
+   "origen": "/mnt/project-files/atlas-p09/pipeline_herencia/atlas-sid_build_arc_adrh.py",
+   "sha256": "cc558d1761624c0e751784f88e22b27f0e82033dcf8eaa070eedbafb268eede4",
+   "lineas": 40,
+   "descripcion": "",
+   "nombra_datos": [
+    "den",
+    "ext",
+    "pob",
+    "rbp",
+    "rnp",
+    "unidades"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-p09/scripts/p09_cobertura.py",
+   "origen": "/mnt/project-files/atlas-p09/scripts/p09_cobertura.py",
+   "sha256": "a3ee3f631062c68a4070de86de8e7542b0edab084ab6a51f02334b2136394afe",
+   "lineas": 54,
+   "descripcion": "P09 · Regenera cobertura_agregado de todas las celdas propias con la regla 4, con el código de la cadena (no cambia ningún valor).",
+   "nombra_datos": [
+    "den",
+    "edad",
+    "ext",
+    "m18",
+    "m65a",
+    "pob",
+    "rbh",
+    "rbp",
+    "rnh",
+    "rnp",
+    "thog",
+    "u10",
+    "u5",
+    "u75",
+    "unidades",
+    "unip"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-p09/scripts/p09_parchea_pipelines.py",
+   "origen": "/mnt/project-files/atlas-p09/scripts/p09_parchea_pipelines.py",
+   "sha256": "f906e227af19861ff6c2edcaedcf81d19727fe0c1618323426e09db41ffac7f2",
+   "lineas": 60,
+   "descripcion": "sustituye la definición completa de una función de nivel superior (hasta la siguiente línea sin sangría)",
+   "nombra_datos": [
+    "pob",
+    "thog"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-p09/scripts/p09_prueba_cadena.py",
+   "origen": "/mnt/project-files/atlas-p09/scripts/p09_prueba_cadena.py",
+   "sha256": "14a9af64000db71be9cd9bcf6f9b838ba6aef7d6abfbf822f768770f7293aff8",
+   "lineas": 63,
+   "descripcion": "Prueba de la cadena con regla 4: cada etapa sobre su base histórica, con los agregados propios ya existentes en esa base",
+   "nombra_datos": [
+    "den",
+    "edad",
+    "ext",
+    "m18",
+    "m65a",
+    "pob",
+    "rbh",
+    "rbp",
+    "rnh",
+    "rnp",
+    "thog",
+    "u10",
+    "u5",
+    "u75",
+    "unip"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-p09/scripts/p09_regla4.py",
+   "origen": "/mnt/project-files/atlas-p09/scripts/p09_regla4.py",
+   "sha256": "189a3f010954ad70a03cae8e4d11dc39891801052bb90d7af090ea6b8b58248c",
+   "lineas": 151,
+   "descripcion": "P09 · Recalcula los agregados propios del Atlas (ADRH) con la regla 4 del proyecto: las unidades con cota u oculto no entran.",
+   "nombra_datos": [
+    "den",
+    "edad",
+    "ext",
+    "m18",
+    "m65a",
+    "manifiesto",
+    "pob",
+    "rbh",
+    "rbp",
+    "rnh",
+    "rnp",
+    "thog",
+    "u10",
+    "u5",
+    "u75",
+    "unidades",
+    "unip"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-p09/scripts/valida_datos.py",
+   "origen": "/mnt/project-files/atlas-p09/scripts/valida_datos.py",
+   "sha256": "3084330b8a78225d4477e5ad7ea10bbeb090194563156af4121f02546d159d8f",
+   "lineas": 360,
+   "descripcion": "Valida el contrato de datos de «Almería por secciones» (P05).",
+   "nombra_datos": [
+    "comprobaciones",
+    "extremos",
+    "manifiesto",
+    "perfil",
+    "unidades"
+   ],
+   "nombra_geo": [
+    "distrito_2026",
+    "seccion_2026"
+   ]
+  },
+  {
+   "ruta": "scripts/atlas-p10/scripts/e10_interior.py",
+   "origen": "/mnt/project-files/atlas-p10/scripts/e10_interior.py",
+   "sha256": "58ea7191f17e1468520b8ce075c30061d380c898a31f04279b387cd5fe5847c2",
+   "lineas": 158,
+   "descripcion": "P10 · e10_interior.py <sitio> <atlas-p11>",
+   "nombra_datos": [
+    "efue",
+    "eppp",
+    "manifiesto",
+    "unidades"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-p10/scripts/e11_otros.py",
+   "origen": "/mnt/project-files/atlas-p10/scripts/e11_otros.py",
+   "sha256": "4af5aacd76f5019785ccd5c72ef52fc28f0f7741bc304f6e38d1be4fffc074b9",
+   "lineas": 147,
+   "descripcion": "P10 · e11_otros.py <sitio> <atlas-p11> <id> [<id> ...]",
+   "nombra_datos": [
+    "manifiesto",
+    "unidades"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-p10/scripts/e1_ieca.py",
+   "origen": "/mnt/project-files/atlas-p10/scripts/e1_ieca.py",
+   "sha256": "e436ab646e9a118534c4deff815aff7afba0140f4d5b6192e5c8a57d5117f69c",
+   "lineas": 178,
+   "descripcion": "P10 · e1_ieca.py: lectura de las dos exportaciones del IECA (generales 2016 y noviembre de 2019, Almería).",
+   "nombra_datos": [
+    "unidades"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-p10/scripts/e2_modelo.py",
+   "origen": "/mnt/project-files/atlas-p10/scripts/e2_modelo.py",
+   "sha256": "1de76179b0a4121ca95bfac741cffcbab30be95e8db715a72523ca9f27576d1c",
+   "lineas": 173,
+   "descripcion": "P10 · e2_modelo.py: de trabajo/e1_ieca.json al modelo de datos (esquema_elec.md v1.1) y al aporte del manifiesto.",
+   "nombra_datos": [
+    "eabs",
+    "eblc",
+    "ecen",
+    "efue",
+    "enul",
+    "epar",
+    "unidades"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-p10/scripts/e9_integrar.py",
+   "origen": "/mnt/project-files/atlas-p10/scripts/e9_integrar.py",
+   "sha256": "750567e411718f23e6c0171f344c9cadab7f18cbca3a29e4013c8ca1b88f31cf",
+   "lineas": 103,
+   "descripcion": "P10 · integra el bloque Elecciones sobre una copia del sitio (la pública o la de otro hilo).",
+   "nombra_datos": [
+    "cpob",
+    "den",
+    "ecen",
+    "manifiesto",
+    "pob",
+    "unidades"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-p11/scripts/e2_interior.py",
+   "origen": "/mnt/project-files/atlas-p11/scripts/e2_interior.py",
+   "sha256": "09f8b0f976c6adc3b6a0352a54ee1e55f82867f3ec2b5c4090839be015b95fd5",
+   "lineas": 134,
+   "descripcion": "P11 · e2_interior.py: lee los ficheros por mesa del Ministerio del Interior (Congreso) de la provincia 04.",
+   "nombra_datos": [],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-p11/scripts/e3_controles.py",
+   "origen": "/mnt/project-files/atlas-p11/scripts/e3_controles.py",
+   "sha256": "b1aabca25597eb383137f62eb9e406593b8f8c5b69b90e45424b3825933f5f45",
+   "lineas": 54,
+   "descripcion": "P11 · e3_controles.py <intermedio.json> <geo_dir> <año_conv>: casado (año y año+1), sumas sección->distrito->municipio->provincia, CERA.",
+   "nombra_datos": [],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-p11/scripts/e4_emitir.py",
+   "origen": "/mnt/project-files/atlas-p11/scripts/e4_emitir.py",
+   "sha256": "95d67afd3e8a07fd435bfb1dbb9667f5ee38031e318a4c3d1b23fb2f0f379214",
+   "lineas": 58,
+   "descripcion": "P11 · e4_emitir.py <intermedio.json> <ctl.json> <id> <fecha> <seccionado> <fichero_zip> <sha256> <salida> <fecha_ficheros>",
+   "nombra_datos": [],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-p11/scripts/e5_comparativas.py",
+   "origen": "/mnt/project-files/atlas-p11/scripts/e5_comparativas.py",
+   "sha256": "077d08b6efe3884a8b3910496295ce67e446ea972e0471c842afe3c7303b4d56",
+   "lineas": 53,
+   "descripcion": "P11 · e5_comparativas.py <intermedio.json> <comparativas_ieca.json> <id_conv>",
+   "nombra_datos": [],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-p11/scripts/e6_emitir_tipo.py",
+   "origen": "/mnt/project-files/atlas-p11/scripts/e6_emitir_tipo.py",
+   "sha256": "58f1e1f1f942b152f5fda5ba32e4cf04a4afa7f6c247177a21c08155caef564a",
+   "lineas": 150,
+   "descripcion": "P11 · e6_emitir_tipo.py: controles y emisión (esquema P10 v1.2) para Senado (03), Municipales (04) y Europeas (07).",
+   "nombra_datos": [],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-p12/scripts/e3_andalucia.py",
+   "origen": "/mnt/project-files/atlas-p12/scripts/e3_andalucia.py",
+   "sha256": "e8aff31e930f0f4232e4514d024ce80d777fd15599dd87bcfd501b8679805e4c",
+   "lineas": 91,
+   "descripcion": "P12 · e3_andalucia.py <intermedio.json> <id> <fecha> <seccionado> <familias_p12.json> <boja.json|-> <salida> [<ajustes_casado.json>]",
+   "nombra_datos": [
+    "unidades"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-p12/scripts/e3a_leer_siel.py",
+   "origen": "/mnt/project-files/atlas-p12/scripts/e3a_leer_siel.py",
+   "sha256": "57cf26e1d61a85d053c079c15b96118f163868b65a08e241d407b5c644391252",
+   "lineas": 52,
+   "descripcion": "P12 · e3a_leer_siel.py <raw_AAAAMM.ndjson.gz> <salida_intermedio.json>",
+   "nombra_datos": [],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-p12/scripts/e3b_propios.py",
+   "origen": "/mnt/project-files/atlas-p12/scripts/e3b_propios.py",
+   "sha256": "920a3e15b96d04476a0c93c763faabee458aabe12c291f8587e9bc26171f7417",
+   "lineas": 25,
+   "descripcion": "P12 · e3b_propios.py <convocatoria.json> <unidades.json> <referencia_P10.json>",
+   "nombra_datos": [
+    "unidades"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-p12/scripts/e9_autonomicas.py",
+   "origen": "/mnt/project-files/atlas-p12/scripts/e9_autonomicas.py",
+   "sha256": "03908552641349c893c443669470adfb1a87f45fb89e3f6d4d2e60ebd9f63364",
+   "lineas": 111,
+   "descripcion": "P12 · e9_autonomicas.py <sitio> <atlas-p12>",
+   "nombra_datos": [
+    "manifiesto"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-p22-selector/banco/compara.py",
+   "origen": "/mnt/project-files/atlas-p22-selector/banco/compara.py",
+   "sha256": "1a0e8b2b615b95341c0f2555eafbb75259a0b61da80dc2647477494141e5fa63",
+   "lineas": 23,
+   "descripcion": "Compara dos ejecuciones del banco de regresión. Uso: python3 compara.py antes.json despues.json [informe.md]",
+   "nombra_datos": [],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-p22-selector/scripts/d2_extremos.py",
+   "origen": "/mnt/project-files/atlas-p22-selector/scripts/d2_extremos.py",
+   "sha256": "2227963b4e5365728f1adea92718582c2b5f0801fb0577032fc5af581623f110",
+   "lineas": 125,
+   "descripcion": "D2. Comprobación de extremos de las cotas del INE (excepción D2 a la regla 5).",
+   "nombra_datos": [
+    "extremos"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-sid/build_30850.py",
+   "origen": "/mnt/project-files/atlas-sid/build_30850.py",
+   "sha256": "609febbdafa0ee1962601ad133505765d9e66aa6ab6f76267828e3569c2c349e",
+   "lineas": 152,
+   "descripcion": "--- arciprestazgo: same assignment as build_censo",
+   "nombra_datos": [
+    "den",
+    "edad",
+    "ext",
+    "m18",
+    "m65a",
+    "pob",
+    "rbh",
+    "rbp",
+    "rnh",
+    "rnp",
+    "thog",
+    "unidades",
+    "unip"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-sid/build_adrh2.py",
+   "origen": "/mnt/project-files/atlas-sid/build_adrh2.py",
+   "sha256": "177a518298601d7eee3d7125ab5201b80fd8d03ee19dc6168afd47358deabe24",
+   "lineas": 46,
+   "descripcion": "",
+   "nombra_datos": [
+    "fdes",
+    "fopr",
+    "fotr",
+    "fpen",
+    "fsal",
+    "gini",
+    "n60e",
+    "n60x",
+    "p8020"
+   ],
+   "nombra_geo": [
+    "municipio_lim2026"
+   ]
+  },
+  {
+   "ruta": "scripts/atlas-sid/build_adrh2_write.py",
+   "origen": "/mnt/project-files/atlas-sid/build_adrh2_write.py",
+   "sha256": "9e46c883f6a49d847d01e9e6b217a2ed28580ec1057d407a656fe2e392973526",
+   "lineas": 41,
+   "descripcion": "",
+   "nombra_datos": [
+    "fdes",
+    "fopr",
+    "fotr",
+    "fpen",
+    "fsal",
+    "gini",
+    "n60e",
+    "n60x",
+    "p8020",
+    "pob",
+    "r140",
+    "r160",
+    "r200",
+    "r40",
+    "r50",
+    "r60",
+    "u10",
+    "u5",
+    "u75",
+    "unidades"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-sid/build_arc_adrh.py",
+   "origen": "/mnt/project-files/atlas-sid/build_arc_adrh.py",
+   "sha256": "a916c3398c0936763e829dd7f687c6c356dc2ffb35e5b6cd11ee764b94efb86c",
+   "lineas": 39,
+   "descripcion": "regla 4: las cotas no entran; por debajo del 95 % de la población no hay valor",
+   "nombra_datos": [
+    "den",
+    "ext",
+    "pob",
+    "rbp",
+    "rnp",
+    "unidades"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-sid/build_censo.py",
+   "origen": "/mnt/project-files/atlas-sid/build_censo.py",
+   "sha256": "95e202f0ec3dd5bac141a8e7ff561bf4d1ec5c3e699fc5d6e8e2f84973c937e1",
+   "lineas": 209,
+   "descripcion": "base counts at published levels",
+   "nombra_datos": [
+    "cden",
+    "cdep",
+    "cenv",
+    "cext",
+    "cm15",
+    "cm65",
+    "cmasc",
+    "cnx",
+    "comprobaciones",
+    "cpob",
+    "perfil",
+    "unidades"
+   ],
+   "nombra_geo": [
+    "arciprestazgo_2026",
+    "seccion_2026"
+   ]
+  },
+  {
+   "ruta": "scripts/atlas-sid/build_cruces.py",
+   "origen": "/mnt/project-files/atlas-sid/build_cruces.py",
+   "sha256": "5899a6bc1b0c2840dff97f64825dd5e399a5396e8f8a45d1657130b359421e52",
+   "lineas": 37,
+   "descripcion": "",
+   "nombra_datos": [
+    "ext",
+    "m18"
+   ],
+   "nombra_geo": [
+    "distrito_2026",
+    "municipio_lim2026",
+    "seccion_2026"
+   ]
+  },
+  {
+   "ruta": "scripts/atlas-sid/build_geo_hist.py",
+   "origen": "/mnt/project-files/atlas-sid/build_geo_hist.py",
+   "sha256": "42bde86ccbd14f9aa9007932cfebb7595aa4856cc6b1bc52d50594f2ded8e272",
+   "lineas": 73,
+   "descripcion": "also 2024/2026 areas (unsimplified)",
+   "nombra_datos": [
+    "cden",
+    "comprobaciones",
+    "cpob",
+    "den",
+    "perfil",
+    "pob",
+    "unidades"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-sid/build_sid.py",
+   "origen": "/mnt/project-files/atlas-sid/build_sid.py",
+   "sha256": "d6083568f2ff0da49ed8c61b9195a1b3af51f701683dc2acc0163e103da27d20",
+   "lineas": 64,
+   "descripcion": "--- membership from INE 2026 seccionado (unsimplified)",
+   "nombra_datos": [
+    "den",
+    "pob",
+    "rbp",
+    "rnp",
+    "unidades"
+   ],
+   "nombra_geo": [
+    "comarca_lim2026"
+   ]
+  },
+  {
+   "ruta": "scripts/atlas-sid/load30850.py",
+   "origen": "/mnt/project-files/atlas-sid/load30850.py",
+   "sha256": "94ead3c51faa4713659caef9ab3006f24670d5417989d898c39c5db6ceb19cf9",
+   "lineas": 29,
+   "descripcion": "",
+   "nombra_datos": [
+    "edad",
+    "m18",
+    "m65a",
+    "pob",
+    "thog",
+    "unip"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-vivtur/scripts/build_vt.py",
+   "origen": "/mnt/project-files/atlas-vivtur/scripts/build_vt.py",
+   "sha256": "880d4aa958a0e58dec8121c7fdd9511f521e65d0e22dfd9bfb63794021e47fbc",
+   "lineas": 153,
+   "descripcion": "Viviendas turísticas (INE, estadística experimental «Medición del número de viviendas turísticas en España y su capacidad», tabla 5: distritos y secciones censales), Almería.",
+   "nombra_datos": [
+    "cpob",
+    "unidades",
+    "vtd",
+    "vtn",
+    "vtp",
+    "vtpl",
+    "vtpv"
+   ],
+   "nombra_geo": [
+    "seccion_anual"
+   ]
+  },
+  {
+   "ruta": "scripts/atlas-vivtur/scripts/casado.py",
+   "origen": "/mnt/project-files/atlas-vivtur/scripts/casado.py",
+   "sha256": "5ffe8a3518fc1968e94e748ae3af87f76d0f67f668170ed008612e75240cb26a",
+   "lineas": 19,
+   "descripcion": "",
+   "nombra_datos": [],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-vivtur/scripts/control.py",
+   "origen": "/mnt/project-files/atlas-vivtur/scripts/control.py",
+   "sha256": "03180a8f0304cf296af8b0eb605403664a51d95c3712ae0c5fed9212eea670aa",
+   "lineas": 13,
+   "descripcion": "",
+   "nombra_datos": [],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-vivtur/scripts/escribe_vt.py",
+   "origen": "/mnt/project-files/atlas-vivtur/scripts/escribe_vt.py",
+   "sha256": "c08fc600341a021cf724515483e31cd0650548547f88a9624b2768f57c22a38f",
+   "lineas": 55,
+   "descripcion": "Escribe datos/vt*.json y añade la fuente «vt» al manifiesto y a comprobaciones. Uso: python3 -I escribe_vt.py SITIO_BASE vt_interno.json SALIDA_SITIO",
+   "nombra_datos": [
+    "comprobaciones",
+    "manifiesto",
+    "unidades",
+    "vtd",
+    "vtn",
+    "vtp",
+    "vtpl",
+    "vtpv"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-vivtur/scripts/geo_sets.py",
+   "origen": "/mnt/project-files/atlas-vivtur/scripts/geo_sets.py",
+   "sha256": "f50fcaa9bc94480185f6b2b63a108c6714e5a125bdf4452aaf0ac0ecffc3416a",
+   "lineas": 8,
+   "descripcion": "",
+   "nombra_datos": [],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-github/genera_degurba_municipal.py",
+   "origen": "escrito en el repositorio el 2026-12-14",
+   "sha256": "9491ef10a18571f5c33627e039a3fc62c6761018e0dca8cd3d5ccc48d24ef08e",
+   "lineas": 172,
+   "descripcion": "Grado de urbanización oficial del IECA por municipio y provincia (14-12-2026).",
+   "nombra_datos": [
+    "dgm1",
+    "dgm2",
+    "dgmau",
+    "dgmcu",
+    "dgmru",
+    "ideg1",
+    "manifiesto",
+    "pob",
+    "unidades"
+   ],
+   "nombra_geo": []
+  }
+ ]
+}

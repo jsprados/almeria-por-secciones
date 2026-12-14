@@ -1,0 +1,414 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "esquemas/manifiesto.schema.json",
+ "title": "Manifiesto de la página (datos/manifiesto.json, generado por scripts/manifiesto.py)",
+ "description": "Lo que cruza el manifiesto con los ficheros (cada datos/*.json descrito, años, tablas, ficheros de geometría que existen, casado recalculado) lo hace scripts/valida_datos.py.",
+ "type": "object",
+ "required": [
+  "esquema",
+  "generado_por",
+  "pagina",
+  "fuentes",
+  "ficheros",
+  "geometria",
+  "periodos"
+ ],
+ "additionalProperties": false,
+ "properties": {
+  "esquema": {
+   "type": "integer",
+   "minimum": 1
+  },
+  "generado_por": {
+   "type": "string"
+  },
+  "pagina": {
+   "type": "object",
+   "required": [
+    "version",
+    "fecha"
+   ],
+   "properties": {
+    "version": {
+     "type": "string"
+    },
+    "fecha": {
+     "$ref": "#/$defs/fecha"
+    },
+    "fecha_origen": {
+     "type": "string"
+    }
+   }
+  },
+  "fuentes": {
+   "type": "object",
+   "minProperties": 1,
+   "additionalProperties": {
+    "$ref": "#/$defs/fuente"
+   }
+  },
+  "ficheros": {
+   "type": "object",
+   "minProperties": 1,
+   "propertyNames": {
+    "pattern": "^[a-zA-Z0-9]+$"
+   },
+   "additionalProperties": {
+    "$ref": "#/$defs/fichero"
+   }
+  },
+  "geometria": {
+   "type": "object",
+   "properties": {
+    "colecciones": {
+     "type": "object"
+    },
+    "distritos_union": {
+     "type": "object"
+    },
+    "municipio": {
+     "$ref": "#/$defs/geo_fija"
+    },
+    "comarca": {
+     "$ref": "#/$defs/geo_fija"
+    },
+    "arciprestazgo": {
+     "$ref": "#/$defs/geo_fija"
+    },
+    "seccion": {
+     "$ref": "#/$defs/geo_anual"
+    },
+    "distrito": {
+     "$ref": "#/$defs/geo_anual"
+    }
+   }
+  },
+  "periodos": {
+   "type": "object",
+   "propertyNames": {
+    "pattern": "^[a-z0-9]+$"
+   },
+   "additionalProperties": {
+    "type": "object",
+    "required": [
+     "fecha",
+     "corta",
+     "larga"
+    ],
+    "properties": {
+     "fecha": {
+      "type": "string",
+      "pattern": "^[0-9]{4}(-[0-9]{2}(-[0-9]{2})?)?$"
+     },
+     "corta": {
+      "type": "string"
+     },
+     "larga": {
+      "type": "string"
+     }
+    }
+   }
+  }
+ },
+ "$defs": {
+  "fecha": {
+   "type": "string",
+   "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+  },
+  "anios": {
+   "type": "array",
+   "uniqueItems": true,
+   "items": {
+    "type": "integer",
+    "minimum": 2000,
+    "maximum": 2100
+   }
+  },
+  "fichero_geo": {
+   "type": "string",
+   "pattern": "^geo/[a-z0-9_]+\\.json$"
+  },
+  "geo_fija": {
+   "type": "object",
+   "required": [
+    "fichero"
+   ],
+   "properties": {
+    "fichero": {
+     "$ref": "#/$defs/fichero_geo"
+    },
+    "anio": {
+     "type": "integer"
+    }
+   }
+  },
+  "geo_anual": {
+   "type": "object",
+   "propertyNames": {
+    "pattern": "^[0-9]{4}$"
+   },
+   "additionalProperties": {
+    "type": "object",
+    "required": [
+     "fichero",
+     "coleccion"
+    ],
+    "properties": {
+     "fichero": {
+      "$ref": "#/$defs/fichero_geo"
+     },
+     "coleccion": {
+      "type": "string"
+     },
+     "nota": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "casado": {
+   "type": "object",
+   "required": [
+    "seccionado",
+    "fichero",
+    "ratio"
+   ],
+   "properties": {
+    "seccionado": {
+     "type": "integer"
+    },
+    "fichero": {
+     "$ref": "#/$defs/fichero_geo"
+    },
+    "ratio": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 100
+    },
+    "codigos_identicos": {
+     "type": "boolean"
+    }
+   }
+  },
+  "fuente": {
+   "type": "object",
+   "required": [
+    "anios",
+    "ultimo",
+    "agregado_propio",
+    "consulta",
+    "tablas",
+    "casado"
+   ],
+   "properties": {
+    "anios": {
+     "$ref": "#/$defs/anios"
+    },
+    "ultimo": {
+     "type": "integer"
+    },
+    "agregado_propio": {
+     "$ref": "#/$defs/anios"
+    },
+    "consulta": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/fecha"
+     }
+    },
+    "aportado": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/fecha"
+     }
+    },
+    "tablas": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "tabla",
+       "ficheros",
+       "anios"
+      ],
+      "properties": {
+       "tabla": {
+        "type": "string",
+        "pattern": "^[0-9]{5}$"
+       },
+       "ficheros": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "anios": {
+        "$ref": "#/$defs/anios"
+       }
+      }
+     }
+    },
+    "casado": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "object",
+      "propertyNames": {
+       "pattern": "^[a-z0-9]+$"
+      },
+      "additionalProperties": {
+       "$ref": "#/$defs/casado"
+      }
+     }
+    },
+    "notas_casado": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "string"
+     }
+    },
+    "retirados": {
+     "type": "object",
+     "propertyNames": {
+      "pattern": "^[0-9]{5}$"
+     },
+     "additionalProperties": {
+      "type": "object",
+      "required": [
+       "nombre",
+       "motivo",
+       "fuente",
+       "decision"
+      ],
+      "properties": {
+       "nombre": {
+        "type": "string"
+       },
+       "motivo": {
+        "type": "string"
+       },
+       "fuente": {
+        "type": "string"
+       },
+       "tablas": {
+        "type": "array",
+        "items": {
+         "type": "string",
+         "pattern": "^[0-9]{5}$"
+        }
+       },
+       "decision": {
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+       },
+       "ficheros": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       }
+      },
+      "additionalProperties": false
+     }
+    }
+   }
+  },
+  "fichero": {
+   "type": "object",
+   "required": [
+    "fuente",
+    "consulta",
+    "ultimo"
+   ],
+   "oneOf": [
+    {
+     "required": [
+      "anios"
+     ]
+    },
+    {
+     "required": [
+      "periodos"
+     ]
+    }
+   ],
+   "properties": {
+    "fuente": {
+     "type": "string"
+    },
+    "consulta": {
+     "$ref": "#/$defs/fecha"
+    },
+    "tabla": {
+     "type": "string",
+     "pattern": "^[0-9]{5}$"
+    },
+    "tablas": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "string"
+     }
+    },
+    "anios": {
+     "$ref": "#/$defs/anios"
+    },
+    "periodos": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "id"
+      ]
+     }
+    },
+    "agregado_propio": {
+     "$ref": "#/$defs/anios"
+    },
+    "ultimo": {
+     "type": [
+      "integer",
+      "string"
+     ]
+    },
+    "aportado": {
+     "oneOf": [
+      {
+       "type": "null"
+      },
+      {
+       "$ref": "#/$defs/fecha"
+      }
+     ]
+    },
+    "escala": {
+     "enum": [
+      "secuencial",
+      "divergente",
+      "categorias"
+     ]
+    },
+    "categorias": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "id",
+       "nombre"
+      ]
+     }
+    }
+   },
+   "anyOf": [
+    {
+     "required": [
+      "tabla"
+     ]
+    },
+    {
+     "required": [
+      "tablas"
+     ]
+    }
+   ]
+  }
+ }
+}

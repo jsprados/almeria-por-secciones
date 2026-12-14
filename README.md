@@ -44,17 +44,22 @@ Se elige una **unidad territorial** y un **bloque temático**, y la página mues
 
 | Bloque | Fuente | Periodo |
 |---|---|---|
-| Renta y desigualdad | INE, Atlas de distribución de renta de los hogares (ADRH), tablas 30842 a 30850 y 37680 | 2015-2024 |
-| Población | INE, Censo Anual de Población | 2021-2026 |
-| Población (series del IECA) | IECA, SIMA: Censo Anual por secciones (2021-2025) y Padrón municipal por secciones (2016-2020) | 2016-2025 |
-| Empleo, pensiones y nacionalidad | IECA, Explotación estadística del Padrón y registros administrativos de Andalucía (EPABRA) | 2016-2024 |
-| Alquiler | Ministerio de Vivienda y Agenda Urbana, SERPAVI, vía IECA (SIMA) | 2022-2024 |
-| Viviendas turísticas | INE, estadística experimental de viviendas turísticas, tabla 5 | 2021-2026 |
+| Renta, Desigualdad y Umbrales | INE, Atlas de distribución de renta de los hogares (ADRH), tablas 30842 a 30850 y 37680 | 2015-2024 |
+| Población | INE, ADRH (tabla 30850) y Censo Anual de Población (tablas 69106, 69107 y 69109) | 2015-2024 y 2021-2026 |
+| Estudios y actividad | INE, Censo Anual de Población, tablas 66637 a 66640 | 2021-2024 |
+| Segregación | INE, Censo Anual de Población, tablas 66474, 66475 (2021-2026) y 70513 (2021-2025) | 2021-2026 |
+| Vulnerabilidad | Selección de indicadores de los bloques anteriores (ADRH, Censo) | según indicador |
+| Vivienda turística | INE, estadística experimental de viviendas turísticas, tabla 5 | 2021-2026 |
+| Alquiler de vivienda | Ministerio de Vivienda y Agenda Urbana, SERPAVI, vía IECA (SIMA) | 2022-2024 |
+| Empleo y pensiones | IECA, Explotación estadística del Padrón y registros administrativos de Andalucía (EPABRA) | 2016-2024 |
+| Nacionalidad por país | IECA, SIMA: Censo Anual por secciones (2021-2025) y Padrón municipal por secciones (2016-2020), sin encadenar | 2016-2025 |
+| Grado de urbanización | Por sección, clasificación propia a partir de la malla DEGURBA de 250 m del IECA; por municipio y provincia, la clasificación oficial del IECA (consultas BADEA 6803, 83338, 19824 y 19825) | 2024 (municipio, también 2002) |
 | Actividad económica | Agregado propio a partir del Directorio de empresas y establecimientos con actividad económica en Andalucía (IECA) | 2024 |
-| Grado de urbanización | Clasificación propia a partir de la malla DEGURBA de 250 m del IECA | 2024 |
-| Elecciones generales, municipales y europeas | Ministerio del Interior, resultados por mesa agregados a sección | 2016-2024 |
+| Elecciones | Ministerio del Interior, resultados por mesa agregados a sección: generales (Congreso y Senado) de 2016, abril y noviembre de 2019 y 2023, municipales de 2019 y 2023 y europeas de 2019 y 2024 | 2016-2024 |
 | Elecciones autonómicas | Junta de Andalucía, Sistema de Información Electoral de Andalucía (SIEL) | 2018, 2022 y 2026 |
 | Barrios de la capital | Wikimedia Commons, *Zonas Almería* (Miguillen, 2010) | 2010 |
+
+Además de los bloques temáticos, la pestaña **Buscar** filtra unidades por valores de los indicadores, **Zona a medida** agrega las secciones que se elijan con las mismas reglas que los agregados propios, y **Método** documenta fuentes, reglas de agregación, secreto estadístico y controles.
 
 El detalle completo de cada indicador (tabla de origen, años, fecha de consulta y si es dato publicado o agregado propio) está en [`datos/manifiesto.json`](datos/manifiesto.json).
 
@@ -74,7 +79,9 @@ almeria-por-secciones/
 ├── js/               # lógica: mapa, fichas, rankings, evolución, elecciones, método
 ├── datos/            # un .json por indicador + manifiesto.json
 ├── geo/              # geometrías de cada escala territorial
-└── fondo/            # índice y 67 teselas .webp de fondo cartográfico
+├── fondo/            # índice y 67 teselas .webp de fondo cartográfico
+├── herramientas/     # comprobaciones de integridad (no las usa la página)
+└── scripts/          # scripts de construcción archivados por fase (no los usa la página)
 ```
 
 Sin dependencias que instalar ni paso de compilación: Leaflet 1.9.4 se carga desde cdnjs.
@@ -89,6 +96,16 @@ cd almeria-por-secciones
 python3 -m http.server 8000
 # abre http://localhost:8000
 ```
+
+## Comprobaciones
+
+`herramientas/comprueba_repositorio.py` (Python 3, sin dependencias) revisa que el repositorio es coherente consigo mismo: que todos los `.json` se leen, que cada fichero del manifiesto existe, que las geometrías, los módulos y las teselas a los que se remite están en su sitio, que cada indicador declara su procedencia, que cada valor lleva uno de los estados admitidos (`dato`, `cota_inferior`, `cota_superior`, `oculto`, `sin_dato`, `no_procede`, `no_calculable`) y que ningún agregado propio se publica con menos del 95 % de la población cubierta. Se ejecuta en cada envío y en cada *pull request* (`.github/workflows/comprobaciones.yml`); en local:
+
+```bash
+python3 herramientas/comprueba_repositorio.py
+```
+
+Los scripts con los que se construyeron `datos/` y `geo/` están archivados en [`scripts/`](scripts/LEEME.md), por fases y con su huella; todavía no forman una cadena que regenere el sitio con una sola orden.
 
 ## Autoría
 

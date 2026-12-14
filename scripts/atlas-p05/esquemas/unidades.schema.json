@@ -1,0 +1,68 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "esquemas/unidades.schema.json",
+ "title": "Registro de unidades y esquemas territoriales (datos/unidades.json)",
+ "description": "Las comprobaciones de integridad (claves que apuntan a unidades del nivel correcto, códigos que empiezan por los de sus contenedores, recuentos nm y ns, niveles declarados en «esquemas») las hace scripts/valida_datos.py.",
+ "type": "object",
+ "required": ["procedencia", "esquemas", "unidades"],
+ "additionalProperties": false,
+ "properties": {
+  "procedencia": {
+   "type": "object", "required": ["fuente", "superficie", "consulta", "mencion"],
+   "properties": {"consulta": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"}, "mencion": {"const": "Seccionado cedido por el Instituto Nacional de Estadística"}},
+   "additionalProperties": {"type": "string"}
+  },
+  "esquemas": {
+   "type": "object", "required": ["version", "raiz", "nivel_nombre", "contexto", "lista"],
+   "properties": {
+    "version": {"type": "integer", "minimum": 1},
+    "nota": {"type": "string"}, "campos": {"type": "object", "additionalProperties": {"type": "string"}},
+    "raiz": {"type": "string"}, "nivel_nombre": {"type": "string"},
+    "contexto": {"type": "object", "required": ["base"], "properties": {"base": {"type": "string"}, "lineas": {"type": "string"}}},
+    "lista": {"type": "array", "minItems": 1, "items": {
+     "type": "object", "required": ["id", "nombre", "niveles"],
+     "properties": {"id": {"type": "string", "pattern": "^[a-z]+$"}, "nombre": {"type": "string"}, "niveles": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/nivel"}}}
+    }}
+   }
+  },
+  "unidades": {
+   "type": "object", "minProperties": 1,
+   "propertyNames": {"pattern": "^(04([0-9]{3}([0-9]{2}([0-9]{3})?)?)?|C[0-9]{2}|A[0-9]{2})$"},
+   "additionalProperties": {"$ref": "#/$defs/unidad"}
+  }
+ },
+ "$defs": {
+  "nivel": {
+   "type": "object",
+   "required": ["id", "nombre", "corto", "plural", "plural_corto", "genero", "codigo", "clave", "geometria", "contenido_en", "contiene", "origen", "fuente", "vigencia"],
+   "properties": {
+    "id": {"type": "string", "pattern": "^[a-z]+$"},
+    "genero": {"enum": ["f", "m"]},
+    "codigo": {"type": "object", "required": ["prefijo", "longitud"], "properties": {"prefijo": {"type": "string"}, "longitud": {"type": "integer", "minimum": 1}, "encabeza": {"type": "boolean"}}},
+    "clave": {"type": ["string", "null"]},
+    "geometria": {"oneOf": [{"type": "null"}, {"type": "object", "required": ["capa"], "properties": {"fichero": {"type": "string", "pattern": "^geo/[a-z0-9_]+\\.json$"}, "anual": {"const": true}, "capa": {"type": "string"}}}]},
+    "contenido_en": {"type": "array", "items": {"type": "string"}},
+    "contiene": {"type": "array", "items": {"type": "string"}},
+    "origen": {"type": "object", "additionalProperties": {"enum": ["ine", "suma", "propio"]}},
+    "fuente": {"type": "object", "required": ["texto"]},
+    "vigencia": {"type": ["object", "null"]}
+   }
+  },
+  "unidad": {
+   "type": "object", "required": ["l", "n", "km2"],
+   "additionalProperties": false,
+   "properties": {
+    "l": {"enum": ["provincia", "comarca", "arciprestazgo", "municipio", "distrito", "seccion"]},
+    "n": {"type": "string", "minLength": 1},
+    "km2": {"type": "number", "exclusiveMinimum": 0},
+    "m": {"type": "string", "pattern": "^04[0-9]{3}$"},
+    "d": {"type": "string", "pattern": "^04[0-9]{5}$"},
+    "k": {"type": "string", "pattern": "^C[0-9]{2}$"},
+    "a": {"type": "string", "pattern": "^A[0-9]{2}$"},
+    "e": {"type": "string", "minLength": 1},
+    "ns": {"type": "integer", "minimum": 1},
+    "nm": {"type": "integer", "minimum": 1}
+   }
+  }
+ }
+}
