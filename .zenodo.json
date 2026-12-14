@@ -1,0 +1,36 @@
+{
+  "title": "Almería por secciones: atlas estadístico de la provincia de Almería por sección censal",
+  "upload_type": "software",
+  "description": "<p>Sistema web estático de datos territoriales de la provincia de Almería (España) a escala de sección censal, con sus agregados a distrito, municipio, comarca, provincia y agrupaciones propias (arciprestazgos, zonas de servicios sociales, partidos judiciales, distritos sanitarios y zonas básicas de salud, y barrios de la capital).</p><p>Reúne indicadores de renta y desigualdad (INE, Atlas de distribución de renta de los hogares), población (INE, Censo Anual de Población; IECA), empleo, pensiones y nacionalidad (IECA, EPABRA), alquiler (SERPAVI), viviendas turísticas (INE), actividad económica y grado de urbanización (IECA) y resultados electorales (Ministerio del Interior y Junta de Andalucía). Para cada unidad muestra ficha, mapa coroplético, ranking y evolución temporal. Solo usa datos publicados, señala el secreto estadístico y documenta la procedencia de cada indicador en datos/manifiesto.json.</p><p>Página en línea: <a href=\"https://jsprados.github.io/almeria-por-secciones/\">https://jsprados.github.io/almeria-por-secciones/</a></p>",
+  "creators": [
+    {
+      "name": "Fernández-Prados, Juan Sebastián",
+      "affiliation": "Universidad de Almería",
+      "orcid": "0000-0002-7419-3998"
+    }
+  ],
+  "license": "cc-by-sa-3.0",
+  "access_right": "open",
+  "language": "spa",
+  "keywords": [
+    "Almería",
+    "Andalucía",
+    "secciones censales",
+    "estadística oficial",
+    "renta",
+    "desigualdad",
+    "población",
+    "elecciones",
+    "atlas",
+    "SIG",
+    "datos abiertos",
+    "sociología"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://jsprados.github.io/almeria-por-secciones/",
+      "relation": "isSupplementedBy",
+      "scheme": "url"
+    }
+  ]
+}
