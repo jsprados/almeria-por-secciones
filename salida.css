@@ -1,0 +1,60 @@
+/* Almería por secciones · salida.css
+   Herramientas de salida (imprimir, copiar enlace, descargar CSV) y hoja de impresión. La carga js/salida.js.
+   En la vista normal solo añade la fila de herramientas junto al título (pantallas de 900 px o más) y los botones
+   de descarga junto a «Copiar»; no cambia ninguna regla de estilos.css. */
+
+/* ---------- fila de herramientas: a la derecha del título; en pantallas estrechas no se muestra (clase solo-d) */
+.herr{margin:0;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:flex-end;max-width:min(46vw,34em)}
+.herr[hidden]{display:none}
+/* no más alta que el título (30 px con 900 px de ancho), para que la fila no desplace nada de lo que hay debajo */
+.herr button.ch{min-height:28px;font-size:14px;line-height:1.2;padding:2px 10px}
+/* el aviso va a la izquierda de los botones, en la misma línea; solo uno largo (la dirección entera, si no se pudo copiar) ocupa más */
+.herr .meta{order:-1;flex:0 1 auto;min-width:0;text-align:right;overflow-wrap:anywhere}
+.herr .meta:empty{display:none}
+@media(min-width:900px){header.top{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;align-items:start}header.top .sub{grid-column:1/-1}}
+
+/* ---------- botones de la tabla de datos del gráfico de evolución */
+.salt{margin:8px 0 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.salt .meta{flex:1 1 12em}
+.salt textarea{flex-basis:100%}
+
+/* ---------- impresión
+   js/salida.js pone la clase «imprimiendo» en <html> justo antes de imprimir y la quita al terminar. Con el botón
+   Imprimir o con Ctrl+P (⌘P), además, prepara la página antes (clase «preparada»): la dibuja con el ancho del papel
+   y en tema claro, para que el mapa y los gráficos se calculen con el tamaño con el que salen. Si se imprime desde
+   el menú del navegador no hay preparación: se aplican estas mismas reglas y los gráficos se reducen para caber. */
+@page{margin:12mm}
+@media screen{html.preparada body{width:186mm;max-width:none;margin:0 auto}}
+/* fuera: todo lo que es control y no contenido */
+html.imprimiendo :is(#barra,.ctl,.wz,#legm,.trf,#amb,.rkf,#rka,#rkcp,.cmpv,.salt,.fondo,.leaflet-control-container,.qpop,textarea.cpx){display:none!important}
+@media print{#herr{display:none!important}}
+/* los colores de fondo llevan información (leyenda, barras, pirámide): se imprimen aunque el navegador no tenga marcada esa opción */
+html.imprimiendo *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+html.imprimiendo body{background:#fff}
+/* sin preparación y con tema oscuro, el navegador imprime la hoja de estilos en claro, pero los colores que el gráfico de
+   evolución calculó al pintarse siguen siendo los del tema oscuro (tinta casi blanca): se invierten para que se lean en el papel */
+@media print{html.imprimiendo.oscura #view :is(.fig>svg,#evb .leg .sw){filter:invert(1) hue-rotate(180deg)}}
+/* el gráfico reducido no deja hueco debajo: la caja toma la proporción que js/salida.js anota al fijar el viewBox */
+@media print{html.imprimiendo .fig{height:auto}}
+/* sin márgenes laterales propios (dependen del ancho de la ventana y el papel ya trae los suyos): así la preparación y el papel miden lo mismo */
+html.imprimiendo .band{padding-left:0;padding-right:0}
+/* información básica: rejilla que no se sale de la hoja (en pantallas estrechas es una tira que se desplaza) */
+html.imprimiendo .head{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));overflow:visible;background:none}
+html.imprimiendo .head>div{flex:initial;outline:1px solid var(--line)}
+html.imprimiendo .head>div:first-child{grid-column:1/-1}
+/* una columna: mapa, ranking y gráficos, uno debajo de otro, con el mismo tamaño en la preparación y en el papel */
+html.imprimiendo :is(.grid,.two){display:block}
+html.imprimiendo :is(.grid,.two)>.box+.box{margin-top:14px}
+html.imprimiendo #map{height:110mm;min-height:0}
+html.imprimiendo .rk li button,html.imprimiendo .rk li.hd{grid-template-columns:4.2em minmax(9em,2fr) 5.6em minmax(0,.6fr) 6.6em}
+html.imprimiendo .rk .t{display:block}
+/* tablas: sin desplazamiento horizontal y con el texto partido en líneas */
+html.imprimiendo .scroll{overflow:visible}
+html.imprimiendo :is(th,td){white-space:normal!important}
+/* saltos de página: una caja larga puede partirse; una tarjeta, un gráfico, el mapa o una fila, no */
+html.imprimiendo .box{break-inside:auto}
+html.imprimiendo :is(.kpi,.fig,#map,.pyr,tr,.rk li,.leg){break-inside:avoid}
+html.imprimiendo :is(h2,h3,summary,caption,#evb .leg){break-after:avoid}
+html.imprimiendo details>summary{min-height:0;list-style:none}
+html.imprimiendo details>summary::-webkit-details-marker{display:none}
+html.imprimiendo footer.notes{font-size:11px}

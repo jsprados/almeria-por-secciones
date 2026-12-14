@@ -22,6 +22,8 @@ Errores (salida con código 1):
 Avisos (no cambian el código de salida):
   A01  fichero de datos/ que el manifiesto no lista (auxiliares conocidos aparte)
   A02  cota sin valor publicado (la cota es el valor publicado: debería traerlo)
+  A03  tabla de manifiesto.fuentes (número de cinco o seis cifras) que README.md no cita, ni suelta ni en un tramo «N a M»
+  A04  script que un fichero de datos/ nombra (en la procedencia de un indicador o en un fichero auxiliar) y no está en scripts/ ni en herramientas/
 """
 import glob, json, os, re, sys
 
@@ -175,6 +177,43 @@ def main():
                             if x['pob_cubierta_pct'] < UMBRAL:
                                 E('E12', r_, f'{lv} {u} {y}: publicado con {x["pob_cubierta_pct"]} % de población cubierta')
     info.append(f'{n_ind} indicadores, {n_val} valores, {n_cob} agregados propios con cobertura declarada')
+
+    # A03: el README cita cada tabla del manifiesto, por su número o dentro de un tramo «N a M»
+    lee = os.path.join(R, 'README.md')
+    if os.path.exists(lee):
+        with open(lee, encoding='utf-8') as f:
+            txt = f.read()
+        citadas = set(re.findall(r'\b\d{5,6}\b', txt))
+        for a, b in re.findall(r'\b(\d{5,6}) a (\d{5,6})\b', txt):
+            if 0 < int(b) - int(a) <= 50:
+                citadas.update(str(n) for n in range(int(a), int(b) + 1))
+        n_tab = 0
+        for fk, fv in (M.get('fuentes') or {}).items():
+            for t in (fv.get('tablas') or []) if isinstance(fv, dict) else []:
+                tab = str(t.get('tabla', ''))
+                if re.fullmatch(r'\d{5,6}', tab):
+                    n_tab += 1
+                    if tab not in citadas:
+                        A('A03', 'README.md', f'no cita la tabla {tab} (fuente «{fk}» del manifiesto)')
+        info.append(f'{n_tab} tablas del manifiesto contrastadas con README.md')
+
+    # A04: scripts que datos/ nombra y no están en el repositorio
+    en_repo = {os.path.basename(p) for d in ('scripts', 'herramientas')
+               for p in glob.glob(os.path.join(R, d, '**', '*'), recursive=True) if os.path.isfile(p)}
+    pat = re.compile(r'[\w./-]*\b[\w-]+\.(?:py|mjs|cjs|sh)\b')
+    nombrados = {}
+    for r_, D in sorted(J.items()):
+        if not r_.startswith('datos/') or not isinstance(D, dict):
+            continue
+        # en los ficheros de indicador basta la procedencia (el resto son valores); los auxiliares se miran enteros
+        if 'valores' in D or 'indicadores' in D or r_ == 'datos/perfil.json':
+            D = [D.get('procedencia')] + [X.get('procedencia') for X in (D.get('indicadores') or {}).values() if isinstance(X, dict)]
+        for m in set(pat.findall(json.dumps(D, ensure_ascii=False))):
+            if os.path.basename(m) not in en_repo:
+                nombrados.setdefault(m, []).append(r_)
+    for m, fs in sorted(nombrados.items()):
+        A('A04', fs[0], f'nombra {m}, que no está en scripts/ ni en herramientas/' + (f' (y {len(fs) - 1} ficheros más)' if len(fs) > 1 else ''))
+    info.append(f'{len(nombrados)} scripts nombrados en datos/ que no están en el repositorio')
     return fin(err, av, info, salida)
 
 

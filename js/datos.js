@@ -449,7 +449,7 @@ const mb=n=>n<1e6?nf(Math.max(1,Math.round(n/1e3)))+' kB':nf(n/1e6,1)+' MB';
 function prog(el,txt){if(!el)return null;return (n,t,fin)=>{const m=`${txt}: ${mb(n)} recibidos${t&&n<=t?' de '+mb(t):''}`;el.textContent=m;el.dataset.ultimo=m;if(
  fin)el.dataset.registro=[...(el.dataset.registro?el.dataset.registro.split(' | '):[]),m].slice(-6).join(' | ')}}
 // E14: Leaflet se carga después del primer texto; los mapas lo esperan
-const LEAF=new Promise((ok,ko)=>{const s=document.createElement('script');s.src=`https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js`;s.onload=ok;s.onerror=()=>ko(new Error(`no cargó la biblioteca de mapas Leaflet`));document.head.appendChild(s)});
+const LEAF=new Promise((ok,ko)=>{const s=document.createElement('script');s.src=`vendor/leaflet/leaflet.min.js`;s.onload=ok;s.onerror=()=>ko(new Error(`no cargó la biblioteca de mapas Leaflet`));document.head.appendChild(s)});
 let U={},UP={},CMP=null,CMPV=null,CL='anio',RKALL=false,S={b:'ficha',i:'rnp',l:'municipio',c:'04013',y:UA,a:RAIZ,fb:null};
 const ind=()=>IND[S.i];
 // ---------- unidades
