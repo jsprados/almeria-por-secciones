@@ -7,12 +7,14 @@
 Renta, desigualdad, población, empleo, alquiler, actividad económica y resultados electorales,<br>
 con datos oficiales del INE, el IECA, el Ministerio del Interior y la Junta de Andalucía.
 
-[![Abrir el atlas](https://img.shields.io/badge/▶_Abrir_el_atlas-página_publicada-2ea44f?style=for-the-badge)](https://claude.ai/artifact/NjNt88iHum4RrimKnrkp6g)
+[![Abrir el atlas](https://img.shields.io/badge/▶_Abrir_el_atlas-GitHub_Pages-2ea44f?style=for-the-badge)](https://jsprados.github.io/almeria-por-secciones/)
+[![Versión en Claude](https://img.shields.io/badge/versión_en-Claude-D97757?style=for-the-badge)](https://claude.ai/artifact/NjNt88iHum4RrimKnrkp6g)
 
 ![Leaflet](https://img.shields.io/badge/Leaflet-1.9.4-199900?logo=leaflet&logoColor=white)
 ![HTML5](https://img.shields.io/badge/HTML5-sin_compilación-E34F26?logo=html5&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/JavaScript-vanilla-F7DF1E?logo=javascript&logoColor=black)
 ![Datos](https://img.shields.io/badge/datos-INE_·_IECA_·_Interior_·_SIEL-1f6feb)
+[![Licencia](https://img.shields.io/badge/licencia-CC_BY--SA_3.0-lightgrey)](LICENSE)
 
 </div>
 
@@ -103,3 +105,7 @@ python3 -m http.server 8000
 - Resultados electorales: **Ministerio del Interior** (infoelectoral) y **Junta de Andalucía** (SIEL).
 - Delimitación de barrios de la capital: Miguillen, Wikimedia Commons, licencia [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/deed.es).
 - Mapa interactivo: [Leaflet](https://leafletjs.com/) (BSD-2-Clause).
+
+## Licencia
+
+El contenido de este repositorio se distribuye con licencia [Creative Commons Reconocimiento-CompartirIgual 3.0](https://creativecommons.org/licenses/by-sa/3.0/deed.es) (CC BY-SA 3.0), la misma que la delimitación de barrios de Wikimedia Commons que incorpora. Texto completo en [`LICENSE`](LICENSE). Los datos de terceros conservan las condiciones de sus fuentes, indicadas arriba.
