@@ -50,11 +50,12 @@ function evolucion(){
  l].intermedio).filter(Boolean))].map(l=>`${art(l)} ${cto(l)}`),'o')} que la contiene, en tinta; ${art(RAIZ)} ${cto(RAIZ)}, en azul${CMPV&&U[CMPV]?`; ${esc(nm(CMPV))}, la unidad comparada, en morado (no tiene por qué contener ni estar contenida en la elegida)`:''}. ${I.elec?`Recuentos oficiales de cada convocatoria (${esc(ind().src[0].fu)}) y sumas propias a partir de ellos`:`Valores publicados por el INE o agregados propios a partir de ellos`}; los años con cota se marcan con un círculo hueco y los ocultos o sin dato quedan en blanco. ${ANUAL.includes(u.l)?`La serie de ${listaC(ANUAL.map(l=>`${uno(l)} ${cto(l)}`),'o')} sigue a su código: su contorno ha podido cambiar entre años.`:''}</p>`;
  const sv=$('evs'),fmtE=(v,p)=>nf(v,p<.1?2:p<1?1:0)+unidadEje(I),draw=()=>{const W=sv.clientWidth,H=sv.clientHeight;if(!W)return;
   let lo=Math.min(...pts),hi=Math.max(...pts);if(lo===hi){lo-=1;hi+=1}const M=marcas(lo,hi);lo=M.t[0];hi=M.t[M.t.length-1];if(lo<0&&Math.min(...pts)>=0)lo=0;
-  const ancho=W>=560,R0=ancho?150:12,L0=W<520?62:86,T0=PE(XS[0]).t,TN=PE(XS[XS.length-1]).t,X=y=>L0+(PE(y).t-T0)*(W-L0-R0)/(TN-T0),EJ=todosAnios(XS),BOT=EJ?40:72,Yv=v=>
- 12+(hi-v)*(H-BOT)/(hi-lo),mute=css(`--mute`),line=css(`--line`);let g='';
+  const ancho=W>=560,R0=ancho?150:12,L0=W<520?62:86,T0=PE(XS[0]).t,TN=PE(XS[XS.length-1]).t,X=y=>L0+(PE(y).t-T0)*(W-L0-R0)/(TN-T0),EJ=todosAnios(XS),BOT=EJ?40:72,TOP=unidadEje(I)?12:28,Yv=v=>
+ TOP+(hi-v)*(H-BOT+12-TOP)/(hi-lo),mute=css(`--mute`),line=css(`--line`);let g='';
   for(const v of M.t)if(v>=lo&&v<=hi)g+=`<line x1="${L0}" x2="${W-R0}" y1="${Yv(v)}" y2="${Yv(v)}" stroke="${line}"/><text x="${L0-6}" y="${Yv(v)+4}" font-size="13" text-anchor="end" fill="${mute}">${esc(fmtE(v,M.p))}</text>`;
-  if(!unidadEje(I))g+=`<text x="${L0-6}" y="${Math.max(10,Yv(hi)-6)}" font-size="13" text-anchor="end" fill="${mute}">${esc(I.u)}</text>`;
-  if(XS.includes(S.y)){const x=X(S.y),fin=x>W-R0-50;g+=`<line x1="${x}" x2="${x}" y1="8" y2="${H-(EJ?26:58)}" stroke="${mute}" stroke-dasharray="2 3"/><text x="${fin?x-5:x+5}" y="22" font-size="13" text-anchor="${fin?'end':`start`}" fill="${mute}">${esc(perC(S.y))}</text>`}
+  // la unidad del eje, cuando no va en las marcas, se escribe arriba a la izquierda y el gráfico empieza 16 px más abajo (TOP), con la marca del periodo elegido: antes pisaba la primera marca y las unidades largas se cortaban por la izquierda
+  if(!unidadEje(I))g+=`<text x="0" y="11" font-size="13" fill="${mute}">${esc(I.u)}</text>`;
+  if(XS.includes(S.y)){const x=X(S.y),fin=x>W-R0-50;g+=`<line x1="${x}" x2="${x}" y1="${TOP-4}" y2="${H-(EJ?26:58)}" stroke="${mute}" stroke-dasharray="2 3"/><text x="${fin?x-5:x+5}" y="${TOP+10}" font-size="13" text-anchor="${fin?'end':`start`}" fill="${mute}">${esc(perC(S.y))}</text>`}
   if(EJ)XS.forEach((y,i)=>{if(W>=520||i%3===0||i===XS.length-1)g+=`<text x="${X(y)}" y="${H-8}" font-size="13" text-anchor="middle" fill="${mute}">${esc(perC(y))}</text>`});
   // con periodos que no son años: los años en una fila y los demás en dos filas debajo; la etiqueta que pisaría a otra no se escribe; van primero la del periodo elegido, la primera y la última
   else{const pon=(ids,fy)=>{const oc=fy.map(()=>[]);for(const p of ids.length?[...new Set([...ids.filter(p=>p===S.y),ids[0],ids[ids.length-1],...ids])]:[]){const t=perC(
