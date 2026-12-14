@@ -26,6 +26,7 @@ Las tablas originales del INE, del IECA, del Ministerio del Interior y del SIEL 
 | `atlas-vivtur` | Viviendas turísticas (INE, tabla 5) |
 | `atlas-ieca` | IECA: cliente BADEA, EPABRA (empleo y pensiones), SERPAVI (alquiler), SIMA (nacionalidad), Directorio de establecimientos (actividad) |
 | `atlas-estudios` | Estudios y actividad (Censo 66637 a 66640), empaquetados en `censo_666xx.json` |
+| `atlas-censo1412` | Lugar de nacimiento del INE (69108, con 2026) y ocupados (70022 a 70024), empaquetados en `censo_700xx.json` |
 | `atlas-agregados` | Agregados ampliados en niveles propios (umbrales, fuentes de ingreso, cruces, segregación) y `manifiesto_nuevo.py` |
 | `atlas-github` | Grado de urbanización oficial del IECA por municipio y provincia (`dgm1`, `dgm2`, `dgmcu`, `dgmau`, `dgmru`), con el contraste frente a la clasificación propia por sección y frente a Eurostat (LAU 2024) |
 

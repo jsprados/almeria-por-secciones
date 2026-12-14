@@ -2246,6 +2246,72 @@
     "unidades"
    ],
    "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-censo1412/scripts/build_lugar_69108.py",
+   "origen": "/mnt/project-files/atlas-censo1412/scripts/build_lugar_69108.py",
+   "sha256": "b8cc3afd82ca5f72af723bbb6db0d4bfc18c24298686833ed770175cae925ad9",
+   "lineas": 101,
+   "descripcion": "Lugar de nacimiento respecto a la residencia (INE 69108, 2021-2026): lnmm, lnmp, lnpc y lnoc en todos los ámbitos.",
+   "nombra_datos": [
+    "cpob",
+    "lnmm",
+    "lnmp",
+    "lnoc",
+    "lnpc",
+    "pob",
+    "unidades"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-censo1412/scripts/build_ocupados.py",
+   "origen": "/mnt/project-files/atlas-censo1412/scripts/build_ocupados.py",
+   "sha256": "48a04ad719586b93a859c9a7f5f0a5fce192b1bd53635304b0ab6a2c8c0e02e9",
+   "lineas": 122,
+   "descripcion": "Ocupados por ocupación, rama y situación profesional (INE 70022-70024, 2021-2024): 7 porcentajes en paquetes censo_TABLA.json.",
+   "nombra_datos": [
+    "cpob",
+    "pob",
+    "unidades"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-censo1412/scripts/integra.py",
+   "origen": "/mnt/project-files/atlas-censo1412/scripts/integra.py",
+   "sha256": "7af4d49462363fbf2f2f4dc8d12fce0a388e16b30c32bd97b0ac597ab635ce6e",
+   "lineas": 90,
+   "descripcion": "Integra los ficheros anteriores en el sitio: datos, manifiesto, comprobaciones, datos.js y metodo.js.",
+   "nombra_datos": [
+    "cafr",
+    "clqm",
+    "cmar",
+    "cneu",
+    "cnoe",
+    "cnx",
+    "comprobaciones",
+    "cpob",
+    "lnmm",
+    "lnmp",
+    "lnoc",
+    "lnpc",
+    "manifiesto",
+    "nd228",
+    "unidades"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-censo1412/scripts/prueba.mjs",
+   "origen": "/mnt/project-files/atlas-censo1412/scripts/prueba.mjs",
+   "sha256": "a6a24f55430077079da0e0c3fc1e1ddb2f2aed58c120d280d7579b1df9f17620",
+   "lineas": 28,
+   "descripcion": "Prueba en navegador local (Playwright, Leaflet en copia local): leyendas, Método y Buscar.",
+   "nombra_datos": [
+    "rnp"
+   ],
+   "nombra_geo": []
   }
  ]
 }

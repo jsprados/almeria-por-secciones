@@ -46,8 +46,8 @@ Se elige una **unidad territorial** y un **bloque temático**, y la página mues
 |---|---|---|
 | Renta, Desigualdad y Umbrales | INE, Atlas de distribución de renta de los hogares (ADRH), tablas 30842 a 30850 y 37680 | 2015-2024 |
 | Población | INE, ADRH (tabla 30850) y Censo Anual de Población (tablas 69106, 69107 y 69109) | 2015-2024 y 2021-2026 |
-| Estudios y actividad | INE, Censo Anual de Población, tablas 66637 a 66640 | 2021-2024 |
-| Segregación | INE, Censo Anual de Población, tablas 66474, 66475 (2021-2026) y 70513 (2021-2025) | 2021-2026 |
+| Estudios y actividad | INE, Censo Anual de Población, tablas 66637 a 66640 y 70022 a 70024 (ocupados por ocupación, rama y situación profesional) | 2021-2024 |
+| Segregación | INE, Censo Anual de Población, tablas 66474, 66475 y 69108 (lugar de nacimiento respecto a la residencia) (2021-2026) y 70513 (2021-2025) | 2021-2026 |
 | Vulnerabilidad | Selección de indicadores de los bloques anteriores (ADRH, Censo) | según indicador |
 | Vivienda turística | INE, estadística experimental de viviendas turísticas, tabla 5 | 2021-2026 |
 | Alquiler de vivienda | Ministerio de Vivienda y Agenda Urbana, SERPAVI, vía IECA (SIMA) | 2022-2024 |
