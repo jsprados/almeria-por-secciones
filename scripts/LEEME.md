@@ -35,5 +35,6 @@ Las tablas originales del INE, del IECA, del Ministerio del Interior y del SIEL 
 - `scripts/manifiesto.py`, que el manifiesto declara como generador (`generado_por`): no está. `atlas-agregados/scripts/manifiesto_nuevo.py` solo añade las entradas de su fase.
 - Las 67 láminas de `fondo/` y su `indice.json`: no hay script.
 - `d4_no_calculable.py` y `comprobar_clases.cjs`, citados en fases anteriores: no están.
+- `tests/test_badea.py` (pruebas del cliente BADEA, citado en `datos/comprobaciones.json`) y `banco/p09_control.mjs` (control del motor de Zona a medida, citado en `js/zona.js`): no están.
 
-El control vigente del repositorio es `herramientas/comprueba_repositorio.py`. Los `valida_datos.py` de esta carpeta son las versiones de cada fase, con esquemas anteriores a los niveles y estados añadidos después.
+El control vigente del repositorio es `herramientas/comprueba_repositorio.py`, que avisa (regla A04) de cada script que `datos/` nombra y no está en el repositorio. Los `valida_datos.py` de esta carpeta son las versiones de cada fase, con esquemas anteriores a los niveles y estados añadidos después.

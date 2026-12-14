@@ -76,15 +76,17 @@ El detalle completo de cada indicador (tabla de origen, años, fecha de consulta
 almeria-por-secciones/
 ├── index.html        # la página
 ├── estilos.css       # estilos
-├── js/               # lógica: mapa, fichas, rankings, evolución, elecciones, método
+├── salida.css        # herramientas de salida y hoja de impresión
+├── js/               # lógica: mapa, fichas, rankings, evolución, elecciones, método y salida (imprimir, enlace, CSV)
 ├── datos/            # un .json por indicador + manifiesto.json
 ├── geo/              # geometrías de cada escala territorial
 ├── fondo/            # índice y 67 teselas .webp de fondo cartográfico
+├── vendor/           # Leaflet 1.9.4 y tipografía Schibsted Grotesk, alojados en el repositorio
 ├── herramientas/     # comprobaciones de integridad (no las usa la página)
 └── scripts/          # scripts de construcción archivados por fase (no los usa la página)
 ```
 
-Sin dependencias que instalar ni paso de compilación: Leaflet 1.9.4 se carga desde cdnjs.
+Sin dependencias que instalar ni paso de compilación. Leaflet 1.9.4 y la tipografía van en [`vendor/`](vendor/LEEME.md), así que la página no pide nada a otros sitios.
 
 ## Uso en local
 
@@ -99,7 +101,7 @@ python3 -m http.server 8000
 
 ## Comprobaciones
 
-`herramientas/comprueba_repositorio.py` (Python 3, sin dependencias) revisa que el repositorio es coherente consigo mismo: que todos los `.json` se leen, que cada fichero del manifiesto existe, que las geometrías, los módulos y las teselas a los que se remite están en su sitio, que cada indicador declara su procedencia, que cada valor lleva uno de los estados admitidos (`dato`, `cota_inferior`, `cota_superior`, `oculto`, `sin_dato`, `no_procede`, `no_calculable`) y que ningún agregado propio se publica con menos del 95 % de la población cubierta. Se ejecuta en cada envío y en cada *pull request* (`.github/workflows/comprobaciones.yml`); en local:
+`herramientas/comprueba_repositorio.py` (Python 3, sin dependencias) revisa que el repositorio es coherente consigo mismo: que todos los `.json` se leen, que cada fichero del manifiesto existe, que las geometrías, los módulos y las teselas a los que se remite están en su sitio, que cada indicador declara su procedencia, que cada valor lleva uno de los estados admitidos (`dato`, `cota_inferior`, `cota_superior`, `oculto`, `sin_dato`, `no_procede`, `no_calculable`) y que ningún agregado propio se publica con menos del 95 % de la población cubierta. Además avisa, sin dar error, de las tablas del manifiesto que este README no cita y de los scripts que `datos/` nombra y no están en el repositorio. Se ejecuta en cada envío y en cada *pull request* (`.github/workflows/comprobaciones.yml`); en local:
 
 ```bash
 python3 herramientas/comprueba_repositorio.py
@@ -124,7 +126,8 @@ El DOI anterior apunta siempre a la última versión; cada versión tiene ademá
 - Datos del **Instituto de Estadística y Cartografía de Andalucía (IECA)**: licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.es).
 - Resultados electorales: **Ministerio del Interior** (infoelectoral) y **Junta de Andalucía** (SIEL).
 - Delimitación de barrios de la capital: Miguillen, Wikimedia Commons, licencia [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/deed.es).
-- Mapa interactivo: [Leaflet](https://leafletjs.com/) (BSD-2-Clause).
+- Imágenes de fondo del mapa (`fondo/`): ortofoto PNOA máxima actualidad cedida por © **Instituto Geográfico Nacional (IGN)** e imagen Sentinel-2 de verano de 2026 (contiene datos Copernicus Sentinel-2 modificados, © IGN), tomadas del WMS del IGN el 14 de diciembre de 2026.
+- Mapa interactivo: [Leaflet](https://leafletjs.com/) (BSD-2-Clause). Tipografía: Schibsted Grotesk (SIL Open Font License 1.1). Las dos, alojadas en [`vendor/`](vendor/LEEME.md).
 
 ## Licencia
 
