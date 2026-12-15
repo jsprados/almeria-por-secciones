@@ -18,7 +18,16 @@ try {
   const g = GEN; if (infGen === g) return; infGen = g;
   const ks = INFI.filter(k => IND[k] && okLev(IND[k], 'barrio'));
   await Promise.all([...ks.map(loadInd), loadInd('ittipo')]); if (g !== GEN || S.b !== 'ficha' || S.c !== c || $('infb')) return;
-  const mun = parents(c).find(x => U[x]?.l === 'municipio'), filas = [], extremos = [];
+  const mun = parents(c).find(x => U[x]?.l === 'municipio'), filas = [], extremos = [], sinValor = [];
+  const cl = LV.barrio.clave, secs = kids('seccion').filter(x => U[x][cl] === c);
+  // indicador sin valor del barrio en su último año: se dice por qué, con lo que publica la fuente para cada sección (cotas con su
+  // signo). No se calcula ningún agregado con las cotas: la regla de agregación las deja fuera.
+  for (const k of ks) { const I = IND[k], ys = yearsFor(I, 'barrio'), yL = ys[ys.length - 1]; if (!yL || infV(k, 'barrio', c, yL).ok) continue;
+   const sS = srcFor(I, 'seccion', yL); if (!sS) continue;
+   const rs = secs.map(x => recF(sS.f, 'seccion', x, yL)), n = { ok: 0, ci: 0, cs: 0, oc: 0, nd: 0 }; rs.forEach(x => { const e = st(x); n[e in n ? e : 'nd']++ });
+   const cotas = rs.filter(x => ['ci', 'cs'].includes(st(x))).map(x => fmt(I, x));
+   if (!n.ci && !n.cs && !n.oc) continue;
+   sinValor.push(`${I.t}, ${perC(yL)}: de sus ${secs.length} secciones, ${[n.ok ? `${n.ok} con valor publicado` : '', n.ci + n.cs ? `${n.ci + n.cs} solo con cota del INE (${cotas.join('; ')})` : '', n.oc ? `${n.oc} ocultas por secreto estadístico` : '', n.nd ? `${n.nd} sin dato` : ''].filter(Boolean).join(', ')}`) }
   for (const k of ks) { const I = IND[k], ys = yearsFor(I, 'barrio'); const yU = [...ys].reverse().find(y => infV(k, 'barrio', c, y).ok); if (!yU) continue;
    const u = infV(k, 'barrio', c, yU), yP = ys.find(y => { const x = infV(k, 'barrio', c, y); return x.ok && x.s.f === u.s.f }), p0 = infV(k, 'barrio', c, yP);
    const m = mun ? infV(k, 'municipio', mun, yU) : null, pr = infV(k, RAIZ, RC, yU), ps = puesto(k, c, yU);
@@ -26,7 +35,7 @@ try {
    filas.push([I.t, fmt(I, u.r), m && m.ok ? fmt(I, m.r) : 'sin dato', pr.ok ? fmt(I, pr.r) : 'sin dato', ps ? (ps.p === ps.q ? `${ps.p} de ${ps.n}` : `${ps.p}–${ps.q} de ${ps.n}`) : '', cambio ? `${cambio} (desde ${perC(yP)})` : '', perC(yU)]);
    if (ps && ps.n > 4) extremos.push([Math.min(ps.p - 1, ps.n - ps.q), I.t, ps]) }
   // tipo de trayectoria de sus secciones (índice propio; solo secciones comparables)
-  const cl = LV.barrio.clave, secs = kids('seccion').filter(x => U[x][cl] === c), T = {};
+  const T = {};
   for (const x of secs) { const r = recF('ittipo', 'seccion', x, '2024'); const t = st(r) === 'ok' ? catN(r[0]) : 'no calculable o sin dato'; T[t] = (T[t] || 0) + 1 }
   extremos.sort((a, b) => a[0] - b[0]);
   const dest = extremos.slice(0, 3).map(([, t, ps]) => `${t}: puesto ${ps.p === ps.q ? ps.p : ps.p + '–' + ps.q} de ${ps.n}`);
@@ -35,6 +44,7 @@ try {
  ${dest.length ? `<p><b>Donde más se aparta de los demás barrios.</b> ${esc(dest.join('; '))}.</p>` : ''}
  <div class="scroll"><table id="inf"><caption class="meta" style="text-align:left;padding:0 0 6px">${esc(nm(c))}: valores del último año con dato de cada indicador.</caption><thead><tr><th scope="col">Indicador</th><th scope="col" class="r">Barrio</th><th scope="col" class="r">${esc(mun ? nm(mun) : 'Municipio')}</th><th scope="col" class="r">Provincia</th><th scope="col" class="r">Puesto entre los barrios</th><th scope="col" class="r">Cambio</th><th scope="col" class="r">Año</th></tr></thead>
  <tbody>${filas.map(f => `<tr><th scope="row">${esc(f[0])}</th>${f.slice(1).map(x => `<td class="r">${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+ ${sinValor.length ? `<p class="meta" style="margin-top:8px"><b>Sin valor del barrio</b> (alguna de sus secciones solo tiene cota u oculto, y las cotas no entran en un agregado): ${esc(sinValor.join('. '))}. Los valores de cada sección están en su ficha.</p>` : ''}
  ${secs.length ? `<p class="meta" style="margin-top:8px"><b>Trayectoria de ${secs.length === 1 ? 'su sección' : `sus ${secs.length} secciones`}</b> (índice propio, bloque Trayectoria): ${esc(Object.entries(T).sort((a, b) => b[1] - a[1]).map(([t, n]) => `${t}, ${n}`).join('; '))}.</p>` : ''}</div>`;
   const cajas = v.querySelectorAll('.box'); (cajas.length > 1 ? cajas[cajas.length - 1] : v.lastElementChild || v).insertAdjacentHTML('beforebegin', html) }
  new MutationObserver(() => { informe().catch(e => { try { console.warn('js/informe.js: ' + e.message) } catch (x) {} }) }).observe($('view'), { childList: true, subtree: false });
