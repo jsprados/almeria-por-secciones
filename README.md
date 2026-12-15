@@ -14,7 +14,7 @@ con datos oficiales del INE, el IECA, el Ministerio del Interior y la Junta de A
 ![HTML5](https://img.shields.io/badge/HTML5-sin_compilación-E34F26?logo=html5&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/JavaScript-vanilla-F7DF1E?logo=javascript&logoColor=black)
 ![Datos](https://img.shields.io/badge/datos-INE_·_IECA_·_Interior_·_SIEL-1f6feb)
-[![Licencia](https://img.shields.io/badge/licencia-CC_BY--SA_3.0-lightgrey)](LICENSE)
+[![Licencia de los datos](https://img.shields.io/badge/datos-CC_BY--SA_3.0-lightgrey)](LICENSE) [![Licencia del código](https://img.shields.io/badge/código-MIT-lightgrey)](LICENSE-CODIGO)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25206360.svg)](https://doi.org/10.5281/zenodo.25206360)
 
 </div>
@@ -48,6 +48,7 @@ Se elige una **unidad territorial** y un **bloque temático**, y la página mues
 | Población | INE, ADRH (tabla 30850; la provincia, de la tabla 53776) y Censo Anual de Población (tablas 69106, 69107 y 69109) | 2015-2024 y 2021-2026 |
 | Estudios y actividad | INE, Censo Anual de Población, tablas 66637 a 66640 | 2021-2024 |
 | Segregación | INE, Censo Anual de Población, tablas 66474, 66475 (2021-2026) y 70513 (2021-2025) | 2021-2026 |
+| Trayectoria | Índice propio de nivel y trayectoria por sección (2015-2017 frente a 2022-2024) a partir de la renta por persona, la población bajo el 60 % de la mediana (ADRH) y la tasa de desempleo registrado (IECA, EPABRA) | 2015-2024 |
 | Vulnerabilidad | Selección de indicadores de los bloques anteriores (ADRH, Censo) | según indicador |
 | Vivienda turística | INE, estadística experimental de viviendas turísticas, tabla 5 | 2021-2026 |
 | Alquiler de vivienda | Ministerio de Vivienda y Agenda Urbana, SERPAVI, vía IECA (SIMA) | 2022-2024 |
@@ -131,4 +132,4 @@ El DOI anterior apunta siempre a la última versión; cada versión tiene ademá
 
 ## Licencia
 
-El contenido de este repositorio se distribuye con licencia [Creative Commons Reconocimiento-CompartirIgual 3.0](https://creativecommons.org/licenses/by-sa/3.0/deed.es) (CC BY-SA 3.0), la misma que la delimitación de barrios de Wikimedia Commons que incorpora. Texto completo en [`LICENSE`](LICENSE). Los datos de terceros conservan las condiciones de sus fuentes, indicadas arriba.
+Los datos, la geometría, los textos y la documentación se distribuyen con licencia [Creative Commons Reconocimiento-CompartirIgual 3.0](https://creativecommons.org/licenses/by-sa/3.0/deed.es) (CC BY-SA 3.0), la misma que la delimitación de barrios de Wikimedia Commons que incorpora; texto completo en [`LICENSE`](LICENSE). El código (`index.html`, `estilos.css`, `salida.css`, `js/`, `herramientas/` y `scripts/`) se distribuye desde la versión 1.1.0 con licencia MIT, en [`LICENSE-CODIGO`](LICENSE-CODIGO). `vendor/` conserva las licencias de sus autores. Los datos de terceros conservan las condiciones de sus fuentes, indicadas arriba.

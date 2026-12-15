@@ -22,6 +22,11 @@ function cmpEngancha(){const q=$('cmpq');if(!q)return;
   if(!c){$('cmpe').textContent='No encuentro esa unidad: elige una de la lista.';return}if(c===S.c){$('cmpe').textContent='Es la unidad elegida: elige otra.';return}pon(c)};
  $('cmpa').onclick=ap;q.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ap()}};q.onchange=()=>{if(CMPI.get(q.value.trim().toLowerCase()))ap()};
  if($('cmpx'))$('cmpx').onclick=()=>pon(null)}
+// cambios de contorno de la sección o el distrito entre los seccionados con que casan dos periodos seguidos (datos/cambios_seccionado.json)
+let CSG=null;get('datos/cambios_seccionado.json').then(x=>{CSG=x;if(ANUAL.includes(U[S.c]?.l)&&$('evs'))evolucion()}).catch(()=>{});
+const cambiosEv=(c,lv,s)=>{const C=CSG?.niveles?.[lv]?.[c];if(!C||!s)return [];const out=[];let g0=null;
+ for(const y of s.per){const g=geoYear(s,lv,y);if(g==null)continue;if(g0!=null&&g!==g0){const ks=Object.keys(C).map(Number).filter(k=>k>g0&&k<=g);if(ks.length){const k=ks[ks.length-1],x=C[String(k)];
+  out.push({y,g:k,t:x.tipo==='nuevo'?`${perC(y)}: código nuevo en el seccionado de ${k}`:`${perC(y)}: contorno distinto en el seccionado de ${k} (comparte el ${nf(100*x.iou,0)} % de la superficie con el anterior)`})}}g0=g}return out};
 function evolucion(){
  const I=ind(),box=$('evb');
  if(S.fb){box.innerHTML=`<h2>Evolución</h2><p class="meta">Sin evolución para ${esc(nm(S.c))}. ${esc(levOff(I,S.l))}</p>`;return}
@@ -48,6 +53,8 @@ function evolucion(){
  box.innerHTML=`<h2>Evolución, ${esc(perC(XS[0]))} a ${esc(perC(XS[XS.length-1]))}</h2>${lg}<div class="fig"><svg id="evs" role="img" aria-label="Evolución ${esc(deX(sujeto(S.i)[0]))}; los valores de cada línea están en la tabla de datos que sigue al gráfico"></svg></div><p class="meta">${I.elec?`Recuentos oficiales de cada convocatoria (${esc(ind().src[0].fu)}) y sumas propias a partir de ellos`:`Valores publicados por el INE o agregados propios a partir de ellos`}. Círculo hueco: cota (≤ o ≥), sin unir a la línea; en blanco, los años ocultos o sin dato.</p>${tablaEv(I,XS,ser,dos)}`;cmpEngancha();
  if($('calc-e'))$('calc-e').innerHTML=`<p><b>Evolución.</b> ${dos?`Atlas y Censo miden poblaciones distintas (el Atlas, la población de las viviendas familiares; el Censo, la población residente a 1 de enero), así que sus valores no se encadenan: cada fuente lleva su propia línea, discontinua la del Censo. `:''}Colores fijos por papel: la unidad elegida, en el color de acento; ${listaC([...new Set([...ALL].reverse().map(l=>LV[
  l].intermedio).filter(Boolean))].map(l=>`${art(l)} ${cto(l)}`),'o')} que la contiene, en tinta; ${art(RAIZ)} ${cto(RAIZ)}, en azul${CMPV&&U[CMPV]?`; ${esc(nm(CMPV))}, la unidad comparada, en morado (no tiene por qué contener ni estar contenida en la elegida)`:''}. ${I.elec?`Recuentos oficiales de cada convocatoria (${esc(ind().src[0].fu)}) y sumas propias a partir de ellos`:`Valores publicados por el INE o agregados propios a partir de ellos`}; los años con cota se marcan con un círculo hueco y los ocultos o sin dato quedan en blanco. ${ANUAL.includes(u.l)?`La serie de ${listaC(ANUAL.map(l=>`${uno(l)} ${cto(l)}`),'o')} sigue a su código: su contorno ha podido cambiar entre años.`:''}</p>`;
+ const su=ser.find(x=>x.rol==='Unidad'),CAMB=su&&ANUAL.includes(u.l)?cambiosEv(S.c,u.l,su.s):[];
+ if(CAMB.length)box.querySelector('.fig').insertAdjacentHTML('afterend',`<p class="meta" id="evcamb">Línea de puntos: año en que ${esc(nm(S.c))} cambia de contorno, así que su valor no es del todo comparable con el de antes. ${esc(CAMB.map(x=>x.t).join('; '))}.</p>`);
  const sv=$('evs'),fmtE=(v,p)=>nf(v,p<.1?2:p<1?1:0)+unidadEje(I),draw=()=>{const W=sv.clientWidth,H=sv.clientHeight;if(!W)return;
   let lo=Math.min(...pts),hi=Math.max(...pts);if(lo===hi){lo-=1;hi+=1}const M=marcas(lo,hi);lo=M.t[0];hi=M.t[M.t.length-1];if(lo<0&&Math.min(...pts)>=0)lo=0;
   const ancho=W>=560,R0=ancho?150:12,L0=W<520?62:86,T0=PE(XS[0]).t,TN=PE(XS[XS.length-1]).t,X=y=>L0+(PE(y).t-T0)*(W-L0-R0)/(TN-T0),EJ=todosAnios(XS),BOT=EJ?40:72,TOP=unidadEje(I)?12:28,Yv=v=>
@@ -56,6 +63,7 @@ function evolucion(){
   // la unidad del eje, cuando no va en las marcas, se escribe arriba a la izquierda y el gráfico empieza 16 px más abajo (TOP), con la marca del periodo elegido: antes pisaba la primera marca y las unidades largas se cortaban por la izquierda
   if(!unidadEje(I))g+=`<text x="0" y="11" font-size="13" fill="${mute}">${esc(I.u)}</text>`;
   if(XS.includes(S.y)){const x=X(S.y),fin=x>W-R0-50;g+=`<line x1="${x}" x2="${x}" y1="${TOP-4}" y2="${H-(EJ?26:58)}" stroke="${mute}" stroke-dasharray="2 3"/><text x="${fin?x-5:x+5}" y="${TOP+10}" font-size="13" text-anchor="${fin?'end':`start`}" fill="${mute}">${esc(perC(S.y))}</text>`}
+  for(const c of CAMB)if(XS.includes(c.y)){const x=X(c.y);g+=`<line x1="${x}" x2="${x}" y1="${TOP}" y2="${H-(EJ?26:58)}" stroke="${css('--acc')}" stroke-width="1.5" stroke-dasharray="1 4"><title>${esc(c.t)}</title></line>`}
   if(EJ)XS.forEach((y,i)=>{if(W>=520||i%3===0||i===XS.length-1)g+=`<text x="${X(y)}" y="${H-8}" font-size="13" text-anchor="middle" fill="${mute}">${esc(perC(y))}</text>`});
   // con periodos que no son años: los años en una fila y los demás en dos filas debajo; la etiqueta que pisaría a otra no se escribe; van primero la del periodo elegido, la primera y la última
   else{const pon=(ids,fy)=>{const oc=fy.map(()=>[]);for(const p of ids.length?[...new Set([...ids.filter(p=>p===S.y),ids[0],ids[ids.length-1],...ids])]:[]){const t=perC(
