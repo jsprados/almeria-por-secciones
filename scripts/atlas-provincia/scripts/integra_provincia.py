@@ -7,12 +7,13 @@ valor de la provincia de Almería para los indicadores que la página no agrega,
 individuales (índice de Gini, razón P80/P20 y mediana de la renta por unidad de consumo), y lo escribe como «dato» en
 el nivel provincia de su fichero. Es el valor publicado, no un agregado de la página.
 
-No toca los indicadores que ya llevan la provincia como agregado propio (rentas medias): los compara con el valor
-publicado y escribe la diferencia en la salida, nada más.
+Los indicadores que ya llevan la provincia como agregado propio (rentas medias) solo se comparan con el valor publicado,
+salvo con --sustituye-agregados: entonces la provincia pasa a ser también el valor del INE, y el agregado propio que había
+(valores y cobertura) se guarda en procedencia.provincia_publicada.agregado_propio_anterior.
 
 Uso:
   python3 integra_provincia.py <raíz del repositorio> TABLA=fichero.json [TABLA=fichero.json ...] --fecha AAAA-MM-DD
-                               [--aportado AAAA-MM-DD] [--simula]
+                               [--aportado AAAA-MM-DD] [--sustituye-agregados] [--simula]
 
   TABLA=fichero.json  respuesta de DATOS_TABLA/<TABLA>?tip=AM de la API del INE, entera o solo con las series de Almería
   --fecha             día de la consulta al INE (queda en la procedencia y en el manifiesto)
@@ -125,6 +126,7 @@ def main(argv):
     ap.add_argument('--fecha', required=True)
     ap.add_argument('--aportado')
     ap.add_argument('--simula', action='store_true')
+    ap.add_argument('--sustituye-agregados', action='store_true')
     o = ap.parse_args(argv)
     raiz, pares, fecha, aportado, simula = o.raiz, o.tablas, o.fecha, o.aportado or o.fecha, o.simula
     for x in (fecha, aportado):
@@ -144,15 +146,19 @@ def main(argv):
                 k = COMPARA[ind]
                 D = lee(os.path.join(datos, k + '.json'))
                 fila = D['valores'].get('provincia', {}).get(PROVINCIA)
-                if fila:
+                previo = D['procedencia'].get('provincia_publicada', {}).get('agregado_propio_anterior')
+                if previo:
+                    fila = previo['valores']
+                if fila and not o.sustituye_agregados:
                     dif = [round(r[0] - val[a], 1) for a, r in zip(D['anios'], fila) if r[1] == 'dato' and a in val]
                     print(f'  {k}: ya lleva la provincia como agregado propio; no se toca. '
                           f'Agregado menos publicado ({tabla}, {cod}): de {min(dif):+g} a {max(dif):+g}')
-                continue
-            if ind not in INTEGRA:
+                if not o.sustituye_agregados:
+                    continue
+            if ind not in INTEGRA and ind not in COMPARA:
                 print(f'  {tabla}: «{ind}» no tiene fichero asignado; no se usa')
                 continue
-            k = INTEGRA[ind]
+            k = INTEGRA.get(ind) or COMPARA[ind]
             ruta_k = os.path.join(datos, k + '.json')
             D = lee(ruta_k)
             anios = D['anios']
@@ -161,7 +167,13 @@ def main(argv):
                 raise SystemExit(f'{k}: la serie {cod} no trae {falta}')
             fila = [[val[a], 'dato'] for a in anios]
             ya = D['valores'].get('provincia', {}).get(PROVINCIA)
-            if ya is not None and ya != fila:
+            anterior = D['procedencia'].get('provincia_publicada', {}).get('agregado_propio_anterior')
+            if ya is not None and ya != fila and ind in COMPARA and anterior is None:
+                cob = (D.get('cobertura_agregado') or {}).get('provincia')
+                anterior = {'valores': ya, 'cobertura': cob,
+                            'nota': 'Agregado propio de la provincia que publicaba la página hasta el 15 de diciembre de 2026 '
+                                    '(media de los municipios ponderada, regla 4); se sustituye por el valor del INE.'}
+            elif ya is not None and ya != fila:
                 raise SystemExit(f'{k}: ya tiene provincia y no coincide con {cod}; no se sobrescribe')
             proc = {
                 'tabla': tabla, 'serie': cod, 'nombre_serie': nombre, 'consulta': fecha,
@@ -172,7 +184,11 @@ def main(argv):
             nuevo = json.loads(json.dumps(D))
             nuevo['valores'] = {'provincia': {PROVINCIA: fila}, **{n: v for n, v in D['valores'].items() if n != 'provincia'}}
             nuevo['procedencia']['niveles'] = ['provincia'] + [n for n in D['procedencia']['niveles'] if n != 'provincia']
+            if anterior is not None:
+                proc['agregado_propio_anterior'] = anterior
             nuevo['procedencia']['provincia_publicada'] = proc
+            if (nuevo.get('cobertura_agregado') or {}).get('provincia') is not None:
+                del nuevo['cobertura_agregado']['provincia']
             if nuevo != D:
                 cambios += 1
                 if not simula:
