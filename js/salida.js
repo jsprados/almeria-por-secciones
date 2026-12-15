@@ -13,15 +13,22 @@ try {
  let hojaLista = false;
  const hoja = DOC.createElement('link'); hoja.rel = 'stylesheet'; hoja.href = 'salida.css';
  // ---------- fila de herramientas, junto al título (solo en pantallas de 900 px o más: clase solo-d de estilos.css)
- const fila = DOC.createElement('p'); fila.className = 'herr solo-d'; fila.id = 'herr'; fila.hidden = true;
- fila.innerHTML = '<button type="button" class="ch" id="hlnk">Copiar enlace</button><button type="button" class="ch" id="himp">Imprimir</button><span class="meta" id="hmsg" aria-live="polite"></span>';
- hoja.onload = () => { hojaLista = true; if (!ENMARCO) fila.hidden = false };
+ // dentro del visor, la misma vista en la copia de GitHub Pages (rama main, idéntica a la página publicada), donde el navegador
+ // sí deja imprimir y descargar: un enlace normal, que el visor abre fuera, y «Copiar enlace» con esa dirección
+ const PAGES = 'https://jsprados.github.io/almeria-por-secciones/';
+ const urlVista = () => ENMARCO ? PAGES + (location.hash || '') : location.href;
+ const fila = DOC.createElement('p'); fila.className = ENMARCO ? 'herr' : 'herr solo-d'; fila.id = 'herr'; fila.hidden = true;
+ fila.innerHTML = ENMARCO ? `<a class="ch" id="hpag" href="${PAGES}" target="_blank" rel="noopener">Imprimir o descargar (abre la copia en GitHub Pages)</a><button type="button" class="ch" id="hlnk">Copiar enlace</button><span class="meta" id="hmsg" aria-live="polite"></span>`
+  : '<button type="button" class="ch" id="hlnk">Copiar enlace</button><button type="button" class="ch" id="himp">Imprimir</button><span class="meta" id="hmsg" aria-live="polite"></span>';
+ const ponPag = () => { const a = $('hpag'); if (a) a.href = urlVista() };
+ if (ENMARCO) addEventListener('hashchange', ponPag);
+ hoja.onload = () => { hojaLista = true; fila.hidden = false; ponPag() };
  DOC.head.appendChild(hoja);
  DOC.querySelector('header.top h1')?.after(fila);
  let relojAviso = 0;
  const aviso = (t, ms) => { const m = $('hmsg'); if (!m) return; clearTimeout(relojAviso); m.textContent = t; if (t && ms) relojAviso = setTimeout(() => { m.textContent = '' }, ms) };
- if ($('hlnk')) $('hlnk').onclick = async () => { const u = location.href;
-  try { await navigator.clipboard.writeText(u); aviso('Enlace de esta vista copiado.', 6000) } catch (e) { aviso('El navegador no permitió copiar. Dirección de esta vista: ' + u) } };
+ if ($('hlnk')) $('hlnk').onclick = async () => { const u = urlVista();
+  try { await navigator.clipboard.writeText(u); aviso(ENMARCO ? 'Enlace de esta vista en GitHub Pages copiado.' : 'Enlace de esta vista copiado.', 6000) } catch (e) { aviso('El navegador no permitió copiar. Dirección de esta vista: ' + u) } };
 
  // ---------- impresión
  // prep guarda lo que se ha cambiado para deshacerlo al terminar: detalles abiertos, gráficos con viewBox y tema.
@@ -103,15 +110,15 @@ try {
  // lienzo con lo que ya hay en la página: las láminas de fondo (lienzos), el SVG del relleno y los rótulos; no pide nada fuera.
  const rgbDe = t => (String(t).match(/rgba?\([^)]*\)/) || ['#888'])[0];
  const lineas = (ctx, t, w) => { const ps = String(t).split(/\s+/), out = []; let l = ''; for (const x of ps) { const n = l ? l + ' ' + x : x; if (ctx.measureText(n).width > w && l) { out.push(l); l = x } else l = n } if (l) out.push(l); return out };
- const exportaMapa = async () => {
-  const m = $('map'), msg = $('mapm'); if (!m) return; const R = m.getBoundingClientRect(), W = Math.round(R.width), Hm = Math.round(R.height), sc = 2;
+ const dibujaMapa = async () => {
+  const m = $('map'); if (!m) return null; const R = m.getBoundingClientRect(), W = Math.round(R.width), Hm = Math.round(R.height), sc = 2;
   const box = m.closest('.box') || DOC, tit = (box.querySelector('h2,h3')?.textContent || DOC.title).trim();
   const fu = ($('legm')?.childNodes[0]?.textContent || '').trim(), fat = ($('fat') && !$('fat').hidden) ? $('fat').textContent.trim() : '';
   const leg = [...($('leg')?.querySelectorAll('li') || [])].map(li => { const sw = li.querySelector('.sw'), cs = sw && getComputedStyle(sw), sp = [...li.children].filter(e => e !== sw && e.tagName !== 'SMALL').map(e => e.textContent.trim()).filter(Boolean).join(' '), n = li.querySelector('small')?.textContent.trim();
    return { sw: !!sw, sub: li.classList.contains('sub'), bg: cs ? cs.backgroundImage : 'none', col: cs ? cs.backgroundColor : '', t: sp + (n ? ` (${n})` : '') } });
   const fam = getComputedStyle(DOC.body).fontFamily, c0 = DOC.createElement('canvas').getContext('2d'); c0.font = `600 17px ${fam}`;
   const tl = lineas(c0, tit, W - 24); c0.font = `13px ${fam}`;
-  const pie = [fu, fat, `Almería por secciones, ${location.href}`, 'Seccionado cedido por el Instituto Nacional de Estadística.'].filter(Boolean).flatMap(t => lineas(c0, t, W - 24));
+  const pie = [fu, fat, `Almería por secciones, ${urlVista()}`, 'Seccionado cedido por el Instituto Nacional de Estadística.'].filter(Boolean).flatMap(t => lineas(c0, t, W - 24));
   const ll = leg.flatMap(x => lineas(c0, x.t, W - 60).map((t, i) => ({ ...x, t, primera: i === 0 })));
   const H0 = 16 + tl.length * 22 + 6, H = H0 + Hm + 12 + ll.length * 19 + 10 + pie.length * 17 + 12;
   const cv = DOC.createElement('canvas'); cv.width = W * sc; cv.height = H * sc; const ctx = cv.getContext('2d'); ctx.scale(sc, sc);
@@ -134,12 +141,43 @@ try {
     ctx.strokeStyle = '#d0ccc4'; ctx.strokeRect(sx + .5, y + 2.5, 25, 11) }
    ctx.fillStyle = '#141210'; ctx.fillText(x.t, (x.sub ? 26 : 12) + 34, y); y += 19 }
   y += 10; ctx.fillStyle = '#5c574f'; for (const t of pie) { ctx.fillText(t, 12, y); y += 17 }
+  return cv };
+ const exportaMapa = async () => { const cv = await dibujaMapa(), msg = $('mapm'); if (!cv) return;
   const f = nombre('_mapa').replace(/\.csv$/, '.jpg');
   try { const bl = await new Promise((ok, ko) => cv.toBlob(b => b ? ok(b) : ko(new Error('toBlob')), 'image/jpeg', 0.92)); const u = URL.createObjectURL(bl), a = DOC.createElement('a'); a.href = u; a.download = f; a.style.display = 'none'; DOC.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 15000); if (msg) msg.textContent = `Descarga iniciada: ${f}` }
   catch (e) { if (msg) msg.textContent = 'El navegador no permitió crear la imagen del mapa.' } };
- const ponMapa = () => { const lg = $('leg'); if (!lg || !$('map') || $('mapd')) return; const p = DOC.createElement('p'); p.className = 'salt';
-  p.innerHTML = '<button type="button" class="ch" id="mapd">Descargar mapa (JPG)</button><span class="meta" id="mapm" aria-live="polite"></span>'; lg.after(p);
-  p.querySelector('#mapd').onclick = () => { const m = $('mapm'); if (m) m.textContent = 'Preparando la imagen…'; exportaMapa().catch(() => { if (m) m.textContent = 'El navegador no permitió crear la imagen del mapa.' }) } };
+ // ---------- gráfico (SVG de la vista) como imagen: el SVG con sus colores ya calculados, sobre el fondo de la página, con título y fuente
+ const dibujaSvg = async (sv, tit, nota) => { const R = sv.getBoundingClientRect(), W = Math.round(R.width), Hs = Math.round(R.height), sc = 2; if (!W || !Hs) return null;
+  const fam = getComputedStyle(DOC.body).fontFamily, bg = (b => b && b !== 'rgba(0, 0, 0, 0)' ? b : getComputedStyle(DOC.body).backgroundColor || '#fff')(getComputedStyle(sv.closest('.box') || DOC.body).backgroundColor), ink = getComputedStyle(DOC.body).color || '#141210';
+  const c0 = DOC.createElement('canvas').getContext('2d'); c0.font = `600 17px ${fam}`; const tl = lineas(c0, tit, W - 24); c0.font = `13px ${fam}`;
+  const pie = [nota, `Almería por secciones, ${urlVista()}`, 'Fuentes, tablas y fechas de consulta: pestaña Método.'].filter(Boolean).flatMap(t => lineas(c0, t, W - 24));
+  const H0 = 16 + tl.length * 22 + 6, H = H0 + Hs + 12 + pie.length * 17 + 12, cv = DOC.createElement('canvas'); cv.width = W * sc; cv.height = H * sc;
+  const ctx = cv.getContext('2d'); ctx.scale(sc, sc); ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H); ctx.fillStyle = ink; ctx.textBaseline = 'top'; ctx.font = `600 17px ${fam}`; tl.forEach((t, i) => ctx.fillText(t, 12, 16 + i * 22));
+  // el texto del SVG toma la letra de la página por CSS: se copia en línea para que la imagen la conserve
+  const k = sv.cloneNode(true), orig = sv.querySelectorAll('text'), cop = k.querySelectorAll('text');
+  orig.forEach((t, i) => { const cs = getComputedStyle(t); cop[i].setAttribute('font-family', cs.fontFamily); cop[i].setAttribute('font-size', cs.fontSize); cop[i].setAttribute('font-weight', cs.fontWeight); if (!cop[i].getAttribute('fill')) cop[i].setAttribute('fill', cs.fill) });
+  k.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); k.setAttribute('width', W); k.setAttribute('height', Hs); k.removeAttribute('style');
+  const u = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(k)], { type: 'image/svg+xml' }));
+  try { const im = new Image(); im.src = u; await im.decode(); ctx.drawImage(im, 0, H0, W, Hs) } finally { URL.revokeObjectURL(u) }
+  ctx.fillStyle = getComputedStyle(DOC.body).getPropertyValue('--mute') || '#5c574f'; ctx.font = `13px ${fam}`; let y = H0 + Hs + 12; for (const t of pie) { ctx.fillText(t, 12, y); y += 17 }
+  return cv };
+ // ---------- «Ver como imagen»: la imagen aparece en la página, debajo del botón. Se guarda o se copia con el menú del navegador
+ // (clic derecho o pulsación larga) o con «Copiar imagen»; así funciona también dentro del visor, que no deja descargar.
+ const verImagen = async (dibuja, ancla, id) => { const m = $(id + 'm'); const vieja = $(id + 'v'); if (vieja) { vieja.remove(); $(id + 'i').textContent = 'Ver como imagen'; return }
+  if (m) m.textContent = 'Preparando la imagen…'; let cv; try { cv = await dibuja() } catch (e) { cv = null } if (!cv) { if (m) m.textContent = 'El navegador no permitió crear la imagen.'; return }
+  let bl; try { bl = await new Promise((ok, ko) => cv.toBlob(b => b ? ok(b) : ko(new Error('toBlob')), 'image/png')) } catch (e) { if (m) m.textContent = 'El navegador no permitió crear la imagen.'; return }
+  const u = URL.createObjectURL(bl), f = DOC.createElement('figure'); f.className = 'imgv'; f.id = id + 'v';
+  f.innerHTML = `<img alt="Imagen de esta vista para guardar o copiar" src="${u}"><figcaption class="meta">Para guardarla: clic derecho sobre la imagen y «Guardar imagen como…» (en el móvil, mantenla pulsada). <button type="button" class="ch" id="${id}k">Copiar imagen</button></figcaption>`;
+  ancla.after(f); if (m) m.textContent = ''; $(id + 'i').textContent = 'Quitar la imagen';
+  f.querySelector(`#${id}k`).onclick = async () => { try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': bl })]); if (m) m.textContent = 'Imagen copiada: se puede pegar en un documento.' } catch (e) { if (m) m.textContent = 'El navegador no permitió copiar la imagen; guárdala con el menú del botón derecho.' } } };
+ const ponFig = () => { DOC.querySelectorAll('#view .fig > svg').forEach((sv, i) => { const fg = sv.parentElement, id = 'gim' + i; if (fg.nextElementSibling?.classList.contains('salg')) return;
+   const p = DOC.createElement('p'); p.className = 'salt salg'; p.innerHTML = `<button type="button" class="ch" id="${id}i">Ver como imagen</button><span class="meta" id="${id}m" aria-live="polite"></span>`; fg.after(p);
+   const box = fg.closest('.box'), tit = (box?.querySelector('h2,h3')?.textContent || DOC.title).trim(), nota = (box?.querySelector('.fig ~ p.meta:not(.salt)')?.textContent || '').trim();
+   p.querySelector('button').onclick = () => { const g = fg.querySelector('svg'); if (g) verImagen(() => dibujaSvg(g, tit, nota), p, id) } }) };
+ const ponMapa = () => { const lg = $('leg'); if (!lg || !$('map') || $('mapi')) return; const p = DOC.createElement('p'); p.className = 'salt';
+  p.innerHTML = `<button type="button" class="ch" id="mapi">Ver como imagen</button>${ENMARCO ? '' : '<button type="button" class="ch" id="mapd">Descargar mapa (JPG)</button>'}<span class="meta" id="mapm" aria-live="polite"></span>`; lg.after(p);
+  p.querySelector('#mapi').onclick = () => verImagen(dibujaMapa, p, 'map');
+  if (!ENMARCO) p.querySelector('#mapd').onclick = () => { const m = $('mapm'); if (m) m.textContent = 'Preparando la imagen…'; exportaMapa().catch(() => { if (m) m.textContent = 'El navegador no permitió crear la imagen del mapa.' }) } };
  // ---------- tarjetas de ámbito plegadas en pantallas estrechas: la unidad, los dos ámbitos que la contienen y la provincia a la
  // vista; los demás, tras un botón. En pantallas anchas y al imprimir se ven todas.
  let kpAbierto = false;
@@ -157,7 +195,7 @@ try {
  const pon = () => { if (envuelto && !ENMARCO) for (const [idC, idD, idM, cls, suf] of PARES) { const c = $(idC); if (!c || $(idD)) continue;
    const b = DOC.createElement('button'); b.type = 'button'; b.id = idD; b.className = cls; b.textContent = 'Descargar CSV'; b.onclick = descargaDe(idC, idM, suf);
    c.after(b); if (idC === 'fc') c.after(' ') }
-  ponEv(); if (!ENMARCO) ponMapa(); plegar() };
+  ponEv(); ponMapa(); ponFig(); plegar() };
  // cada vez que la vista se repinta: se reponen los botones y, si hay una impresión en marcha, se le aplica el ajuste a lo nuevo
  const alRepintar = () => { try { pon() } catch (e) {} if (prep && prep.ajustada) ajusta() };
  if ($('view')) { new MutationObserver(alRepintar).observe($('view'), {childList: true, subtree: true}); alRepintar() }
