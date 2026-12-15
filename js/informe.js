@@ -1,0 +1,41 @@
+// Almería por secciones · js/informe.js
+// Informe de barrio: en la Ficha de un barrio de la capital, una caja más con su posición entre los barrios, su cambio desde
+// el primer año con dato y el tipo de trayectoria de sus secciones. Solo lee datos ya publicados en la página; no calcula
+// agregados nuevos. Lo carga js/carga.js antes de js/salida.js; si algo falla, la Ficha sigue como estaba.
+try {
+ const INFI = ['pob', 'ext', 'edad', 'cm65', 'rnp', 'rnh', 'r60', 'u10', 'capar', 'cedsup'];
+ let infGen = -1;
+ // valor con dato de una unidad en un año, con la fuente de ese año
+ const infV = (k, lv, c, y) => { const s = srcFor(IND[k], lv, y), r = s ? recF(s.f, lv, c, y) : null; return { s, r, ok: st(r) === 'ok' && typeof r[0] === 'number' } };
+ const puesto = (k, c, y) => { const vs = kids('barrio').map(b => [b, infV(k, 'barrio', b, y)]).filter(([, x]) => x.ok).map(([b, x]) => [b, x.r[0]]);
+  const v = vs.find(([b]) => b === c); if (!v) return null; const mayores = vs.filter(([, x]) => x > v[1]).length, iguales = vs.filter(([, x]) => x === v[1]).length;
+  return { p: mayores + 1, q: mayores + iguales, n: vs.length } };
+ // cambio entre dos años: en puntos para porcentajes, en la unidad para años y edades, en porcentaje para el resto
+ const sg = x => (x > 0 ? '+' : x < 0 ? '−' : '') ;
+ const cambioT = (I, a, b) => { const d = a - b; if (/%/.test(I.u)) return `${sg(d)}${nf(Math.abs(d), 1)} puntos`; if (/años/.test(I.u)) return `${sg(d)}${nf(Math.abs(d), 1)} años`; if (!b) return ''; const r = 100 * d / b; return `${sg(r)}${nf(Math.abs(r), 1)} %` };
+ async function informe() {
+  const v = $('view'), c = S.c; if (S.b !== 'ficha' || U[c]?.l !== 'barrio' || !v || $('infb')) return;
+  const g = GEN; if (infGen === g) return; infGen = g;
+  const ks = INFI.filter(k => IND[k] && okLev(IND[k], 'barrio'));
+  await Promise.all([...ks.map(loadInd), loadInd('ittipo')]); if (g !== GEN || S.b !== 'ficha' || S.c !== c || $('infb')) return;
+  const mun = parents(c).find(x => U[x]?.l === 'municipio'), filas = [], extremos = [];
+  for (const k of ks) { const I = IND[k], ys = yearsFor(I, 'barrio'); const yU = [...ys].reverse().find(y => infV(k, 'barrio', c, y).ok); if (!yU) continue;
+   const u = infV(k, 'barrio', c, yU), yP = ys.find(y => { const x = infV(k, 'barrio', c, y); return x.ok && x.s.f === u.s.f }), p0 = infV(k, 'barrio', c, yP);
+   const m = mun ? infV(k, 'municipio', mun, yU) : null, pr = infV(k, RAIZ, RC, yU), ps = puesto(k, c, yU);
+   const cambio = yP !== yU && p0.ok ? cambioT(I, u.r[0], p0.r[0]) : '';
+   filas.push([I.t, fmt(I, u.r), m && m.ok ? fmt(I, m.r) : 'sin dato', pr.ok ? fmt(I, pr.r) : 'sin dato', ps ? (ps.p === ps.q ? `${ps.p} de ${ps.n}` : `${ps.p}–${ps.q} de ${ps.n}`) : '', cambio ? `${cambio} (desde ${perC(yP)})` : '', perC(yU)]);
+   if (ps && ps.n > 4) extremos.push([Math.min(ps.p - 1, ps.n - ps.q), I.t, ps]) }
+  // tipo de trayectoria de sus secciones (índice propio; solo secciones comparables)
+  const cl = LV.barrio.clave, secs = kids('seccion').filter(x => U[x][cl] === c), T = {};
+  for (const x of secs) { const r = recF('ittipo', 'seccion', x, '2024'); const t = st(r) === 'ok' ? catN(r[0]) : 'no calculable o sin dato'; T[t] = (T[t] || 0) + 1 }
+  extremos.sort((a, b) => a[0] - b[0]);
+  const dest = extremos.slice(0, 3).map(([, t, ps]) => `${t}: puesto ${ps.p === ps.q ? ps.p : ps.p + '–' + ps.q} de ${ps.n}`);
+  const html = `<div class="box" id="infb"><h2 class="mt">Informe del barrio: ${esc(nm(c))}</h2>
+ <p class="meta">Posición entre los ${kids('barrio').length} barrios de la capital (1 es el valor más alto; no es un juicio: en unos indicadores más es mejor y en otros, peor), comparación con ${mun ? esc(nm(mun)) : 'el municipio'} y la provincia y cambio desde el primer año con dato del barrio en la misma fuente. Los valores del barrio son agregados propios de sus secciones.</p>
+ ${dest.length ? `<p><b>Donde más se aparta de los demás barrios.</b> ${esc(dest.join('; '))}.</p>` : ''}
+ <div class="scroll"><table id="inf"><caption class="meta" style="text-align:left;padding:0 0 6px">${esc(nm(c))}: valores del último año con dato de cada indicador.</caption><thead><tr><th scope="col">Indicador</th><th scope="col" class="r">Barrio</th><th scope="col" class="r">${esc(mun ? nm(mun) : 'Municipio')}</th><th scope="col" class="r">Provincia</th><th scope="col" class="r">Puesto entre los barrios</th><th scope="col" class="r">Cambio</th><th scope="col" class="r">Año</th></tr></thead>
+ <tbody>${filas.map(f => `<tr><th scope="row">${esc(f[0])}</th>${f.slice(1).map(x => `<td class="r">${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+ ${secs.length ? `<p class="meta" style="margin-top:8px"><b>Trayectoria de ${secs.length === 1 ? 'su sección' : `sus ${secs.length} secciones`}</b> (índice propio, bloque Trayectoria): ${esc(Object.entries(T).sort((a, b) => b[1] - a[1]).map(([t, n]) => `${t}, ${n}`).join('; '))}.</p>` : ''}</div>`;
+  const cajas = v.querySelectorAll('.box'); (cajas.length > 1 ? cajas[cajas.length - 1] : v.lastElementChild || v).insertAdjacentHTML('beforebegin', html) }
+ new MutationObserver(() => { informe().catch(e => { try { console.warn('js/informe.js: ' + e.message) } catch (x) {} }) }).observe($('view'), { childList: true, subtree: false });
+} catch (e) { try { console.warn('js/informe.js: ' + e.message) } catch (x) {} }

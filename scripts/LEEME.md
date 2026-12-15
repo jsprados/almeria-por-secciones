@@ -28,6 +28,9 @@ Las tablas originales del INE, del IECA, del Ministerio del Interior y del SIEL 
 | `atlas-estudios` | Estudios y actividad (Censo 66637 a 66640), empaquetados en `censo_666xx.json` |
 | `atlas-agregados` | Agregados ampliados en niveles propios (umbrales, fuentes de ingreso, cruces, segregación) y `manifiesto_nuevo.py` |
 | `atlas-github` | Grado de urbanización oficial del IECA por municipio y provincia (`dgm1`, `dgm2`, `dgmcu`, `dgmau`, `dgmru`), con el contraste frente a la clasificación propia por sección y frente a Eurostat (LAU 2024) |
+| `atlas-umbrales-sexo` | Umbrales fijos por sexo (tabla 30844; provincia, 53690), con el control de que el total reproduce los ficheros de ambos sexos |
+| `atlas-trayectoria` | Índice de nivel y trayectoria por sección (`itniv`, `itdif`, `ittipo`) |
+| `atlas-cambios` | Cambios de contorno de secciones y distritos entre seccionados (`cambios_seccionado.json`), que marca el gráfico de evolución |
 | `atlas-provincia` | Provincia publicada por el INE en el Atlas (tablas 53688, 53689, 53690 y 53776): índice de Gini, razón P80/P20 y renta mediana por unidad de consumo, que la página no agrega, y, con `--sustituye-agregados`, las rentas medias, los indicadores demográficos y los umbrales fijos (el agregado propio anterior queda en la procedencia); regenera `ficha.json`. Se puede repetir con los mismos ficheros |
 
 ## Lo que falta

@@ -58,3 +58,8 @@ html.imprimiendo :is(h2,h3,summary,caption,#evb .leg){break-after:avoid}
 html.imprimiendo details>summary{min-height:0;list-style:none}
 html.imprimiendo details>summary::-webkit-details-marker{display:none}
 html.imprimiendo footer.notes{font-size:11px}
+
+/* tarjetas de ámbito plegadas en pantallas estrechas (js/salida.js); al imprimir se ven todas */
+html:not(.imprimiendo) #kp.plegado li.plg{display:none}
+.kpt{margin:6px 0 0}
+html.imprimiendo .kpt{display:none!important}

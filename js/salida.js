@@ -95,13 +95,66 @@ try {
   if (d.matches('details')) d.appendChild(p); else (tb0.closest('.scroll') || tb0).after(p);
   if (copiarBase) p.querySelector(`#${pre}c`).onclick = () => { const tb = tabla(); if (tb) copiarBase(tablaTexto(tb), pre + 'm', `${tb.tBodies[0]?.rows.length || 0} filas copiadas, listas para pegar en una hoja de cálculo.`) };
   p.querySelector(`#${pre}d`).onclick = () => { const tb = tabla(), m = p.querySelector(`#${pre}m`), f = nombre(suf); if (!tb) return; try { baja(aCSV(tablaTexto(tb)), f); m.textContent = `Descarga iniciada: ${f}` } catch (e) { m.textContent = NOBAJA } } };
- const ponEv = () => { ponT('#evb details.mas', 'ev', '_evolucion'); ponT('#zt', 'zt', '_zona') };
+ const ponEv = () => { ponT('#evb details.mas', 'ev', '_evolucion'); ponT('#zt', 'zt', '_zona'); ponT('#inf', 'inf', '_informe') };
+ // ---------- mapa en JPG: el mapa tal como se ve (fondo, relleno, rótulos), con título, leyenda y fuente debajo. Se dibuja en un
+ // lienzo con lo que ya hay en la página: las láminas de fondo (lienzos), el SVG del relleno y los rótulos; no pide nada fuera.
+ const rgbDe = t => (String(t).match(/rgba?\([^)]*\)/) || ['#888'])[0];
+ const lineas = (ctx, t, w) => { const ps = String(t).split(/\s+/), out = []; let l = ''; for (const x of ps) { const n = l ? l + ' ' + x : x; if (ctx.measureText(n).width > w && l) { out.push(l); l = x } else l = n } if (l) out.push(l); return out };
+ const exportaMapa = async () => {
+  const m = $('map'), msg = $('mapm'); if (!m) return; const R = m.getBoundingClientRect(), W = Math.round(R.width), Hm = Math.round(R.height), sc = 2;
+  const box = m.closest('.box') || DOC, tit = (box.querySelector('h2,h3')?.textContent || DOC.title).trim();
+  const fu = ($('legm')?.childNodes[0]?.textContent || '').trim(), fat = ($('fat') && !$('fat').hidden) ? $('fat').textContent.trim() : '';
+  const leg = [...($('leg')?.querySelectorAll('li') || [])].map(li => { const sw = li.querySelector('.sw'), cs = sw && getComputedStyle(sw), sp = [...li.children].filter(e => e !== sw && e.tagName !== 'SMALL').map(e => e.textContent.trim()).filter(Boolean).join(' '), n = li.querySelector('small')?.textContent.trim();
+   return { sw: !!sw, sub: li.classList.contains('sub'), bg: cs ? cs.backgroundImage : 'none', col: cs ? cs.backgroundColor : '', t: sp + (n ? ` (${n})` : '') } });
+  const fam = getComputedStyle(DOC.body).fontFamily, c0 = DOC.createElement('canvas').getContext('2d'); c0.font = `600 17px ${fam}`;
+  const tl = lineas(c0, tit, W - 24); c0.font = `13px ${fam}`;
+  const pie = [fu, fat, `Almería por secciones, ${location.href}`, 'Seccionado cedido por el Instituto Nacional de Estadística.'].filter(Boolean).flatMap(t => lineas(c0, t, W - 24));
+  const ll = leg.flatMap(x => lineas(c0, x.t, W - 60).map((t, i) => ({ ...x, t, primera: i === 0 })));
+  const H0 = 16 + tl.length * 22 + 6, H = H0 + Hm + 12 + ll.length * 19 + 10 + pie.length * 17 + 12;
+  const cv = DOC.createElement('canvas'); cv.width = W * sc; cv.height = H * sc; const ctx = cv.getContext('2d'); ctx.scale(sc, sc);
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H); ctx.fillStyle = '#141210'; ctx.textBaseline = 'top';
+  ctx.font = `600 17px ${fam}`; tl.forEach((t, i) => ctx.fillText(t, 12, 16 + i * 22));
+  ctx.save(); ctx.beginPath(); ctx.rect(0, H0, W, Hm); ctx.clip(); ctx.translate(-R.left, H0 - R.top);
+  for (const t of m.querySelectorAll('.leaflet-tile-pane canvas, .leaflet-tile-pane img')) { const r = t.getBoundingClientRect(); if (!r.width) continue; let o = 1; for (let e = t; e && e !== m; e = e.parentElement) o *= +getComputedStyle(e).opacity || 1; ctx.globalAlpha = o; try { ctx.drawImage(t, r.left, r.top, r.width, r.height) } catch (e) {} }
+  ctx.globalAlpha = 1;
+  const sv = m.querySelector('.leaflet-overlay-pane svg');
+  if (sv) { const r = sv.getBoundingClientRect(), k = sv.cloneNode(true); k.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); k.setAttribute('width', r.width); k.setAttribute('height', r.height); k.removeAttribute('style');
+   const u = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(k)], { type: 'image/svg+xml' }));
+   try { const im = new Image(); im.src = u; await im.decode(); ctx.drawImage(im, r.left, r.top, r.width, r.height) } finally { URL.revokeObjectURL(u) } }
+  for (const e of m.querySelectorAll('.leaflet-marker-pane .mlab')) { const r = e.getBoundingClientRect(), cs = getComputedStyle(e); if (!r.width || cs.display === 'none' || cs.visibility === 'hidden' || r.right < R.left || r.left > R.right || r.bottom < R.top || r.top > R.bottom) continue;
+   ctx.font = `${cs.fontWeight} ${cs.fontSize} ${fam}`; const w = ctx.measureText(e.textContent).width, x = r.left + (r.width - w) / 2, y = r.top + (r.height - parseFloat(cs.fontSize)) / 2;
+   ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.strokeText(e.textContent, x, y); ctx.fillStyle = '#141210'; ctx.fillText(e.textContent, x, y) }
+  ctx.restore(); ctx.strokeStyle = '#d0ccc4'; ctx.lineWidth = 1; ctx.strokeRect(.5, H0 + .5, W - 1, Hm - 1);
+  let y = H0 + Hm + 12; ctx.font = `13px ${fam}`;
+  for (const x of ll) { if (x.primera && x.sw) { const sx = x.sub ? 26 : 12; ctx.fillStyle = x.col && x.col !== 'rgba(0, 0, 0, 0)' ? x.col : rgbDe(x.bg); ctx.fillRect(sx, y + 2, 26, 12);
+    if (x.bg && x.bg !== 'none') { ctx.save(); ctx.beginPath(); ctx.rect(sx, y + 2, 26, 12); ctx.clip(); const cs = x.bg.match(/rgba?\([^)]*\)/g) || []; ctx.strokeStyle = cs.find(c => c !== cs[0]) || '#141210'; ctx.lineWidth = 1.5; for (let i = -12; i < 40; i += 5) { ctx.beginPath(); ctx.moveTo(sx + i, y + 14); ctx.lineTo(sx + i + 12, y + 2); ctx.stroke() } ctx.restore() }
+    ctx.strokeStyle = '#d0ccc4'; ctx.strokeRect(sx + .5, y + 2.5, 25, 11) }
+   ctx.fillStyle = '#141210'; ctx.fillText(x.t, (x.sub ? 26 : 12) + 34, y); y += 19 }
+  y += 10; ctx.fillStyle = '#5c574f'; for (const t of pie) { ctx.fillText(t, 12, y); y += 17 }
+  const f = nombre('_mapa').replace(/\.csv$/, '.jpg');
+  try { const bl = await new Promise((ok, ko) => cv.toBlob(b => b ? ok(b) : ko(new Error('toBlob')), 'image/jpeg', 0.92)); const u = URL.createObjectURL(bl), a = DOC.createElement('a'); a.href = u; a.download = f; a.style.display = 'none'; DOC.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 15000); if (msg) msg.textContent = `Descarga iniciada: ${f}` }
+  catch (e) { if (msg) msg.textContent = 'El navegador no permitió crear la imagen del mapa.' } };
+ const ponMapa = () => { const lg = $('leg'); if (!lg || !$('map') || $('mapd')) return; const p = DOC.createElement('p'); p.className = 'salt';
+  p.innerHTML = '<button type="button" class="ch" id="mapd">Descargar mapa (JPG)</button><span class="meta" id="mapm" aria-live="polite"></span>'; lg.after(p);
+  p.querySelector('#mapd').onclick = () => { const m = $('mapm'); if (m) m.textContent = 'Preparando la imagen…'; exportaMapa().catch(() => { if (m) m.textContent = 'El navegador no permitió crear la imagen del mapa.' }) } };
+ // ---------- tarjetas de ámbito plegadas en pantallas estrechas: la unidad, los dos ámbitos que la contienen y la provincia a la
+ // vista; los demás, tras un botón. En pantallas anchas y al imprimir se ven todas.
+ let kpAbierto = false;
+ const plegar = () => { const kp = $('kp'); if (!kp) return; const li = [...kp.children].filter(e => e.matches('li.kpi')), estrecha = matchMedia('(max-width: 699px)').matches;
+  let b = $('kpb'); const extra = li.slice(3, -1);
+  li.forEach(e => e.classList.toggle('plg', extra.includes(e)));
+  if (!estrecha || extra.length < 2) { kp.classList.remove('plegado'); if (b) b.parentElement.remove(); return }
+  kp.classList.toggle('plegado', !kpAbierto);
+  if (!b) { const p = DOC.createElement('p'); p.className = 'salt kpt'; p.innerHTML = '<button type="button" class="ch" id="kpb" aria-controls="kp"></button>'; kp.after(p); b = $('kpb'); b.onclick = () => { kpAbierto = !kpAbierto; plegar() } }
+  // solo se escribe lo que cambia: escribir el mismo texto también avisaría al observador de la vista y se repetiría sin fin
+  const t = kpAbierto ? 'Ver menos ámbitos' : `Ver ${extra.length} ámbitos más`; if (b.textContent !== t) b.textContent = t; if (b.getAttribute('aria-expanded') !== String(kpAbierto)) b.setAttribute('aria-expanded', String(kpAbierto)) };
+ addEventListener('resize', () => { try { plegar() } catch (e) {} });
  // los botones se reponen cada vez que la vista se repinta
  const PARES = [['rkc', 'rkd', 'rkcp', 'ch', '_ranking'], ['fc', 'fd', 'fm', 'btn sec', '_buscar']];
  const pon = () => { if (envuelto) for (const [idC, idD, idM, cls, suf] of PARES) { const c = $(idC); if (!c || $(idD)) continue;
    const b = DOC.createElement('button'); b.type = 'button'; b.id = idD; b.className = cls; b.textContent = 'Descargar CSV'; b.onclick = descargaDe(idC, idM, suf);
    c.after(b); if (idC === 'fc') c.after(' ') }
-  ponEv() };
+  ponEv(); ponMapa(); plegar() };
  // cada vez que la vista se repinta: se reponen los botones y, si hay una impresión en marcha, se le aplica el ajuste a lo nuevo
  const alRepintar = () => { try { pon() } catch (e) {} if (prep && prep.ajustada) ajusta() };
  if ($('view')) { new MutationObserver(alRepintar).observe($('view'), {childList: true, subtree: true}); alRepintar() }
