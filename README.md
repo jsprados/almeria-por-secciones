@@ -78,7 +78,7 @@ almeria-por-secciones/
 ├── index.html        # la página
 ├── estilos.css       # estilos
 ├── salida.css        # herramientas de salida y hoja de impresión
-├── js/               # lógica: mapa, fichas, rankings, evolución, elecciones, método y salida (imprimir, enlace, CSV)
+├── js/               # lógica: mapa, fichas, rankings, evolución, elecciones, método y salida (imprimir, enlace, CSV, imagen del mapa y de los gráficos) e informe de barrio y de sección
 ├── datos/            # un .json por indicador + manifiesto.json
 ├── geo/              # geometrías de cada escala territorial
 ├── fondo/            # índice y 67 teselas .webp de fondo cartográfico

@@ -63,3 +63,12 @@ html.imprimiendo footer.notes{font-size:11px}
 html:not(.imprimiendo) #kp.plegado li.plg{display:none}
 .kpt{margin:6px 0 0}
 html.imprimiendo .kpt{display:none!important}
+
+/* ---------- «Ver como imagen» (mapa y gráficos): la imagen debajo del botón, a lo ancho de la caja */
+.imgv{margin:8px 0 0}
+.imgv img{display:block;max-width:100%;height:auto;border:1px solid var(--line)}
+.imgv figcaption{margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+a.ch{display:inline-flex;align-items:center;text-decoration:none;font:inherit;font-size:15px;color:var(--ink);border:1px solid var(--line);border-radius:6px;min-height:44px;padding:4px 11px}
+.herr a.ch{min-height:28px;font-size:14px;line-height:1.2;padding:2px 10px}
+@media(max-width:899px){.herr{justify-content:flex-start;max-width:none;margin-top:6px}}
+html.imprimiendo .imgv{display:none!important}
