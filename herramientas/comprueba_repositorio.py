@@ -21,11 +21,23 @@ Errores (salida con código 1):
   E12  agregado propio publicado como «dato» con cobertura de población inferior al 95 %
 Avisos (no cambian el código de salida):
   A01  fichero de datos/ que el manifiesto no lista (auxiliares conocidos aparte)
-  A02  cota sin valor publicado (la cota es el valor publicado: debería traerlo)
+  A02  cota sin valor publicado (la cota es el valor publicado: debería traerlo), salvo las de COTAS_SIN_VALOR_EN_ORIGEN,
+       comprobadas en la tabla del INE: el INE las publica así (nota de cota superior y valor nulo)
   A03  tabla de manifiesto.fuentes (número de cinco o seis cifras) que README.md no cita, ni suelta ni en un tramo «N a M»
   A04  script que un fichero de datos/ nombra (en la procedencia de un indicador o en un fichero auxiliar) y no está en scripts/ ni en herramientas/
 """
 import glob, json, os, re, sys
+
+# Cotas que el INE publica sin valor: en la tabla 37680 (consulta del 15-12-2026, fichero JSON de la API Tempus,
+# sha256 d03b4685548c7e8d55ea06c1fa989c1ef7fe052f21d466275b75388195eb4ff3) estas celdas de 2015 traen «Valor»: null con la nota
+# «Dato bajo secreto estadístico, por encima de la cota superior. Se proporciona la cota superior.». La página las conserva
+# como cota superior sin valor, tal como llegan, y quedan fuera de tramos, medias y rankings.
+COTAS_SIN_VALOR_EN_ORIGEN = {
+    ('gini.json', 'seccion', '0401306021', '2015'),
+    ('p8020.json', 'municipio', '04017', '2015'), ('p8020.json', 'distrito', '0401701', '2015'),
+    ('p8020.json', 'distrito', '0410004', '2015'), ('p8020.json', 'seccion', '0401303010', '2015'),
+    ('p8020.json', 'seccion', '0401701001', '2015'), ('p8020.json', 'seccion', '0410004001', '2015'),
+}
 
 ESTADOS = {'dato', 'cota_inferior', 'cota_superior', 'oculto', 'sin_dato', 'no_procede', 'no_calculable'}
 SIN_VALOR = {'oculto', 'sin_dato', 'no_procede', 'no_calculable'}
@@ -140,7 +152,7 @@ def main():
                     if isinstance(X, dict) and 'valores' in X:
                         X.setdefault('procedencia', D.get('procedencia'))
                         yield f'{r_}#{k}', X
-    n_ind = n_val = n_cob = 0
+    n_ind = n_val = n_cob = n_cota_origen = 0
     for r_, D in indicadores():
         n_ind += 1
         P = D.get('procedencia') or {}
@@ -169,7 +181,10 @@ def main():
                     elif s in SIN_VALOR and v is not None:
                         E('E09', r_, f'{lv} {u} {y}: {s} con valor {v!r}')
                     elif s in COTAS and v is None:
-                        A('A02', r_, f'{lv} {u} {y}: {s} sin valor')
+                        if (os.path.basename(r_), lv, u, str(y)) in COTAS_SIN_VALOR_EN_ORIGEN:
+                            n_cota_origen += 1
+                        else:
+                            A('A02', r_, f'{lv} {u} {y}: {s} sin valor')
                     if s == 'dato' and lv in PROPIOS and isinstance(c_u, dict):
                         x = c_u.get(y) if y in c_u else (c_u if 'pob_cubierta_pct' in c_u else None)
                         if isinstance(x, dict) and x.get('pob_cubierta_pct') is not None:
@@ -177,6 +192,8 @@ def main():
                             if x['pob_cubierta_pct'] < UMBRAL:
                                 E('E12', r_, f'{lv} {u} {y}: publicado con {x["pob_cubierta_pct"]} % de población cubierta')
     info.append(f'{n_ind} indicadores, {n_val} valores, {n_cob} agregados propios con cobertura declarada')
+    if n_cota_origen:
+        info.append(f'{n_cota_origen} cotas sin valor que el INE publica así (tabla 37680, comprobadas el 15-12-2026)')
 
     # A03: el README cita cada tabla del manifiesto, por su número o dentro de un tramo «N a M»
     lee = os.path.join(R, 'README.md')
