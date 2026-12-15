@@ -71,6 +71,13 @@ const A=(f,niv)=>({f,tabla:MF(f).tabla,anios:MF(f).anios,per:perF(f),niv,ay:(MF(
 const D=f=>A(f,ALL);
 const C=f=>({f,tabla:MF(f).tabla,anios:MF(f).anios,per:perF(f),niv:ALL,g:'censo',fu:'Censo Anual de Población'});
 const RT=f=>A(f,LOW);
+// Provincia publicada por el INE (tablas del Atlas por provincias; manifiesto: tabla_provincia): en estos ficheros la provincia no es un
+// agregado propio. Lleva su tabla (tablaN, por nivel) y todos sus años (ay), porque no depende de los años con agregado propio.
+const tablaL=(s,lv)=>s.tablaN?.[lv]||s.tabla;
+const AP=(f,niv)=>{const a=A(f,niv),tp=MF(f).tabla_provincia;return tp?{...a,niv:ALL.filter(l=>l===RAIZ||niv.includes(l)),ay:a.per,orig:{[RAIZ]:'ine'},tablaN:{[RAIZ]:tp}}:a};
+const PRVP=f=>MF(f).tabla_provincia?` ${may(art(RAIZ))} ${cto(RAIZ)} lleva el valor que publica el INE para ella (tabla ${MF(f).tabla_provincia}); no es un agregado de la página.`:'';
+// indicadores cuya provincia es el valor publicado (los que llevan tabla propia para ella), en el orden de los bloques; se calcula al usarla
+const pubP=()=>[...new Set(BLK.flatMap(b=>b.ind||[]))].filter(k=>IND[k]?.src?.some(s=>s.tablaN?.[RAIZ]));
 // Viviendas turísticas (INE, estadística experimental, tabla 5): sección y distrito los publica el INE; municipio y superiores, agregados propios
 const VTN=['seccion','distrito'],VT=(f,niv)=>({f,tabla:MF(f).tabla,anios:[],per:perF(f),niv:niv||ALL,ay:perF(f),g:'vt',fu:'Viviendas turísticas (INE)',orig:Object.fromEntries(ALL.map(l=>[l,VTN.includes(l)?'ine':'propio']))});
 const VTA='Municipio y demás ámbitos: agregados propios (la tabla 5 del INE no trae municipio). Viviendas y plazas se suman: de 2024 a 2026, las secciones del seccionado de 2024 con el control de población del Censo de ese año; de 2021 a 2023, los distritos de los municipios enteros, sin separar Berja y Balanegra.';
@@ -320,7 +327,7 @@ const IND={
  // A1 (informes del Observatorio de Desigualdad de Andalucía): renta por hogar relativa al municipio, derivada de 30842 (atlas-oda/scripts/build_rrh.py)
  rrh:{t:'Renta neta media por hogar relativa al municipio',ts:'Relativa al municipio',f:d1,u:'índice, municipio = 100',src:[A('rrh',['arciprestazgo','zonass','zonacap','barrio','distrito','seccion'])],noagg:'Solo para unidades que son parte de un municipio (sección, distrito, barrio, zona de la capital y las zonas y arciprestazgos que no abarcan un municipio entero): compara cada una con su municipio.',der:'Derivado: renta neta media por hogar de la unidad entre la de su municipio, por 100, con los valores que publica el INE para cada nivel y año (tabla 30842). 100 es igual que el municipio; 50, la mitad. En barrio, zona de la capital, zona básica de servicios sociales y arciprestazgo, el numerador es el agregado propio de la unidad (media ponderada por hogares) y el denominador, el valor del INE para el municipio. Una cota de la unidad da una cota del índice con el mismo signo; si la renta del municipio es una cota o está oculta, no se calcula. No procede en municipios de una sola sección (o de un solo distrito, para distritos) ni en unidades que no son parte de un municipio. Para comparar años es preferible a la renta en euros, que no descuenta la subida de precios.'},
  ruc:{t:'Renta media por unidad de consumo',f:eur,u:'€',src:[A('ruc',ALL)],der:AGG('ruc')+' Supuesto: el Atlas asigna a cada persona la renta por unidad de consumo de su hogar, así que es una media por persona; control: ponderar por la población reproduce el valor municipal del INE (diferencia mediana de 4 a 7 €) mejor que ponderar por las unidades de consumo deducidas de la renta (6 a 16 €).'},
- mduc:{t:'Renta mediana por unidad de consumo',f:eur,u:'€',src:[RT('mduc')],noagg:NOAGG},
+ mduc:{t:'Renta mediana por unidad de consumo',f:eur,u:'€',src:[AP('mduc',LOW)],noagg:NOAGG+PRVP('mduc')},
  rbp:{t:'Renta bruta media por persona',f:eur,u:'€',src:[RT('rbp')],agg:true,der:AGG('rbp'),aviso:'El INE rotula esta serie como porcentaje; sus valores son euros.'},
  rbh:{t:'Renta bruta media por hogar',f:eur,u:'€',src:[RT('rbh')],agg:true,der:AGGH('rbh')},
  fsal:{t:'Peso de los salarios en la renta',ts:'Salario',f:pct,u:'%',src:[A('fsal',ALL)],der:'Peso de cada fuente en la renta bruta media de la unidad. '+AGGF('fsal')},
@@ -328,8 +335,8 @@ const IND={
  fdes:{t:'Peso de las prestaciones por desempleo en la renta',ts:'Prestaciones por desempleo',f:pct,u:'%',src:[A('fdes',ALL)],der:'Peso de cada fuente en la renta bruta media de la unidad. '+AGGF('fdes')},
  fopr:{t:'Peso de otras prestaciones en la renta',ts:'Otras prestaciones',f:pct,u:'%',src:[A('fopr',ALL)],der:'Peso de cada fuente en la renta bruta media de la unidad. '+AGGF('fopr')},
  fotr:{t:'Peso de otros ingresos en la renta',ts:'Otros ingresos',f:pct,u:'%',src:[A('fotr',ALL)],der:'Peso de cada fuente en la renta bruta media de la unidad. '+AGGF('fotr')},
- gini:{t:'Índice de Gini',f:d1,u:'índice 0-100',src:[A('gini',LOW)],noagg:'No se agrega: un índice de desigualdad necesita las rentas individuales.',aviso:`El INE lo rotula como porcentaje; es un índice en escala de 0 a 100, calculado sin el 1,5 % de rentas más bajas y más altas.`},
- p8020:{t:'Razón P80/P20',f:v=>nf(v,1)+' veces',u:'veces',src:[A('p8020',LOW)],noagg:'No se agrega: una razón entre percentiles necesita las rentas individuales.'},
+ gini:{t:'Índice de Gini',f:d1,u:'índice 0-100',src:[AP('gini',LOW)],noagg:'No se agrega: un índice de desigualdad necesita las rentas individuales.'+PRVP('gini'),aviso:`El INE lo rotula como porcentaje; es un índice en escala de 0 a 100, calculado sin el 1,5 % de rentas más bajas y más altas.`},
+ p8020:{t:'Razón P80/P20',f:v=>nf(v,1)+' veces',u:'veces',src:[AP('p8020',LOW)],noagg:'No se agrega: una razón entre percentiles necesita las rentas individuales.'+PRVP('p8020')},
  u5:{t:`${PUC} bajo 5.000 €`,ts:'Bajo 5.000 €',f:pct,u:'% de la población',src:[A('u5',ALL)],der:AGG3('u5')},
  u75:{t:`${PUC} bajo 7.500 €`,ts:'Bajo 7.500 €',f:pct,u:'% de la población',src:[A('u75',ALL)],der:AGG3('u75')},
  u10:{t:`${PUC} bajo 10.000 €`,ts:'Bajo 10.000 €',f:pct,u:'% de la población',src:[A('u10',ALL)],der:AGG3('u10')},
