@@ -86,12 +86,16 @@ try {
  const celda = e => (e.innerText ?? e.textContent ?? '').replace(/\s+/g, ' ').trim();
  const tablaTexto = tb => [...(tb.caption ? [celda(tb.caption)] : []), ...[...tb.rows].map(tr => [...tr.cells].map(celda).join('\t')),
   `Vista: ${location.href}`, 'Fuentes, tablas y fechas de consulta: pie de la página y pestaña Método. Seccionado cedido por el Instituto Nacional de Estadística.'].join('\n');
- const ponEv = () => { const d = DOC.querySelector('#evb details.mas'); if (!d || !d.querySelector('table') || d.querySelector('.salt')) return;
-  const p = DOC.createElement('p'); p.className = 'salt', tabla = () => d.querySelector('table');
-  p.innerHTML = (copiarBase ? '<button type="button" class="ch" id="evc">Copiar tabla</button>' : '') + '<button type="button" class="ch" id="evd">Descargar CSV</button><span class="meta" id="evm" aria-live="polite"></span>';
-  d.appendChild(p);
-  if (copiarBase) p.querySelector('#evc').onclick = () => { const tb = tabla(); if (tb) copiarBase(tablaTexto(tb), 'evm', `${tb.tBodies[0]?.rows.length || 0} filas copiadas, listas para pegar en una hoja de cálculo.`) };
-  p.querySelector('#evd').onclick = () => { const tb = tabla(), m = p.querySelector('#evm'), f = nombre('_evolucion'); if (!tb) return; try { baja(aCSV(tablaTexto(tb)), f); m.textContent = `Descarga iniciada: ${f}` } catch (e) { m.textContent = NOBAJA } } };
+ // tablas sin «Copiar»: la de datos del gráfico de evolución y la del resultado de Zona a medida. Se copian y se descargan
+ // tal como están en la página. cont: dónde buscar la tabla; pre: prefijo de los identificadores; suf: sufijo del fichero
+ const ponT = (cont, pre, suf) => { const d = DOC.querySelector(cont), tabla = () => d && (d.matches('table') ? d : d.querySelector('table')), tb0 = tabla();
+  if (!tb0 || $(pre + 'd') || !tb0.tBodies[0]?.rows.length || tb0.querySelector('td[colspan]')) return;
+  const p = DOC.createElement('p'); p.className = 'salt';
+  p.innerHTML = (copiarBase ? `<button type="button" class="ch" id="${pre}c">Copiar tabla</button>` : '') + `<button type="button" class="ch" id="${pre}d">Descargar CSV</button><span class="meta" id="${pre}m" aria-live="polite"></span>`;
+  if (d.matches('details')) d.appendChild(p); else (tb0.closest('.scroll') || tb0).after(p);
+  if (copiarBase) p.querySelector(`#${pre}c`).onclick = () => { const tb = tabla(); if (tb) copiarBase(tablaTexto(tb), pre + 'm', `${tb.tBodies[0]?.rows.length || 0} filas copiadas, listas para pegar en una hoja de cálculo.`) };
+  p.querySelector(`#${pre}d`).onclick = () => { const tb = tabla(), m = p.querySelector(`#${pre}m`), f = nombre(suf); if (!tb) return; try { baja(aCSV(tablaTexto(tb)), f); m.textContent = `Descarga iniciada: ${f}` } catch (e) { m.textContent = NOBAJA } } };
+ const ponEv = () => { ponT('#evb details.mas', 'ev', '_evolucion'); ponT('#zt', 'zt', '_zona') };
  // los botones se reponen cada vez que la vista se repinta
  const PARES = [['rkc', 'rkd', 'rkcp', 'ch', '_ranking'], ['fc', 'fd', 'fm', 'btn sec', '_buscar']];
  const pon = () => { if (envuelto) for (const [idC, idD, idM, cls, suf] of PARES) { const c = $(idC); if (!c || $(idD)) continue;
