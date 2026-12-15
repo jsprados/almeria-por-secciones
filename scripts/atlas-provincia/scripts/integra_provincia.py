@@ -44,7 +44,20 @@ COMPARA = {
     'Media de la renta por unidad de consumo': 'ruc',
     'Renta bruta media por persona': 'rbp',
     'Renta bruta media por hogar': 'rbh',
+    # tabla 53776, indicadores demográficos
+    'Población': 'pob',
+    'Edad media de la población': 'edad',
+    'Porcentaje de población menor de 18 años': 'm18',
+    'Porcentaje de población de 65 y más años': 'm65a',
+    'Tamaño medio del hogar': 'thog',
+    'Porcentaje de hogares unipersonales': 'unip',
+    # tabla 53690, umbrales fijos (solo ambos sexos: la página no tiene esos indicadores por sexo)
+    'Población con ingresos por unidad de consumo por debajo de 5.000 Euros': 'u5',
+    'Población con ingresos por unidad de consumo por debajo de 7.500 Euros': 'u75',
+    'Población con ingresos por unidad de consumo por debajo de 10.000 Euros': 'u10',
 }
+# variable del INE que nombra el indicador en cada familia de tablas
+VARIABLES = ('SALDOS CONTABLES', 'Conceptos demógraficos', 'Distribución de la renta')
 TEXTO = ('Provincia: valor que publica el INE en los resultados nacionales, por comunidades autónomas y provincias '
          'del Atlas; no es un agregado de la página.')
 SCRIPT = 'atlas-provincia/scripts/integra_provincia.py'
@@ -70,7 +83,9 @@ def series_de_almeria(tabla, ruta):
             continue
         if md.get('Tipo de dato', {}).get('Nombre') != 'Dato base':
             continue
-        ind = md.get('SALDOS CONTABLES', {}).get('Nombre')
+        if md.get('Sexo', {}).get('Nombre', 'Total') != 'Total':
+            continue
+        ind = next((md[v]['Nombre'] for v in VARIABLES if v in md), None)
         if not ind:
             raise SystemExit(f'{ruta}: la serie {s.get("COD")} no dice su indicador')
         val = {}
@@ -169,10 +184,11 @@ def main(argv):
             ya = D['valores'].get('provincia', {}).get(PROVINCIA)
             anterior = D['procedencia'].get('provincia_publicada', {}).get('agregado_propio_anterior')
             if ya is not None and ya != fila and ind in COMPARA and anterior is None:
-                cob = (D.get('cobertura_agregado') or {}).get('provincia')
+                ca = D.get('cobertura_agregado') or {}
+                cob = ca.get('provincia', ca.get(PROVINCIA))
                 anterior = {'valores': ya, 'cobertura': cob,
                             'nota': 'Agregado propio de la provincia que publicaba la página hasta el 15 de diciembre de 2026 '
-                                    '(media de los municipios ponderada, regla 4); se sustituye por el valor del INE.'}
+                                    '(a partir de los municipios, regla 4); se sustituye por el valor del INE.'}
             elif ya is not None and ya != fila:
                 raise SystemExit(f'{k}: ya tiene provincia y no coincide con {cod}; no se sobrescribe')
             proc = {
@@ -187,8 +203,10 @@ def main(argv):
             if anterior is not None:
                 proc['agregado_propio_anterior'] = anterior
             nuevo['procedencia']['provincia_publicada'] = proc
-            if (nuevo.get('cobertura_agregado') or {}).get('provincia') is not None:
-                del nuevo['cobertura_agregado']['provincia']
+            # cobertura de la provincia, en cualquiera de las dos formas (por nivel y año, o por código)
+            for clave in ('provincia', PROVINCIA):
+                if (nuevo.get('cobertura_agregado') or {}).get(clave) is not None:
+                    del nuevo['cobertura_agregado'][clave]
             if nuevo != D:
                 cambios += 1
                 if not simula:
