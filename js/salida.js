@@ -6,13 +6,16 @@
 // módulo no existiera. Las tres partes (fila de herramientas, impresión y CSV) van en ese orden y no dependen de la siguiente.
 try {
  const HT = document.documentElement, DOC = document;
+ // dentro de un marco (el visor de artefactos de Claude), el navegador bloquea la impresión y las descargas: allí solo se
+ // ofrece «Copiar»; Imprimir, Copiar enlace (la dirección del marco no es la de la página) y las descargas no se añaden
+ const ENMARCO = (() => { try { return window.top !== window } catch (e) { return true } })();
  // estilos del módulo (fila de herramientas y hoja de impresión); hasta que no llegan, ni la fila ni la preparación se usan
  let hojaLista = false;
  const hoja = DOC.createElement('link'); hoja.rel = 'stylesheet'; hoja.href = 'salida.css';
  // ---------- fila de herramientas, junto al título (solo en pantallas de 900 px o más: clase solo-d de estilos.css)
  const fila = DOC.createElement('p'); fila.className = 'herr solo-d'; fila.id = 'herr'; fila.hidden = true;
  fila.innerHTML = '<button type="button" class="ch" id="hlnk">Copiar enlace</button><button type="button" class="ch" id="himp">Imprimir</button><span class="meta" id="hmsg" aria-live="polite"></span>';
- hoja.onload = () => { hojaLista = true; fila.hidden = false };
+ hoja.onload = () => { hojaLista = true; if (!ENMARCO) fila.hidden = false };
  DOC.head.appendChild(hoja);
  DOC.querySelector('header.top h1')?.after(fila);
  let relojAviso = 0;
@@ -59,10 +62,10 @@ try {
  // impresión desde el menú del navegador: no hay tiempo de redibujar, solo lo que se puede hacer al momento
  addEventListener('beforeprint', () => { if (!prep && hojaLista) { ajusta(); red() } });
  addEventListener('afterprint', restaura);
- if ($('himp')) $('himp').onclick = imprimir;
+ if ($('himp') && !ENMARCO) $('himp').onclick = imprimir;
  // Ctrl+P (⌘P en Mac) pasa por la preparación, como el botón
  const MAC = /Mac|iPhone|iPad|iPod/.test(navigator.platform || navigator.userAgent || '');
- addEventListener('keydown', e => { if (!e.repeat && !e.altKey && !e.shiftKey && (MAC ? e.metaKey && !e.ctrlKey : e.ctrlKey && !e.metaKey) && e.key && e.key.toLowerCase() === 'p') { e.preventDefault(); imprimir() } });
+ if (!ENMARCO) addEventListener('keydown', e => { if (!e.repeat && !e.altKey && !e.shiftKey && (MAC ? e.metaKey && !e.ctrlKey : e.ctrlKey && !e.metaKey) && e.key && e.key.toLowerCase() === 'p') { e.preventDefault(); imprimir() } });
 
  // ---------- CSV: punto y coma como separador (el mismo que ofrece el INE en sus descargas), comillas dobles donde hacen
  // falta y marca BOM, para que una hoja de cálculo en español lo abra sin asistente y con las tildes bien
@@ -89,12 +92,12 @@ try {
  // tablas sin «Copiar»: la de datos del gráfico de evolución y la del resultado de Zona a medida. Se copian y se descargan
  // tal como están en la página. cont: dónde buscar la tabla; pre: prefijo de los identificadores; suf: sufijo del fichero
  const ponT = (cont, pre, suf) => { const d = DOC.querySelector(cont), tabla = () => d && (d.matches('table') ? d : d.querySelector('table')), tb0 = tabla();
-  if (!tb0 || $(pre + 'd') || !tb0.tBodies[0]?.rows.length || tb0.querySelector('td[colspan]')) return;
+  if (!tb0 || $(pre + 'd') || $(pre + 'c') || (ENMARCO && !copiarBase) || !tb0.tBodies[0]?.rows.length || tb0.querySelector('td[colspan]')) return;
   const p = DOC.createElement('p'); p.className = 'salt';
-  p.innerHTML = (copiarBase ? `<button type="button" class="ch" id="${pre}c">Copiar tabla</button>` : '') + `<button type="button" class="ch" id="${pre}d">Descargar CSV</button><span class="meta" id="${pre}m" aria-live="polite"></span>`;
+  p.innerHTML = (copiarBase ? `<button type="button" class="ch" id="${pre}c">Copiar tabla</button>` : '') + (ENMARCO ? '' : `<button type="button" class="ch" id="${pre}d">Descargar CSV</button>`) + `<span class="meta" id="${pre}m" aria-live="polite"></span>`;
   if (d.matches('details')) d.appendChild(p); else (tb0.closest('.scroll') || tb0).after(p);
   if (copiarBase) p.querySelector(`#${pre}c`).onclick = () => { const tb = tabla(); if (tb) copiarBase(tablaTexto(tb), pre + 'm', `${tb.tBodies[0]?.rows.length || 0} filas copiadas, listas para pegar en una hoja de cálculo.`) };
-  p.querySelector(`#${pre}d`).onclick = () => { const tb = tabla(), m = p.querySelector(`#${pre}m`), f = nombre(suf); if (!tb) return; try { baja(aCSV(tablaTexto(tb)), f); m.textContent = `Descarga iniciada: ${f}` } catch (e) { m.textContent = NOBAJA } } };
+  if (!ENMARCO) p.querySelector(`#${pre}d`).onclick = () => { const tb = tabla(), m = p.querySelector(`#${pre}m`), f = nombre(suf); if (!tb) return; try { baja(aCSV(tablaTexto(tb)), f); m.textContent = `Descarga iniciada: ${f}` } catch (e) { m.textContent = NOBAJA } } };
  const ponEv = () => { ponT('#evb details.mas', 'ev', '_evolucion'); ponT('#zt', 'zt', '_zona'); ponT('#inf', 'inf', '_informe') };
  // ---------- mapa en JPG: el mapa tal como se ve (fondo, relleno, rótulos), con título, leyenda y fuente debajo. Se dibuja en un
  // lienzo con lo que ya hay en la página: las láminas de fondo (lienzos), el SVG del relleno y los rótulos; no pide nada fuera.
@@ -151,10 +154,10 @@ try {
  addEventListener('resize', () => { try { plegar() } catch (e) {} });
  // los botones se reponen cada vez que la vista se repinta
  const PARES = [['rkc', 'rkd', 'rkcp', 'ch', '_ranking'], ['fc', 'fd', 'fm', 'btn sec', '_buscar']];
- const pon = () => { if (envuelto) for (const [idC, idD, idM, cls, suf] of PARES) { const c = $(idC); if (!c || $(idD)) continue;
+ const pon = () => { if (envuelto && !ENMARCO) for (const [idC, idD, idM, cls, suf] of PARES) { const c = $(idC); if (!c || $(idD)) continue;
    const b = DOC.createElement('button'); b.type = 'button'; b.id = idD; b.className = cls; b.textContent = 'Descargar CSV'; b.onclick = descargaDe(idC, idM, suf);
    c.after(b); if (idC === 'fc') c.after(' ') }
-  ponEv(); ponMapa(); plegar() };
+  ponEv(); if (!ENMARCO) ponMapa(); plegar() };
  // cada vez que la vista se repinta: se reponen los botones y, si hay una impresión en marcha, se le aplica el ajuste a lo nuevo
  const alRepintar = () => { try { pon() } catch (e) {} if (prep && prep.ajustada) ajusta() };
  if ($('view')) { new MutationObserver(alRepintar).observe($('view'), {childList: true, subtree: true}); alRepintar() }
