@@ -46,8 +46,8 @@ Se elige una **unidad territorial** y un **bloque temático**, y la página mues
 |---|---|---|
 | Renta, Desigualdad y Umbrales | INE, Atlas de distribución de renta de los hogares (ADRH), tablas 30842 a 30850 y 37680; la provincia lleva el valor que publica el INE en sus tablas por provincias (53688, 53689 y 53690) en las rentas media y mediana, el índice de Gini, la razón P80/P20 y los umbrales fijos de ambos sexos | 2015-2024 |
 | Población | INE, ADRH (tabla 30850; la provincia, de la tabla 53776) y Censo Anual de Población (tablas 69106, 69107 y 69109) | 2015-2024 y 2021-2026 |
-| Estudios y actividad | INE, Censo Anual de Población, tablas 66637 a 66640 | 2021-2024 |
-| Segregación | INE, Censo Anual de Población, tablas 66474, 66475 (2021-2026) y 70513 (2021-2025) | 2021-2026 |
+| Estudios y actividad | INE, Censo Anual de Población, tablas 66637 a 66640 y 70022 a 70024 (ocupados por ocupación, rama y situación profesional) | 2021-2024 |
+| Segregación | INE, Censo Anual de Población, tablas 66474, 66475 y 69108 (lugar de nacimiento respecto a la residencia) (2021-2026) y 70513 (2021-2025) | 2021-2026 |
 | Trayectoria | Índice propio de nivel y trayectoria por sección (2015-2017 frente a 2022-2024) a partir de la renta por persona, la población bajo el 60 % de la mediana (ADRH) y la tasa de desempleo registrado (IECA, EPABRA) | 2015-2024 |
 | Vulnerabilidad | Selección de indicadores de los bloques anteriores (ADRH, Censo) | según indicador |
 | Vivienda turística | INE, estadística experimental de viviendas turísticas, tabla 5 | 2021-2026 |
