@@ -1,4 +1,4 @@
-"""Prompt 2: ficheros datos/{i*}.json de EPABRA (IECA) por sección, 2016-2024, con topes, estados y casado.
+"""Prompt 2: ficheros datos/{i*}.json de EPABRA (IECA) por sección, 2016-2025 (2025 añadido el 16-12-2026), con topes, estados y casado.
 Uso: python3 build_p2.py BASE SALIDA   (BASE: copia del borrador con geo/seccion_anual.json; SALIDA: carpeta del sitio nuevo)."""
 import json, sys, re, collections as C, html
 from pathlib import Path
@@ -33,8 +33,10 @@ IND = {
 P17 = r'^Porcentaje de personas mayores'
 G = json.load(open(BASE / 'geo/seccion_anual.json'))
 GEO = {int(a): [G['features'][i]['properties']['c'] for i in x['f']] for a, x in G['anios'].items()}
+# seccionado vigente (2026): la página no carga el de 2025; sus códigos son los de 2026 (469 de 469, comprobado con Secciones_2025 de la API del INE)
+GEO[2026] = [f['properties']['c'] for f in json.load(open(BASE / 'geo/seccion_2026.json'))['features']]
 # seccionado con el que casa cada año (decisión pendiente de Juanse para 2022; por defecto, el recomendado: 2023)
-CAS = {a: a for a in ANIOS}; CAS.update({int(k): int(v) for k, v in (x.split(':') for x in os.environ.get('CASADO', '2022:2023').split(',') if x)})
+CAS = {a: a for a in ANIOS}; CAS.update({int(k): int(v) for k, v in (x.split(':') for x in os.environ.get('CASADO', '2022:2023,2025:2026').split(',') if x)})
 SECS = {a: GEO[CAS[a]] for a in ANIOS}
 eq = lambda a, c: abs(a - c) <= 1e-6 * max(1, abs(c))
 # ---------- carga
@@ -110,14 +112,14 @@ for k, (col, pat, nom, uni) in IND.items():
             'licencia': 'CC BY 4.0', 'indicador': nom, 'unidad': uni, 'columna_fichero_espacial': col,
             'referencia': '1 de enero de cada año', 'anios': anios, 'consultas_badea': consultas,
             'definicion_literal': d24, 'definicion_fuente': f'metainfo.notes de la consulta {informe["medidas"][k][anios[-1]]["consulta"]}',
-            'topes': 'El IECA sustituye por los percentiles 0,5 y 99,5 de Andalucía los valores que quedan por debajo o por encima. Con el fichero espacial de Andalucía de cada año (077-poblacion-registros-administrativos-DatosEspacialesIEPABRA-1a5e.zip): un extremo compartido por 15 o más secciones andaluzas es un tope y las secciones de Almería con ese valor son cota inferior (el real es igual o menor) o cota superior (igual o mayor); un extremo de menos de 15 secciones, o el 0 natural del indicador, es un dato exacto.',
+            'topes': 'El IECA sustituye por los percentiles 0,5 y 99,5 de Andalucía los valores que quedan por debajo o por encima. Con el fichero espacial de Andalucía de cada año (077-poblacion-registros-administrativos-DatosEspacialesIEPABRA-1a5e.zip para 2016-2024; 077-poblacion-registros-administrativos-DatosEspacialesIEPABRA-4l0z.zip para 2025, con 2016-2024 idénticos byte a byte): un extremo compartido por 15 o más secciones andaluzas es un tope y las secciones de Almería con ese valor son cota inferior (el real es igual o menor) o cota superior (igual o mayor); un extremo de menos de 15 secciones, o el 0 natural del indicador, es un dato exacto. El IECA no sustituye los ceros: si el mínimo es 0 y lo comparten menos de 15 secciones, la cota inferior es el menor valor positivo cuando lo comparten 15 o más (regla corregida el 16-12-2026; antes esas secciones figuraban como dato).',
             'secreto': 'El IECA oculta toda la sección cuando tiene menos de 150 habitantes («se»).',
             'niveles': ['seccion'], 'agregados': 'No se agrega: el IECA publica la tasa por sección sin numerador ni denominador.',
             'casado': {str(a): {'seccionado': CAS[a], 'ratio': informe['casado'][a]['ratio'], 'sin_fila': informe['casado'][a]['geo_sin_fila']} for a in anios},
             'consulta': b._ahora()[:10]}
     if k in ('iact', 'iemp', 'ides', 'idld', 'ipld'):
         proc['nota_empleo'] = 'El empleo registrado son las afiliaciones en alta a la Seguridad Social más los mutualistas activos de MUFACE: cuenta afiliaciones, no personas. El desempleo registrado son los demandantes no ocupados.'
-    if k == 'ipme': proc['nota_tope'] = 'El mínimo (783,10 € en 2024) lo comparten 399 secciones andaluzas: algunas pueden tener ese importe, pero la cota inferior es cierta en todos los casos.'
+    if k == 'ipme': proc['nota_tope'] = 'El mínimo (783,10 € en 2024 y 825,20 € en 2025) lo comparten 399 y 258 secciones andaluzas: algunas pueden tener ese importe, pero la cota inferior es cierta en todos los casos.'
     if k == 'ipaf': proc['unidad_fichero'] = 'BADEA rotula la medida «(%)»; es una razón por cada 100 pensionistas.'
     json.dump({'procedencia': proc, 'anios': anios, 'valores': {'seccion': val}}, open(salida / f'{k}.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 # ---------- coherencia isol (paso 5) y BADEA frente al fichero espacial

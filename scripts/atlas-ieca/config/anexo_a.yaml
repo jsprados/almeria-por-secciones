@@ -1,0 +1,98 @@
+# ANEXO A · CONSULTAS BADEA (13/12/2026) — copiado literal del mensaje de Juanse (2026-12-13 13:48 UTC)
+# Comprobación: [datos] descargados para Almería, [meta] metadatos, [árbol] solo listada en el árbol de BADEA
+
+epabra:  # Indicadores estadísticos de población por secciones censales, 1 de enero. Estado: incorporar
+  # orden: demográficos, pensiones, actividad, hogares · jerarquía · secciones 04
+  2025: [128006, 128005, 128004, 128003]  # Seccionado 2025 (códigos = 2026) · 469 · [datos] consultas del CSV de Juanse 16-12-2026
+  2024: [118456, 118455, 118454, 118453]  # Seccionado 2024 Censo · 462 · [datos]
+  2023: [108968, 108967, 108537, 108536]  # Seccionado 2023 Censo · 459 · [datos] dem. y act.
+  2022: [93369, 93370, 93371, 93372]      # Seccionado 2022 · 461 (458 con fila) · [datos] dem.
+  2021: [76445, 76444, 76443, 76442]      # Seccionado 2021 · 463 · [datos] dem.
+  2020: [73064, 73065, 73066, 73067]      # Seccionado 2020 · 463 · [datos] dem.
+  2019: [46193, 46194, 46195, 46197]      # Seccionado 2019 · 463 · [datos] dem.
+  2018: [46890, 46891, 46892, 46893]      # Seccionado 2018 · 460 · [datos] dem.
+  2017: [46917, 46918, 46919, 46920]      # Seccionado 2017 · 460 · [datos] dem.
+  2016: [46921, 46922, 46926, 46927]      # Seccionado 2016 · 460 · [datos] dem.
+  shapefile_andalucia: https://www.juntadeandalucia.es/institutodeestadisticaycartografia/dega/sites/default/files/datos/077-poblacion-registros-administrativos-DatosEspacialesIEPABRA-1a5e.zip  # [datos] 2016-2024
+
+itaepa:  # trimestral. Estado: preparar, publicación pendiente
+  2018: 82626
+  2019: 87859
+  2020: 87860
+  2021: 87861
+  2022: 93794
+  2023: 108535  # [datos]
+  2024: 128253  # solo 1 de enero · [datos]
+
+alquiler:  # Sistema estatal de referencia del alquiler vía SIMA
+  seccion_distrito_seccionado_2021:  # Estado: incorporar
+    2022: 104203  # [meta]
+    2023: 113204  # [datos]
+    2024: 121064  # [datos]
+  seccion_seccionado_censo_2011:  # Estado: aplazado (Prompt 7)
+    2015: 88527
+    2016: 88526
+    2017: 88525
+    2018: 88524
+    2019: 88523
+    2020: 88521
+    2021: 88520  # [datos]
+  municipio_provincia:
+    colectivas: 102084  # [datos] vista inicial, 2024
+    unifamiliares: 87775  # [meta]
+
+sima_censo:  # por sección, IECA explotación de los Censos del INE. Estado: incorporar
+  # 2023-2025, orden: sexo, edad quinquenal, nacionalidad, lugar de nacimiento
+  2025: [120405, 120275, 120413, 120421]  # solo Almería · 469 · [datos] nac. y lugar
+  2024: [120381, 120267, 120389, 120397]
+  2023: [111997, 112012, 112052, 112061]
+  # 2021-2022, orden: sexo, edad quinquenal, continente, país, lugar de nacimiento
+  2022: [80361, 80365, 80366, 80367, 80368]  # [meta] lugar
+  2021: [66695, 66696, 66697, 66698, 66699]
+
+sima_padron:  # por sección, IECA explotación del Padrón. Otra fuente
+  # orden: sexo, edad quinquenal, continente, país, lugar de nacimiento
+  2020: [51241, 51243, 51244, 51311, 51314]  # [datos] país
+  2019: [39491, 39492, 39493, 39494, 39495]
+  2018: [37442, 37443, 37445, 37446, 37448]
+  2017: [37470, 37472, 37473, 37475, 37477]
+  2016: [37509, 37510, 37511, 37512, 37513]  # [meta]
+  # 2002-2015 en el nodo 43761 de BADEA
+
+sima_edad_media_por_sexo:
+  2016: 39884  # [meta]
+  2017: 39883
+  2018: 39886
+  2019: 39887
+  2020: 73142
+  2021: 66701
+  2022: 80990
+
+sima_elecciones:  # por sección. Estado: aplazado (Prompt 7). [árbol]
+  # orden: censo, votantes, votos y abstenciones, votos a candidaturas
+  generales:
+    2015: [50530, 50584, 50585, 50586]
+    2011: [51443, 51444, 51445, 51446]
+    2008: [50149, 50150, 50151, 50152]
+    2004: [50202, 50203, 50204, 50205]
+    2000: [50211, 50223, 50225, 50226]
+    1996: [50241, 50242, 50243, 50244]
+    1993: [50418, 50419, 50420, 50421]
+  locales:
+    2015: [52306, 52307, 52308, 52305]
+    2011: [52452, 52453, 52454, 52446]
+    2007: [52613, 52614, 52615, 52616]
+    2003: [52537, 52538, 52539, 52543]
+    1999: [52637, 52638, 52639, 52640]
+    1995: [52705, 52706, 52707, 52708]
+  autonomicas_almeria:  # orden: censo-votantes-abstenciones, candidaturas
+    2015: [122153, 122170]
+    2012: [122179, 122202]
+    2008: [122210, 122218]
+
+mortalidad_cohortes:  # Estado: aplazado (Prompt 7)
+  cohorte_2001_seccion_2002: 4888  # [meta]
+  cohorte_2011_seccion_2012: 24908  # [datos] 423 secciones
+
+establecimientos:  # Estado: opcional (Prompt 6). [datos]
+  geolocalizacion_2024: https://www.juntadeandalucia.es/institutodeestadisticaycartografia/dega/sites/default/files/datos/084-directorio-empresas-y-establecimientos-geolocalizacion-1-enero-2024.xlsx
