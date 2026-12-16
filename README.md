@@ -52,7 +52,7 @@ Se elige una **unidad territorial** y un **bloque temático**, y la página mues
 | Vulnerabilidad | Selección de indicadores de los bloques anteriores (ADRH, Censo) | según indicador |
 | Vivienda turística | INE, estadística experimental de viviendas turísticas, tabla 5 | 2021-2026 |
 | Alquiler de vivienda | Ministerio de Vivienda y Agenda Urbana, SERPAVI, vía IECA (SIMA) | 2022-2024 |
-| Empleo y pensiones | IECA, Explotación estadística del Padrón y registros administrativos de Andalucía (EPABRA) | 2016-2024 |
+| Empleo y pensiones | IECA, Explotación estadística del Padrón y registros administrativos de Andalucía (EPABRA) | 2016-2025 |
 | Nacionalidad por país | IECA, SIMA: Censo Anual por secciones (2021-2025) y Padrón municipal por secciones (2016-2020), sin encadenar | 2016-2025 |
 | Grado de urbanización | Por sección, clasificación propia a partir de la malla DEGURBA de 250 m del IECA; por municipio y provincia, la clasificación oficial del IECA (consultas BADEA 6803, 83338, 19824 y 19825) | 2024 (municipio, también 2002) |
 | Actividad económica | Agregado propio a partir del Directorio de empresas y establecimientos con actividad económica en Andalucía (IECA) | 2024 |
