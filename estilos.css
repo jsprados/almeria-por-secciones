@@ -243,3 +243,6 @@ textarea.cpx:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
 .fondo input[type=range]{width:100%;min-height:44px;margin:0;accent-color:var(--ink)}
 .fat{background:var(--pan);color:var(--mute);font-size:13px;line-height:1.35;padding:3px 7px;border-radius:4px;max-width:min(30em,calc(100vw - 60px));margin:0 4px 4px 0!important}
 .fat[hidden]{display:none}
+/* 16-12-2026: la barra de pestañas pasa a varias líneas desde 700 px para que se vean todos los bloques sin desplazarla (en pantallas estrechas sigue deslizándose) */
+@media(min-width:700px){nav.tabs{flex-wrap:wrap;overflow-x:visible;row-gap:0}nav.tabs button{padding:0 8px;min-height:38px;font-size:14px}nav.tabs.mas-d,nav.tabs.mas-i{-webkit-mask-image:none;mask-image:none}}
+@media(min-width:900px){html{scroll-padding-top:240px}}
