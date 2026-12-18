@@ -110,7 +110,7 @@ async function zona(){
  <div><label class="lbl" for="zq">Añadir por nombre o código</label><input id="zq" list="zql" autocomplete="off"><datalist id="zql">${kids(Z.l).map(c=>`<option value="${esc(c)}">${esc(nm(c))}</option>`).join('')}</datalist></div>
  <div><label class="lbl" for="zg">Añadir ${Z.l==='municipio'?'los municipios de una comarca':'las secciones de un municipio'}</label><select id="zg"><option value="">Elegir…</option>${grp.map(c=>`<option value="${esc(c)}">${esc(nm(c))}</option>`).join('')}</select></div></div>
  <p class="meta" id="zcnt" aria-live="polite"></p><p class="meta" id="zmsg" aria-live="polite"></p>
- <div class="grp" id="zsel" aria-label="Unidades de la zona"></div>
+ <div class="grp" id="zsel" role="group" aria-label="Unidades de la zona"></div>
  <p><button class="btn sec" type="button" id="zcp">Copiar códigos</button> <button class="btn sec" type="button" id="zvac">Vaciar</button></p>
  <details><summary>Pegar una lista de códigos</summary><label class="lbl" for="zpeg">Códigos separados por comas, espacios o saltos de línea</label><textarea id="zpeg" rows="3" style="width:100%"></textarea><button class="btn sec" type="button" id="zpb">Añadir los códigos</button></details>
  <p class="meta" id="zst"></p></div>
@@ -118,7 +118,7 @@ async function zona(){
  <div class="box"><h2>Agregados de la zona</h2>
  <div class="f4"><div><label class="lbl" for="zya">Año del Atlas de renta</label><select id="zya">${ya.map(y=>`<option${y===ZYA?' selected':''}>${y}</option>`).join('')}</select></div>
  <div><label class="lbl" for="zyc">Año del Censo</label><select id="zyc">${yc.map(y=>`<option${y===ZYC?' selected':''}>${y}</option>`).join('')}</select></div></div>
- <div class="scroll"><table id="zt"></table></div>
+ <div class="scroll" tabindex="0" role="region" aria-label="Tabla de agregados de la zona"><table id="zt"></table></div>
  <p class="meta" id="znota"></p></div>`;
  $('zl').onchange=()=>{const l=$('zl').value;if(Z.c.length)ZMSG=`Se vació la zona: una zona usa un solo tipo de unidad (tenía ${Z.c.length} ${PL[Z.l]}).`;Z={l,c:[]};zGuardar();zona()};
  $('zq').onchange=()=>{const v=$('zq').value.trim();const c=U[v]&&U[v].l===Z.l?v:kids(Z.l).find(x=>sinT(nm(x))===sinT(v));if(c)zAdd([c]);else ZMSG=`No hay ${uno(Z.l)} ${min(LVN[Z.l])} con ese nombre o código.`;$('zq').value='';zRef()};
