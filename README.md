@@ -110,6 +110,8 @@ python3 -m http.server 8000
 python3 herramientas/comprueba_repositorio.py
 ```
 
+`herramientas/elecciones/carga_municipales.py` prepara la carga de unas elecciones municipales por mesa del Ministerio del Interior (las de mayo de 2027) con el método de 2019 y 2023: lee el ZIP de mesas, lo casa con el seccionado vigente, hace los controles (mesas sin casar, suma de las mesas frente a cada resultado municipal publicado y frente al total provincial) y genera `datos/elec/<id>.json` con su procedencia. Con los ficheros de 2019 y 2023 reproduce lo publicado. Uso y reglas en [`herramientas/elecciones/LEEME.md`](herramientas/elecciones/LEEME.md).
+
 Los scripts con los que se construyeron `datos/` y `geo/` están archivados en [`scripts/`](scripts/LEEME.md), por fases y con su huella; todavía no forman una cadena que regenere el sitio con una sola orden.
 
 ## Autoría

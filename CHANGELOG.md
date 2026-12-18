@@ -8,6 +8,9 @@
 ### Página
 - Evolución: la serie de una sección o un distrito se rotula «serie robusta» o «cruza un cambio de contorno»; el tramo que cruza el cambio se dibuja discontinuo. Un año anterior a 2026 que se dibuja con el seccionado de 2026 se compara con el de 2025, con el que casa. Método: apartado «Series robustas» en Casado de códigos.
 
+### Repositorio
+- Elecciones municipales de 2027 preparadas de antemano (P11 del plan de mejora): `herramientas/elecciones/carga_municipales.py` reúne en un paso la lectura de mesas del Ministerio del Interior, el casado con el seccionado, los controles y la emisión de `datos/elec/<id>.json`, con las reglas de 2019 y 2023. Con los ficheros de esas dos convocatorias reproduce byte a byte lo publicado y el manifiesto. Sin datos nuevos en la página.
+
 ## 1.2.0, 18 de diciembre de 2026
 
 Página pública: versión del artefacto 1797408030-c905 (commit f9c7c40). Recoge las PR 11 a 13, publicadas después de la etiqueta v1.1.0 (commit 037ea3f).
