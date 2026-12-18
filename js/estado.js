@@ -33,7 +33,7 @@ async function go(aviso){
  const B=BLK.find(b=>b.k===S.b);tabs();head();bar();$('wl').textContent=av.join(' ');$('status').textContent='';
  try{if(location.hash.slice(1)!==H())history.replaceState(null,'','#'+H())}catch(e){}
  reFoco(f);
- try{if(S.b==='ficha')await ficha();else if(S.b==='buscar')await buscar();else if(S.b==='zona')await zona();else if(S.b==='metodo')await metodo();else await bloque(B)}
+ try{if(S.b==='inicio')await inicio();else if(S.b==='ficha')await ficha();else if(S.b==='buscar')await buscar();else if(S.b==='zona')await zona();else if(S.b==='metodo')await metodo();else await bloque(B)}
  catch(e){if(g===GEN)$('status').textContent='No se pudo cargar ('+e.message+').'}
  if(g===GEN)reFoco(f);
 }
@@ -42,6 +42,7 @@ window.addEventListener('hashchange',()=>{if(location.hash.slice(1)!==H()){fromH
 const reTema=()=>{if(Object.keys(U).length)go()};
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',reTema)}catch(e){}
 new MutationObserver(reTema).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+// P12: sin dirección se abre «Empieza aquí»; con una dirección que no se puede leer (unidad que ya no existe), la Ficha, como antes
 // T01: unidades.json ya lo leyó carga.js (UJ); comprobaciones.json solo lo usa Método y se pide al abrirlo
 Promise.all([loadF('pob'),loadF('den'),loadF('cpob')]).then(()=>{U=UJ.unidades;UP=UJ.procedencia||{};
- indexar();indexQ();fromHash();go()}).catch(e=>{$(`status`).textContent=`No se pudo cargar (`+e.message+').'});
+ indexar();indexQ();if(location.hash.length>1)S.b='ficha';fromHash();go()}).catch(e=>{$(`status`).textContent=`No se pudo cargar (`+e.message+').'});
