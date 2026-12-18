@@ -48,6 +48,7 @@ async function bloque(B){
  <div class="box" id="rkb"><h2 id="rkt"></h2><div class="grp" id="amb" style="margin-bottom:8px"></div><div class="rkf"><label class="lbl" for="rkf">${I.elec?'Electores mínimos':ESALQ()?'Inmuebles mínimos':'Población mínima'} en el ranking</label><select id="rkf">${BASEO().map(v=>`<option value="${v}"${v===PMIN?` selected`:''}>${v?nf(v)+(I.elec?` electores o más`:` ${BASEU()} o más`):`Sin mínimo`}</option>`).join('')}</select></div><p class="aviso" id="rkav" role="note" hidden></p><ul class="rk" id="rk"></ul><div class="acc" id="rka"></div><p class="meta" id="rkm"></p><p class="meta" id="rkcp" aria-live="polite"></p><div id="rkfuera"></div></div></div>
  <div class="box" style="margin-top:14px" id="evb"></div>
  ${B.k==='poblacion'?'<div class="two"><div class="box" id="pyb"></div><div class="box" id="nab"></div></div>':''}
+ ${B.k==='vulner'?'<div class="box" style="margin-top:14px" id="bvb"></div>':''}
  <details class="box calc" id="calc"><summary>Cómo se calcula</summary><div><div id="calc-i"></div><div id="calc-m"></div><div id="calc-e"></div></div></details>`;
  cablea(B);
  $('rkf').onchange=e=>{const f=foco();PMIN=+e.target.value;ranking();marcaH();reFoco(f)};
@@ -55,6 +56,8 @@ async function bloque(B){
  await loadInd(S.i);await loadF('pob');await loadF('cpob');if(ESALQ())await loadF(ind().src[0].f.replace(/_[a-z0-9]+$/,'_n'));if(ind().src[0].g==='simap')await loadF('ppob');if(g!==GEN)return;
  calc(ys);frase();kpis();ranking();evolucion();if(B.k==='poblacion')await perfil();if(g!==GEN)return;
  await thematic(I.nomap?(I.mapa||'den'):S.i);
+ // P09: capa histórica del Catálogo de Barrios Vulnerables 2011, con su propio mapa (js/bbvv.js)
+ if(B.k==='vulner'&&typeof bbvv==='function'&&g===GEN)await bbvv();
 }
 const primera=t=>{const m=String(t).match(/^(.+?\.)(?=\s+[A-ZÁÉÍÓÚÑ¿(]|$)/);return m?m[1]:String(t)};
 function calc(ys){const I=ind(),lv=effLv(),s=srcFor(I,lv,S.y),av=I.aviso?(typeof I.aviso==='function'?I.aviso():I.aviso):'';

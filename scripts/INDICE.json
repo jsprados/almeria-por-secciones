@@ -2369,6 +2369,17 @@
     "manifiesto"
    ],
    "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-p09-vulnerabilidad/scripts/build_bbvv2011.py",
+   "origen": "/mnt/project-files/atlas-p09-vulnerabilidad/scripts/build_bbvv2011.py",
+   "sha256": "bd5a72fc68a201fe523b5fdaed9bbf27c8df2a53b411f2eca9b76f58a5268ae6",
+   "lineas": 122,
+   "descripcion": "P09 (18-12): capa histórica del Catálogo de Barrios Vulnerables 2011 y Barrios de Inmigración 2011 (MIVAU, OVU) como unión de secciones del Censo 2011",
+   "nombra_datos": [],
+   "nombra_geo": [
+    "bbvv_2011"
+   ]
   }
  ]
 }
