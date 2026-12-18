@@ -21,7 +21,7 @@ El IECA tarda entre 1 y 10 segundos por petición: de ahí la duración. Las res
 | `www.ine.es/experimental/viv_turistica/` | Página de descarga y ficheros de la tabla 5 | Sí | Sí |
 | `www.juntadeandalucia.es/institutodeestadisticaycartografia/intranet/admin/rest/v1.0/` | BADEA: `consulta/metainfo/<id>` y `consulta/<id>?<filtros>` | Sí | Sí |
 | `servicios.ine.es` | Tempus en su dirección habitual | No: el proxy del entorno lo rechaza (403). No hace falta: `www.ine.es/wstempus` sirve lo mismo | No probado |
-| `www.cert.fnmt.es` | Intermedio FNMT «AC Componentes Informáticos», solo si la verificación TLS de www.ine.es falla por la cadena incompleta | No: bloqueado | Pendiente de la segunda ejecución de la PR, que anota si hizo falta |
+| `www.cert.fnmt.es` | Intermedio FNMT «AC Componentes Informáticos», solo si la verificación TLS de www.ine.es falla por la cadena incompleta | No: bloqueado | No hizo falta: la ejecución de b791acb, que anota cuándo se carga, no lo cargó y verificó www.ine.es en 37 de 37 peticiones |
 | `api.github.com` | Abrir o comentar incidencias (solo en la tarea programada o a mano con la casilla marcada) | No se usa desde aquí | No probado en la PR, que se ejecuta sin abrir incidencias |
 
 ## Qué no se vigila
