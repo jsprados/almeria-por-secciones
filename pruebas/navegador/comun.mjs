@@ -1,0 +1,89 @@
+// Piezas comunes del banco de regresión y de la pasada de accesibilidad: sirve el sitio desde una carpeta,
+// sin red, y lee de la página lo que se compara y lo que se comprueba.
+import { chromium } from 'playwright';
+import fs from 'fs';
+import path from 'path';
+
+export const VISTAS = { d: { width: 1280, height: 900 }, m: { width: 390, height: 844 } };
+const TIPOS = { '.html': 'text/html', '.json': 'application/json', '.js': 'text/javascript', '.css': 'text/css',
+  '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.txt': 'text/plain' };
+
+// CHROMIUM permite usar un Chromium ya instalado (por ejemplo /opt/pw-browsers/...); sin ella, el que instala Playwright.
+export const lanza = () => chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
+
+// Todas las peticiones a http://atlas.test/ salen de la carpeta DIR. Cualquier otra se bloquea y se anota:
+// la página solo puede pedir sus propios ficheros (Leaflet y la tipografía están en vendor/).
+export async function sirve(ctx, DIR, log, cambia) {
+  await ctx.route('**/*', async route => {
+    const u = new URL(route.request().url());
+    if (u.hostname !== 'atlas.test') { log.push('bloqueada ' + u.href); return route.abort(); }
+    const p = path.join(DIR, decodeURIComponent(u.pathname));
+    if (!p.startsWith(DIR) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { log.push('404 ' + u.pathname); return route.fulfill({ status: 404, body: '' }); }
+    let body = fs.readFileSync(p);
+    if (cambia) body = cambia(u.pathname, body);
+    return route.fulfill({ status: 200, contentType: TIPOS[path.extname(p)] || 'application/octet-stream', body });
+  });
+}
+
+// Escucha errores de consola y excepciones no capturadas.
+export function escucha(page, errores, avisos) {
+  page.on('console', m => { if (m.type() === 'error') errores.push('consola: ' + m.text()); else if (m.type() === 'warning' && avisos) avisos.push(m.text()); });
+  page.on('pageerror', e => errores.push('excepción: ' + e.message));
+}
+
+// Lo que se compara entre versiones (cabecera, frase, KPI, leyenda, ranking) y lo que se comprueba (suma de la leyenda).
+export const foto = () => {
+  const q = s => document.querySelector(s), t = e => (e ? e.innerText.trim() : null);
+  const fills = [...document.querySelectorAll('#map path.leaflet-interactive')].map(p => (p.getAttribute('fill') || '') + '|' + (p.getAttribute('stroke') || ''));
+  const cuenta = {}; for (const f of fills) cuenta[f] = (cuenta[f] || 0) + 1;
+  // Leyenda: cada fila con recuento suma unidades; la última, «Unidades dibujadas», da el total.
+  const filas = [...document.querySelectorAll('#leg > li')];
+  let suma = null, dibujadas = null;
+  if (filas.length) {
+    const ult = filas[filas.length - 1];
+    if (/Unidades dibujadas/.test(ult.innerText)) {
+      dibujadas = Number((ult.querySelector('small')?.innerText || '').replace(/\D/g, ''));
+      suma = filas.slice(0, -1).reduce((a, li) => { const s = (li.querySelector('small')?.innerText || '').replace(/\./g, '').trim(); return a + (/^\d+$/.test(s) ? Number(s) : 0); }, 0);
+    }
+  }
+  return {
+    cabecera: t(q('#head')), aviso: t(q('#wl')), frase: t(q('#fr')),
+    kpi: [...document.querySelectorAll('#kp > li')].map(li => li.innerText.trim()),
+    leyenda: { filas: filas.map(li => li.innerText.trim()), nota: t(q('#legm')), html: q('#leg') ? q('#leg').innerHTML : null, suma, dibujadas },
+    ranking: [...document.querySelectorAll('#rk > li')].slice(0, 20).map(li => li.innerText.trim()),
+    ranking_filas: document.querySelectorAll('#rk > li').length,
+    extra: { estado: t(q('#status')), mapa_estado: t(q('#mapst')), vista: t(q('#view')), mapa: cuenta, hash: location.hash, tema: getComputedStyle(document.body).backgroundColor }
+  };
+};
+
+// Espera a que la página deje de cambiar: cuatro lecturas iguales seguidas, sin peticiones en vuelo y sin «Cargando».
+export async function estable(page, max = 45000) {
+  let vuelo = 0;
+  const mas = () => vuelo++, menos = () => vuelo--;
+  page.on('request', mas); page.on('requestfinished', menos); page.on('requestfailed', menos);
+  let prev = null, igual = 0, s; const t0 = Date.now();
+  while (Date.now() - t0 < max) {
+    await page.waitForTimeout(300);
+    s = await page.evaluate(foto); const k = JSON.stringify(s);
+    if (k === prev && vuelo <= 0 && !/^Cargando/.test(s.extra.estado || '') && !/Cargando|Recibidos/.test(s.extra.mapa_estado || '')) igual++; else igual = 0;
+    prev = k; if (igual >= 4) break;
+  }
+  page.off('request', mas); page.off('requestfinished', menos); page.off('requestfailed', menos);
+  return { foto: s, estable: igual >= 4 };
+}
+
+// Fallos que hacen fallar la CI en un caso: errores de consola, leyenda que no suma, página que no se estabiliza.
+export function fallos(r) {
+  const f = [...r.errores];
+  const l = r.leyenda;
+  if (l && l.dibujadas !== null && l.suma !== l.dibujadas) f.push(`leyenda: las filas suman ${l.suma} y «Unidades dibujadas» dice ${l.dibujadas}`);
+  if (!r.estable) f.push('la página no se estabilizó en 45 s');
+  return f;
+}
+
+export const arg = k => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
+
+// En GitHub Actions, el resumen también va a la página del trabajo.
+export function resumen(texto) {
+  if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, texto + '\n');
+}

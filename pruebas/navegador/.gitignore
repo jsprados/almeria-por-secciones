@@ -1,0 +1,6 @@
+node_modules/
+*.json.out
+banco.json
+banco_base.json
+accesibilidad.json
+comparacion.md

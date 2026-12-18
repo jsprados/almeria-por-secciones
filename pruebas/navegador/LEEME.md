@@ -1,0 +1,29 @@
+# Pruebas de la página en el navegador
+
+Dos pruebas que abren la página en Chromium sin cabeza, sin red: todas las peticiones a `http://atlas.test/` se sirven desde la carpeta del sitio y cualquier otra se bloquea y se anota. Leaflet y la tipografía salen de `vendor/`. La CI las ejecuta en cada cambio (`.github/workflows/navegador.yml`).
+
+| Prueba | Qué hace | Cuándo falla |
+|---|---|---|
+| `banco.mjs` | Banco de regresión de la fase P05: 62 direcciones de `direcciones.json` (60 vistas publicadas y 2 con un valor cambiado a «no procede» al servirlo), en escritorio (1280 px) y móvil (390 px), tema claro y oscuro. Guarda cabecera, frase, KPI, leyenda y las 20 primeras filas del ranking | Error de consola o excepción, leyenda cuyas filas no suman «Unidades dibujadas», vista que no se estabiliza en 45 s |
+| `accesibilidad.mjs` | axe-core con las reglas WCAG 2.0, 2.1 y 2.2 de nivel A y AA en cada pestaña de la barra (se leen de la página), en escritorio. Zona a medida se pasa dos veces: vacía y con tres municipios elegidos | Cualquier fallo de axe, y las mismas comprobaciones del banco |
+| `compara.py` | Compara dos ejecuciones del banco campo a campo | En la CI es informativa: compara con la versión anterior (base de la PR o commit previo) y deja el resultado en el resumen del trabajo |
+
+## Uso local
+
+```
+cd pruebas/navegador
+npm ci
+npx playwright install chromium        # o CHROMIUM=/ruta/a/chrome para usar uno instalado
+node banco.mjs --dir ../.. --out banco.json
+node accesibilidad.mjs --dir ../.. --out accesibilidad.json
+python3 compara.py antes.json banco.json
+```
+
+`--solo 01,26` limita el banco a esos casos. `HILOS` fija cuántas vistas se abren a la vez (4 por defecto).
+
+## Límites
+
+- La suma de la leyenda compara las filas con el total que la propia página escribe. No cuenta los polígonos del mapa, porque el mapa dibuja también capas de contexto.
+- axe solo ve lo que está en pantalla: los paneles plegados (`details` cerrados) y las vistas que piden un clic no se revisan. La pasada no se hace a 390 px.
+- Los resultados de axe que necesitan revisión manual («incompletos», por ejemplo contraste sobre fondos con trama) se guardan en `accesibilidad.json` pero no hacen fallar la CI.
+- El banco se escribió el 8 de diciembre de 2026 sobre la versión de 214 ficheros. Sus direcciones siguen siendo válidas, pero no cubren las pestañas añadidas después (estudios, empleo, alquiler, elecciones y otras), que solo pasan por `accesibilidad.mjs`.
