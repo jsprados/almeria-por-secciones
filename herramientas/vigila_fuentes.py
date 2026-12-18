@@ -96,6 +96,7 @@ class Red:
             der = urllib.request.urlopen(FNMT_INTERMEDIO, timeout=30).read()
             pem = ssl.DER_cert_to_PEM_cert(der)
             self.ctx.load_verify_locations(cadata=pem)
+            self._anota(FNMT_INTERMEDIO, "ok")
             return True
         except Exception as e:  # noqa: BLE001
             self._anota(FNMT_INTERMEDIO, "error", type(e).__name__)
