@@ -1,0 +1,75 @@
+name: Error en un dato
+description: Una cifra, un rótulo o una geometría que no coincide con su fuente oficial.
+title: "[Dato] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Gracias por avisar. Para poder comprobarlo hace falta saber qué valor, dónde y frente a qué fuente. Antes de enviar, revisa en [CONTRIBUTING](https://github.com/jsprados/almeria-por-secciones/blob/main/CONTRIBUTING.md#cómo-informar-de-un-error-en-un-dato) los casos que no son errores: secreto estadístico (ocultos y cotas «≤» o «≥»), seccionado del año y agregados propios.
+
+        Esta incidencia es pública: no escribas datos personales.
+  - type: input
+    id: unidad
+    attributes:
+      label: Unidad
+      description: Nombre de la unidad y su nivel (sección, distrito, municipio, comarca, provincia u otra agrupación).
+      placeholder: "Sección 001 del distrito 01 de Almería"
+    validations:
+      required: true
+  - type: input
+    id: codigo
+    attributes:
+      label: Código
+      description: Con los ceros a la izquierda. Municipio de 5 cifras, distrito de 7, sección de 10.
+      placeholder: "0401301001"
+    validations:
+      required: true
+  - type: input
+    id: indicador
+    attributes:
+      label: Indicador
+      description: Tal como aparece en la página, con su bloque.
+      placeholder: "Renta: renta neta media por persona"
+    validations:
+      required: true
+  - type: input
+    id: anio
+    attributes:
+      label: Año
+      placeholder: "2024"
+    validations:
+      required: true
+  - type: input
+    id: enlace
+    attributes:
+      label: Enlace con la vista
+      description: Copia la dirección de la barra del navegador, o la que da el botón «Copiar enlace» en la versión en Claude.
+      placeholder: "https://jsprados.github.io/almeria-por-secciones/#renta-rnp-municipio-04013-2024"
+    validations:
+      required: true
+  - type: input
+    id: valor_pagina
+    attributes:
+      label: Valor que muestra la página
+      placeholder: "12.345 €"
+    validations:
+      required: true
+  - type: textarea
+    id: valor_esperado
+    attributes:
+      label: Valor esperado y su fuente
+      description: El valor que esperabas, la tabla y el organismo que lo publican, el enlace y la fecha en que lo consultaste.
+      placeholder: |
+        Valor esperado: 12.400 €
+        Fuente: INE, Atlas de distribución de renta de los hogares, tabla 30842
+        Enlace: https://www.ine.es/jaxiT3/Tabla.htm?t=30842
+        Consultado el: 18-12-2026
+    validations:
+      required: true
+  - type: textarea
+    id: notas
+    attributes:
+      label: Notas
+      description: Cualquier otra cosa que ayude a reproducirlo (navegador, captura, pasos).
+    validations:
+      required: false
