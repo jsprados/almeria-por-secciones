@@ -69,6 +69,7 @@ El detalle completo de cada indicador (tabla de origen, años, fecha de consulta
 - **Solo datos publicados.** Cada valor procede de una tabla oficial identificada; los agregados a escalas superiores se marcan como *agregado propio*.
 - **Secreto estadístico explícito.** Cuando el INE no publica un dato para proteger la confidencialidad, la página lo muestra como *oculto*, nunca como cero ni como valor estimado.
 - **Trazabilidad.** Cada fichero de `datos/` lleva su procedencia; el manifiesto registra fuentes, periodos y fechas de consulta.
+- **Series sobre el mismo territorio.** Cada sección y cada distrito se clasifica en cada seccionado del INE de 2015 a 2026 (mismo contorno, contorno cambiado, código nuevo o suprimido) con los polígonos sin simplificar; son *series robustas* 322 de las 469 secciones de 2026 y 119 de los 143 distritos. Evolución distingue la serie robusta de la que cruza un cambio y no reparte valores entre secciones. Criterio, umbral y tablas: [`datos-abiertos/series_seccionado.md`](datos-abiertos/series_seccionado.md).
 - **Integridad del fondo.** Las 67 teselas de ortofoto e imagen de satélite de `fondo/` tienen la misma huella sha256 que las de la página publicada.
 
 ## Estructura del repositorio

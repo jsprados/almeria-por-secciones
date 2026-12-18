@@ -2323,6 +2323,26 @@
    "descripcion": "",
    "nombra_datos": [],
    "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-series-robustas/scripts/descarga_seccionados.py",
+   "origen": "/mnt/project-files/atlas-series-robustas/scripts/descarga_seccionados.py",
+   "sha256": "484550a1b6a4580a8916cb51f6e6c03d83cadaaf8e2bfb8fb65814498d1e1128",
+   "lineas": 48,
+   "descripcion": "P07 (18-12): descarga los seccionados del INE de 2014 a 2026 para Almería, sin simplificar, con SHA-256 de cada página",
+   "nombra_datos": [],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-series-robustas/scripts/series_robustas.py",
+   "origen": "/mnt/project-files/atlas-series-robustas/scripts/series_robustas.py",
+   "sha256": "1c36c470982431979b6036febe3f3e76474dcb94ffae2a1a37968ccd3d8a9d9a",
+   "lineas": 175,
+   "descripcion": "P07 (18-12): clase de cada sección y distrito por seccionado (igual, cambio, nueva, suprimida), series robustas y equivalencias",
+   "nombra_datos": [
+    "cambios_seccionado"
+   ],
+   "nombra_geo": []
   }
  ]
 }
