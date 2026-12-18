@@ -22,11 +22,18 @@ function cmpEngancha(){const q=$('cmpq');if(!q)return;
   if(!c){$('cmpe').textContent='No encuentro esa unidad: elige una de la lista.';return}if(c===S.c){$('cmpe').textContent='Es la unidad elegida: elige otra.';return}pon(c)};
  $('cmpa').onclick=ap;q.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ap()}};q.onchange=()=>{if(CMPI.get(q.value.trim().toLowerCase()))ap()};
  if($('cmpx'))$('cmpx').onclick=()=>pon(null)}
-// cambios de contorno de la sección o el distrito entre los seccionados con que casan dos periodos seguidos (datos/cambios_seccionado.json)
+// P07: clase de cada sección y distrito en cada seccionado de 2015 a 2026 (igual, cambio, nueva, suprimida), con polígonos del INE sin simplificar (datos/cambios_seccionado.json)
 let CSG=null;get('datos/cambios_seccionado.json').then(x=>{CSG=x;if(ANUAL.includes(U[S.c]?.l)&&$('evs'))evolucion()}).catch(()=>{});
-const cambiosEv=(c,lv,s)=>{const C=CSG?.niveles?.[lv]?.[c];if(!C||!s)return [];const out=[];let g0=null;
- for(const y of s.per){const g=geoYear(s,lv,y);if(g==null)continue;if(g0!=null&&g!==g0){const ks=Object.keys(C).map(Number).filter(k=>k>g0&&k<=g);if(ks.length){const k=ks[ks.length-1],x=C[String(k)];
-  out.push({y,g:k,t:x.tipo==='nuevo'?`${perC(y)}: código nuevo en el seccionado de ${k}`:`${perC(y)}: contorno distinto en el seccionado de ${k} (comparte el ${nf(100*x.iou,0)} % de la superficie con el anterior)`})}}g0=g}return out};
+const tCamb=(y,k,x)=>x.tipo==='nueva'||x.tipo==='nuevo'?`${perC(y)}: código nuevo en el seccionado de ${k}`:x.tipo==='suprimida'?`${perC(y)}: código suprimido en el seccionado de ${k}`:`${perC(y)}: contorno distinto en el seccionado de ${k} (${x.iou>=.995?`difiere en ${nf(x.dif_m2??0)} m²`:`comparte el ${nf(100*x.iou,0)} % de la superficie con el anterior`})`;
+// seccionado con el que casa de verdad el periodo: el manifiesto da el que se dibuja; un año anterior a 2026 dibujado con el de 2026 por tener códigos idénticos casa con el de 2025, que la página no carga
+const realSec=(s,lv,y)=>{const g=geoYear(s,lv,y);if(g!==2026)return g;const c=M.fuentes[s.g]?.casado?.[lv]?.[y];return c?.codigos_identicos&&parseInt(String(y).replace(/\D.*$/,''),10)<2026?2025:g};
+// cambios entre los seccionados con que casan dos periodos seguidos: todos los del intervalo, no solo el último
+const cambiosEv=(c,lv,s)=>{const C=CSG?.niveles?.[lv]?.[c]||{};if(!CSG||!s)return [];const out=[];let g0=null;
+ for(const y of s.per){const g=realSec(s,lv,y);if(g==null)continue;if(g0!=null&&g!==g0){for(const k of Object.keys(C).map(Number).filter(k=>k>Math.min(g0,g)&&k<=Math.max(g0,g)).sort())out.push({y,g:k,t:tCamb(y,k,C[String(k)])})}g0=g}return out};
+// serie robusta: mismo contorno en todos los seccionados con que casan los periodos con valor o cota de la serie
+const robustaEv=(c,lv,x)=>{if(!CSG||!x)return null;const C=CSG.niveles?.[lv]?.[c]||{},gs=x.s.per.map((y,i)=>x.v[i]!=null||x.cot[i]?realSec(x.s,lv,y):null).filter(g=>g!=null);if(gs.length<2)return null;
+ const lo=Math.min(...gs),hi=Math.max(...gs),ks=Object.keys(C).map(Number).filter(k=>k>lo&&k<=hi);
+ const glob=!Object.entries(C).some(([k,v])=>+k>=2016||v.tipo==='suprimida');return {lo,hi,ok:!ks.length,glob}};
 function evolucion(){
  const I=ind(),box=$('evb');
  if(S.fb){box.innerHTML=`<h2>Evolución</h2><p class="meta">Sin evolución para ${esc(nm(S.c))}. ${esc(levOff(I,S.l))}</p>`;return}
@@ -53,8 +60,11 @@ function evolucion(){
  box.innerHTML=`<h2>Evolución, ${esc(perC(XS[0]))} a ${esc(perC(XS[XS.length-1]))}</h2>${lg}<div class="fig"><svg id="evs" role="img" aria-label="Evolución ${esc(deX(sujeto(S.i)[0]))}; los valores de cada línea están en la tabla de datos que sigue al gráfico"></svg></div><p class="meta">${I.elec?`Recuentos oficiales de cada convocatoria (${esc(ind().src[0].fu)}) y sumas propias a partir de ellos`:`Valores publicados por el INE o agregados propios a partir de ellos`}. Círculo hueco: cota (≤ o ≥), sin unir a la línea; en blanco, los años ocultos o sin dato.</p>${tablaEv(I,XS,ser,dos)}`;cmpEngancha();
  if($('calc-e'))$('calc-e').innerHTML=`<p><b>Evolución.</b> ${dos?`Atlas y Censo miden poblaciones distintas (el Atlas, la población de las viviendas familiares; el Censo, la población residente a 1 de enero), así que sus valores no se encadenan: cada fuente lleva su propia línea, discontinua la del Censo. `:''}Colores fijos por papel: la unidad elegida, en el color de acento; ${listaC([...new Set([...ALL].reverse().map(l=>LV[
  l].intermedio).filter(Boolean))].map(l=>`${art(l)} ${cto(l)}`),'o')} que la contiene, en tinta; ${art(RAIZ)} ${cto(RAIZ)}, en azul${CMPV&&U[CMPV]?`; ${esc(nm(CMPV))}, la unidad comparada, en morado (no tiene por qué contener ni estar contenida en la elegida)`:''}. ${I.elec?`Recuentos oficiales de cada convocatoria (${esc(ind().src[0].fu)}) y sumas propias a partir de ellos`:`Valores publicados por el INE o agregados propios a partir de ellos`}; los años con cota se marcan con un círculo hueco y los ocultos o sin dato quedan en blanco. ${ANUAL.includes(u.l)?`La serie de ${listaC(ANUAL.map(l=>`${uno(l)} ${cto(l)}`),'o')} sigue a su código: su contorno ha podido cambiar entre años.`:''}</p>`;
- const su=ser.find(x=>x.rol==='Unidad'),CAMB=su&&ANUAL.includes(u.l)?cambiosEv(S.c,u.l,su.s):[];
- if(CAMB.length)box.querySelector('.fig').insertAdjacentHTML('afterend',`<p class="meta" id="evcamb">Línea de puntos: año en que ${esc(nm(S.c))} cambia de contorno, así que su valor no es del todo comparable con el de antes. ${esc(CAMB.map(x=>x.t).join('; '))}.</p>`);
+ // P07: todas las líneas de la unidad (Atlas y Censo casan con seccionados distintos)
+ const sus=ser.filter(x=>x.rol==='Unidad'),su=sus[0],CAMB=ANUAL.includes(u.l)?[...new Map(sus.flatMap(x=>cambiosEv(S.c,u.l,x.s).map(c=>({...c,t:dos?`${c.t.replace(/^([^:]+):/,`$1 (${fteC(x.s,'')}):`)}`:c.t}))).map(c=>[c.t,c])).values()]:[];
+ const RBs=ANUAL.includes(u.l)?sus.map(x=>robustaEv(S.c,u.l,x)).filter(Boolean):[],RB=RBs.length?{lo:Math.min(...RBs.map(r=>r.lo)),hi:Math.max(...RBs.map(r=>r.hi)),ok:RBs.every(r=>r.ok),glob:RBs[0].glob}:null;
+ if(RB&&RB.ok)box.querySelector('.fig').insertAdjacentHTML('afterend',`<p class="meta" id="evcamb"><b>Serie robusta.</b> ${esc(nm(S.c))} tiene el mismo contorno en los seccionados de ${RB.lo} a ${RB.hi}, con los que casan los años de esta serie${RB.glob?`, y en todos los de 2015 a 2026`:''}: sus valores se refieren al mismo territorio.</p>`);
+ else if(CAMB.length)box.querySelector('.fig').insertAdjacentHTML('afterend',`<p class="meta" id="evcamb"><b>La serie cruza un cambio de contorno.</b> El tramo de la línea que lo cruza va en trazo discontinuo (de puntos, si la línea ya es discontinua) y una línea vertical de puntos marca el año: el valor de después no se refiere exactamente al mismo territorio que el de antes. ${esc(CAMB.map(x=>x.t).join('; '))}. No se reparten valores entre secciones: para una evolución sobre el mismo territorio, mejor ${u.l===ANUAL[0]?`el distrito o el municipio`:`el municipio`}.</p>`);
  const sv=$('evs'),fmtE=(v,p)=>nf(v,p<.1?2:p<1?1:0)+unidadEje(I),draw=()=>{const W=sv.clientWidth,H=sv.clientHeight;if(!W)return;
   let lo=Math.min(...pts),hi=Math.max(...pts);if(lo===hi){lo-=1;hi+=1}const M=marcas(lo,hi);lo=M.t[0];hi=M.t[M.t.length-1];if(lo<0&&Math.min(...pts)>=0)lo=0;
   const ancho=W>=560,R0=ancho?150:12,L0=W<520?62:86,T0=PE(XS[0]).t,TN=PE(XS[XS.length-1]).t,X=y=>L0+(PE(y).t-T0)*(W-L0-R0)/(TN-T0),EJ=todosAnios(XS),BOT=EJ?40:72,TOP=unidadEje(I)?12:28,Yv=v=>
@@ -70,9 +80,11 @@ function evolucion(){
  p),w=t.length*7.2+8,x=X(p),a=x-w/2,b=x+w/2,f=oc.findIndex(o=>!o.some(([c,d])=>a<d&&b>c));if(f<0)continue;oc[f].push([a,b]);g+=`<text x="${x}" y="${fy[f]}" font-size="13" text-anchor="middle" fill="${mute}">${esc(t)}</text>`}};
    pon(XS.filter(esAnio),[H-40]);pon(XS.filter(p=>!esAnio(p)),[H-24,H-8])}
   const eti=[];
-  ser.forEach(x=>{const dash=x.s.g==='censo'&&dos?' stroke-dasharray="6 4"':'';let d='',pen=false;x.v.forEach((v,i)=>{if(v==null){pen=false;return}d+=(pen?'L':'M')+X(
- x.s.per[i])+' '+Yv(v)+' ';pen=true});
-   g+=`<path d="${d}" fill="none" stroke="${x.col}" stroke-width="${x.rol==='Unidad'?2.6:2}"${dash}/>`+x.v.map((v,i)=>v==null?'':`<circle cx="${X(x.s.per[i])}" cy="${Yv(v)}" r="${x.rol===`Unidad`?3.6:3}" fill="${x.col}"><title>${esc(nm(x.c))}, ${esc(perC(x.s.per[i]))} (${fteC(x.s,x.s.per[i])}): ${esc(I.f(v))}</title></circle>`).join('')
+  const CC=ANUAL.includes(u.l)?CSG?.niveles?.[u.l]?.[S.c]||{}:{},cruza=(s,a,b)=>{const ga=realSec(s,u.l,a),gb=realSec(s,u.l,b);return ga!=null&&gb!=null&&Object.keys(CC).some(k=>+k>Math.min(ga,gb)&&+k<=Math.max(ga,gb))};
+  ser.forEach(x=>{const dash=x.s.g==='censo'&&dos?' stroke-dasharray="6 4"':'';let d='',dc='',pen=false,pv=null,pi=-1;x.v.forEach((v,i)=>{if(v==null){pen=false;return}const P=X(x.s.per[i])+' '+Yv(v);
+   // P07: el tramo de la unidad que cruza un cambio de contorno se dibuja aparte, discontinuo
+   if(pen&&x.rol==='Unidad'&&cruza(x.s,x.s.per[pi],x.s.per[i])){dc+='M'+pv+' L'+P+' ';d+='M'+P+' '}else d+=(pen?'L':'M')+P+' ';pen=true;pv=P;pi=i});
+   g+=`<path d="${d}" fill="none" stroke="${x.col}" stroke-width="${x.rol==='Unidad'?2.6:2}"${dash}/>`+(dc?`<path d="${dc}" fill="none" stroke="${x.col}" stroke-width="2" stroke-dasharray="${dash?'1 4':'5 4'}" stroke-linecap="round" opacity=".8"><title>Tramo que cruza un cambio de contorno</title></path>`:'')+x.v.map((v,i)=>v==null?'':`<circle cx="${X(x.s.per[i])}" cy="${Yv(v)}" r="${x.rol===`Unidad`?3.6:3}" fill="${x.col}"><title>${esc(nm(x.c))}, ${esc(perC(x.s.per[i]))} (${fteC(x.s,x.s.per[i])}): ${esc(I.f(v))}</title></circle>`).join('')
     +x.cot.map((r,i)=>!r?'':`<circle cx="${X(x.s.per[i])}" cy="${Yv(r[0])}" r="4.2" fill="${css('--pan')}" stroke="${x.col}" stroke-width="2"><title>${esc(nm(x.c))}, ${esc(perC(x.s.per[i]))}: ${esc(fmt(I,r))} (cota del ${ORG()})</title></circle>`).join('');
    const li=x.v.map((v,i)=>[v,i]).filter(([v])=>v!=null).pop();if(li)eti.push({x:X(x.s.per[li[1]]),y:Yv(li[0]),t:x.nom+(dos?` (${fteC(x.s,'')})`:''),col:x.col})});
   eti.sort((a,b)=>a.y-b.y);for(let i=1;i<eti.length;i++)if(eti[i].y-eti[i-1].y<15)eti[i].y=eti[i-1].y+15;

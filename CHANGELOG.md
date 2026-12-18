@@ -1,5 +1,13 @@
 # Registro de cambios
 
+## Sin publicar
+
+### Datos
+- Series robustas por sección (P07 del plan de mejora): `datos/cambios_seccionado.json` se rehace con los seccionados del INE de 2014 a 2026 sin simplificar (antes, los simplificados de la página, sin 2015 ni 2025) y cuatro clases por año: igual, cambio, nueva y suprimida. Criterio: 1 menos el índice de Jaccard de superficies (EPSG:25830) menor que 1e-5, umbral situado en el hueco entre redondeo y retoques reales. Series robustas: 322 de 469 secciones y 119 de 143 distritos. Tablas `datos-abiertos/series_seccionado.csv` y `datos-abiertos/equivalencias_seccionado.csv`.
+
+### Página
+- Evolución: la serie de una sección o un distrito se rotula «serie robusta» o «cruza un cambio de contorno»; el tramo que cruza el cambio se dibuja discontinuo. Un año anterior a 2026 que se dibuja con el seccionado de 2026 se compara con el de 2025, con el que casa. Método: apartado «Series robustas» en Casado de códigos.
+
 ## 1.2.0, 18 de diciembre de 2026
 
 Página pública: versión del artefacto 1797408030-c905 (commit f9c7c40). Recoge las PR 11 a 13, publicadas después de la etiqueta v1.1.0 (commit 037ea3f).
