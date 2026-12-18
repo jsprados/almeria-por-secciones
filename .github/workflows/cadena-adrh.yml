@@ -29,9 +29,7 @@ jobs:
           path: crudos
           key: crudos-adrh-v1
       - name: Construye y compara con datos/
-        run: >
-          python3 construir/todo.py --crudos crudos --descargar --salida salida_construir
-          --esperadas construir/diferencias_presentadas.json
+        run: python3 construir/todo.py --crudos crudos --descargar --salida salida_construir
       - name: Registro de los crudos (fecha y sha256)
         if: always()
         run: cp crudos/registro.json salida_construir/ 2>/dev/null || true

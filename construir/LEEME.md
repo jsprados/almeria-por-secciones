@@ -3,12 +3,12 @@
 Regenera los ficheros de `datos/` desde las tablas de origen con una sola orden y los compara con los publicados valor a valor y estado a estado. **Fase 1: el Atlas de distribución de renta de los hogares (ADRH) del INE.** No toca `datos/` ni la página: escribe en una carpeta de salida.
 
 ```
-python3 construir/todo.py --crudos <carpeta> [--descargar] [--salida <carpeta>] [--esperadas construir/diferencias_presentadas.json]
+python3 construir/todo.py --crudos <carpeta> [--descargar] [--salida <carpeta>] [--esperadas <informe.json>]
 ```
 
 - `--crudos`: tablas del INE en JSON, con su número como nombre (`30842.json`…). Con `--descargar`, la orden baja las que falten de `https://www.ine.es/jaxiT3/files/t/es/json/<id>.json`. En esa carpeta queda `registro.json` con la URL, la fecha, los bytes y la huella sha256 de cada tabla. Ni las tablas ni el registro van al repositorio.
 - `--salida` (por omisión `salida_construir/`): `datos/` generados (175 indicadores en 67 ficheros, con los cruces en sus 27 paquetes `cruce_*`), `informe_diferencias.md` e `informe_diferencias.json`.
-- `--esperadas`: diferencias ya presentadas al responsable. La orden termina con error si aparece una diferencia que no está en ese fichero; sin el argumento, con cualquier diferencia.
+- `--esperadas`: informe con diferencias ya presentadas al responsable; la orden termina con error solo si aparece otra. Sin el argumento (como en la CI), cualquier diferencia es error. Resultado del 18-12-2026: 408.980 de 408.980 celdas iguales.
 
 La CI (`.github/workflows/cadena-adrh.yml`) ejecuta la orden con las tablas en caché o descargadas y sube el informe y el registro como artefacto.
 

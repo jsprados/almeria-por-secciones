@@ -56,10 +56,15 @@ def rrh(rnh, anios, unidades_json):
             fila = []
             for i, r in enumerate(a):
                 mv = rnh['municipio'].get(m, [None] * len(anios))[i] if m else None
-                if not r or r[1] in ('sin_dato', 'no_procede'):
-                    fila.append(list(r) if r and r[1] == 'no_procede' else [None, 'sin_dato'])
+                if r and r[1] == 'no_procede':
+                    fila.append(list(r))
                 elif m is None:
+                    # Antes que sin_dato: en una unidad que no es parte de un municipio el índice no procede
+                    # aunque su renta agregada no tenga dato ese año. Así lo dejó la auditoría 2 (13-12-2026,
+                    # P1-P5, publicada como v 1797151871-da09): 41 celdas de rrh pasaron de sin_dato a no_procede.
                     fila.append([None, 'no_procede', 'la unidad no es una parte de un municipio'])
+                elif not r or r[1] == 'sin_dato':
+                    fila.append([None, 'sin_dato'])
                 elif n_por_mun and n_por_mun[i][m] < 2:
                     fila.append([None, 'no_procede', 'municipio de una sola sección' if nivel == 'seccion' else 'municipio de un solo distrito'])
                 elif r[1] == 'oculto' or r[0] is None:
