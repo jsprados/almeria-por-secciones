@@ -19,6 +19,7 @@ Errores (salida con código 1):
   E10  código del INE con formato distinto del de su nivel (texto de 2, 5, 7 o 10 cifras)
   E11  fila de valores con longitud distinta del número de años o periodos del fichero
   E12  agregado propio publicado como «dato» con cobertura de población inferior al 95 %
+  E13  la versión no coincide en CITATION.cff, .zenodo.json, el JSON-LD de index.html y la última entrada de CHANGELOG.md
 Avisos (no cambian el código de salida):
   A01  fichero de datos/ que el manifiesto no lista (auxiliares conocidos aparte)
   A02  cota sin valor publicado (la cota es el valor publicado: debería traerlo), salvo las de COTAS_SIN_VALOR_EN_ORIGEN,
@@ -231,7 +232,45 @@ def main():
     for m, fs in sorted(nombrados.items()):
         A('A04', fs[0], f'nombra {m}, que no está en scripts/ ni en herramientas/' + (f' (y {len(fs) - 1} ficheros más)' if len(fs) > 1 else ''))
     info.append(f'{len(nombrados)} scripts nombrados en datos/ que no están en el repositorio')
+
+    # E13: una sola versión en los metadatos
+    V = versiones(R)
+    for n, x in V.items():
+        if x is None:
+            E('E13', n, 'no declara versión')
+    if len({x for x in V.values() if x}) > 1:
+        E('E13', 'CHANGELOG.md', 'versiones distintas: ' + ', '.join(f'{n} {x}' for n, x in V.items()))
+    info.append('versión de los metadatos: ' + ', '.join(f'{n} {x}' for n, x in V.items()))
     return fin(err, av, info, salida)
+
+
+def versiones(R):
+    """E13: versión declarada en cada fichero de metadatos (None si no se encuentra)."""
+    def lee(n):
+        p = os.path.join(R, n)
+        if not os.path.exists(p):
+            return None
+        with open(p, encoding='utf-8') as f:
+            return f.read()
+    v = {}
+    t = lee('CITATION.cff')
+    m = t and re.search(r'^version:\s*["\']?([^"\'\s]+)', t, re.M)
+    v['CITATION.cff'] = m.group(1) if m else None
+    t = lee('.zenodo.json')
+    try:
+        v['.zenodo.json'] = json.loads(t).get('version') if t else None
+    except ValueError:
+        v['.zenodo.json'] = None
+    t = lee('index.html')
+    m = t and re.search(r'<script type="application/ld\+json">(.*?)</script>', t, re.S)
+    try:
+        v['index.html (JSON-LD)'] = json.loads(m.group(1)).get('version') if m else None
+    except ValueError:
+        v['index.html (JSON-LD)'] = None
+    t = lee('CHANGELOG.md')
+    m = t and re.search(r'^##\s+(\d+\.\d+\.\d+)\b', t, re.M)
+    v['CHANGELOG.md'] = m.group(1) if m else None
+    return v
 
 
 def fin(err, av, info, salida):

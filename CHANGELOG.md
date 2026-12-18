@@ -1,5 +1,26 @@
 # Registro de cambios
 
+## 1.2.0, 18 de diciembre de 2026
+
+Página pública: versión del artefacto 1797408030-c905 (commit f9c7c40). Recoge las PR 11 a 13, publicadas después de la etiqueta v1.1.0 (commit 037ea3f).
+
+### Corrección de datos
+- Empleo y pensiones (IECA, EPABRA): la regla de topes se corrige. Si el mínimo andaluz es 0 y lo comparten menos de 15 secciones, el tope inferior es el menor valor positivo que comparten 15 o más. **39 celdas de 2016 a 2024 pasan de dato a cota inferior** (indicadores ianc, idld, ipld e ifes) y salen de tramos, medias y rankings. Página 1797404914-a532 (PR 12).
+
+### Datos
+- EPABRA 2025 por sección: 15 indicadores de empleo y pensiones con el año 2025 (IECA, consultas BADEA 128003 a 128006, 1 de enero de 2025), casados con el seccionado de 2025 del INE (469 de 469 secciones); 22 celdas de 2025 son cota inferior. Página 1797404914-a532 (PR 12).
+
+### Página
+- Informe de sección en la Ficha: valores publicados de la sección, su distrito, su municipio y la provincia, puesto en el municipio y en la provincia y cambio entre años con valor publicado. Página 1797319626-86d5 (PR 11).
+- Dentro del visor de artefactos, «Imprimir o descargar» abre la misma vista en GitHub Pages; «Ver como imagen» en el mapa y en los gráficos. Página 1797319626-86d5 (PR 11).
+- Barra de pestañas en varias líneas desde 700 px de ancho. Página 1797408030-c905 (PR 13).
+
+### Licencia
+- Datos, geometría, textos y documentación pasan a CC BY-SA 4.0 Internacional (`LICENSE`), que cubre los derechos *sui generis* sobre bases de datos. Las versiones 1.0.0 y 1.1.0 conservan CC BY-SA 3.0. El código sigue con MIT (`LICENSE-CODIGO`, ahora con el texto MIT sin añadidos para que GitHub lo reconozca).
+
+### Repositorio
+- Versión 1.2.0 en `CITATION.cff`, `.zenodo.json` y el JSON-LD de `index.html`; el comprobador falla (E13) si esas versiones y la última entrada de este registro no coinciden.
+
 ## 1.1.0, 15 de diciembre de 2026
 
 ### Datos
@@ -17,6 +38,10 @@
 
 ### Licencia
 - El código pasa a licencia MIT (`LICENSE-CODIGO`); datos y textos siguen con CC BY-SA 3.0.
+
+### Publicadas en la página antes de la etiqueta v1.1.0 (commit 037ea3f)
+- Cruces por edad y nacionalidad en 27 paquetes y, dentro del visor de artefactos, sin impresión ni descargas. Página 1797300668-f220 (PR 9).
+- Trayectoria sin cotas en posiciones y medias, con rótulos de posición; el informe de barrio explica por qué falta un valor; README cita las tablas 69108 y 70022 a 70024. Página 1797302349-ac23 (PR 10).
 
 ## 1.0.0, 14 de diciembre de 2026
 - Primera versión publicada.
