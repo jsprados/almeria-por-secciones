@@ -1,0 +1,15 @@
+{
+  "name": "almeria-por-secciones-pruebas-navegador",
+  "private": true,
+  "description": "Banco de regresión y pasada de accesibilidad de la página en Chromium sin cabeza",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "banco": "node banco.mjs --dir ../.. --out banco.json",
+    "accesibilidad": "node accesibilidad.mjs --dir ../.. --out accesibilidad.json"
+  },
+  "dependencies": {
+    "axe-core": "4.11.0",
+    "playwright": "1.63.0"
+  }
+}

@@ -1,0 +1,66 @@
+name: Navegador
+
+# Prueba la página en Chromium sin cabeza en cada cambio (fase P05 del plan de mejora):
+# banco de regresión de 62 direcciones y pasada de axe-core (WCAG 2.2 AA) por todas las pestañas.
+# Falla si hay un error de consola, si alguna leyenda no suma las unidades dibujadas,
+# si una vista no se estabiliza o si axe encuentra un fallo.
+# La comparación con la versión anterior es informativa: un cambio de datos o de texto
+# legítimo cambia la salida del banco, y se revisa en el resumen del trabajo.
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  navegador:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: pruebas/navegador
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: pruebas/navegador/package-lock.json
+      - name: Dependencias (Playwright y axe-core, versiones fijas)
+        id: dependencias
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Banco de regresión
+        run: node banco.mjs --dir ../.. --out banco.json
+      - name: Accesibilidad (axe-core, WCAG 2.2 AA)
+        if: always() && steps.dependencias.outcome == 'success'
+        run: node accesibilidad.mjs --dir ../.. --out accesibilidad.json
+      - name: Comparación con la versión anterior (informativa)
+        if: always() && steps.dependencias.outcome == 'success'
+        env:
+          BASE_PR: ${{ github.event.pull_request.base.sha }}
+          BASE_PUSH: ${{ github.event.before }}
+        run: |
+          BASE="${BASE_PR:-$BASE_PUSH}"
+          if [ -z "$BASE" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then BASE=$(git rev-parse HEAD~1 2>/dev/null || true); fi
+          if [ -z "$BASE" ] || [ ! -f banco.json ]; then echo "Sin versión anterior o sin banco de esta versión: no se compara."; exit 0; fi
+          git worktree add -f /tmp/base "$BASE" >/dev/null
+          node banco.mjs --dir /tmp/base --out banco_base.json || true
+          python3 compara.py banco_base.json banco.json comparacion.md || true
+          { echo "### Comparación con $BASE"; echo; echo '```'; head -c 60000 comparacion.md; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Informe
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: navegador
+          path: |
+            pruebas/navegador/banco.json
+            pruebas/navegador/banco_base.json
+            pruebas/navegador/accesibilidad.json
+            pruebas/navegador/comparacion.md
+          if-no-files-found: ignore
