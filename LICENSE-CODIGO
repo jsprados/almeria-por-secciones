@@ -2,10 +2,6 @@ MIT License
 
 Copyright (c) 2026 Juan Sebastián Fernández-Prados
 
-Se aplica al código de este repositorio: index.html, estilos.css, salida.css, js/, herramientas/ y scripts/.
-Los datos (datos/, geo/, fondo/), los textos y la documentación siguen con la licencia CC BY-SA 3.0 de LICENSE, y
-vendor/ con las licencias de sus autores.
-
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
 in the Software without restriction, including without limitation the rights

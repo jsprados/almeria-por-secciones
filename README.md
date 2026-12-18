@@ -14,7 +14,7 @@ con datos oficiales del INE, el IECA, el Ministerio del Interior y la Junta de A
 ![HTML5](https://img.shields.io/badge/HTML5-sin_compilación-E34F26?logo=html5&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/JavaScript-vanilla-F7DF1E?logo=javascript&logoColor=black)
 ![Datos](https://img.shields.io/badge/datos-INE_·_IECA_·_Interior_·_SIEL-1f6feb)
-[![Licencia de los datos](https://img.shields.io/badge/datos-CC_BY--SA_3.0-lightgrey)](LICENSE) [![Licencia del código](https://img.shields.io/badge/código-MIT-lightgrey)](LICENSE-CODIGO)
+[![Licencia de los datos](https://img.shields.io/badge/datos-CC_BY--SA_4.0-lightgrey)](LICENSE) [![Licencia del código](https://img.shields.io/badge/código-MIT-lightgrey)](LICENSE-CODIGO)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25206360.svg)](https://doi.org/10.5281/zenodo.25206360)
 
 </div>
@@ -132,4 +132,4 @@ El DOI anterior apunta siempre a la última versión; cada versión tiene ademá
 
 ## Licencia
 
-Los datos, la geometría, los textos y la documentación se distribuyen con licencia [Creative Commons Reconocimiento-CompartirIgual 3.0](https://creativecommons.org/licenses/by-sa/3.0/deed.es) (CC BY-SA 3.0), la misma que la delimitación de barrios de Wikimedia Commons que incorpora; texto completo en [`LICENSE`](LICENSE). El código (`index.html`, `estilos.css`, `salida.css`, `js/`, `herramientas/` y `scripts/`) se distribuye desde la versión 1.1.0 con licencia MIT, en [`LICENSE-CODIGO`](LICENSE-CODIGO). `vendor/` conserva las licencias de sus autores. Los datos de terceros conservan las condiciones de sus fuentes, indicadas arriba.
+Desde la versión 1.2.0, los datos, la geometría, los textos y la documentación se distribuyen con licencia [Creative Commons Reconocimiento-CompartirIgual 4.0 Internacional](https://creativecommons.org/licenses/by-sa/4.0/deed.es) (CC BY-SA 4.0); texto completo en [`LICENSE`](LICENSE). La versión 4.0 cubre expresamente los derechos *sui generis* sobre bases de datos (sección 4 de la licencia), que protegen en la Unión Europea la extracción de partes sustanciales de las tablas y capas. Las versiones 1.0.0 y 1.1.0 se publicaron con CC BY-SA 3.0 y conservan esa licencia. La delimitación de barrios de Wikimedia Commons que incorpora el atlas mantiene su licencia de origen, CC BY-SA 3.0, cuya sección 4(b) permite distribuir adaptaciones con una versión posterior de la misma licencia. El código (`index.html`, `estilos.css`, `salida.css`, `js/`, `herramientas/` y `scripts/`) se distribuye desde la versión 1.1.0 con licencia MIT, en [`LICENSE-CODIGO`](LICENSE-CODIGO). `vendor/` conserva las licencias de sus autores. Los datos de terceros conservan las condiciones de sus fuentes, indicadas arriba.
