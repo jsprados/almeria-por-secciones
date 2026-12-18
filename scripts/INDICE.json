@@ -2343,6 +2343,32 @@
     "cambios_seccionado"
    ],
    "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-p08-vivienda/scripts/build_viv21.py",
+   "origen": "/mnt/project-files/atlas-p08-vivienda/scripts/build_viv21.py",
+   "sha256": "62f10b37f1bcbdc4c5bf5f27d3be7733f93f05ac99150fb3be042ec6e69f75bc",
+   "lineas": 153,
+   "descripcion": "P08 (18-12): viviendas familiares convencionales por uso y régimen de tenencia, Censo 2021 (consulta a medida archivada), en todos los ámbitos",
+   "nombra_datos": [
+    "censo_viv21",
+    "cpob"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-p08-vivienda/scripts/integra_viv21.py",
+   "origen": "/mnt/project-files/atlas-p08-vivienda/scripts/integra_viv21.py",
+   "sha256": "5872d830314755bd75e6b6e81b11f904d73b1de8de4275532d459849134c2e3e",
+   "lineas": 78,
+   "descripcion": "P08 (18-12): integra censo_viv21.json en manifiesto, comprobaciones, datos.js (bloque Vivienda) y metodo.js",
+   "nombra_datos": [
+    "censo_viv21",
+    "comprobaciones",
+    "cpob",
+    "manifiesto"
+   ],
+   "nombra_geo": []
   }
  ]
 }

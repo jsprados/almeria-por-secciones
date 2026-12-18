@@ -50,6 +50,7 @@ Se elige una **unidad territorial** y un **bloque temático**, y la página mues
 | Segregación | INE, Censo Anual de Población, tablas 66474, 66475 y 69108 (lugar de nacimiento respecto a la residencia) (2021-2026) y 70513 (2021-2025) | 2021-2026 |
 | Trayectoria | Índice propio de nivel y trayectoria por sección (2015-2017 frente a 2022-2024) a partir de la renta por persona, la población bajo el 60 % de la mediana (ADRH) y la tasa de desempleo registrado (IECA, EPABRA) | 2015-2024 |
 | Vulnerabilidad | Selección de indicadores de los bloques anteriores (ADRH, Censo) | según indicador |
+| Vivienda | INE, Censos de Población y Viviendas 2021, consulta de tablas a medida (viviendas familiares convencionales por uso y régimen de tenencia) | 2021 |
 | Vivienda turística | INE, estadística experimental de viviendas turísticas, tabla 5 | 2021-2026 |
 | Alquiler de vivienda | Ministerio de Vivienda y Agenda Urbana, SERPAVI, vía IECA (SIMA) | 2022-2024 |
 | Empleo y pensiones | IECA, Explotación estadística del Padrón y registros administrativos de Andalucía (EPABRA) | 2016-2025 |
