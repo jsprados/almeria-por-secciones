@@ -34,6 +34,7 @@ Las tablas originales del INE, del IECA, del Ministerio del Interior y del SIEL 
 | `atlas-cambios` | Cambios de contorno de secciones y distritos entre seccionados (`cambios_seccionado.json`), que marca el gráfico de evolución |
 | `atlas-provincia` | Provincia publicada por el INE en el Atlas (tablas 53688, 53689, 53690 y 53776): índice de Gini, razón P80/P20 y renta mediana por unidad de consumo, que la página no agrega, y, con `--sustituye-agregados`, las rentas medias, los indicadores demográficos y los umbrales fijos (el agregado propio anterior queda en la procedencia); regenera `ficha.json`. Se puede repetir con los mismos ficheros |
 | `atlas-p08-vivienda` | Vivienda (Censo de Población y Viviendas 2021, consulta a medida del INE): viviendas no principales y régimen de tenencia de las principales (`vnp`, `vprop`, `valq`, `votr`) en `censo_viv21.json`. Las consultas archivadas no están en el repositorio; su huella sha256 va en la procedencia |
+| `atlas-p09-vulnerabilidad` | Capa histórica del Catálogo de Barrios Vulnerables 2011 y de Barrios de Inmigración 2011 (Ministerio de Vivienda y Agenda Urbana, OVU) en `geo/bbvv_2011.json`: secciones de cada área extraídas de los PDF de Andalucía y unidas sobre el seccionado del Censo 2011. Los PDF no están en el repositorio; su enlace y su sha256 van en la procedencia |
 
 ## Lo que falta
 
