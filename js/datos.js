@@ -451,6 +451,7 @@ const UMB=['u5','u75','u10','u5H','u5M','u75H','u75M','u10H','u10M','r40','r50',
 // años con agregado propio de los umbrales fijos
 const AYF=()=>[...new Set(['u5','u75','u10'].flatMap(f=>MF(f).agregado_propio))].sort((a,b)=>a-b);
 const BLK=[
+ {k:'inicio',t:'Empieza aquí'},
  {k:'ficha',t:'Ficha'},
  {k:'poblacion',t:'Población',ind:['pob','den','ext','edad','m18','cm65','thog','unip','cnx','cm15','cenv','cdep','cmasc']},
  {k:'estudios',t:'Estudios y actividad',ind:['cedsup','cedpri','ceds1','ceds2','cedsupM','cedsupH','cedbg','cedsupE','cedsupX','cedpriX','caocu','caact','capar','capen','caest','caina','caocuM','caocuH','caparM','caparH','caocuE','caocuX','caparE','caparX','coprof','coelem','cragr','crind','crcon','crser','cspro'],grupos:[['Nivel de formación (15 y más años)',['cedsup','cedpri','ceds1','ceds2']],['Formación por sexo y nacionalidad',['cedsupM','cedsupH','cedbg','cedsupE','cedsupX','cedpriX']],['Relación con la actividad (16 y más años)',['caocu','caact','capar','capen','caest','caina']],['Actividad por sexo y nacionalidad',['caocuM','caocuH','caparM','caparH','caocuE','caocuX','caparE','caparX']],['Ocupados por ocupación, rama y situación (16 y más años)',['coprof','coelem','cragr','crind','crcon','crser','cspro']]]},
@@ -487,7 +488,7 @@ function prog(el,txt){if(!el)return null;return (n,t,fin)=>{const m=`${txt}: ${m
  fin)el.dataset.registro=[...(el.dataset.registro?el.dataset.registro.split(' | '):[]),m].slice(-6).join(' | ')}}
 // E14: Leaflet se carga después del primer texto; los mapas lo esperan
 const LEAF=new Promise((ok,ko)=>{const s=document.createElement('script');s.src=`vendor/leaflet/leaflet.min.js`;s.onload=ok;s.onerror=()=>ko(new Error(`no cargó la biblioteca de mapas Leaflet`));document.head.appendChild(s)});
-let U={},UP={},CMP=null,CMPV=null,CL='anio',RKALL=false,S={b:'ficha',i:'rnp',l:'municipio',c:'04013',y:UA,a:RAIZ,fb:null};
+let U={},UP={},CMP=null,CMPV=null,CL='anio',RKALL=false,S={b:'inicio',i:'rnp',l:'municipio',c:'04013',y:UA,a:RAIZ,fb:null};
 const ind=()=>IND[S.i];
 // ---------- unidades
 const levelOf=c=>ALL.find(l=>c.length===LV[l].codigo.longitud&&c.startsWith(LV[l].codigo.prefijo))||null;

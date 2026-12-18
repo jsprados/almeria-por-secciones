@@ -117,7 +117,26 @@ function head(){
  $('head').innerHTML=cells.map(c=>`<div>${c}</div>`).join('');
 }
 // ---------- pestañas (E2): patrón ARIA con tabindex itinerante; las flechas mueven el foco e Intro o Espacio activan
-function tabs(){$('tabs').innerHTML=BLK.map(b=>`<button type="button" role="tab" id="tab-${b.k}" data-k="${b.k}" aria-selected="${b.k===S.b}" aria-controls="view" tabindex="${b.k===S.b?0:-1}">${esc(b.t)}</button>`).join('');$(`view`).setAttribute(`aria-labelledby`,`tab-`+S.b);tabVer()}
+// P12 (plan 18-12): las pestañas se agrupan en un menú de dos niveles. La primera fila elige el grupo y abre la última
+// pestaña vista de ese grupo (la primera, si no se ha visto ninguna); la segunda es la lista de pestañas del grupo, con el
+// mismo patrón ARIA de antes. Las claves de las pestañas no cambian, así que las direcciones antiguas abren la misma vista.
+// Una pestaña que no esté en ningún grupo (por ejemplo, un bloque nuevo) va a Herramientas, para que nunca quede oculta.
+const GRUPOS=[
+ {g:'inicio',t:'Inicio',b:['inicio','ficha']},
+ {g:'pob',t:'Población y hogares',b:['poblacion','estudios','nacion','segreg']},
+ {g:'renta',t:'Renta y desigualdad',b:['renta','desig','umbrales','trayect','vulner']},
+ {g:'trab',t:'Trabajo y economía',b:['empleo','activ']},
+ {g:'viv',t:'Vivienda y territorio',b:['vivienda','vtur','alquiler','urban']},
+ {g:'elec',t:'Elecciones',b:['elec']},
+ {g:'herr',t:'Herramientas',b:['buscar','zona','metodo']}];
+const GULT={};
+function grupoDe(k){return GRUPOS.find(G=>G.b.includes(k))||GRUPOS[GRUPOS.length-1]}
+function bloquesDe(G){const ks=G.b.filter(k=>BLK.some(b=>b.k===k));if(G===GRUPOS[GRUPOS.length-1])for(const b of BLK)if(!GRUPOS.some(H=>H.b.includes(b.k)))ks.splice(ks.length-1,0,b.k);return ks.map(k=>BLK.find(b=>b.k===k))}
+function tabs(){const G=grupoDe(S.b);GULT[G.g]=S.b;
+ $('grupos').innerHTML=`<ul>${GRUPOS.filter(H=>bloquesDe(H).length).map(H=>`<li><button type="button" id="grp-${H.g}" data-g="${H.g}" aria-controls="tabs"${H===G?' aria-current="true"':''}>${esc(H.t)}</button></li>`).join('')}</ul>`;
+ $('tabs').setAttribute('aria-label',`Bloques de ${G.t}`);
+ $('tabs').innerHTML=bloquesDe(G).map(b=>`<button type="button" role="tab" id="tab-${b.k}" data-k="${b.k}" aria-selected="${b.k===S.b}" aria-controls="view" tabindex="${b.k===S.b?0:-1}">${esc(b.t)}</button>`).join('');$(`view`).setAttribute(`aria-labelledby`,`tab-`+S.b);tabVer()}
+$('grupos').onclick=e=>{const x=e.target.closest('button[data-g]');if(!x)return;const G=GRUPOS.find(H=>H.g===x.dataset.g),bs=bloquesDe(G),k=bs.some(b=>b.k===GULT[G.g])?GULT[G.g]:bs[0].k;if(k!==S.b){abrirB(k);arriba()}};
 // P7 (auditoría 2): en pantallas estrechas la tira de pestañas se desplaza; un degradado en el borde avisa de que hay más
 // pestañas a ese lado, y la pestaña activa se trae a la vista
 function tabSombra(){const t=$('tabs');t.classList.toggle('mas-d',t.scrollLeft+t.clientWidth<t.scrollWidth-2);t.classList.toggle('mas-i',t.scrollLeft>2)}

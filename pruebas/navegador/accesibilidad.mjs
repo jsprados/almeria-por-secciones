@@ -20,10 +20,18 @@ const page = await ctx.newPage(); const errores = []; escucha(page, errores);
 await page.goto(`http://atlas.test/index.html#ficha-rnp-${UNIDAD}`, { waitUntil: 'load' });
 await estable(page);
 // Las pestañas se leen de la página: si se añade una, entra sola en la pasada.
-const pestanas = await page.evaluate(() => [...document.querySelectorAll('#tabs [role=tab]')].map(t => ({ id: t.id, nombre: t.textContent.trim() })));
+// P12: con el menú de dos niveles, la fila de pestañas solo muestra las del grupo elegido; se recorren todos los grupos
+// (#grupos) para reunir las pestañas, y cada pasada pulsa antes el botón de su grupo.
+const pestanas = [];
+for (const g of await page.evaluate(() => [...document.querySelectorAll('#grupos button[data-g]')].map(b => b.id))) {
+  await page.click('#' + g); await estable(page);
+  for (const t of await page.evaluate(() => [...document.querySelectorAll('#tabs [role=tab]')].map(t => ({ id: t.id, nombre: t.textContent.trim() }))))
+    if (!pestanas.some(p => p.id === t.id)) pestanas.push({ ...t, grupo: g });
+}
+if (!pestanas.length) pestanas.push(...await page.evaluate(() => [...document.querySelectorAll('#tabs [role=tab]')].map(t => ({ id: t.id, nombre: t.textContent.trim() }))));
 // Zona a medida se repite con tres municipios elegidos, para que la pasada vea también la lista de unidades de la zona.
 const ZONA = { l: 'municipio', c: ['04013', '04079', '04902'] };
-if (pestanas.some(p => p.id === 'tab-zona')) pestanas.push({ id: 'tab-zona', nombre: 'Zona a medida con tres municipios', zona: ZONA });
+{ const z = pestanas.find(p => p.id === 'tab-zona'); if (z) pestanas.push({ id: 'tab-zona', grupo: z.grupo, nombre: 'Zona a medida con tres municipios', zona: ZONA }); }
 const res = [];
 for (const p of pestanas) {
   errores.length = 0;
@@ -31,7 +39,8 @@ for (const p of pestanas) {
     await page.evaluate(z => localStorage.setItem('almeria-por-secciones.zona.v1', JSON.stringify(z)), p.zona);
     await page.reload({ waitUntil: 'load' }); await estable(page); errores.length = 0;
   }
-  await page.click('#' + p.id);
+  if (p.grupo && !(await page.isVisible('#' + p.id))) { await page.click('#' + p.grupo); await estable(page); }
+  if ((await page.getAttribute('#' + p.id, 'aria-selected')) !== 'true') await page.click('#' + p.id);
   const { foto, estable: ok } = await estable(page);
   await page.evaluate(AXE);
   const ax = await page.evaluate(async t => { const r = await axe.run(document, { runOnly: { type: 'tag', values: t }, resultTypes: ['violations', 'incomplete'] });

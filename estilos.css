@@ -246,3 +246,21 @@ textarea.cpx:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
 /* 16-12-2026: la barra de pestañas pasa a varias líneas desde 700 px para que se vean todos los bloques sin desplazarla (en pantallas estrechas sigue deslizándose) */
 @media(min-width:700px){nav.tabs{flex-wrap:wrap;overflow-x:visible;row-gap:0}nav.tabs button{padding:0 8px;min-height:38px;font-size:14px}nav.tabs.mas-d,nav.tabs.mas-i{-webkit-mask-image:none;mask-image:none}}
 @media(min-width:900px){html{scroll-padding-top:240px}}
+/* P12 (plan 18-12): menú de dos niveles. Fila de grupos sobre la fila de pestañas del grupo; portada «Empieza aquí» */
+nav.grupos{border-top:1px solid var(--line)}
+nav.grupos ul{list-style:none;margin:0;padding:6px 0;display:flex;flex-wrap:wrap;gap:6px}
+nav.grupos button{all:unset;box-sizing:border-box;cursor:pointer;padding:0 12px;min-height:34px;display:flex;align-items:center;font-weight:600;font-size:14px;white-space:nowrap;border:1px solid var(--line);border-radius:17px;color:var(--ink);background:var(--mar)}
+nav.grupos button:hover{border-color:var(--mute)}
+nav.grupos button[aria-current=true]{background:var(--ink);color:var(--pan);border-color:var(--ink)}
+nav.grupos button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media(max-width:699px){nav.grupos ul{gap:5px}nav.grupos button{padding:0 10px;font-size:13px;min-height:32px}}
+.inicio h2{margin:0 0 6px}.inicio .rec{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+.inicio .rec h3{margin:0 0 6px;font-size:17px}.inicio .rec ul{margin:6px 0 0;padding-left:1.1em}.inicio .rec li{margin:0 0 6px}
+.inicio .rec a{font-weight:600;text-underline-offset:3px;color:inherit}.inicio .rec a:focus-visible,.inicio button.lnk:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.inicio .cita{font-size:14px;line-height:1.45;margin:6px 0;padding:8px 10px;border-left:3px solid var(--line);background:var(--mar);overflow-wrap:anywhere}
+.inicio .grpl{margin:10px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(15em,1fr));gap:4px 14px}
+@media(max-width:860px){.inicio .rec{grid-template-columns:1fr}}
+@media print{nav.grupos{display:none!important}}
+.inicio{display:grid;gap:14px}
+.inicio .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.inicio button.lnk{min-height:0;display:inline;line-height:inherit}
