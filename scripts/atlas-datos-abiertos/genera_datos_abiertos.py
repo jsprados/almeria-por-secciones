@@ -26,6 +26,9 @@ COLUMNAS = ['nivel', 'codigo', 'nombre', 'indicador', 'categoria', 'periodo', 'a
 ESTADOS = ['dato', 'cota_inferior', 'cota_superior', 'oculto', 'sin_dato', 'no_procede', 'no_calculable']
 COTAS = ('cota_inferior', 'cota_superior')
 MENCION = 'Seccionado cedido por el Instituto Nacional de Estadística'
+# ficheros de la raíz de datos-abiertos/ que escribe este script (cualquier otro .csv de la raíz es de otra fase y se conserva)
+PROPIOS = ('diccionario.csv', 'unidades.csv', 'niveles.csv', 'casado.csv', 'candidaturas.csv', 'categorias.csv',
+           'datapackage.json', 'informe_generacion.json', 'comprobacion.json', 'index.html')
 # origen de un nivel según la página (función orig de js/datos.js) → valor de la columna «origen»
 ORIGEN = {'ine': 'publicado', 'ieca': 'publicado', 'suma': 'suma_de_secciones', 'propio': 'agregado_propio',
           'calc': 'calculo_propio'}
@@ -247,11 +250,17 @@ def main():
                              'unidad': UNI_E.get(ind, 'votos'), 'fuente': fu, 'tabla': ''})
 
     # ---------- escritura de los CSV de datos
+    # solo se borran los ficheros que escribe este script: otras fases pueden dejar tablas propias en datos-abiertos/
+    # (por ejemplo, P07: series_seccionado.csv y equivalencias_seccionado.csv), que se conservan y entran en datapackage.json
     if os.path.isdir(SALIDA):
-        for raiz, _, fs in os.walk(SALIDA):
-            for x in fs:
-                if x.endswith(('.csv', '.csv.gz', '.geojson', '.json')):
-                    os.remove(os.path.join(raiz, x))
+        for sub, ext in (('datos', '.csv.gz'), ('geo', '.geojson')):
+            d = os.path.join(SALIDA, sub)
+            for x in (os.listdir(d) if os.path.isdir(d) else []):
+                if x.endswith(ext):
+                    os.remove(os.path.join(d, x))
+        for x in PROPIOS:
+            if os.path.isfile(os.path.join(SALIDA, x)):
+                os.remove(os.path.join(SALIDA, x))
     orden = lambda r: (r['indicador'], r.get('categoria', ''), r['nivel'], r['codigo'], r['periodo'])
     titulos = {b['k']: b['titulo'] for b in bloques}
     for b in bloques:
@@ -417,6 +426,17 @@ def main():
             cab = next(csv.reader(fh))
         res.append({'name': n, 'path': ruta, 'format': 'csv', 'mediatype': 'text/csv', 'encoding': 'utf-8', 'description': desc,
                     'bytes': os.path.getsize(os.path.join(SALIDA, ruta)), 'hash': 'sha256:' + sha(os.path.join(SALIDA, ruta)),
+                    'schema': {'fields': [{'name': c, 'type': 'string'} for c in cab]}})
+    # tablas de otras fases en la raíz de datos-abiertos/: entran con su cabecera y, si existe, su nota .md del mismo nombre
+    for x in sorted(os.listdir(SALIDA)):
+        if not x.endswith('.csv') or x in PROPIOS:
+            continue
+        with open(os.path.join(SALIDA, x), encoding='utf-8') as fh:
+            cab = next(csv.reader(fh))
+        nota = x[:-4] + '.md'
+        desc = f'Tabla añadida por otra fase del atlas; su método está en {nota}.' if os.path.isfile(os.path.join(SALIDA, nota)) else 'Tabla añadida por otra fase del atlas.'
+        res.append({'name': x[:-4].replace('_', '-'), 'path': x, 'format': 'csv', 'mediatype': 'text/csv', 'encoding': 'utf-8', 'description': desc,
+                    'bytes': os.path.getsize(os.path.join(SALIDA, x)), 'hash': 'sha256:' + sha(os.path.join(SALIDA, x)),
                     'schema': {'fields': [{'name': c, 'type': 'string'} for c in cab]}})
     for ruta in sorted(resumen_geo):
         nivel, y = os.path.basename(ruta)[:-8].rsplit('_', 1)

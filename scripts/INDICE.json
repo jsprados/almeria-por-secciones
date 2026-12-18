@@ -2336,8 +2336,8 @@
   {
    "ruta": "scripts/atlas-datos-abiertos/genera_datos_abiertos.py",
    "origen": "repositorio (fase P06, 18-12-2026)",
-   "sha256": "4d61af475af9e2b337afea81af0269433d0226186e91c50f139bf96279795250",
-   "lineas": 497,
+   "sha256": "a8eb25ff98dff2cb51a44b62ca96bc6a8beba3967ad5d8762336dc64ab753464",
+   "lineas": 517,
    "descripcion": "Fase P06 (datos abiertos), paso 2: escribe datos-abiertos/ (CSV largos por bloque, diccionario, geometrías, datapackage.json).",
    "nombra_datos": [],
    "nombra_geo": []
