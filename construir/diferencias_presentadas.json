@@ -1,0 +1,55 @@
+{
+ "nota": "Diferencias de la cadena del ADRH frente a main presentadas al responsable el 18-12-2026 y sin corregir (P03, paso 3). La CI falla solo si aparece una distinta.",
+ "tipos": {
+  "rrh | arciprestazgo: estado no_procede en main, sin_dato generado": 12,
+  "rrh | comarca: estado no_procede en main, sin_dato generado": 3,
+  "rrh | pjud: estado no_procede en main, sin_dato generado": 5,
+  "rrh | zbs: estado no_procede en main, sin_dato generado": 13,
+  "rrh | zonass: estado no_procede en main, sin_dato generado": 8
+ },
+ "manifiesto": {
+  "rrh": {
+   "periodos_sin_valor": {
+    "generado": {
+     "comarca": [
+      "2017",
+      "2018",
+      "2019"
+     ],
+     "arciprestazgo": [
+      "2015",
+      "2016",
+      "2017",
+      "2018",
+      "2019",
+      "2020"
+     ],
+     "pjud": [
+      "2015",
+      "2016",
+      "2017",
+      "2018",
+      "2019"
+     ],
+     "zbs": [
+      "2015",
+      "2016",
+      "2017",
+      "2018",
+      "2019"
+     ]
+    },
+    "main": {
+     "arciprestazgo": [
+      "2015",
+      "2016",
+      "2017",
+      "2018",
+      "2019",
+      "2020"
+     ]
+    }
+   }
+  }
+ }
+}

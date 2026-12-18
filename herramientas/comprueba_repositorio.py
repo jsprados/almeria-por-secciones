@@ -25,7 +25,7 @@ Avisos (no cambian el código de salida):
   A02  cota sin valor publicado (la cota es el valor publicado: debería traerlo), salvo las de COTAS_SIN_VALOR_EN_ORIGEN,
        comprobadas en la tabla del INE: el INE las publica así (nota de cota superior y valor nulo)
   A03  tabla de manifiesto.fuentes (número de cinco o seis cifras) que README.md no cita, ni suelta ni en un tramo «N a M»
-  A04  script que un fichero de datos/ nombra (en la procedencia de un indicador o en un fichero auxiliar) y no está en scripts/ ni en herramientas/
+  A04  script que un fichero de datos/ nombra (en la procedencia de un indicador o en un fichero auxiliar) y no está en scripts/, herramientas/ ni construir/
 """
 import glob, json, os, re, sys
 
@@ -216,7 +216,7 @@ def main():
         info.append(f'{n_tab} tablas del manifiesto contrastadas con README.md')
 
     # A04: scripts que datos/ nombra y no están en el repositorio
-    en_repo = {os.path.basename(p) for d in ('scripts', 'herramientas')
+    en_repo = {os.path.basename(p) for d in ('scripts', 'herramientas', 'construir')
                for p in glob.glob(os.path.join(R, d, '**', '*'), recursive=True) if os.path.isfile(p)}
     pat = re.compile(r'[\w./-]*\b[\w-]+\.(?:py|mjs|cjs|sh)\b')
     nombrados = {}
@@ -230,7 +230,7 @@ def main():
             if os.path.basename(m) not in en_repo:
                 nombrados.setdefault(m, []).append(r_)
     for m, fs in sorted(nombrados.items()):
-        A('A04', fs[0], f'nombra {m}, que no está en scripts/ ni en herramientas/' + (f' (y {len(fs) - 1} ficheros más)' if len(fs) > 1 else ''))
+        A('A04', fs[0], f'nombra {m}, que no está en scripts/, herramientas/ ni construir/' + (f' (y {len(fs) - 1} ficheros más)' if len(fs) > 1 else ''))
     info.append(f'{len(nombrados)} scripts nombrados en datos/ que no están en el repositorio')
 
     # E13: una sola versión en los metadatos
