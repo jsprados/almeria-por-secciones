@@ -7,9 +7,10 @@ const OTROS=ESQ.lista.filter(e=>e!==ESQR),opcN=(I,n)=>`<option value="${n.id}"${
 function bar(){
  const I=BLK.find(b=>b.k===S.b)?.ind?ind():null,enOtro=LV[S.l]?.esq!==ESQR;
  $('lv').innerHTML=`<span class="seg" role="group" aria-label="${esc(ESQR.nombre)}">${NIV.filter(n=>n.esq===ESQR).map(n=>{const off=levOff(I,n.id);return `<button class="ch" type="button" data-k="${n.id}" aria-pressed="${n.id===S.l}"${off?` aria-disabled="true" title="${esc(off)}" data-why="${esc(off)}"`:''}>${esc(n.corto)}</button>`}).join('')}</span>`+
-  (OTROS.length?`<select id="lvo" class="${enOtro?'on':''}" aria-label="Otras divisiones territoriales">${enOtro?'':`<option value="" selected>Otras divisiones</option>`}${OTROS.map(e=>`<optgroup label="${esc(e.nombre)}">${NIV.filter(n=>n.esq===e).map(n=>opcN(I,n)).join('')}</optgroup>`).join('')}</select>`:'');
+  (OTROS.length?`<select id="lvo" class="${enOtro?'on':''}" aria-label="Otras divisiones territoriales">${enOtro?'':`<option value="" selected>Otras divisiones</option>`}${OTROS.map(e=>`<optgroup label="${esc(e.nombre)}">${NIV.filter(n=>n.esq===e).map(n=>opcN(I,n)).join('')}</optgroup>`).join('')}${typeof eraOpt==='function'?eraOpt():''}</select>`:'');
+ // P10: al final de cada lista, las agrupaciones desactivadas (js/eracis.js), que no se pueden elegir y dicen su motivo
  // en pantallas estrechas, el mismo ámbito en una lista desplegable, agrupada por esquema; los ámbitos sin dato llevan su aviso
- $('lvs').innerHTML=ESQ.lista.map(e=>`<optgroup label="${esc(e.nombre)}">${NIV.filter(n=>n.esq===e).map(n=>opcN(I,n)).join('')}</optgroup>`).join('');
+ $('lvs').innerHTML=ESQ.lista.map(e=>`<optgroup label="${esc(e.nombre)}">${NIV.filter(n=>n.esq===e).map(n=>opcN(I,n)).join('')}</optgroup>`).join('')+(typeof eraOpt==='function'?eraOpt():'');
  if(document.activeElement!==$('q'))$('q').value=nm(S.c);
  qVisto(S.c);
 }

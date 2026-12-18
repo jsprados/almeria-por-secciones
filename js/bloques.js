@@ -49,6 +49,7 @@ async function bloque(B){
  <div class="box" style="margin-top:14px" id="evb"></div>
  ${B.k==='poblacion'?'<div class="two"><div class="box" id="pyb"></div><div class="box" id="nab"></div></div>':''}
  ${B.k==='vulner'?'<div class="box" style="margin-top:14px" id="bvb"></div>':''}
+ ${B.k==='vulner'?'<div class="box" style="margin-top:14px" id="erb"></div>':''}
  <details class="box calc" id="calc"><summary>Cómo se calcula</summary><div><div id="calc-i"></div><div id="calc-m"></div><div id="calc-e"></div></div></details>`;
  cablea(B);
  $('rkf').onchange=e=>{const f=foco();PMIN=+e.target.value;ranking();marcaH();reFoco(f)};
@@ -58,6 +59,8 @@ async function bloque(B){
  await thematic(I.nomap?(I.mapa||'den'):S.i);
  // P09: capa histórica del Catálogo de Barrios Vulnerables 2011, con su propio mapa (js/bbvv.js)
  if(B.k==='vulner'&&typeof bbvv==='function'&&g===GEN)await bbvv();
+ // P10: zonas de la ERACIS, desactivadas con su motivo (js/eracis.js)
+ if(B.k==='vulner'&&typeof eracis==='function'&&g===GEN)await eracis();
 }
 const primera=t=>{const m=String(t).match(/^(.+?\.)(?=\s+[A-ZÁÉÍÓÚÑ¿(]|$)/);return m?m[1]:String(t)};
 function calc(ys){const I=ind(),lv=effLv(),s=srcFor(I,lv,S.y),av=I.aviso?(typeof I.aviso==='function'?I.aviso():I.aviso):'';

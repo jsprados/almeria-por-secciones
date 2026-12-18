@@ -2380,6 +2380,30 @@
    "nombra_geo": [
     "bbvv_2011"
    ]
+  },
+  {
+   "ruta": "scripts/atlas-p10-eracis/build_eracis.py",
+   "origen": "/mnt/project-files/atlas-p10-eracis/scripts/build_eracis.py",
+   "sha256": "765c4e9fbe84a80675dce2c4bd58f235a7b14abedb625d550cabc06ce86b4843",
+   "lineas": 56,
+   "descripcion": "P10 (18-12): registro de agrupaciones desactivadas con su motivo; zonas desfavorecidas ERACIS de Almería (BOJA 2018 y 2023, planes locales)",
+   "nombra_datos": [
+    "agrupaciones_desactivadas"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-p10-eracis/roquetas_eracis.py",
+   "origen": "/mnt/project-files/atlas-p10-eracis/scripts/roquetas_eracis.py",
+   "sha256": "98e0797d7d5815391a01ee0aad3295014719d88a4099fc59659ae6e78fc9349d",
+   "lineas": 29,
+   "descripcion": "P10 (18-12): casado de las 15 secciones del plan local ERACIS de Roquetas de Mar (2018) con el seccionado 2018 y cuota por mayoría de población",
+   "nombra_datos": [],
+   "nombra_geo": [
+    "seccion_2018",
+    "seccion_2024",
+    "seccion_2026"
+   ]
   }
  ]
 }
