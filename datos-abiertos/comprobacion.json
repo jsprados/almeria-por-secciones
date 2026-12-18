@@ -1,0 +1,1081 @@
+{
+ "bloques": {
+  "actividad_economica": {
+   "ficheros": 13,
+   "celdas_datos": 11440,
+   "filas_csv": 11440,
+   "por_estado": {
+    "dato": 11011,
+    "sin_dato": 273,
+    "no_calculable": 26,
+    "no_procede": 130
+   }
+  },
+  "alquiler": {
+   "ficheros": 8,
+   "celdas_datos": 17184,
+   "filas_csv": 17184,
+   "por_estado": {
+    "sin_dato": 4356,
+    "dato": 8484,
+    "oculto": 4344
+   }
+  },
+  "desigualdad": {
+   "ficheros": 2,
+   "celdas_datos": 14620,
+   "filas_csv": 14620,
+   "por_estado": {
+    "dato": 14156,
+    "oculto": 60,
+    "cota_superior": 30,
+    "sin_dato": 368,
+    "cota_inferior": 6
+   }
+  },
+  "empleo_pensiones": {
+   "ficheros": 15,
+   "celdas_datos": 65900,
+   "filas_csv": 65900,
+   "por_estado": {
+    "dato": 61941,
+    "cota_superior": 386,
+    "sin_dato": 2183,
+    "oculto": 651,
+    "cota_inferior": 739
+   }
+  },
+  "estudios": {
+   "ficheros": 31,
+   "celdas_datos": 109120,
+   "filas_csv": 109120,
+   "por_estado": {
+    "dato": 101535,
+    "sin_dato": 2635,
+    "no_procede": 2232,
+    "no_calculable": 2718
+   }
+  },
+  "nacionalidad": {
+   "ficheros": 131,
+   "celdas_datos": 413817,
+   "filas_csv": 413817,
+   "por_estado": {
+    "dato": 267425,
+    "sin_dato": 59081,
+    "no_procede": 83594,
+    "no_calculable": 3717
+   }
+  },
+  "poblacion": {
+   "ficheros": 17,
+   "celdas_datos": 117920,
+   "filas_csv": 117920,
+   "por_estado": {
+    "dato": 111040,
+    "sin_dato": 2920,
+    "no_procede": 3314,
+    "no_calculable": 6,
+    "cota_inferior": 171,
+    "cota_superior": 349,
+    "oculto": 120
+   }
+  },
+  "renta": {
+   "ficheros": 12,
+   "celdas_datos": 103070,
+   "filas_csv": 103070,
+   "por_estado": {
+    "dato": 95364,
+    "oculto": 330,
+    "sin_dato": 2814,
+    "no_procede": 4362,
+    "cota_inferior": 200
+   }
+  },
+  "segregacion": {
+   "ficheros": 25,
+   "celdas_datos": 105126,
+   "filas_csv": 105126,
+   "por_estado": {
+    "dato": 88772,
+    "sin_dato": 2184,
+    "no_procede": 13925,
+    "no_calculable": 245
+   }
+  },
+  "trayectoria": {
+   "ficheros": 3,
+   "celdas_datos": 1407,
+   "filas_csv": 1407,
+   "por_estado": {
+    "dato": 1113,
+    "no_calculable": 288,
+    "sin_dato": 6
+   }
+  },
+  "umbrales": {
+   "ficheros": 154,
+   "celdas_datos": 229690,
+   "filas_csv": 229690,
+   "por_estado": {
+    "no_calculable": 530,
+    "dato": 167839,
+    "cota_inferior": 140,
+    "sin_dato": 7996,
+    "oculto": 49852,
+    "cota_superior": 1461,
+    "no_procede": 1872
+   }
+  },
+  "urbanizacion": {
+   "ficheros": 10,
+   "celdas_datos": 2931,
+   "filas_csv": 2931,
+   "por_estado": {
+    "dato": 2930,
+    "no_procede": 1
+   }
+  },
+  "vivienda_turistica": {
+   "ficheros": 5,
+   "celdas_datos": 22434,
+   "filas_csv": 22434,
+   "por_estado": {
+    "dato": 13164,
+    "no_calculable": 1080,
+    "no_procede": 8167,
+    "oculto": 23
+   }
+  },
+  "vulnerabilidad": {
+   "ficheros": 7,
+   "celdas_datos": 37515,
+   "filas_csv": 37515,
+   "por_estado": {
+    "no_calculable": 544,
+    "dato": 31783,
+    "cota_inferior": 22,
+    "sin_dato": 1226,
+    "no_procede": 2842,
+    "oculto": 996,
+    "cota_superior": 102
+   }
+  },
+  "poblacion_perfil": {
+   "celdas_datos": 325952,
+   "filas_csv": 325952
+  },
+  "elecciones": {
+   "celdas_datos": 268722,
+   "filas_csv": 268722
+  }
+ },
+ "geometrias": {
+  "arciprestazgo_2026": 8,
+  "areass_2026": 3,
+  "barrio_2026": 38,
+  "comarca_2026": 7,
+  "distrito_2016": 149,
+  "distrito_2017": 149,
+  "distrito_2018": 149,
+  "distrito_2019": 149,
+  "distrito_2020": 149,
+  "distrito_2021": 149,
+  "distrito_2022": 145,
+  "distrito_2023": 144,
+  "distrito_2024": 144,
+  "distrito_2026": 143,
+  "dsalud_2026": 3,
+  "municipio_2026": 103,
+  "pjud_2026": 8,
+  "seccion_2016": 460,
+  "seccion_2017": 460,
+  "seccion_2018": 460,
+  "seccion_2019": 463,
+  "seccion_2020": 463,
+  "seccion_2021": 463,
+  "seccion_2022": 461,
+  "seccion_2023": 459,
+  "seccion_2024": 462,
+  "seccion_2026": 469,
+  "zbs_2026": 20,
+  "zonacap_2026": 41,
+  "zonass_2026": 22
+ },
+ "casado": [
+  {
+   "fuente": "adrh",
+   "nivel": "distrito",
+   "periodo": "2015",
+   "seccionado": "2016",
+   "geometria": "geo/distrito_2016.geojson",
+   "poligonos": 149
+  },
+  {
+   "fuente": "adrh",
+   "nivel": "distrito",
+   "periodo": "2016",
+   "seccionado": "2017",
+   "geometria": "geo/distrito_2017.geojson",
+   "poligonos": 149
+  },
+  {
+   "fuente": "adrh",
+   "nivel": "distrito",
+   "periodo": "2017",
+   "seccionado": "2018",
+   "geometria": "geo/distrito_2018.geojson",
+   "poligonos": 149
+  },
+  {
+   "fuente": "adrh",
+   "nivel": "distrito",
+   "periodo": "2018",
+   "seccionado": "2019",
+   "geometria": "geo/distrito_2019.geojson",
+   "poligonos": 149
+  },
+  {
+   "fuente": "adrh",
+   "nivel": "distrito",
+   "periodo": "2019",
+   "seccionado": "2020",
+   "geometria": "geo/distrito_2020.geojson",
+   "poligonos": 149
+  },
+  {
+   "fuente": "adrh",
+   "nivel": "distrito",
+   "periodo": "2020",
+   "seccionado": "2021",
+   "geometria": "geo/distrito_2021.geojson",
+   "poligonos": 149
+  },
+  {
+   "fuente": "adrh",
+   "nivel": "distrito",
+   "periodo": "2021",
+   "seccionado": "2023",
+   "geometria": "geo/distrito_2023.geojson",
+   "poligonos": 144
+  },
+  {
+   "fuente": "adrh",
+   "nivel": "distrito",
+   "periodo": "2022",
+   "seccionado": "2023",
+   "geometria": "geo/distrito_2023.geojson",
+   "poligonos": 144
+  },
+  {
+   "fuente": "adrh",
+   "nivel": "distrito",
+   "periodo": "2023",
+   "seccionado": "2024",
+   "geometria": "geo/distrito_2024.geojson",
+   "poligonos": 144
+  },
+  {
+   "fuente": "adrh",
+   "nivel": "distrito",
+   "periodo": "2024",
+   "seccionado": "2026",
+   "geometria": "geo/distrito_2026.geojson",
+   "poligonos": 143
+  },
+  {
+   "fuente": "adrh",
+   "nivel": "seccion",
+   "periodo": "2015",
+   "seccionado": "2016",
+   "geometria": "geo/seccion_2016.geojson",
+   "poligonos": 460
+  },
+  {
+   "fuente": "adrh",
+   "nivel": "seccion",
+   "periodo": "2016",
+   "seccionado": "2017",
+   "geometria": "geo/seccion_2017.geojson",
+   "poligonos": 460
+  },
+  {
+   "fuente": "adrh",
+   "nivel": "seccion",
+   "periodo": "2017",
+   "seccionado": "2018",
+   "geometria": "geo/seccion_2018.geojson",
+   "poligonos": 460
+  },
+  {
+   "fuente": "adrh",
+   "nivel": "seccion",
+   "periodo": "2018",
+   "seccionado": "2019",
+   "geometria": "geo/seccion_2019.geojson",
+   "poligonos": 463
+  },
+  {
+   "fuente": "adrh",
+   "nivel": "seccion",
+   "periodo": "2019",
+   "seccionado": "2020",
+   "geometria": "geo/seccion_2020.geojson",
+   "poligonos": 463
+  },
+  {
+   "fuente": "adrh",
+   "nivel": "seccion",
+   "periodo": "2020",
+   "seccionado": "2021",
+   "geometria": "geo/seccion_2021.geojson",
+   "poligonos": 463
+  },
+  {
+   "fuente": "adrh",
+   "nivel": "seccion",
+   "periodo": "2021",
+   "seccionado": "2023",
+   "geometria": "geo/seccion_2023.geojson",
+   "poligonos": 459
+  },
+  {
+   "fuente": "adrh",
+   "nivel": "seccion",
+   "periodo": "2022",
+   "seccionado": "2023",
+   "geometria": "geo/seccion_2023.geojson",
+   "poligonos": 459
+  },
+  {
+   "fuente": "adrh",
+   "nivel": "seccion",
+   "periodo": "2023",
+   "seccionado": "2024",
+   "geometria": "geo/seccion_2024.geojson",
+   "poligonos": 462
+  },
+  {
+   "fuente": "adrh",
+   "nivel": "seccion",
+   "periodo": "2024",
+   "seccionado": "2026",
+   "geometria": "geo/seccion_2026.geojson",
+   "poligonos": 469
+  },
+  {
+   "fuente": "alq",
+   "nivel": "distrito",
+   "periodo": "2022",
+   "seccionado": "2021",
+   "geometria": "geo/distrito_2021.geojson",
+   "poligonos": 149
+  },
+  {
+   "fuente": "alq",
+   "nivel": "distrito",
+   "periodo": "2023",
+   "seccionado": "2021",
+   "geometria": "geo/distrito_2021.geojson",
+   "poligonos": 149
+  },
+  {
+   "fuente": "alq",
+   "nivel": "distrito",
+   "periodo": "2024",
+   "seccionado": "2021",
+   "geometria": "geo/distrito_2021.geojson",
+   "poligonos": 149
+  },
+  {
+   "fuente": "alq",
+   "nivel": "seccion",
+   "periodo": "2022",
+   "seccionado": "2021",
+   "geometria": "geo/seccion_2021.geojson",
+   "poligonos": 463
+  },
+  {
+   "fuente": "alq",
+   "nivel": "seccion",
+   "periodo": "2023",
+   "seccionado": "2021",
+   "geometria": "geo/seccion_2021.geojson",
+   "poligonos": 463
+  },
+  {
+   "fuente": "alq",
+   "nivel": "seccion",
+   "periodo": "2024",
+   "seccionado": "2021",
+   "geometria": "geo/seccion_2021.geojson",
+   "poligonos": 463
+  },
+  {
+   "fuente": "censo",
+   "nivel": "distrito",
+   "periodo": "2021",
+   "seccionado": "2021",
+   "geometria": "geo/distrito_2021.geojson",
+   "poligonos": 149
+  },
+  {
+   "fuente": "censo",
+   "nivel": "distrito",
+   "periodo": "2022",
+   "seccionado": "2022",
+   "geometria": "geo/distrito_2022.geojson",
+   "poligonos": 145
+  },
+  {
+   "fuente": "censo",
+   "nivel": "distrito",
+   "periodo": "2023",
+   "seccionado": "2023",
+   "geometria": "geo/distrito_2023.geojson",
+   "poligonos": 144
+  },
+  {
+   "fuente": "censo",
+   "nivel": "distrito",
+   "periodo": "2024",
+   "seccionado": "2024",
+   "geometria": "geo/distrito_2024.geojson",
+   "poligonos": 144
+  },
+  {
+   "fuente": "censo",
+   "nivel": "distrito",
+   "periodo": "2025",
+   "seccionado": "2026",
+   "geometria": "geo/distrito_2026.geojson",
+   "poligonos": 143
+  },
+  {
+   "fuente": "censo",
+   "nivel": "distrito",
+   "periodo": "2026",
+   "seccionado": "2026",
+   "geometria": "geo/distrito_2026.geojson",
+   "poligonos": 143
+  },
+  {
+   "fuente": "censo",
+   "nivel": "seccion",
+   "periodo": "2021",
+   "seccionado": "2021",
+   "geometria": "geo/seccion_2021.geojson",
+   "poligonos": 463
+  },
+  {
+   "fuente": "censo",
+   "nivel": "seccion",
+   "periodo": "2022",
+   "seccionado": "2022",
+   "geometria": "geo/seccion_2022.geojson",
+   "poligonos": 461
+  },
+  {
+   "fuente": "censo",
+   "nivel": "seccion",
+   "periodo": "2023",
+   "seccionado": "2023",
+   "geometria": "geo/seccion_2023.geojson",
+   "poligonos": 459
+  },
+  {
+   "fuente": "censo",
+   "nivel": "seccion",
+   "periodo": "2024",
+   "seccionado": "2024",
+   "geometria": "geo/seccion_2024.geojson",
+   "poligonos": 462
+  },
+  {
+   "fuente": "censo",
+   "nivel": "seccion",
+   "periodo": "2025",
+   "seccionado": "2026",
+   "geometria": "geo/seccion_2026.geojson",
+   "poligonos": 469
+  },
+  {
+   "fuente": "censo",
+   "nivel": "seccion",
+   "periodo": "2026",
+   "seccionado": "2026",
+   "geometria": "geo/seccion_2026.geojson",
+   "poligonos": 469
+  },
+  {
+   "fuente": "degurba",
+   "nivel": "seccion",
+   "periodo": "2024",
+   "seccionado": "2024",
+   "geometria": "geo/seccion_2024.geojson",
+   "poligonos": 462
+  },
+  {
+   "fuente": "elec",
+   "nivel": "distrito",
+   "periodo": "a20181202",
+   "seccionado": "2018",
+   "geometria": "geo/distrito_2018.geojson",
+   "poligonos": 149
+  },
+  {
+   "fuente": "elec",
+   "nivel": "distrito",
+   "periodo": "a20220619",
+   "seccionado": "2023",
+   "geometria": "geo/distrito_2023.geojson",
+   "poligonos": 144
+  },
+  {
+   "fuente": "elec",
+   "nivel": "distrito",
+   "periodo": "a20260517",
+   "seccionado": "2026",
+   "geometria": "geo/distrito_2026.geojson",
+   "poligonos": 143
+  },
+  {
+   "fuente": "elec",
+   "nivel": "distrito",
+   "periodo": "e20190526",
+   "seccionado": "2019",
+   "geometria": "geo/distrito_2019.geojson",
+   "poligonos": 149
+  },
+  {
+   "fuente": "elec",
+   "nivel": "distrito",
+   "periodo": "e20240609",
+   "seccionado": "2024",
+   "geometria": "geo/distrito_2024.geojson",
+   "poligonos": 144
+  },
+  {
+   "fuente": "elec",
+   "nivel": "distrito",
+   "periodo": "g20160626",
+   "seccionado": "2016",
+   "geometria": "geo/distrito_2016.geojson",
+   "poligonos": 149
+  },
+  {
+   "fuente": "elec",
+   "nivel": "distrito",
+   "periodo": "g20190428",
+   "seccionado": "2019",
+   "geometria": "geo/distrito_2019.geojson",
+   "poligonos": 149
+  },
+  {
+   "fuente": "elec",
+   "nivel": "distrito",
+   "periodo": "g20191110",
+   "seccionado": "2019",
+   "geometria": "geo/distrito_2019.geojson",
+   "poligonos": 149
+  },
+  {
+   "fuente": "elec",
+   "nivel": "distrito",
+   "periodo": "g20230723",
+   "seccionado": "2024",
+   "geometria": "geo/distrito_2024.geojson",
+   "poligonos": 144
+  },
+  {
+   "fuente": "elec",
+   "nivel": "distrito",
+   "periodo": "m20190526",
+   "seccionado": "2019",
+   "geometria": "geo/distrito_2019.geojson",
+   "poligonos": 149
+  },
+  {
+   "fuente": "elec",
+   "nivel": "distrito",
+   "periodo": "m20230528",
+   "seccionado": "2024",
+   "geometria": "geo/distrito_2024.geojson",
+   "poligonos": 144
+  },
+  {
+   "fuente": "elec",
+   "nivel": "distrito",
+   "periodo": "s20160626",
+   "seccionado": "2016",
+   "geometria": "geo/distrito_2016.geojson",
+   "poligonos": 149
+  },
+  {
+   "fuente": "elec",
+   "nivel": "distrito",
+   "periodo": "s20190428",
+   "seccionado": "2019",
+   "geometria": "geo/distrito_2019.geojson",
+   "poligonos": 149
+  },
+  {
+   "fuente": "elec",
+   "nivel": "distrito",
+   "periodo": "s20191110",
+   "seccionado": "2019",
+   "geometria": "geo/distrito_2019.geojson",
+   "poligonos": 149
+  },
+  {
+   "fuente": "elec",
+   "nivel": "distrito",
+   "periodo": "s20230723",
+   "seccionado": "2024",
+   "geometria": "geo/distrito_2024.geojson",
+   "poligonos": 144
+  },
+  {
+   "fuente": "elec",
+   "nivel": "seccion",
+   "periodo": "a20181202",
+   "seccionado": "2018",
+   "geometria": "geo/seccion_2018.geojson",
+   "poligonos": 460
+  },
+  {
+   "fuente": "elec",
+   "nivel": "seccion",
+   "periodo": "a20220619",
+   "seccionado": "2023",
+   "geometria": "geo/seccion_2023.geojson",
+   "poligonos": 459
+  },
+  {
+   "fuente": "elec",
+   "nivel": "seccion",
+   "periodo": "a20260517",
+   "seccionado": "2026",
+   "geometria": "geo/seccion_2026.geojson",
+   "poligonos": 469
+  },
+  {
+   "fuente": "elec",
+   "nivel": "seccion",
+   "periodo": "e20190526",
+   "seccionado": "2019",
+   "geometria": "geo/seccion_2019.geojson",
+   "poligonos": 463
+  },
+  {
+   "fuente": "elec",
+   "nivel": "seccion",
+   "periodo": "e20240609",
+   "seccionado": "2024",
+   "geometria": "geo/seccion_2024.geojson",
+   "poligonos": 462
+  },
+  {
+   "fuente": "elec",
+   "nivel": "seccion",
+   "periodo": "g20160626",
+   "seccionado": "2016",
+   "geometria": "geo/seccion_2016.geojson",
+   "poligonos": 460
+  },
+  {
+   "fuente": "elec",
+   "nivel": "seccion",
+   "periodo": "g20190428",
+   "seccionado": "2019",
+   "geometria": "geo/seccion_2019.geojson",
+   "poligonos": 463
+  },
+  {
+   "fuente": "elec",
+   "nivel": "seccion",
+   "periodo": "g20191110",
+   "seccionado": "2019",
+   "geometria": "geo/seccion_2019.geojson",
+   "poligonos": 463
+  },
+  {
+   "fuente": "elec",
+   "nivel": "seccion",
+   "periodo": "g20230723",
+   "seccionado": "2024",
+   "geometria": "geo/seccion_2024.geojson",
+   "poligonos": 462
+  },
+  {
+   "fuente": "elec",
+   "nivel": "seccion",
+   "periodo": "m20190526",
+   "seccionado": "2019",
+   "geometria": "geo/seccion_2019.geojson",
+   "poligonos": 463
+  },
+  {
+   "fuente": "elec",
+   "nivel": "seccion",
+   "periodo": "m20230528",
+   "seccionado": "2024",
+   "geometria": "geo/seccion_2024.geojson",
+   "poligonos": 462
+  },
+  {
+   "fuente": "elec",
+   "nivel": "seccion",
+   "periodo": "s20160626",
+   "seccionado": "2016",
+   "geometria": "geo/seccion_2016.geojson",
+   "poligonos": 460
+  },
+  {
+   "fuente": "elec",
+   "nivel": "seccion",
+   "periodo": "s20190428",
+   "seccionado": "2019",
+   "geometria": "geo/seccion_2019.geojson",
+   "poligonos": 463
+  },
+  {
+   "fuente": "elec",
+   "nivel": "seccion",
+   "periodo": "s20191110",
+   "seccionado": "2019",
+   "geometria": "geo/seccion_2019.geojson",
+   "poligonos": 463
+  },
+  {
+   "fuente": "elec",
+   "nivel": "seccion",
+   "periodo": "s20230723",
+   "seccionado": "2024",
+   "geometria": "geo/seccion_2024.geojson",
+   "poligonos": 462
+  },
+  {
+   "fuente": "epabra",
+   "nivel": "seccion",
+   "periodo": "2016",
+   "seccionado": "2016",
+   "geometria": "geo/seccion_2016.geojson",
+   "poligonos": 460
+  },
+  {
+   "fuente": "epabra",
+   "nivel": "seccion",
+   "periodo": "2017",
+   "seccionado": "2017",
+   "geometria": "geo/seccion_2017.geojson",
+   "poligonos": 460
+  },
+  {
+   "fuente": "epabra",
+   "nivel": "seccion",
+   "periodo": "2018",
+   "seccionado": "2018",
+   "geometria": "geo/seccion_2018.geojson",
+   "poligonos": 460
+  },
+  {
+   "fuente": "epabra",
+   "nivel": "seccion",
+   "periodo": "2019",
+   "seccionado": "2019",
+   "geometria": "geo/seccion_2019.geojson",
+   "poligonos": 463
+  },
+  {
+   "fuente": "epabra",
+   "nivel": "seccion",
+   "periodo": "2020",
+   "seccionado": "2020",
+   "geometria": "geo/seccion_2020.geojson",
+   "poligonos": 463
+  },
+  {
+   "fuente": "epabra",
+   "nivel": "seccion",
+   "periodo": "2021",
+   "seccionado": "2021",
+   "geometria": "geo/seccion_2021.geojson",
+   "poligonos": 463
+  },
+  {
+   "fuente": "epabra",
+   "nivel": "seccion",
+   "periodo": "2022",
+   "seccionado": "2023",
+   "geometria": "geo/seccion_2023.geojson",
+   "poligonos": 459
+  },
+  {
+   "fuente": "epabra",
+   "nivel": "seccion",
+   "periodo": "2023",
+   "seccionado": "2023",
+   "geometria": "geo/seccion_2023.geojson",
+   "poligonos": 459
+  },
+  {
+   "fuente": "epabra",
+   "nivel": "seccion",
+   "periodo": "2024",
+   "seccionado": "2024",
+   "geometria": "geo/seccion_2024.geojson",
+   "poligonos": 462
+  },
+  {
+   "fuente": "epabra",
+   "nivel": "seccion",
+   "periodo": "2025",
+   "seccionado": "2026",
+   "geometria": "geo/seccion_2026.geojson",
+   "poligonos": 469
+  },
+  {
+   "fuente": "est",
+   "nivel": "distrito",
+   "periodo": "2024",
+   "seccionado": "2024",
+   "geometria": "geo/distrito_2024.geojson",
+   "poligonos": 144
+  },
+  {
+   "fuente": "est",
+   "nivel": "seccion",
+   "periodo": "2024",
+   "seccionado": "2024",
+   "geometria": "geo/seccion_2024.geojson",
+   "poligonos": 462
+  },
+  {
+   "fuente": "indice",
+   "nivel": "seccion",
+   "periodo": "2024",
+   "seccionado": "2026",
+   "geometria": "geo/seccion_2026.geojson",
+   "poligonos": 469
+  },
+  {
+   "fuente": "sima",
+   "nivel": "distrito",
+   "periodo": "2021",
+   "seccionado": "2021",
+   "geometria": "geo/distrito_2021.geojson",
+   "poligonos": 149
+  },
+  {
+   "fuente": "sima",
+   "nivel": "distrito",
+   "periodo": "2022",
+   "seccionado": "2022",
+   "geometria": "geo/distrito_2022.geojson",
+   "poligonos": 145
+  },
+  {
+   "fuente": "sima",
+   "nivel": "distrito",
+   "periodo": "2023",
+   "seccionado": "2023",
+   "geometria": "geo/distrito_2023.geojson",
+   "poligonos": 144
+  },
+  {
+   "fuente": "sima",
+   "nivel": "distrito",
+   "periodo": "2024",
+   "seccionado": "2024",
+   "geometria": "geo/distrito_2024.geojson",
+   "poligonos": 144
+  },
+  {
+   "fuente": "sima",
+   "nivel": "distrito",
+   "periodo": "2025",
+   "seccionado": "2026",
+   "geometria": "geo/distrito_2026.geojson",
+   "poligonos": 143
+  },
+  {
+   "fuente": "sima",
+   "nivel": "seccion",
+   "periodo": "2021",
+   "seccionado": "2021",
+   "geometria": "geo/seccion_2021.geojson",
+   "poligonos": 463
+  },
+  {
+   "fuente": "sima",
+   "nivel": "seccion",
+   "periodo": "2022",
+   "seccionado": "2022",
+   "geometria": "geo/seccion_2022.geojson",
+   "poligonos": 461
+  },
+  {
+   "fuente": "sima",
+   "nivel": "seccion",
+   "periodo": "2023",
+   "seccionado": "2023",
+   "geometria": "geo/seccion_2023.geojson",
+   "poligonos": 459
+  },
+  {
+   "fuente": "sima",
+   "nivel": "seccion",
+   "periodo": "2024",
+   "seccionado": "2024",
+   "geometria": "geo/seccion_2024.geojson",
+   "poligonos": 462
+  },
+  {
+   "fuente": "sima",
+   "nivel": "seccion",
+   "periodo": "2025",
+   "seccionado": "2026",
+   "geometria": "geo/seccion_2026.geojson",
+   "poligonos": 469
+  },
+  {
+   "fuente": "simap",
+   "nivel": "distrito",
+   "periodo": "2016",
+   "seccionado": "2016",
+   "geometria": "geo/distrito_2016.geojson",
+   "poligonos": 149
+  },
+  {
+   "fuente": "simap",
+   "nivel": "distrito",
+   "periodo": "2017",
+   "seccionado": "2017",
+   "geometria": "geo/distrito_2017.geojson",
+   "poligonos": 149
+  },
+  {
+   "fuente": "simap",
+   "nivel": "distrito",
+   "periodo": "2018",
+   "seccionado": "2018",
+   "geometria": "geo/distrito_2018.geojson",
+   "poligonos": 149
+  },
+  {
+   "fuente": "simap",
+   "nivel": "distrito",
+   "periodo": "2019",
+   "seccionado": "2019",
+   "geometria": "geo/distrito_2019.geojson",
+   "poligonos": 149
+  },
+  {
+   "fuente": "simap",
+   "nivel": "distrito",
+   "periodo": "2020",
+   "seccionado": "2020",
+   "geometria": "geo/distrito_2020.geojson",
+   "poligonos": 149
+  },
+  {
+   "fuente": "simap",
+   "nivel": "seccion",
+   "periodo": "2016",
+   "seccionado": "2016",
+   "geometria": "geo/seccion_2016.geojson",
+   "poligonos": 460
+  },
+  {
+   "fuente": "simap",
+   "nivel": "seccion",
+   "periodo": "2017",
+   "seccionado": "2017",
+   "geometria": "geo/seccion_2017.geojson",
+   "poligonos": 460
+  },
+  {
+   "fuente": "simap",
+   "nivel": "seccion",
+   "periodo": "2018",
+   "seccionado": "2018",
+   "geometria": "geo/seccion_2018.geojson",
+   "poligonos": 460
+  },
+  {
+   "fuente": "simap",
+   "nivel": "seccion",
+   "periodo": "2019",
+   "seccionado": "2019",
+   "geometria": "geo/seccion_2019.geojson",
+   "poligonos": 463
+  },
+  {
+   "fuente": "simap",
+   "nivel": "seccion",
+   "periodo": "2020",
+   "seccionado": "2020",
+   "geometria": "geo/seccion_2020.geojson",
+   "poligonos": 463
+  },
+  {
+   "fuente": "vt",
+   "nivel": "distrito",
+   "periodo": "vt202402",
+   "seccionado": "2024",
+   "geometria": "geo/distrito_2024.geojson",
+   "poligonos": 144
+  },
+  {
+   "fuente": "vt",
+   "nivel": "distrito",
+   "periodo": "vt202505",
+   "seccionado": "2024",
+   "geometria": "geo/distrito_2024.geojson",
+   "poligonos": 144
+  },
+  {
+   "fuente": "vt",
+   "nivel": "distrito",
+   "periodo": "vt202605",
+   "seccionado": "2024",
+   "geometria": "geo/distrito_2024.geojson",
+   "poligonos": 144
+  },
+  {
+   "fuente": "vt",
+   "nivel": "seccion",
+   "periodo": "vt202402",
+   "seccionado": "2024",
+   "geometria": "geo/seccion_2024.geojson",
+   "poligonos": 462
+  },
+  {
+   "fuente": "vt",
+   "nivel": "seccion",
+   "periodo": "vt202505",
+   "seccionado": "2024",
+   "geometria": "geo/seccion_2024.geojson",
+   "poligonos": 462
+  },
+  {
+   "fuente": "vt",
+   "nivel": "seccion",
+   "periodo": "vt202605",
+   "seccionado": "2024",
+   "geometria": "geo/seccion_2024.geojson",
+   "poligonos": 462
+  }
+ ],
+ "recursos": 52,
+ "ficheros_del_manifiesto_fuera_de_los_bloques": [
+  "perfil"
+ ],
+ "fallos": [],
+ "total": {
+  "celdas": 1846848,
+  "filas": 1846848
+ }
+}

@@ -1,0 +1,42 @@
+name: Datos abiertos
+
+# Fase P06 del plan de mejora: el paquete de datos-abiertos/ reproduce datos/ y geo/ valor a valor
+# y es exactamente el que generan los scripts de scripts/atlas-datos-abiertos/.
+# Falla si una celda, un estado, una cota, una geometría o una huella no coinciden,
+# o si regenerar el paquete cambia algún fichero (datos/ cambió y el paquete no se regeneró).
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  datos-abiertos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: El paquete reproduce datos/ y geo/ valor a valor
+        run: python3 scripts/atlas-datos-abiertos/comprueba_datos_abiertos.py --informe /tmp/comprobacion.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: pruebas/navegador/package-lock.json
+      - name: Dependencias del navegador (las de pruebas/navegador)
+        working-directory: pruebas/navegador
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Regenerar el paquete y compararlo con el del repositorio
+        run: |
+          cp -r datos-abiertos /tmp/antes
+          node scripts/atlas-datos-abiertos/extrae_metadatos.mjs --dir . --out /tmp/metadatos.json
+          python3 scripts/atlas-datos-abiertos/genera_datos_abiertos.py --meta /tmp/metadatos.json > /dev/null
+          python3 scripts/atlas-datos-abiertos/comprueba_datos_abiertos.py --informe datos-abiertos/comprobacion.json > /dev/null
+          python3 scripts/atlas-datos-abiertos/compara_paquetes.py /tmp/antes datos-abiertos

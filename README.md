@@ -83,6 +83,7 @@ almeria-por-secciones/
 ├── geo/              # geometrías de cada escala territorial
 ├── fondo/            # índice y 67 teselas .webp de fondo cartográfico
 ├── vendor/           # Leaflet 1.9.4 y tipografía Schibsted Grotesk, alojados en el repositorio
+├── datos-abiertos/   # paquete de datos abiertos: CSV largos por bloque, diccionario, geometrías y datapackage.json (no lo usa la página)
 ├── herramientas/     # comprobaciones de integridad (no las usa la página)
 └── scripts/          # scripts de construcción archivados por fase (no los usa la página)
 ```
@@ -99,6 +100,30 @@ cd almeria-por-secciones
 python3 -m http.server 8000
 # abre http://localhost:8000
 ```
+
+## Datos abiertos
+
+Para investigar, [`datos-abiertos/`](datos-abiertos/LEEME.md) ofrece los mismos valores que muestra la página en formato largo: un CSV por bloque (comprimido con gzip), con una fila por unidad, indicador y periodo y las columnas `nivel`, `codigo` (texto), `nombre`, `indicador`, `periodo`, `anio`, `valor`, `cota`, `estado`, `origen`, `unidad`, `fuente` y `tabla`; un diccionario de indicadores con la definición y la fórmula de los derivados y de los agregados propios; las geometrías por nivel y año en GeoJSON, con la mención del seccionado cedido por el INE, y un `datapackage.json` de [Frictionless Data](https://datapackage.org/). Las cotas del secreto estadístico van en su propia columna, nunca en `valor`. Se descarga desde [GitHub Pages](https://jsprados.github.io/almeria-por-secciones/datos-abiertos/) y viaja con cada versión de Zenodo. En R:
+
+```r
+u <- "https://jsprados.github.io/almeria-por-secciones/datos-abiertos/"
+f <- tempfile(fileext = ".csv.gz"); download.file(paste0(u, "datos/renta.csv.gz"), f, mode = "wb")
+renta <- read.csv(f, colClasses = c(codigo = "character", valor = "character"), encoding = "UTF-8")
+rnp <- transform(subset(renta, indicador == "rnp" & nivel == "seccion" & estado == "dato"), valor = as.numeric(valor))
+head(reshape(rnp[, c("codigo", "anio", "valor")], idvar = "codigo", timevar = "anio", direction = "wide"))
+```
+
+En Python:
+
+```python
+import pandas as pd
+u = "https://jsprados.github.io/almeria-por-secciones/datos-abiertos/"
+renta = pd.read_csv(u + "datos/renta.csv.gz", dtype={"codigo": str, "valor": str})
+rnp = renta.query("indicador == 'rnp' and nivel == 'seccion' and estado == 'dato'").astype({"valor": float})
+print(rnp.pivot(index="codigo", columns="anio", values="valor").head())
+```
+
+`scripts/atlas-datos-abiertos/comprueba_datos_abiertos.py` comprueba en cada envío (`.github/workflows/datos-abiertos.yml`) que el paquete reproduce `datos/` y `geo/` valor a valor, y la misma tarea lo regenera para confirmar que está al día.
 
 ## Comprobaciones
 

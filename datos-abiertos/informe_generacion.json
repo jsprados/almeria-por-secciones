@@ -1,0 +1,165 @@
+{
+ "version_atlas": "1.2.0",
+ "columnas": [
+  "nivel",
+  "codigo",
+  "nombre",
+  "indicador",
+  "categoria",
+  "periodo",
+  "anio",
+  "valor",
+  "cota",
+  "estado",
+  "nota",
+  "origen",
+  "pob_cubierta_pct",
+  "unidad",
+  "fuente",
+  "tabla"
+ ],
+ "csv": {
+  "datos/poblacion.csv.gz": {
+   "bloque": "Población",
+   "filas": 117920,
+   "bytes_sin_comprimir": 19579061,
+   "indicadores": 17
+  },
+  "datos/estudios.csv.gz": {
+   "bloque": "Estudios y actividad",
+   "filas": 109120,
+   "bytes_sin_comprimir": 19173443,
+   "indicadores": 31
+  },
+  "datos/renta.csv.gz": {
+   "bloque": "Renta",
+   "filas": 103070,
+   "bytes_sin_comprimir": 16270316,
+   "indicadores": 12
+  },
+  "datos/desigualdad.csv.gz": {
+   "bloque": "Desigualdad",
+   "filas": 14620,
+   "bytes_sin_comprimir": 2266486,
+   "indicadores": 2
+  },
+  "datos/umbrales.csv.gz": {
+   "bloque": "Umbrales",
+   "filas": 229690,
+   "bytes_sin_comprimir": 39642211,
+   "indicadores": 154
+  },
+  "datos/segregacion.csv.gz": {
+   "bloque": "Segregación",
+   "filas": 105126,
+   "bytes_sin_comprimir": 18500930,
+   "indicadores": 25
+  },
+  "datos/trayectoria.csv.gz": {
+   "bloque": "Trayectoria",
+   "filas": 1407,
+   "bytes_sin_comprimir": 398658,
+   "indicadores": 3
+  },
+  "datos/vulnerabilidad.csv.gz": {
+   "bloque": "Vulnerabilidad",
+   "filas": 37515,
+   "bytes_sin_comprimir": 6377016,
+   "indicadores": 7
+  },
+  "datos/vivienda_turistica.csv.gz": {
+   "bloque": "Vivienda turística",
+   "filas": 22434,
+   "bytes_sin_comprimir": 6470100,
+   "indicadores": 5
+  },
+  "datos/alquiler.csv.gz": {
+   "bloque": "Alquiler de vivienda",
+   "filas": 17184,
+   "bytes_sin_comprimir": 4941630,
+   "indicadores": 8
+  },
+  "datos/empleo_pensiones.csv.gz": {
+   "bloque": "Empleo y pensiones",
+   "filas": 65900,
+   "bytes_sin_comprimir": 16966710,
+   "indicadores": 15
+  },
+  "datos/nacionalidad.csv.gz": {
+   "bloque": "Nacionalidad por país",
+   "filas": 413817,
+   "bytes_sin_comprimir": 119351761,
+   "indicadores": 131
+  },
+  "datos/urbanizacion.csv.gz": {
+   "bloque": "Grado de urbanización",
+   "filas": 2931,
+   "bytes_sin_comprimir": 1143078,
+   "indicadores": 10
+  },
+  "datos/actividad_economica.csv.gz": {
+   "bloque": "Actividad económica",
+   "filas": 11440,
+   "bytes_sin_comprimir": 3472183,
+   "indicadores": 13
+  },
+  "datos/elecciones.csv.gz": {
+   "bloque": "Elecciones",
+   "filas": 268722,
+   "bytes_sin_comprimir": 58182998,
+   "indicadores": 7
+  },
+  "datos/poblacion_perfil.csv.gz": {
+   "bloque": "Población (perfil de la unidad)",
+   "filas": 325952,
+   "bytes_sin_comprimir": 49717318,
+   "indicadores": 5
+  }
+ },
+ "geometrias": {
+  "geo/seccion_2016.geojson": 460,
+  "geo/seccion_2017.geojson": 460,
+  "geo/seccion_2018.geojson": 460,
+  "geo/seccion_2019.geojson": 463,
+  "geo/seccion_2020.geojson": 463,
+  "geo/seccion_2021.geojson": 463,
+  "geo/seccion_2022.geojson": 461,
+  "geo/seccion_2023.geojson": 459,
+  "geo/seccion_2024.geojson": 462,
+  "geo/distrito_2016.geojson": 149,
+  "geo/distrito_2017.geojson": 149,
+  "geo/distrito_2018.geojson": 149,
+  "geo/distrito_2019.geojson": 149,
+  "geo/distrito_2020.geojson": 149,
+  "geo/distrito_2021.geojson": 149,
+  "geo/distrito_2022.geojson": 145,
+  "geo/distrito_2023.geojson": 144,
+  "geo/distrito_2024.geojson": 144,
+  "geo/arciprestazgo_2026.geojson": 8,
+  "geo/areass_2026.geojson": 3,
+  "geo/barrio_2026.geojson": 38,
+  "geo/comarca_2026.geojson": 7,
+  "geo/distrito_2026.geojson": 143,
+  "geo/dsalud_2026.geojson": 3,
+  "geo/municipio_2026.geojson": 103,
+  "geo/pjud_2026.geojson": 8,
+  "geo/seccion_2026.geojson": 469,
+  "geo/zbs_2026.geojson": 20,
+  "geo/zonacap_2026.geojson": 41,
+  "geo/zonass_2026.geojson": 22
+ },
+ "filas_por_estado_sin_elecciones": {
+  "dato": 1302509,
+  "sin_dato": 86042,
+  "cota_inferior": 1278,
+  "cota_superior": 2328,
+  "oculto": 56376,
+  "no_procede": 120439,
+  "no_calculable": 9154
+ },
+ "filas_elecciones": 268722,
+ "avisos": [
+  "ppob (Padrón, población de referencia de Nacionalidad 2016-2020) va en nacionalidad.csv.gz sin indicador de la página"
+ ],
+ "ficheros_de_datos_en_el_paquete": 442
+}

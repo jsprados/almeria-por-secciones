@@ -2323,6 +2323,42 @@
    "descripcion": "",
    "nombra_datos": [],
    "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-datos-abiertos/extrae_metadatos.mjs",
+   "origen": "repositorio (fase P06, 18-12-2026)",
+   "sha256": "51af78fdb455de46836ad276c93fbd37c46751001e1cabc5d160f030ddac69f9",
+   "lineas": 59,
+   "descripcion": "Fase P06 (datos abiertos), paso 1: copia de la página bloques, rótulos, fórmulas, origen por nivel y nombres.",
+   "nombra_datos": [],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-datos-abiertos/genera_datos_abiertos.py",
+   "origen": "repositorio (fase P06, 18-12-2026)",
+   "sha256": "a8eb25ff98dff2cb51a44b62ca96bc6a8beba3967ad5d8762336dc64ab753464",
+   "lineas": 517,
+   "descripcion": "Fase P06 (datos abiertos), paso 2: escribe datos-abiertos/ (CSV largos por bloque, diccionario, geometrías, datapackage.json).",
+   "nombra_datos": [],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-datos-abiertos/comprueba_datos_abiertos.py",
+   "origen": "repositorio (fase P06, 18-12-2026)",
+   "sha256": "f55d0bfc4ddd97c0ad0384d7333f8e03cf3ebba56dfbb1a1e7904fa7247d2cec",
+   "lineas": 233,
+   "descripcion": "Fase P06 (datos abiertos), paso 3: comprueba que datos-abiertos/ reproduce datos/ y geo/ valor a valor.",
+   "nombra_datos": [],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-datos-abiertos/compara_paquetes.py",
+   "origen": "repositorio (fase P06, 18-12-2026)",
+   "sha256": "d2744e2875d8a2a58b87ff680a63fce4c2a883e828f856b3559fb6414f442987",
+   "lineas": 33,
+   "descripcion": "Fase P06 (datos abiertos): compara una copia regenerada de datos-abiertos/ con la del repositorio (los .gz, descomprimidos).",
+   "nombra_datos": [],
+   "nombra_geo": []
   }
  ]
 }
