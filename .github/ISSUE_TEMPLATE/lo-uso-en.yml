@@ -1,0 +1,57 @@
+name: Lo uso en…
+description: Cuenta dónde usas el atlas (docencia, investigación, prensa o gestión) para registrar sus usos.
+title: "[Uso] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Saber dónde se usa el atlas ayuda a mantenerlo y a decidir qué mejorar. Esta incidencia es pública: escribe solo lo que quieras que se lea y no incluyas datos personales de otras personas.
+
+        Si publicas algo con datos del atlas, cítalo con los metadatos de [CITATION.cff](https://github.com/jsprados/almeria-por-secciones/blob/main/CITATION.cff) o el botón *Cite this repository*.
+  - type: dropdown
+    id: ambito
+    attributes:
+      label: Ámbito
+      options:
+        - Docencia
+        - Investigación
+        - Prensa
+        - Gestión (administración pública, servicios sociales, entidad)
+        - Otro
+    validations:
+      required: true
+  - type: textarea
+    id: uso
+    attributes:
+      label: Cómo lo usas
+      description: Para qué, con qué bloques o indicadores y a qué nivel territorial.
+    validations:
+      required: true
+  - type: input
+    id: enlace
+    attributes:
+      label: Enlace a la publicación, asignatura o proyecto
+      description: Opcional.
+    validations:
+      required: false
+  - type: input
+    id: entidad
+    attributes:
+      label: Institución o medio
+      description: Opcional.
+    validations:
+      required: false
+  - type: textarea
+    id: mejoras
+    attributes:
+      label: Qué te ha faltado
+      description: Opcional. Un indicador, una función, una explicación.
+    validations:
+      required: false
+  - type: checkboxes
+    id: permiso
+    attributes:
+      label: Registro de usos
+      options:
+        - label: Acepto que este uso se cite en la lista pública de usos del atlas.
+          required: false

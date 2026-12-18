@@ -1,0 +1,72 @@
+name: Propuesta de indicador o fuente
+description: Una tabla oficial con datos por sección censal, distrito o municipio que el atlas no recoge.
+title: "[Fuente] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        El atlas solo incorpora datos publicados por un organismo oficial, con su tabla identificada y una licencia que permita redistribuirlos. Cada fuente nueva la aprueba el autor y pasa las mismas comprobaciones que las demás: casado con la geometría de su año, secreto estadístico respetado y cobertura a la vista. Las reglas están en [CONTRIBUTING](https://github.com/jsprados/almeria-por-secciones/blob/main/CONTRIBUTING.md#qué-reglas-cumple-un-dato-para-entrar).
+
+        Esta incidencia es pública: no escribas datos personales.
+  - type: input
+    id: indicador
+    attributes:
+      label: Indicador
+      description: Qué mide, con su unidad (personas, euros, porcentaje, tasa por mil…).
+      placeholder: "Viviendas principales según régimen de tenencia (porcentaje)"
+    validations:
+      required: true
+  - type: input
+    id: organismo
+    attributes:
+      label: Organismo
+      placeholder: "INE"
+    validations:
+      required: true
+  - type: input
+    id: tabla
+    attributes:
+      label: Tabla o consulta
+      description: Identificador y enlace a la tabla, la consulta o la descarga.
+      placeholder: "Tabla 12345, https://www.ine.es/jaxiT3/Tabla.htm?t=12345"
+    validations:
+      required: true
+  - type: dropdown
+    id: nivel
+    attributes:
+      label: Nivel territorial más fino que publica
+      options:
+        - Sección censal
+        - Distrito censal
+        - Municipio
+        - Otra delimitación (indícala en las notas)
+    validations:
+      required: true
+  - type: input
+    id: anios
+    attributes:
+      label: Años disponibles
+      placeholder: "2021-2024"
+    validations:
+      required: true
+  - type: textarea
+    id: cobertura
+    attributes:
+      label: Cobertura
+      description: Cuántas unidades de la provincia de Almería tienen dato y cuántas están ocultas por secreto estadístico, si lo sabes. Si no lo sabes, dilo.
+    validations:
+      required: true
+  - type: input
+    id: licencia
+    attributes:
+      label: Licencia o condiciones de uso
+      placeholder: "CC BY 4.0"
+    validations:
+      required: false
+  - type: textarea
+    id: interes
+    attributes:
+      label: Para qué serviría
+      description: Qué preguntas permite responder y a quién le resultaría útil.
+    validations:
+      required: false

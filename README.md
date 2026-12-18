@@ -110,6 +110,10 @@ python3 herramientas/comprueba_repositorio.py
 
 Los scripts con los que se construyeron `datos/` y `geo/` están archivados en [`scripts/`](scripts/LEEME.md), por fases y con su huella; todavía no forman una cadena que regenere el sitio con una sola orden.
 
+## Colaborar
+
+Para avisar de un error en un dato, proponer una fuente o contar dónde usas el atlas, abre una [incidencia](https://github.com/jsprados/almeria-por-secciones/issues/new/choose) con su plantilla. [`CONTRIBUTING.md`](CONTRIBUTING.md) explica qué datos hacen falta para comprobar un aviso y qué reglas cumple un dato para entrar en el atlas. La participación se rige por el [código de conducta](CODE_OF_CONDUCT.md) (Contributor Covenant 2.1).
+
 ## Autoría
 
 **Juan Sebastián Fernández-Prados**, catedrático de Sociología, Universidad de Almería.
