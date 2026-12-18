@@ -1,0 +1,2560 @@
+{
+ "$schema": "https://datapackage.org/profiles/2.0/datapackage.json",
+ "name": "almeria-por-secciones",
+ "title": "Almería por secciones: paquete de datos abiertos",
+ "description": "Datos del atlas estadístico de la provincia de Almería por sección censal, en formato largo: un CSV por bloque temático, el diccionario de indicadores y las geometrías por nivel y año. Cada fila es una celda de los ficheros de datos/ del atlas, sin cambios, con su estado (dato, cota del secreto estadístico, oculto, sin dato, no procede o no calculable) y su origen (publicado o agregado propio). Seccionado cedido por el Instituto Nacional de Estadística.",
+ "version": "1.2.0",
+ "homepage": "https://jsprados.github.io/almeria-por-secciones/",
+ "id": "https://doi.org/10.5281/zenodo.25206360",
+ "licenses": [
+  {
+   "name": "CC-BY-SA-4.0",
+   "path": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "title": "Creative Commons Reconocimiento-CompartirIgual 4.0 Internacional"
+  }
+ ],
+ "contributors": [
+  {
+   "title": "Juan Sebastián Fernández-Prados",
+   "roles": [
+    "creator"
+   ],
+   "organization": "Universidad de Almería",
+   "path": "https://orcid.org/0000-0002-7419-3998"
+  }
+ ],
+ "sources": [
+  {
+   "title": "Instituto Nacional de Estadística (INE): Atlas de distribución de renta de los hogares, Censo Anual de Población, viviendas turísticas y seccionado censal",
+   "path": "https://www.ine.es/"
+  },
+  {
+   "title": "Instituto de Estadística y Cartografía de Andalucía (IECA): EPABRA, SIMA, BADEA (CC BY 4.0)",
+   "path": "https://www.juntadeandalucia.es/institutodeestadisticaycartografia/"
+  },
+  {
+   "title": "Ministerio del Interior: resultados electorales por mesa (infoelectoral)",
+   "path": "https://infoelectoral.interior.gob.es/"
+  },
+  {
+   "title": "Junta de Andalucía: Sistema de Información Electoral de Andalucía (SIEL)",
+   "path": "https://www.juntadeandalucia.es/"
+  },
+  {
+   "title": "Ministerio de Vivienda y Agenda Urbana: SERPAVI, vía IECA",
+   "path": "https://www.mivau.gob.es/"
+  },
+  {
+   "title": "Wikimedia Commons, «Zonas Almería» (Miguillen, 2010), CC BY-SA 3.0: delimitación de barrios de la capital",
+   "path": "https://commons.wikimedia.org/"
+  }
+ ],
+ "keywords": [
+  "Almería",
+  "secciones censales",
+  "renta",
+  "desigualdad",
+  "población",
+  "elecciones",
+  "estadística oficial"
+ ],
+ "created": "2026-12-06T00:00:00Z",
+ "resources": [
+  {
+   "name": "poblacion",
+   "path": "datos/poblacion.csv.gz",
+   "format": "csv",
+   "compression": "gz",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "description": "Bloque Población: una fila por unidad, indicador, categoría y periodo.",
+   "bytes": 819526,
+   "hash": "sha256:ba8dd32f51283d30612577f77191a0fed2906e41e638b49bec203d93c831a5be",
+   "schema": {
+    "fields": [
+     {
+      "name": "nivel",
+      "type": "string",
+      "description": "Nivel territorial (niveles.csv); «cera» en Elecciones: voto de residentes ausentes de la provincia."
+     },
+     {
+      "name": "codigo",
+      "type": "string",
+      "description": "Código de la unidad, como texto: los ceros a la izquierda forman parte del código."
+     },
+     {
+      "name": "nombre",
+      "type": "string",
+      "description": "Nombre de la unidad, como lo escribe la página."
+     },
+     {
+      "name": "indicador",
+      "type": "string",
+      "description": "Identificador del indicador (diccionario.csv)."
+     },
+     {
+      "name": "categoria",
+      "type": "string",
+      "description": "Categoría dentro del indicador: grupo de edad o nacionalidad (perfil) o candidatura (Elecciones, candidaturas.csv). Vacía en el resto."
+     },
+     {
+      "name": "periodo",
+      "type": "string",
+      "description": "Periodo del dato: el año, o el identificador de la edición o de la convocatoria."
+     },
+     {
+      "name": "anio",
+      "type": "integer",
+      "description": "Año del periodo."
+     },
+     {
+      "name": "valor",
+      "type": "any",
+      "description": "Valor publicado (estado «dato»). Número, o código de categoría en los indicadores cualitativos (categorias.csv). Vacío en el resto de estados."
+     },
+     {
+      "name": "cota",
+      "type": "number",
+      "description": "Cota del secreto estadístico (estados cota_inferior y cota_superior). No es un valor: no debe entrar en medias, tramos ni rankings."
+     },
+     {
+      "name": "estado",
+      "type": "string",
+      "constraints": {
+       "required": true,
+       "enum": [
+        "dato",
+        "cota_inferior",
+        "cota_superior",
+        "oculto",
+        "sin_dato",
+        "no_procede",
+        "no_calculable"
+       ]
+      },
+      "description": "dato; cota_inferior (el valor real es igual o menor que la cota); cota_superior (igual o mayor); oculto (secreto estadístico); sin_dato; no_procede; no_calculable."
+     },
+     {
+      "name": "nota",
+      "type": "string",
+      "description": "Motivo o nota de la celda, cuando la trae el fichero."
+     },
+     {
+      "name": "origen",
+      "type": "string",
+      "constraints": {
+       "enum": [
+        "publicado",
+        "suma_de_secciones",
+        "suma_de_mesas",
+        "agregado_propio",
+        "calculo_propio",
+        "no_declarado"
+       ]
+      },
+      "description": "publicado: valor que publica el organismo para ese nivel; suma_de_secciones o suma_de_mesas: suma propia de recuentos publicados; agregado_propio: agregado propio del atlas con la fórmula del diccionario; calculo_propio: índice propio."
+     },
+     {
+      "name": "pob_cubierta_pct",
+      "type": "number",
+      "description": "En agregados propios, porcentaje de la población que cubren las unidades con dato (por debajo del 95 % el agregado no se publica)."
+     },
+     {
+      "name": "unidad",
+      "type": "string",
+      "description": "Unidad de medida, según la definición del indicador."
+     },
+     {
+      "name": "fuente",
+      "type": "string",
+      "description": "Organismo y operación estadística de origen."
+     },
+     {
+      "name": "tabla",
+      "type": "string",
+      "description": "Tabla o consulta de origen en ese nivel."
+     }
+    ],
+    "missingValues": [
+     ""
+    ]
+   }
+  },
+  {
+   "name": "estudios",
+   "path": "datos/estudios.csv.gz",
+   "format": "csv",
+   "compression": "gz",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "description": "Bloque Estudios y actividad: una fila por unidad, indicador, categoría y periodo.",
+   "bytes": 812186,
+   "hash": "sha256:c8b944296999a9c1a63f207f9c857937e036b4dcc2388b687989f3648ff27097",
+   "schema": {
+    "fields": [
+     {
+      "name": "nivel",
+      "type": "string",
+      "description": "Nivel territorial (niveles.csv); «cera» en Elecciones: voto de residentes ausentes de la provincia."
+     },
+     {
+      "name": "codigo",
+      "type": "string",
+      "description": "Código de la unidad, como texto: los ceros a la izquierda forman parte del código."
+     },
+     {
+      "name": "nombre",
+      "type": "string",
+      "description": "Nombre de la unidad, como lo escribe la página."
+     },
+     {
+      "name": "indicador",
+      "type": "string",
+      "description": "Identificador del indicador (diccionario.csv)."
+     },
+     {
+      "name": "categoria",
+      "type": "string",
+      "description": "Categoría dentro del indicador: grupo de edad o nacionalidad (perfil) o candidatura (Elecciones, candidaturas.csv). Vacía en el resto."
+     },
+     {
+      "name": "periodo",
+      "type": "string",
+      "description": "Periodo del dato: el año, o el identificador de la edición o de la convocatoria."
+     },
+     {
+      "name": "anio",
+      "type": "integer",
+      "description": "Año del periodo."
+     },
+     {
+      "name": "valor",
+      "type": "any",
+      "description": "Valor publicado (estado «dato»). Número, o código de categoría en los indicadores cualitativos (categorias.csv). Vacío en el resto de estados."
+     },
+     {
+      "name": "cota",
+      "type": "number",
+      "description": "Cota del secreto estadístico (estados cota_inferior y cota_superior). No es un valor: no debe entrar en medias, tramos ni rankings."
+     },
+     {
+      "name": "estado",
+      "type": "string",
+      "constraints": {
+       "required": true,
+       "enum": [
+        "dato",
+        "cota_inferior",
+        "cota_superior",
+        "oculto",
+        "sin_dato",
+        "no_procede",
+        "no_calculable"
+       ]
+      },
+      "description": "dato; cota_inferior (el valor real es igual o menor que la cota); cota_superior (igual o mayor); oculto (secreto estadístico); sin_dato; no_procede; no_calculable."
+     },
+     {
+      "name": "nota",
+      "type": "string",
+      "description": "Motivo o nota de la celda, cuando la trae el fichero."
+     },
+     {
+      "name": "origen",
+      "type": "string",
+      "constraints": {
+       "enum": [
+        "publicado",
+        "suma_de_secciones",
+        "suma_de_mesas",
+        "agregado_propio",
+        "calculo_propio",
+        "no_declarado"
+       ]
+      },
+      "description": "publicado: valor que publica el organismo para ese nivel; suma_de_secciones o suma_de_mesas: suma propia de recuentos publicados; agregado_propio: agregado propio del atlas con la fórmula del diccionario; calculo_propio: índice propio."
+     },
+     {
+      "name": "pob_cubierta_pct",
+      "type": "number",
+      "description": "En agregados propios, porcentaje de la población que cubren las unidades con dato (por debajo del 95 % el agregado no se publica)."
+     },
+     {
+      "name": "unidad",
+      "type": "string",
+      "description": "Unidad de medida, según la definición del indicador."
+     },
+     {
+      "name": "fuente",
+      "type": "string",
+      "description": "Organismo y operación estadística de origen."
+     },
+     {
+      "name": "tabla",
+      "type": "string",
+      "description": "Tabla o consulta de origen en ese nivel."
+     }
+    ],
+    "missingValues": [
+     ""
+    ]
+   }
+  },
+  {
+   "name": "renta",
+   "path": "datos/renta.csv.gz",
+   "format": "csv",
+   "compression": "gz",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "description": "Bloque Renta: una fila por unidad, indicador, categoría y periodo.",
+   "bytes": 704305,
+   "hash": "sha256:8a57f97e75b33c964a969a6ce1fe6cb2f9d82e250ac5b0a13480ae1254d67608",
+   "schema": {
+    "fields": [
+     {
+      "name": "nivel",
+      "type": "string",
+      "description": "Nivel territorial (niveles.csv); «cera» en Elecciones: voto de residentes ausentes de la provincia."
+     },
+     {
+      "name": "codigo",
+      "type": "string",
+      "description": "Código de la unidad, como texto: los ceros a la izquierda forman parte del código."
+     },
+     {
+      "name": "nombre",
+      "type": "string",
+      "description": "Nombre de la unidad, como lo escribe la página."
+     },
+     {
+      "name": "indicador",
+      "type": "string",
+      "description": "Identificador del indicador (diccionario.csv)."
+     },
+     {
+      "name": "categoria",
+      "type": "string",
+      "description": "Categoría dentro del indicador: grupo de edad o nacionalidad (perfil) o candidatura (Elecciones, candidaturas.csv). Vacía en el resto."
+     },
+     {
+      "name": "periodo",
+      "type": "string",
+      "description": "Periodo del dato: el año, o el identificador de la edición o de la convocatoria."
+     },
+     {
+      "name": "anio",
+      "type": "integer",
+      "description": "Año del periodo."
+     },
+     {
+      "name": "valor",
+      "type": "any",
+      "description": "Valor publicado (estado «dato»). Número, o código de categoría en los indicadores cualitativos (categorias.csv). Vacío en el resto de estados."
+     },
+     {
+      "name": "cota",
+      "type": "number",
+      "description": "Cota del secreto estadístico (estados cota_inferior y cota_superior). No es un valor: no debe entrar en medias, tramos ni rankings."
+     },
+     {
+      "name": "estado",
+      "type": "string",
+      "constraints": {
+       "required": true,
+       "enum": [
+        "dato",
+        "cota_inferior",
+        "cota_superior",
+        "oculto",
+        "sin_dato",
+        "no_procede",
+        "no_calculable"
+       ]
+      },
+      "description": "dato; cota_inferior (el valor real es igual o menor que la cota); cota_superior (igual o mayor); oculto (secreto estadístico); sin_dato; no_procede; no_calculable."
+     },
+     {
+      "name": "nota",
+      "type": "string",
+      "description": "Motivo o nota de la celda, cuando la trae el fichero."
+     },
+     {
+      "name": "origen",
+      "type": "string",
+      "constraints": {
+       "enum": [
+        "publicado",
+        "suma_de_secciones",
+        "suma_de_mesas",
+        "agregado_propio",
+        "calculo_propio",
+        "no_declarado"
+       ]
+      },
+      "description": "publicado: valor que publica el organismo para ese nivel; suma_de_secciones o suma_de_mesas: suma propia de recuentos publicados; agregado_propio: agregado propio del atlas con la fórmula del diccionario; calculo_propio: índice propio."
+     },
+     {
+      "name": "pob_cubierta_pct",
+      "type": "number",
+      "description": "En agregados propios, porcentaje de la población que cubren las unidades con dato (por debajo del 95 % el agregado no se publica)."
+     },
+     {
+      "name": "unidad",
+      "type": "string",
+      "description": "Unidad de medida, según la definición del indicador."
+     },
+     {
+      "name": "fuente",
+      "type": "string",
+      "description": "Organismo y operación estadística de origen."
+     },
+     {
+      "name": "tabla",
+      "type": "string",
+      "description": "Tabla o consulta de origen en ese nivel."
+     }
+    ],
+    "missingValues": [
+     ""
+    ]
+   }
+  },
+  {
+   "name": "desigualdad",
+   "path": "datos/desigualdad.csv.gz",
+   "format": "csv",
+   "compression": "gz",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "description": "Bloque Desigualdad: una fila por unidad, indicador, categoría y periodo.",
+   "bytes": 83915,
+   "hash": "sha256:d4fa49b854d3ad1d5f325e27e62c2eff9bd227ddb6f29d82c1601656a9ca109d",
+   "schema": {
+    "fields": [
+     {
+      "name": "nivel",
+      "type": "string",
+      "description": "Nivel territorial (niveles.csv); «cera» en Elecciones: voto de residentes ausentes de la provincia."
+     },
+     {
+      "name": "codigo",
+      "type": "string",
+      "description": "Código de la unidad, como texto: los ceros a la izquierda forman parte del código."
+     },
+     {
+      "name": "nombre",
+      "type": "string",
+      "description": "Nombre de la unidad, como lo escribe la página."
+     },
+     {
+      "name": "indicador",
+      "type": "string",
+      "description": "Identificador del indicador (diccionario.csv)."
+     },
+     {
+      "name": "categoria",
+      "type": "string",
+      "description": "Categoría dentro del indicador: grupo de edad o nacionalidad (perfil) o candidatura (Elecciones, candidaturas.csv). Vacía en el resto."
+     },
+     {
+      "name": "periodo",
+      "type": "string",
+      "description": "Periodo del dato: el año, o el identificador de la edición o de la convocatoria."
+     },
+     {
+      "name": "anio",
+      "type": "integer",
+      "description": "Año del periodo."
+     },
+     {
+      "name": "valor",
+      "type": "any",
+      "description": "Valor publicado (estado «dato»). Número, o código de categoría en los indicadores cualitativos (categorias.csv). Vacío en el resto de estados."
+     },
+     {
+      "name": "cota",
+      "type": "number",
+      "description": "Cota del secreto estadístico (estados cota_inferior y cota_superior). No es un valor: no debe entrar en medias, tramos ni rankings."
+     },
+     {
+      "name": "estado",
+      "type": "string",
+      "constraints": {
+       "required": true,
+       "enum": [
+        "dato",
+        "cota_inferior",
+        "cota_superior",
+        "oculto",
+        "sin_dato",
+        "no_procede",
+        "no_calculable"
+       ]
+      },
+      "description": "dato; cota_inferior (el valor real es igual o menor que la cota); cota_superior (igual o mayor); oculto (secreto estadístico); sin_dato; no_procede; no_calculable."
+     },
+     {
+      "name": "nota",
+      "type": "string",
+      "description": "Motivo o nota de la celda, cuando la trae el fichero."
+     },
+     {
+      "name": "origen",
+      "type": "string",
+      "constraints": {
+       "enum": [
+        "publicado",
+        "suma_de_secciones",
+        "suma_de_mesas",
+        "agregado_propio",
+        "calculo_propio",
+        "no_declarado"
+       ]
+      },
+      "description": "publicado: valor que publica el organismo para ese nivel; suma_de_secciones o suma_de_mesas: suma propia de recuentos publicados; agregado_propio: agregado propio del atlas con la fórmula del diccionario; calculo_propio: índice propio."
+     },
+     {
+      "name": "pob_cubierta_pct",
+      "type": "number",
+      "description": "En agregados propios, porcentaje de la población que cubren las unidades con dato (por debajo del 95 % el agregado no se publica)."
+     },
+     {
+      "name": "unidad",
+      "type": "string",
+      "description": "Unidad de medida, según la definición del indicador."
+     },
+     {
+      "name": "fuente",
+      "type": "string",
+      "description": "Organismo y operación estadística de origen."
+     },
+     {
+      "name": "tabla",
+      "type": "string",
+      "description": "Tabla o consulta de origen en ese nivel."
+     }
+    ],
+    "missingValues": [
+     ""
+    ]
+   }
+  },
+  {
+   "name": "umbrales",
+   "path": "datos/umbrales.csv.gz",
+   "format": "csv",
+   "compression": "gz",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "description": "Bloque Umbrales: una fila por unidad, indicador, categoría y periodo.",
+   "bytes": 1857493,
+   "hash": "sha256:19df9eb193d7cdb2dd6c3f0d052ced7afdc5f4276a5b4e75abadeafd72e65e76",
+   "schema": {
+    "fields": [
+     {
+      "name": "nivel",
+      "type": "string",
+      "description": "Nivel territorial (niveles.csv); «cera» en Elecciones: voto de residentes ausentes de la provincia."
+     },
+     {
+      "name": "codigo",
+      "type": "string",
+      "description": "Código de la unidad, como texto: los ceros a la izquierda forman parte del código."
+     },
+     {
+      "name": "nombre",
+      "type": "string",
+      "description": "Nombre de la unidad, como lo escribe la página."
+     },
+     {
+      "name": "indicador",
+      "type": "string",
+      "description": "Identificador del indicador (diccionario.csv)."
+     },
+     {
+      "name": "categoria",
+      "type": "string",
+      "description": "Categoría dentro del indicador: grupo de edad o nacionalidad (perfil) o candidatura (Elecciones, candidaturas.csv). Vacía en el resto."
+     },
+     {
+      "name": "periodo",
+      "type": "string",
+      "description": "Periodo del dato: el año, o el identificador de la edición o de la convocatoria."
+     },
+     {
+      "name": "anio",
+      "type": "integer",
+      "description": "Año del periodo."
+     },
+     {
+      "name": "valor",
+      "type": "any",
+      "description": "Valor publicado (estado «dato»). Número, o código de categoría en los indicadores cualitativos (categorias.csv). Vacío en el resto de estados."
+     },
+     {
+      "name": "cota",
+      "type": "number",
+      "description": "Cota del secreto estadístico (estados cota_inferior y cota_superior). No es un valor: no debe entrar en medias, tramos ni rankings."
+     },
+     {
+      "name": "estado",
+      "type": "string",
+      "constraints": {
+       "required": true,
+       "enum": [
+        "dato",
+        "cota_inferior",
+        "cota_superior",
+        "oculto",
+        "sin_dato",
+        "no_procede",
+        "no_calculable"
+       ]
+      },
+      "description": "dato; cota_inferior (el valor real es igual o menor que la cota); cota_superior (igual o mayor); oculto (secreto estadístico); sin_dato; no_procede; no_calculable."
+     },
+     {
+      "name": "nota",
+      "type": "string",
+      "description": "Motivo o nota de la celda, cuando la trae el fichero."
+     },
+     {
+      "name": "origen",
+      "type": "string",
+      "constraints": {
+       "enum": [
+        "publicado",
+        "suma_de_secciones",
+        "suma_de_mesas",
+        "agregado_propio",
+        "calculo_propio",
+        "no_declarado"
+       ]
+      },
+      "description": "publicado: valor que publica el organismo para ese nivel; suma_de_secciones o suma_de_mesas: suma propia de recuentos publicados; agregado_propio: agregado propio del atlas con la fórmula del diccionario; calculo_propio: índice propio."
+     },
+     {
+      "name": "pob_cubierta_pct",
+      "type": "number",
+      "description": "En agregados propios, porcentaje de la población que cubren las unidades con dato (por debajo del 95 % el agregado no se publica)."
+     },
+     {
+      "name": "unidad",
+      "type": "string",
+      "description": "Unidad de medida, según la definición del indicador."
+     },
+     {
+      "name": "fuente",
+      "type": "string",
+      "description": "Organismo y operación estadística de origen."
+     },
+     {
+      "name": "tabla",
+      "type": "string",
+      "description": "Tabla o consulta de origen en ese nivel."
+     }
+    ],
+    "missingValues": [
+     ""
+    ]
+   }
+  },
+  {
+   "name": "segregacion",
+   "path": "datos/segregacion.csv.gz",
+   "format": "csv",
+   "compression": "gz",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "description": "Bloque Segregación: una fila por unidad, indicador, categoría y periodo.",
+   "bytes": 766000,
+   "hash": "sha256:44876d102492f0c56256415d4e6ea95146ece541a673c4f1a457608ce4f8827d",
+   "schema": {
+    "fields": [
+     {
+      "name": "nivel",
+      "type": "string",
+      "description": "Nivel territorial (niveles.csv); «cera» en Elecciones: voto de residentes ausentes de la provincia."
+     },
+     {
+      "name": "codigo",
+      "type": "string",
+      "description": "Código de la unidad, como texto: los ceros a la izquierda forman parte del código."
+     },
+     {
+      "name": "nombre",
+      "type": "string",
+      "description": "Nombre de la unidad, como lo escribe la página."
+     },
+     {
+      "name": "indicador",
+      "type": "string",
+      "description": "Identificador del indicador (diccionario.csv)."
+     },
+     {
+      "name": "categoria",
+      "type": "string",
+      "description": "Categoría dentro del indicador: grupo de edad o nacionalidad (perfil) o candidatura (Elecciones, candidaturas.csv). Vacía en el resto."
+     },
+     {
+      "name": "periodo",
+      "type": "string",
+      "description": "Periodo del dato: el año, o el identificador de la edición o de la convocatoria."
+     },
+     {
+      "name": "anio",
+      "type": "integer",
+      "description": "Año del periodo."
+     },
+     {
+      "name": "valor",
+      "type": "any",
+      "description": "Valor publicado (estado «dato»). Número, o código de categoría en los indicadores cualitativos (categorias.csv). Vacío en el resto de estados."
+     },
+     {
+      "name": "cota",
+      "type": "number",
+      "description": "Cota del secreto estadístico (estados cota_inferior y cota_superior). No es un valor: no debe entrar en medias, tramos ni rankings."
+     },
+     {
+      "name": "estado",
+      "type": "string",
+      "constraints": {
+       "required": true,
+       "enum": [
+        "dato",
+        "cota_inferior",
+        "cota_superior",
+        "oculto",
+        "sin_dato",
+        "no_procede",
+        "no_calculable"
+       ]
+      },
+      "description": "dato; cota_inferior (el valor real es igual o menor que la cota); cota_superior (igual o mayor); oculto (secreto estadístico); sin_dato; no_procede; no_calculable."
+     },
+     {
+      "name": "nota",
+      "type": "string",
+      "description": "Motivo o nota de la celda, cuando la trae el fichero."
+     },
+     {
+      "name": "origen",
+      "type": "string",
+      "constraints": {
+       "enum": [
+        "publicado",
+        "suma_de_secciones",
+        "suma_de_mesas",
+        "agregado_propio",
+        "calculo_propio",
+        "no_declarado"
+       ]
+      },
+      "description": "publicado: valor que publica el organismo para ese nivel; suma_de_secciones o suma_de_mesas: suma propia de recuentos publicados; agregado_propio: agregado propio del atlas con la fórmula del diccionario; calculo_propio: índice propio."
+     },
+     {
+      "name": "pob_cubierta_pct",
+      "type": "number",
+      "description": "En agregados propios, porcentaje de la población que cubren las unidades con dato (por debajo del 95 % el agregado no se publica)."
+     },
+     {
+      "name": "unidad",
+      "type": "string",
+      "description": "Unidad de medida, según la definición del indicador."
+     },
+     {
+      "name": "fuente",
+      "type": "string",
+      "description": "Organismo y operación estadística de origen."
+     },
+     {
+      "name": "tabla",
+      "type": "string",
+      "description": "Tabla o consulta de origen en ese nivel."
+     }
+    ],
+    "missingValues": [
+     ""
+    ]
+   }
+  },
+  {
+   "name": "trayectoria",
+   "path": "datos/trayectoria.csv.gz",
+   "format": "csv",
+   "compression": "gz",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "description": "Bloque Trayectoria: una fila por unidad, indicador, categoría y periodo.",
+   "bytes": 14864,
+   "hash": "sha256:9208d277639bfea411642c76b48acb4233681a0b27a29d23a0895e4a996ff4c6",
+   "schema": {
+    "fields": [
+     {
+      "name": "nivel",
+      "type": "string",
+      "description": "Nivel territorial (niveles.csv); «cera» en Elecciones: voto de residentes ausentes de la provincia."
+     },
+     {
+      "name": "codigo",
+      "type": "string",
+      "description": "Código de la unidad, como texto: los ceros a la izquierda forman parte del código."
+     },
+     {
+      "name": "nombre",
+      "type": "string",
+      "description": "Nombre de la unidad, como lo escribe la página."
+     },
+     {
+      "name": "indicador",
+      "type": "string",
+      "description": "Identificador del indicador (diccionario.csv)."
+     },
+     {
+      "name": "categoria",
+      "type": "string",
+      "description": "Categoría dentro del indicador: grupo de edad o nacionalidad (perfil) o candidatura (Elecciones, candidaturas.csv). Vacía en el resto."
+     },
+     {
+      "name": "periodo",
+      "type": "string",
+      "description": "Periodo del dato: el año, o el identificador de la edición o de la convocatoria."
+     },
+     {
+      "name": "anio",
+      "type": "integer",
+      "description": "Año del periodo."
+     },
+     {
+      "name": "valor",
+      "type": "any",
+      "description": "Valor publicado (estado «dato»). Número, o código de categoría en los indicadores cualitativos (categorias.csv). Vacío en el resto de estados."
+     },
+     {
+      "name": "cota",
+      "type": "number",
+      "description": "Cota del secreto estadístico (estados cota_inferior y cota_superior). No es un valor: no debe entrar en medias, tramos ni rankings."
+     },
+     {
+      "name": "estado",
+      "type": "string",
+      "constraints": {
+       "required": true,
+       "enum": [
+        "dato",
+        "cota_inferior",
+        "cota_superior",
+        "oculto",
+        "sin_dato",
+        "no_procede",
+        "no_calculable"
+       ]
+      },
+      "description": "dato; cota_inferior (el valor real es igual o menor que la cota); cota_superior (igual o mayor); oculto (secreto estadístico); sin_dato; no_procede; no_calculable."
+     },
+     {
+      "name": "nota",
+      "type": "string",
+      "description": "Motivo o nota de la celda, cuando la trae el fichero."
+     },
+     {
+      "name": "origen",
+      "type": "string",
+      "constraints": {
+       "enum": [
+        "publicado",
+        "suma_de_secciones",
+        "suma_de_mesas",
+        "agregado_propio",
+        "calculo_propio",
+        "no_declarado"
+       ]
+      },
+      "description": "publicado: valor que publica el organismo para ese nivel; suma_de_secciones o suma_de_mesas: suma propia de recuentos publicados; agregado_propio: agregado propio del atlas con la fórmula del diccionario; calculo_propio: índice propio."
+     },
+     {
+      "name": "pob_cubierta_pct",
+      "type": "number",
+      "description": "En agregados propios, porcentaje de la población que cubren las unidades con dato (por debajo del 95 % el agregado no se publica)."
+     },
+     {
+      "name": "unidad",
+      "type": "string",
+      "description": "Unidad de medida, según la definición del indicador."
+     },
+     {
+      "name": "fuente",
+      "type": "string",
+      "description": "Organismo y operación estadística de origen."
+     },
+     {
+      "name": "tabla",
+      "type": "string",
+      "description": "Tabla o consulta de origen en ese nivel."
+     }
+    ],
+    "missingValues": [
+     ""
+    ]
+   }
+  },
+  {
+   "name": "vulnerabilidad",
+   "path": "datos/vulnerabilidad.csv.gz",
+   "format": "csv",
+   "compression": "gz",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "description": "Bloque Vulnerabilidad: una fila por unidad, indicador, categoría y periodo.",
+   "bytes": 254548,
+   "hash": "sha256:f93dfdeee1eb89935b849acd9cd92262ab4c6be1f9f78889f4f41433fa6e12bb",
+   "schema": {
+    "fields": [
+     {
+      "name": "nivel",
+      "type": "string",
+      "description": "Nivel territorial (niveles.csv); «cera» en Elecciones: voto de residentes ausentes de la provincia."
+     },
+     {
+      "name": "codigo",
+      "type": "string",
+      "description": "Código de la unidad, como texto: los ceros a la izquierda forman parte del código."
+     },
+     {
+      "name": "nombre",
+      "type": "string",
+      "description": "Nombre de la unidad, como lo escribe la página."
+     },
+     {
+      "name": "indicador",
+      "type": "string",
+      "description": "Identificador del indicador (diccionario.csv)."
+     },
+     {
+      "name": "categoria",
+      "type": "string",
+      "description": "Categoría dentro del indicador: grupo de edad o nacionalidad (perfil) o candidatura (Elecciones, candidaturas.csv). Vacía en el resto."
+     },
+     {
+      "name": "periodo",
+      "type": "string",
+      "description": "Periodo del dato: el año, o el identificador de la edición o de la convocatoria."
+     },
+     {
+      "name": "anio",
+      "type": "integer",
+      "description": "Año del periodo."
+     },
+     {
+      "name": "valor",
+      "type": "any",
+      "description": "Valor publicado (estado «dato»). Número, o código de categoría en los indicadores cualitativos (categorias.csv). Vacío en el resto de estados."
+     },
+     {
+      "name": "cota",
+      "type": "number",
+      "description": "Cota del secreto estadístico (estados cota_inferior y cota_superior). No es un valor: no debe entrar en medias, tramos ni rankings."
+     },
+     {
+      "name": "estado",
+      "type": "string",
+      "constraints": {
+       "required": true,
+       "enum": [
+        "dato",
+        "cota_inferior",
+        "cota_superior",
+        "oculto",
+        "sin_dato",
+        "no_procede",
+        "no_calculable"
+       ]
+      },
+      "description": "dato; cota_inferior (el valor real es igual o menor que la cota); cota_superior (igual o mayor); oculto (secreto estadístico); sin_dato; no_procede; no_calculable."
+     },
+     {
+      "name": "nota",
+      "type": "string",
+      "description": "Motivo o nota de la celda, cuando la trae el fichero."
+     },
+     {
+      "name": "origen",
+      "type": "string",
+      "constraints": {
+       "enum": [
+        "publicado",
+        "suma_de_secciones",
+        "suma_de_mesas",
+        "agregado_propio",
+        "calculo_propio",
+        "no_declarado"
+       ]
+      },
+      "description": "publicado: valor que publica el organismo para ese nivel; suma_de_secciones o suma_de_mesas: suma propia de recuentos publicados; agregado_propio: agregado propio del atlas con la fórmula del diccionario; calculo_propio: índice propio."
+     },
+     {
+      "name": "pob_cubierta_pct",
+      "type": "number",
+      "description": "En agregados propios, porcentaje de la población que cubren las unidades con dato (por debajo del 95 % el agregado no se publica)."
+     },
+     {
+      "name": "unidad",
+      "type": "string",
+      "description": "Unidad de medida, según la definición del indicador."
+     },
+     {
+      "name": "fuente",
+      "type": "string",
+      "description": "Organismo y operación estadística de origen."
+     },
+     {
+      "name": "tabla",
+      "type": "string",
+      "description": "Tabla o consulta de origen en ese nivel."
+     }
+    ],
+    "missingValues": [
+     ""
+    ]
+   }
+  },
+  {
+   "name": "vivienda-turistica",
+   "path": "datos/vivienda_turistica.csv.gz",
+   "format": "csv",
+   "compression": "gz",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "description": "Bloque Vivienda turística: una fila por unidad, indicador, categoría y periodo.",
+   "bytes": 143886,
+   "hash": "sha256:82dda8e0fd462b61252993b3b582cd19bb478b8a780098e7c8888a6ea9c7b964",
+   "schema": {
+    "fields": [
+     {
+      "name": "nivel",
+      "type": "string",
+      "description": "Nivel territorial (niveles.csv); «cera» en Elecciones: voto de residentes ausentes de la provincia."
+     },
+     {
+      "name": "codigo",
+      "type": "string",
+      "description": "Código de la unidad, como texto: los ceros a la izquierda forman parte del código."
+     },
+     {
+      "name": "nombre",
+      "type": "string",
+      "description": "Nombre de la unidad, como lo escribe la página."
+     },
+     {
+      "name": "indicador",
+      "type": "string",
+      "description": "Identificador del indicador (diccionario.csv)."
+     },
+     {
+      "name": "categoria",
+      "type": "string",
+      "description": "Categoría dentro del indicador: grupo de edad o nacionalidad (perfil) o candidatura (Elecciones, candidaturas.csv). Vacía en el resto."
+     },
+     {
+      "name": "periodo",
+      "type": "string",
+      "description": "Periodo del dato: el año, o el identificador de la edición o de la convocatoria."
+     },
+     {
+      "name": "anio",
+      "type": "integer",
+      "description": "Año del periodo."
+     },
+     {
+      "name": "valor",
+      "type": "any",
+      "description": "Valor publicado (estado «dato»). Número, o código de categoría en los indicadores cualitativos (categorias.csv). Vacío en el resto de estados."
+     },
+     {
+      "name": "cota",
+      "type": "number",
+      "description": "Cota del secreto estadístico (estados cota_inferior y cota_superior). No es un valor: no debe entrar en medias, tramos ni rankings."
+     },
+     {
+      "name": "estado",
+      "type": "string",
+      "constraints": {
+       "required": true,
+       "enum": [
+        "dato",
+        "cota_inferior",
+        "cota_superior",
+        "oculto",
+        "sin_dato",
+        "no_procede",
+        "no_calculable"
+       ]
+      },
+      "description": "dato; cota_inferior (el valor real es igual o menor que la cota); cota_superior (igual o mayor); oculto (secreto estadístico); sin_dato; no_procede; no_calculable."
+     },
+     {
+      "name": "nota",
+      "type": "string",
+      "description": "Motivo o nota de la celda, cuando la trae el fichero."
+     },
+     {
+      "name": "origen",
+      "type": "string",
+      "constraints": {
+       "enum": [
+        "publicado",
+        "suma_de_secciones",
+        "suma_de_mesas",
+        "agregado_propio",
+        "calculo_propio",
+        "no_declarado"
+       ]
+      },
+      "description": "publicado: valor que publica el organismo para ese nivel; suma_de_secciones o suma_de_mesas: suma propia de recuentos publicados; agregado_propio: agregado propio del atlas con la fórmula del diccionario; calculo_propio: índice propio."
+     },
+     {
+      "name": "pob_cubierta_pct",
+      "type": "number",
+      "description": "En agregados propios, porcentaje de la población que cubren las unidades con dato (por debajo del 95 % el agregado no se publica)."
+     },
+     {
+      "name": "unidad",
+      "type": "string",
+      "description": "Unidad de medida, según la definición del indicador."
+     },
+     {
+      "name": "fuente",
+      "type": "string",
+      "description": "Organismo y operación estadística de origen."
+     },
+     {
+      "name": "tabla",
+      "type": "string",
+      "description": "Tabla o consulta de origen en ese nivel."
+     }
+    ],
+    "missingValues": [
+     ""
+    ]
+   }
+  },
+  {
+   "name": "alquiler",
+   "path": "datos/alquiler.csv.gz",
+   "format": "csv",
+   "compression": "gz",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "description": "Bloque Alquiler de vivienda: una fila por unidad, indicador, categoría y periodo.",
+   "bytes": 133249,
+   "hash": "sha256:ec9c79244f93bea1ba13c1dde165a12dcea22710f7d40bbaca18cd01421ee77b",
+   "schema": {
+    "fields": [
+     {
+      "name": "nivel",
+      "type": "string",
+      "description": "Nivel territorial (niveles.csv); «cera» en Elecciones: voto de residentes ausentes de la provincia."
+     },
+     {
+      "name": "codigo",
+      "type": "string",
+      "description": "Código de la unidad, como texto: los ceros a la izquierda forman parte del código."
+     },
+     {
+      "name": "nombre",
+      "type": "string",
+      "description": "Nombre de la unidad, como lo escribe la página."
+     },
+     {
+      "name": "indicador",
+      "type": "string",
+      "description": "Identificador del indicador (diccionario.csv)."
+     },
+     {
+      "name": "categoria",
+      "type": "string",
+      "description": "Categoría dentro del indicador: grupo de edad o nacionalidad (perfil) o candidatura (Elecciones, candidaturas.csv). Vacía en el resto."
+     },
+     {
+      "name": "periodo",
+      "type": "string",
+      "description": "Periodo del dato: el año, o el identificador de la edición o de la convocatoria."
+     },
+     {
+      "name": "anio",
+      "type": "integer",
+      "description": "Año del periodo."
+     },
+     {
+      "name": "valor",
+      "type": "any",
+      "description": "Valor publicado (estado «dato»). Número, o código de categoría en los indicadores cualitativos (categorias.csv). Vacío en el resto de estados."
+     },
+     {
+      "name": "cota",
+      "type": "number",
+      "description": "Cota del secreto estadístico (estados cota_inferior y cota_superior). No es un valor: no debe entrar en medias, tramos ni rankings."
+     },
+     {
+      "name": "estado",
+      "type": "string",
+      "constraints": {
+       "required": true,
+       "enum": [
+        "dato",
+        "cota_inferior",
+        "cota_superior",
+        "oculto",
+        "sin_dato",
+        "no_procede",
+        "no_calculable"
+       ]
+      },
+      "description": "dato; cota_inferior (el valor real es igual o menor que la cota); cota_superior (igual o mayor); oculto (secreto estadístico); sin_dato; no_procede; no_calculable."
+     },
+     {
+      "name": "nota",
+      "type": "string",
+      "description": "Motivo o nota de la celda, cuando la trae el fichero."
+     },
+     {
+      "name": "origen",
+      "type": "string",
+      "constraints": {
+       "enum": [
+        "publicado",
+        "suma_de_secciones",
+        "suma_de_mesas",
+        "agregado_propio",
+        "calculo_propio",
+        "no_declarado"
+       ]
+      },
+      "description": "publicado: valor que publica el organismo para ese nivel; suma_de_secciones o suma_de_mesas: suma propia de recuentos publicados; agregado_propio: agregado propio del atlas con la fórmula del diccionario; calculo_propio: índice propio."
+     },
+     {
+      "name": "pob_cubierta_pct",
+      "type": "number",
+      "description": "En agregados propios, porcentaje de la población que cubren las unidades con dato (por debajo del 95 % el agregado no se publica)."
+     },
+     {
+      "name": "unidad",
+      "type": "string",
+      "description": "Unidad de medida, según la definición del indicador."
+     },
+     {
+      "name": "fuente",
+      "type": "string",
+      "description": "Organismo y operación estadística de origen."
+     },
+     {
+      "name": "tabla",
+      "type": "string",
+      "description": "Tabla o consulta de origen en ese nivel."
+     }
+    ],
+    "missingValues": [
+     ""
+    ]
+   }
+  },
+  {
+   "name": "empleo-pensiones",
+   "path": "datos/empleo_pensiones.csv.gz",
+   "format": "csv",
+   "compression": "gz",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "description": "Bloque Empleo y pensiones: una fila por unidad, indicador, categoría y periodo.",
+   "bytes": 462972,
+   "hash": "sha256:bd5b2aad9bbfe2baa9055acfcf7b197e85cbf703cf17f449d89197c0baa47f85",
+   "schema": {
+    "fields": [
+     {
+      "name": "nivel",
+      "type": "string",
+      "description": "Nivel territorial (niveles.csv); «cera» en Elecciones: voto de residentes ausentes de la provincia."
+     },
+     {
+      "name": "codigo",
+      "type": "string",
+      "description": "Código de la unidad, como texto: los ceros a la izquierda forman parte del código."
+     },
+     {
+      "name": "nombre",
+      "type": "string",
+      "description": "Nombre de la unidad, como lo escribe la página."
+     },
+     {
+      "name": "indicador",
+      "type": "string",
+      "description": "Identificador del indicador (diccionario.csv)."
+     },
+     {
+      "name": "categoria",
+      "type": "string",
+      "description": "Categoría dentro del indicador: grupo de edad o nacionalidad (perfil) o candidatura (Elecciones, candidaturas.csv). Vacía en el resto."
+     },
+     {
+      "name": "periodo",
+      "type": "string",
+      "description": "Periodo del dato: el año, o el identificador de la edición o de la convocatoria."
+     },
+     {
+      "name": "anio",
+      "type": "integer",
+      "description": "Año del periodo."
+     },
+     {
+      "name": "valor",
+      "type": "any",
+      "description": "Valor publicado (estado «dato»). Número, o código de categoría en los indicadores cualitativos (categorias.csv). Vacío en el resto de estados."
+     },
+     {
+      "name": "cota",
+      "type": "number",
+      "description": "Cota del secreto estadístico (estados cota_inferior y cota_superior). No es un valor: no debe entrar en medias, tramos ni rankings."
+     },
+     {
+      "name": "estado",
+      "type": "string",
+      "constraints": {
+       "required": true,
+       "enum": [
+        "dato",
+        "cota_inferior",
+        "cota_superior",
+        "oculto",
+        "sin_dato",
+        "no_procede",
+        "no_calculable"
+       ]
+      },
+      "description": "dato; cota_inferior (el valor real es igual o menor que la cota); cota_superior (igual o mayor); oculto (secreto estadístico); sin_dato; no_procede; no_calculable."
+     },
+     {
+      "name": "nota",
+      "type": "string",
+      "description": "Motivo o nota de la celda, cuando la trae el fichero."
+     },
+     {
+      "name": "origen",
+      "type": "string",
+      "constraints": {
+       "enum": [
+        "publicado",
+        "suma_de_secciones",
+        "suma_de_mesas",
+        "agregado_propio",
+        "calculo_propio",
+        "no_declarado"
+       ]
+      },
+      "description": "publicado: valor que publica el organismo para ese nivel; suma_de_secciones o suma_de_mesas: suma propia de recuentos publicados; agregado_propio: agregado propio del atlas con la fórmula del diccionario; calculo_propio: índice propio."
+     },
+     {
+      "name": "pob_cubierta_pct",
+      "type": "number",
+      "description": "En agregados propios, porcentaje de la población que cubren las unidades con dato (por debajo del 95 % el agregado no se publica)."
+     },
+     {
+      "name": "unidad",
+      "type": "string",
+      "description": "Unidad de medida, según la definición del indicador."
+     },
+     {
+      "name": "fuente",
+      "type": "string",
+      "description": "Organismo y operación estadística de origen."
+     },
+     {
+      "name": "tabla",
+      "type": "string",
+      "description": "Tabla o consulta de origen en ese nivel."
+     }
+    ],
+    "missingValues": [
+     ""
+    ]
+   }
+  },
+  {
+   "name": "nacionalidad",
+   "path": "datos/nacionalidad.csv.gz",
+   "format": "csv",
+   "compression": "gz",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "description": "Bloque Nacionalidad por país: una fila por unidad, indicador, categoría y periodo.",
+   "bytes": 2716955,
+   "hash": "sha256:ffc3faa36245ab6ae7e731b64cf49ae03d33b4d4fb2e3d681f35a5ec6d618646",
+   "schema": {
+    "fields": [
+     {
+      "name": "nivel",
+      "type": "string",
+      "description": "Nivel territorial (niveles.csv); «cera» en Elecciones: voto de residentes ausentes de la provincia."
+     },
+     {
+      "name": "codigo",
+      "type": "string",
+      "description": "Código de la unidad, como texto: los ceros a la izquierda forman parte del código."
+     },
+     {
+      "name": "nombre",
+      "type": "string",
+      "description": "Nombre de la unidad, como lo escribe la página."
+     },
+     {
+      "name": "indicador",
+      "type": "string",
+      "description": "Identificador del indicador (diccionario.csv)."
+     },
+     {
+      "name": "categoria",
+      "type": "string",
+      "description": "Categoría dentro del indicador: grupo de edad o nacionalidad (perfil) o candidatura (Elecciones, candidaturas.csv). Vacía en el resto."
+     },
+     {
+      "name": "periodo",
+      "type": "string",
+      "description": "Periodo del dato: el año, o el identificador de la edición o de la convocatoria."
+     },
+     {
+      "name": "anio",
+      "type": "integer",
+      "description": "Año del periodo."
+     },
+     {
+      "name": "valor",
+      "type": "any",
+      "description": "Valor publicado (estado «dato»). Número, o código de categoría en los indicadores cualitativos (categorias.csv). Vacío en el resto de estados."
+     },
+     {
+      "name": "cota",
+      "type": "number",
+      "description": "Cota del secreto estadístico (estados cota_inferior y cota_superior). No es un valor: no debe entrar en medias, tramos ni rankings."
+     },
+     {
+      "name": "estado",
+      "type": "string",
+      "constraints": {
+       "required": true,
+       "enum": [
+        "dato",
+        "cota_inferior",
+        "cota_superior",
+        "oculto",
+        "sin_dato",
+        "no_procede",
+        "no_calculable"
+       ]
+      },
+      "description": "dato; cota_inferior (el valor real es igual o menor que la cota); cota_superior (igual o mayor); oculto (secreto estadístico); sin_dato; no_procede; no_calculable."
+     },
+     {
+      "name": "nota",
+      "type": "string",
+      "description": "Motivo o nota de la celda, cuando la trae el fichero."
+     },
+     {
+      "name": "origen",
+      "type": "string",
+      "constraints": {
+       "enum": [
+        "publicado",
+        "suma_de_secciones",
+        "suma_de_mesas",
+        "agregado_propio",
+        "calculo_propio",
+        "no_declarado"
+       ]
+      },
+      "description": "publicado: valor que publica el organismo para ese nivel; suma_de_secciones o suma_de_mesas: suma propia de recuentos publicados; agregado_propio: agregado propio del atlas con la fórmula del diccionario; calculo_propio: índice propio."
+     },
+     {
+      "name": "pob_cubierta_pct",
+      "type": "number",
+      "description": "En agregados propios, porcentaje de la población que cubren las unidades con dato (por debajo del 95 % el agregado no se publica)."
+     },
+     {
+      "name": "unidad",
+      "type": "string",
+      "description": "Unidad de medida, según la definición del indicador."
+     },
+     {
+      "name": "fuente",
+      "type": "string",
+      "description": "Organismo y operación estadística de origen."
+     },
+     {
+      "name": "tabla",
+      "type": "string",
+      "description": "Tabla o consulta de origen en ese nivel."
+     }
+    ],
+    "missingValues": [
+     ""
+    ]
+   }
+  },
+  {
+   "name": "urbanizacion",
+   "path": "datos/urbanizacion.csv.gz",
+   "format": "csv",
+   "compression": "gz",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "description": "Bloque Grado de urbanización: una fila por unidad, indicador, categoría y periodo.",
+   "bytes": 26170,
+   "hash": "sha256:290faebc1376347b17274cf9e49bcfbf1ca4cbf603f2bc16da884dd97303f467",
+   "schema": {
+    "fields": [
+     {
+      "name": "nivel",
+      "type": "string",
+      "description": "Nivel territorial (niveles.csv); «cera» en Elecciones: voto de residentes ausentes de la provincia."
+     },
+     {
+      "name": "codigo",
+      "type": "string",
+      "description": "Código de la unidad, como texto: los ceros a la izquierda forman parte del código."
+     },
+     {
+      "name": "nombre",
+      "type": "string",
+      "description": "Nombre de la unidad, como lo escribe la página."
+     },
+     {
+      "name": "indicador",
+      "type": "string",
+      "description": "Identificador del indicador (diccionario.csv)."
+     },
+     {
+      "name": "categoria",
+      "type": "string",
+      "description": "Categoría dentro del indicador: grupo de edad o nacionalidad (perfil) o candidatura (Elecciones, candidaturas.csv). Vacía en el resto."
+     },
+     {
+      "name": "periodo",
+      "type": "string",
+      "description": "Periodo del dato: el año, o el identificador de la edición o de la convocatoria."
+     },
+     {
+      "name": "anio",
+      "type": "integer",
+      "description": "Año del periodo."
+     },
+     {
+      "name": "valor",
+      "type": "any",
+      "description": "Valor publicado (estado «dato»). Número, o código de categoría en los indicadores cualitativos (categorias.csv). Vacío en el resto de estados."
+     },
+     {
+      "name": "cota",
+      "type": "number",
+      "description": "Cota del secreto estadístico (estados cota_inferior y cota_superior). No es un valor: no debe entrar en medias, tramos ni rankings."
+     },
+     {
+      "name": "estado",
+      "type": "string",
+      "constraints": {
+       "required": true,
+       "enum": [
+        "dato",
+        "cota_inferior",
+        "cota_superior",
+        "oculto",
+        "sin_dato",
+        "no_procede",
+        "no_calculable"
+       ]
+      },
+      "description": "dato; cota_inferior (el valor real es igual o menor que la cota); cota_superior (igual o mayor); oculto (secreto estadístico); sin_dato; no_procede; no_calculable."
+     },
+     {
+      "name": "nota",
+      "type": "string",
+      "description": "Motivo o nota de la celda, cuando la trae el fichero."
+     },
+     {
+      "name": "origen",
+      "type": "string",
+      "constraints": {
+       "enum": [
+        "publicado",
+        "suma_de_secciones",
+        "suma_de_mesas",
+        "agregado_propio",
+        "calculo_propio",
+        "no_declarado"
+       ]
+      },
+      "description": "publicado: valor que publica el organismo para ese nivel; suma_de_secciones o suma_de_mesas: suma propia de recuentos publicados; agregado_propio: agregado propio del atlas con la fórmula del diccionario; calculo_propio: índice propio."
+     },
+     {
+      "name": "pob_cubierta_pct",
+      "type": "number",
+      "description": "En agregados propios, porcentaje de la población que cubren las unidades con dato (por debajo del 95 % el agregado no se publica)."
+     },
+     {
+      "name": "unidad",
+      "type": "string",
+      "description": "Unidad de medida, según la definición del indicador."
+     },
+     {
+      "name": "fuente",
+      "type": "string",
+      "description": "Organismo y operación estadística de origen."
+     },
+     {
+      "name": "tabla",
+      "type": "string",
+      "description": "Tabla o consulta de origen en ese nivel."
+     }
+    ],
+    "missingValues": [
+     ""
+    ]
+   }
+  },
+  {
+   "name": "actividad-economica",
+   "path": "datos/actividad_economica.csv.gz",
+   "format": "csv",
+   "compression": "gz",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "description": "Bloque Actividad económica: una fila por unidad, indicador, categoría y periodo.",
+   "bytes": 126062,
+   "hash": "sha256:9b54969298c30c6419d45df519b1360ffdec01cfa29cfa30cb475094d1151797",
+   "schema": {
+    "fields": [
+     {
+      "name": "nivel",
+      "type": "string",
+      "description": "Nivel territorial (niveles.csv); «cera» en Elecciones: voto de residentes ausentes de la provincia."
+     },
+     {
+      "name": "codigo",
+      "type": "string",
+      "description": "Código de la unidad, como texto: los ceros a la izquierda forman parte del código."
+     },
+     {
+      "name": "nombre",
+      "type": "string",
+      "description": "Nombre de la unidad, como lo escribe la página."
+     },
+     {
+      "name": "indicador",
+      "type": "string",
+      "description": "Identificador del indicador (diccionario.csv)."
+     },
+     {
+      "name": "categoria",
+      "type": "string",
+      "description": "Categoría dentro del indicador: grupo de edad o nacionalidad (perfil) o candidatura (Elecciones, candidaturas.csv). Vacía en el resto."
+     },
+     {
+      "name": "periodo",
+      "type": "string",
+      "description": "Periodo del dato: el año, o el identificador de la edición o de la convocatoria."
+     },
+     {
+      "name": "anio",
+      "type": "integer",
+      "description": "Año del periodo."
+     },
+     {
+      "name": "valor",
+      "type": "any",
+      "description": "Valor publicado (estado «dato»). Número, o código de categoría en los indicadores cualitativos (categorias.csv). Vacío en el resto de estados."
+     },
+     {
+      "name": "cota",
+      "type": "number",
+      "description": "Cota del secreto estadístico (estados cota_inferior y cota_superior). No es un valor: no debe entrar en medias, tramos ni rankings."
+     },
+     {
+      "name": "estado",
+      "type": "string",
+      "constraints": {
+       "required": true,
+       "enum": [
+        "dato",
+        "cota_inferior",
+        "cota_superior",
+        "oculto",
+        "sin_dato",
+        "no_procede",
+        "no_calculable"
+       ]
+      },
+      "description": "dato; cota_inferior (el valor real es igual o menor que la cota); cota_superior (igual o mayor); oculto (secreto estadístico); sin_dato; no_procede; no_calculable."
+     },
+     {
+      "name": "nota",
+      "type": "string",
+      "description": "Motivo o nota de la celda, cuando la trae el fichero."
+     },
+     {
+      "name": "origen",
+      "type": "string",
+      "constraints": {
+       "enum": [
+        "publicado",
+        "suma_de_secciones",
+        "suma_de_mesas",
+        "agregado_propio",
+        "calculo_propio",
+        "no_declarado"
+       ]
+      },
+      "description": "publicado: valor que publica el organismo para ese nivel; suma_de_secciones o suma_de_mesas: suma propia de recuentos publicados; agregado_propio: agregado propio del atlas con la fórmula del diccionario; calculo_propio: índice propio."
+     },
+     {
+      "name": "pob_cubierta_pct",
+      "type": "number",
+      "description": "En agregados propios, porcentaje de la población que cubren las unidades con dato (por debajo del 95 % el agregado no se publica)."
+     },
+     {
+      "name": "unidad",
+      "type": "string",
+      "description": "Unidad de medida, según la definición del indicador."
+     },
+     {
+      "name": "fuente",
+      "type": "string",
+      "description": "Organismo y operación estadística de origen."
+     },
+     {
+      "name": "tabla",
+      "type": "string",
+      "description": "Tabla o consulta de origen en ese nivel."
+     }
+    ],
+    "missingValues": [
+     ""
+    ]
+   }
+  },
+  {
+   "name": "elecciones",
+   "path": "datos/elecciones.csv.gz",
+   "format": "csv",
+   "compression": "gz",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "description": "Bloque Elecciones: una fila por unidad, indicador, categoría y periodo.",
+   "bytes": 2033118,
+   "hash": "sha256:a126f5bd1b61e88c699f5c74c6700fac50a151f600ce9b5a35f6fa18634f3f1a",
+   "schema": {
+    "fields": [
+     {
+      "name": "nivel",
+      "type": "string",
+      "description": "Nivel territorial (niveles.csv); «cera» en Elecciones: voto de residentes ausentes de la provincia."
+     },
+     {
+      "name": "codigo",
+      "type": "string",
+      "description": "Código de la unidad, como texto: los ceros a la izquierda forman parte del código."
+     },
+     {
+      "name": "nombre",
+      "type": "string",
+      "description": "Nombre de la unidad, como lo escribe la página."
+     },
+     {
+      "name": "indicador",
+      "type": "string",
+      "description": "Identificador del indicador (diccionario.csv)."
+     },
+     {
+      "name": "categoria",
+      "type": "string",
+      "description": "Categoría dentro del indicador: grupo de edad o nacionalidad (perfil) o candidatura (Elecciones, candidaturas.csv). Vacía en el resto."
+     },
+     {
+      "name": "periodo",
+      "type": "string",
+      "description": "Periodo del dato: el año, o el identificador de la edición o de la convocatoria."
+     },
+     {
+      "name": "anio",
+      "type": "integer",
+      "description": "Año del periodo."
+     },
+     {
+      "name": "valor",
+      "type": "any",
+      "description": "Valor publicado (estado «dato»). Número, o código de categoría en los indicadores cualitativos (categorias.csv). Vacío en el resto de estados."
+     },
+     {
+      "name": "cota",
+      "type": "number",
+      "description": "Cota del secreto estadístico (estados cota_inferior y cota_superior). No es un valor: no debe entrar en medias, tramos ni rankings."
+     },
+     {
+      "name": "estado",
+      "type": "string",
+      "constraints": {
+       "required": true,
+       "enum": [
+        "dato",
+        "cota_inferior",
+        "cota_superior",
+        "oculto",
+        "sin_dato",
+        "no_procede",
+        "no_calculable"
+       ]
+      },
+      "description": "dato; cota_inferior (el valor real es igual o menor que la cota); cota_superior (igual o mayor); oculto (secreto estadístico); sin_dato; no_procede; no_calculable."
+     },
+     {
+      "name": "nota",
+      "type": "string",
+      "description": "Motivo o nota de la celda, cuando la trae el fichero."
+     },
+     {
+      "name": "origen",
+      "type": "string",
+      "constraints": {
+       "enum": [
+        "publicado",
+        "suma_de_secciones",
+        "suma_de_mesas",
+        "agregado_propio",
+        "calculo_propio",
+        "no_declarado"
+       ]
+      },
+      "description": "publicado: valor que publica el organismo para ese nivel; suma_de_secciones o suma_de_mesas: suma propia de recuentos publicados; agregado_propio: agregado propio del atlas con la fórmula del diccionario; calculo_propio: índice propio."
+     },
+     {
+      "name": "pob_cubierta_pct",
+      "type": "number",
+      "description": "En agregados propios, porcentaje de la población que cubren las unidades con dato (por debajo del 95 % el agregado no se publica)."
+     },
+     {
+      "name": "unidad",
+      "type": "string",
+      "description": "Unidad de medida, según la definición del indicador."
+     },
+     {
+      "name": "fuente",
+      "type": "string",
+      "description": "Organismo y operación estadística de origen."
+     },
+     {
+      "name": "tabla",
+      "type": "string",
+      "description": "Tabla o consulta de origen en ese nivel."
+     }
+    ],
+    "missingValues": [
+     ""
+    ]
+   }
+  },
+  {
+   "name": "poblacion-perfil",
+   "path": "datos/poblacion_perfil.csv.gz",
+   "format": "csv",
+   "compression": "gz",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "description": "Bloque Población, perfil de la unidad: población por sexo y grupo quinquenal de edad (tabla 69109) y por nacionalidad (tabla 66475) del Censo Anual, en personas.",
+   "bytes": 1994473,
+   "hash": "sha256:8e993477cf280d19a6062271af9a7de37d0c224f420b10de4376f3a6c8cf4218",
+   "schema": {
+    "fields": [
+     {
+      "name": "nivel",
+      "type": "string",
+      "description": "Nivel territorial (niveles.csv); «cera» en Elecciones: voto de residentes ausentes de la provincia."
+     },
+     {
+      "name": "codigo",
+      "type": "string",
+      "description": "Código de la unidad, como texto: los ceros a la izquierda forman parte del código."
+     },
+     {
+      "name": "nombre",
+      "type": "string",
+      "description": "Nombre de la unidad, como lo escribe la página."
+     },
+     {
+      "name": "indicador",
+      "type": "string",
+      "description": "Identificador del indicador (diccionario.csv)."
+     },
+     {
+      "name": "categoria",
+      "type": "string",
+      "description": "Categoría dentro del indicador: grupo de edad o nacionalidad (perfil) o candidatura (Elecciones, candidaturas.csv). Vacía en el resto."
+     },
+     {
+      "name": "periodo",
+      "type": "string",
+      "description": "Periodo del dato: el año, o el identificador de la edición o de la convocatoria."
+     },
+     {
+      "name": "anio",
+      "type": "integer",
+      "description": "Año del periodo."
+     },
+     {
+      "name": "valor",
+      "type": "any",
+      "description": "Valor publicado (estado «dato»). Número, o código de categoría en los indicadores cualitativos (categorias.csv). Vacío en el resto de estados."
+     },
+     {
+      "name": "cota",
+      "type": "number",
+      "description": "Cota del secreto estadístico (estados cota_inferior y cota_superior). No es un valor: no debe entrar en medias, tramos ni rankings."
+     },
+     {
+      "name": "estado",
+      "type": "string",
+      "constraints": {
+       "required": true,
+       "enum": [
+        "dato",
+        "cota_inferior",
+        "cota_superior",
+        "oculto",
+        "sin_dato",
+        "no_procede",
+        "no_calculable"
+       ]
+      },
+      "description": "dato; cota_inferior (el valor real es igual o menor que la cota); cota_superior (igual o mayor); oculto (secreto estadístico); sin_dato; no_procede; no_calculable."
+     },
+     {
+      "name": "nota",
+      "type": "string",
+      "description": "Motivo o nota de la celda, cuando la trae el fichero."
+     },
+     {
+      "name": "origen",
+      "type": "string",
+      "constraints": {
+       "enum": [
+        "publicado",
+        "suma_de_secciones",
+        "suma_de_mesas",
+        "agregado_propio",
+        "calculo_propio",
+        "no_declarado"
+       ]
+      },
+      "description": "publicado: valor que publica el organismo para ese nivel; suma_de_secciones o suma_de_mesas: suma propia de recuentos publicados; agregado_propio: agregado propio del atlas con la fórmula del diccionario; calculo_propio: índice propio."
+     },
+     {
+      "name": "pob_cubierta_pct",
+      "type": "number",
+      "description": "En agregados propios, porcentaje de la población que cubren las unidades con dato (por debajo del 95 % el agregado no se publica)."
+     },
+     {
+      "name": "unidad",
+      "type": "string",
+      "description": "Unidad de medida, según la definición del indicador."
+     },
+     {
+      "name": "fuente",
+      "type": "string",
+      "description": "Organismo y operación estadística de origen."
+     },
+     {
+      "name": "tabla",
+      "type": "string",
+      "description": "Tabla o consulta de origen en ese nivel."
+     }
+    ],
+    "missingValues": [
+     ""
+    ]
+   }
+  },
+  {
+   "name": "diccionario",
+   "path": "diccionario.csv",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "description": "Diccionario de indicadores: definición, unidad, fórmula de los derivados y de los agregados propios, fuente, tabla y procedencia completa.",
+   "bytes": 12917000,
+   "hash": "sha256:3f20ce7a83403d33fec80b9332354738671292e3d3d672ff7b3a72b9b0a49962",
+   "schema": {
+    "fields": [
+     {
+      "name": "indicador",
+      "type": "string"
+     },
+     {
+      "name": "bloques",
+      "type": "string"
+     },
+     {
+      "name": "indicadores_pagina",
+      "type": "string"
+     },
+     {
+      "name": "titulo",
+      "type": "string"
+     },
+     {
+      "name": "indicador_fuente",
+      "type": "string"
+     },
+     {
+      "name": "unidad",
+      "type": "string"
+     },
+     {
+      "name": "unidad_rotulada_en_origen",
+      "type": "string"
+     },
+     {
+      "name": "definicion",
+      "type": "string"
+     },
+     {
+      "name": "definicion_origen",
+      "type": "string"
+     },
+     {
+      "name": "formula_derivado",
+      "type": "string"
+     },
+     {
+      "name": "calculo_segun_la_pagina",
+      "type": "string"
+     },
+     {
+      "name": "formula_agregado",
+      "type": "string"
+     },
+     {
+      "name": "no_se_agrega",
+      "type": "string"
+     },
+     {
+      "name": "niveles",
+      "type": "string"
+     },
+     {
+      "name": "periodos",
+      "type": "string"
+     },
+     {
+      "name": "fuente",
+      "type": "string"
+     },
+     {
+      "name": "organismo",
+      "type": "string"
+     },
+     {
+      "name": "tabla",
+      "type": "string"
+     },
+     {
+      "name": "tabla_provincia",
+      "type": "string"
+     },
+     {
+      "name": "licencia_fuente",
+      "type": "string"
+     },
+     {
+      "name": "consulta",
+      "type": "string"
+     },
+     {
+      "name": "fichero_atlas",
+      "type": "string"
+     },
+     {
+      "name": "procedencia_completa",
+      "type": "string"
+     }
+    ]
+   }
+  },
+  {
+   "name": "unidades",
+   "path": "unidades.csv",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "description": "Unidades territoriales: nivel, código, nombre y unidades que la contienen.",
+   "bytes": 63667,
+   "hash": "sha256:6b4c0ce4fa116d4ea10f8714d42de1d5cc39ad2e0e534e456e22cdae1fc9e276",
+   "schema": {
+    "fields": [
+     {
+      "name": "nivel",
+      "type": "string"
+     },
+     {
+      "name": "codigo",
+      "type": "string"
+     },
+     {
+      "name": "nombre",
+      "type": "string"
+     },
+     {
+      "name": "pertenece_a",
+      "type": "string"
+     }
+    ]
+   }
+  },
+  {
+   "name": "niveles",
+   "path": "niveles.csv",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "description": "Niveles territoriales y origen de sus valores por fuente.",
+   "bytes": 1585,
+   "hash": "sha256:7fe1119336f27e373db8b33205809289e3a00c2e5a5c1dadb492d4da46fc5099",
+   "schema": {
+    "fields": [
+     {
+      "name": "nivel",
+      "type": "string"
+     },
+     {
+      "name": "nombre",
+      "type": "string"
+     },
+     {
+      "name": "plural",
+      "type": "string"
+     },
+     {
+      "name": "contenido_en",
+      "type": "string"
+     },
+     {
+      "name": "origen_adrh",
+      "type": "string"
+     },
+     {
+      "name": "origen_censo",
+      "type": "string"
+     },
+     {
+      "name": "origen_elec",
+      "type": "string"
+     }
+    ]
+   }
+  },
+  {
+   "name": "casado",
+   "path": "casado.csv",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "description": "Seccionado con el que casa cada periodo de cada fuente en sección y distrito, y la geometría que le corresponde.",
+   "bytes": 5523,
+   "hash": "sha256:a4ed41b826f1e8079aa1b7c177b5e07750887d9771719ddd93c4a211dc35b8cb",
+   "schema": {
+    "fields": [
+     {
+      "name": "fuente",
+      "type": "string"
+     },
+     {
+      "name": "nivel",
+      "type": "string"
+     },
+     {
+      "name": "periodo",
+      "type": "string"
+     },
+     {
+      "name": "seccionado",
+      "type": "string"
+     },
+     {
+      "name": "geometria",
+      "type": "string"
+     }
+    ]
+   }
+  },
+  {
+   "name": "candidaturas",
+   "path": "candidaturas.csv",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "description": "Candidaturas de cada convocatoria electoral.",
+   "bytes": 16985,
+   "hash": "sha256:52feca4093414e214d50a45b56963607b7bdcd6878e26749f5a703409feb383c",
+   "schema": {
+    "fields": [
+     {
+      "name": "convocatoria",
+      "type": "string"
+     },
+     {
+      "name": "candidatura",
+      "type": "string"
+     },
+     {
+      "name": "siglas",
+      "type": "string"
+     },
+     {
+      "name": "nombre",
+      "type": "string"
+     },
+     {
+      "name": "familia",
+      "type": "string"
+     },
+     {
+      "name": "codigo_fuente",
+      "type": "string"
+     }
+    ]
+   }
+  },
+  {
+   "name": "categorias",
+   "path": "categorias.csv",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "description": "Nombres de las categorías de los indicadores cualitativos.",
+   "bytes": 977,
+   "hash": "sha256:3b796164778d353c42ac712386bed3d267aca9cb50d9a5a0d096b4ff9f722e79",
+   "schema": {
+    "fields": [
+     {
+      "name": "indicador",
+      "type": "string"
+     },
+     {
+      "name": "categoria",
+      "type": "string"
+     },
+     {
+      "name": "nombre",
+      "type": "string"
+     }
+    ]
+   }
+  },
+  {
+   "name": "geo-arciprestazgo-2026",
+   "path": "geo/arciprestazgo_2026.geojson",
+   "format": "geojson",
+   "mediatype": "application/geo+json",
+   "encoding": "utf-8",
+   "description": "Geometría del nivel arciprestazgo, 2026 (WGS 84, generalizada). Seccionado cedido por el Instituto Nacional de Estadística.",
+   "bytes": 126147,
+   "hash": "sha256:ae6f2578dd8ebc3bed87c0c86b7cfa600c2a95f1394903d245a64787a2abb01f"
+  },
+  {
+   "name": "geo-areass-2026",
+   "path": "geo/areass_2026.geojson",
+   "format": "geojson",
+   "mediatype": "application/geo+json",
+   "encoding": "utf-8",
+   "description": "Geometría del nivel areass, 2026 (WGS 84, generalizada). Seccionado cedido por el Instituto Nacional de Estadística.",
+   "bytes": 169223,
+   "hash": "sha256:50828db79350b84cd9d81442d9f8ac93492030685aaf5e09f03c3661c999b680"
+  },
+  {
+   "name": "geo-barrio-2026",
+   "path": "geo/barrio_2026.geojson",
+   "format": "geojson",
+   "mediatype": "application/geo+json",
+   "encoding": "utf-8",
+   "description": "Geometría del nivel barrio, 2026 (WGS 84, generalizada). Seccionado cedido por el Instituto Nacional de Estadística.",
+   "bytes": 43734,
+   "hash": "sha256:b6c7c8197386eaf9cb8176308ae039921e4bd290fd5e5df0f3a70076165ae973"
+  },
+  {
+   "name": "geo-comarca-2026",
+   "path": "geo/comarca_2026.geojson",
+   "format": "geojson",
+   "mediatype": "application/geo+json",
+   "encoding": "utf-8",
+   "description": "Geometría del nivel comarca, 2026 (WGS 84, generalizada). Seccionado cedido por el Instituto Nacional de Estadística.",
+   "bytes": 118638,
+   "hash": "sha256:fecca55626d9c4a8207c594619beeb1623f153ded0d21047d3bd4fec120e9a69"
+  },
+  {
+   "name": "geo-distrito-2016",
+   "path": "geo/distrito_2016.geojson",
+   "format": "geojson",
+   "mediatype": "application/geo+json",
+   "encoding": "utf-8",
+   "description": "Geometría del nivel distrito, 2016 (WGS 84, generalizada). Seccionado cedido por el Instituto Nacional de Estadística.",
+   "bytes": 480948,
+   "hash": "sha256:4ec10a0a37248a1f47022089c14cd0056cd03845bcb8cab66d3f90ca4b933743"
+  },
+  {
+   "name": "geo-distrito-2017",
+   "path": "geo/distrito_2017.geojson",
+   "format": "geojson",
+   "mediatype": "application/geo+json",
+   "encoding": "utf-8",
+   "description": "Geometría del nivel distrito, 2017 (WGS 84, generalizada). Seccionado cedido por el Instituto Nacional de Estadística.",
+   "bytes": 480948,
+   "hash": "sha256:2eb77cead633e0258f3c7e6781c8b86b7e71a8d778f20a43a02947baff5ef562"
+  },
+  {
+   "name": "geo-distrito-2018",
+   "path": "geo/distrito_2018.geojson",
+   "format": "geojson",
+   "mediatype": "application/geo+json",
+   "encoding": "utf-8",
+   "description": "Geometría del nivel distrito, 2018 (WGS 84, generalizada). Seccionado cedido por el Instituto Nacional de Estadística.",
+   "bytes": 480868,
+   "hash": "sha256:48dd6a17f00faeeab44e2dfcd8559bf4de7aa799b5993b394415320d25954381"
+  },
+  {
+   "name": "geo-distrito-2019",
+   "path": "geo/distrito_2019.geojson",
+   "format": "geojson",
+   "mediatype": "application/geo+json",
+   "encoding": "utf-8",
+   "description": "Geometría del nivel distrito, 2019 (WGS 84, generalizada). Seccionado cedido por el Instituto Nacional de Estadística.",
+   "bytes": 480868,
+   "hash": "sha256:d44162b3d91406520b1d18d52fbf9a6fd50409864bf9c0db7036dc0b8e8123db"
+  },
+  {
+   "name": "geo-distrito-2020",
+   "path": "geo/distrito_2020.geojson",
+   "format": "geojson",
+   "mediatype": "application/geo+json",
+   "encoding": "utf-8",
+   "description": "Geometría del nivel distrito, 2020 (WGS 84, generalizada). Seccionado cedido por el Instituto Nacional de Estadística.",
+   "bytes": 480766,
+   "hash": "sha256:baa44fe76106555b1b9f85d53d64445b0a0eed985c5c624798363fa46a956f8c"
+  },
+  {
+   "name": "geo-distrito-2021",
+   "path": "geo/distrito_2021.geojson",
+   "format": "geojson",
+   "mediatype": "application/geo+json",
+   "encoding": "utf-8",
+   "description": "Geometría del nivel distrito, 2021 (WGS 84, generalizada). Seccionado cedido por el Instituto Nacional de Estadística.",
+   "bytes": 480766,
+   "hash": "sha256:6c29fcfc43567f4395c4412d5c639ab2f84ea24bb806bda37c3c8fd070a51d06"
+  },
+  {
+   "name": "geo-distrito-2022",
+   "path": "geo/distrito_2022.geojson",
+   "format": "geojson",
+   "mediatype": "application/geo+json",
+   "encoding": "utf-8",
+   "description": "Geometría del nivel distrito, 2022 (WGS 84, generalizada). Seccionado cedido por el Instituto Nacional de Estadística.",
+   "bytes": 470068,
+   "hash": "sha256:a6669c27f8b83ee07d9bb35226d0a0439a249bd8658ff106f986ef2ada552ae9"
+  },
+  {
+   "name": "geo-distrito-2023",
+   "path": "geo/distrito_2023.geojson",
+   "format": "geojson",
+   "mediatype": "application/geo+json",
+   "encoding": "utf-8",
+   "description": "Geometría del nivel distrito, 2023 (WGS 84, generalizada). Seccionado cedido por el Instituto Nacional de Estadística.",
+   "bytes": 464523,
+   "hash": "sha256:3588758780c556fc0946b31ffcb6fb970649bac6411d0edaf38003c3dc99abc2"
+  },
+  {
+   "name": "geo-distrito-2024",
+   "path": "geo/distrito_2024.geojson",
+   "format": "geojson",
+   "mediatype": "application/geo+json",
+   "encoding": "utf-8",
+   "description": "Geometría del nivel distrito, 2024 (WGS 84, generalizada). Seccionado cedido por el Instituto Nacional de Estadística.",
+   "bytes": 461521,
+   "hash": "sha256:f2cd63eeafa7a8b6533bd7fb63b8141bd4cb4f5caf37124bef99ce2faefb2a26"
+  },
+  {
+   "name": "geo-distrito-2026",
+   "path": "geo/distrito_2026.geojson",
+   "format": "geojson",
+   "mediatype": "application/geo+json",
+   "encoding": "utf-8",
+   "description": "Geometría del nivel distrito, 2026 (WGS 84, generalizada). Seccionado cedido por el Instituto Nacional de Estadística.",
+   "bytes": 463528,
+   "hash": "sha256:2477f000be5789edf5dbb69b9a0f8b1c749f4f4a755f0b253a05b92b53698cbc"
+  },
+  {
+   "name": "geo-dsalud-2026",
+   "path": "geo/dsalud_2026.geojson",
+   "format": "geojson",
+   "mediatype": "application/geo+json",
+   "encoding": "utf-8",
+   "description": "Geometría del nivel dsalud, 2026 (WGS 84, generalizada). Seccionado cedido por el Instituto Nacional de Estadística.",
+   "bytes": 168297,
+   "hash": "sha256:47826f87a1bfb644ccb4c6236dd3dace1e41afad1673ae1cf501a2daa0f21bce"
+  },
+  {
+   "name": "geo-municipio-2026",
+   "path": "geo/municipio_2026.geojson",
+   "format": "geojson",
+   "mediatype": "application/geo+json",
+   "encoding": "utf-8",
+   "description": "Geometría del nivel municipio, 2026 (WGS 84, generalizada). Seccionado cedido por el Instituto Nacional de Estadística.",
+   "bytes": 371096,
+   "hash": "sha256:f32b869dd9b51be00a1e148335366ed2f4294156f4b9de1b6d2baa941a4511cb"
+  },
+  {
+   "name": "geo-pjud-2026",
+   "path": "geo/pjud_2026.geojson",
+   "format": "geojson",
+   "mediatype": "application/geo+json",
+   "encoding": "utf-8",
+   "description": "Geometría del nivel pjud, 2026 (WGS 84, generalizada). Seccionado cedido por el Instituto Nacional de Estadística.",
+   "bytes": 186632,
+   "hash": "sha256:4be0c9b8a54ca4fccf157be82eff70f83ea3cdc3448f0c0e7388ff2842b2bb7b"
+  },
+  {
+   "name": "geo-seccion-2016",
+   "path": "geo/seccion_2016.geojson",
+   "format": "geojson",
+   "mediatype": "application/geo+json",
+   "encoding": "utf-8",
+   "description": "Geometría del nivel seccion, 2016 (WGS 84, generalizada). Seccionado cedido por el Instituto Nacional de Estadística.",
+   "bytes": 688632,
+   "hash": "sha256:7506920a33cfef6decce22b2185c9c561222bfaac1252b937fa48b04fbb4553f"
+  },
+  {
+   "name": "geo-seccion-2017",
+   "path": "geo/seccion_2017.geojson",
+   "format": "geojson",
+   "mediatype": "application/geo+json",
+   "encoding": "utf-8",
+   "description": "Geometría del nivel seccion, 2017 (WGS 84, generalizada). Seccionado cedido por el Instituto Nacional de Estadística.",
+   "bytes": 688632,
+   "hash": "sha256:9ee9d94439ebf8aac6831f2de6fc0e7b1cad26e74e56cfc1e9a1bfb9f18c8b21"
+  },
+  {
+   "name": "geo-seccion-2018",
+   "path": "geo/seccion_2018.geojson",
+   "format": "geojson",
+   "mediatype": "application/geo+json",
+   "encoding": "utf-8",
+   "description": "Geometría del nivel seccion, 2018 (WGS 84, generalizada). Seccionado cedido por el Instituto Nacional de Estadística.",
+   "bytes": 688631,
+   "hash": "sha256:0c6771e26f402f33af313ac9b0bc76c8ce1146e0774d788c12e01f68def8511e"
+  },
+  {
+   "name": "geo-seccion-2019",
+   "path": "geo/seccion_2019.geojson",
+   "format": "geojson",
+   "mediatype": "application/geo+json",
+   "encoding": "utf-8",
+   "description": "Geometría del nivel seccion, 2019 (WGS 84, generalizada). Seccionado cedido por el Instituto Nacional de Estadística.",
+   "bytes": 689445,
+   "hash": "sha256:ce1ba811c30029f0f6622420789c3d37ffcca80ad105af8ff7df5ff61a12c06c"
+  },
+  {
+   "name": "geo-seccion-2020",
+   "path": "geo/seccion_2020.geojson",
+   "format": "geojson",
+   "mediatype": "application/geo+json",
+   "encoding": "utf-8",
+   "description": "Geometría del nivel seccion, 2020 (WGS 84, generalizada). Seccionado cedido por el Instituto Nacional de Estadística.",
+   "bytes": 689028,
+   "hash": "sha256:dadb605cfc1eda048c4002d32a1e8b93a3f450713577f6a3238fe3ab6e37dde1"
+  },
+  {
+   "name": "geo-seccion-2021",
+   "path": "geo/seccion_2021.geojson",
+   "format": "geojson",
+   "mediatype": "application/geo+json",
+   "encoding": "utf-8",
+   "description": "Geometría del nivel seccion, 2021 (WGS 84, generalizada). Seccionado cedido por el Instituto Nacional de Estadística.",
+   "bytes": 689028,
+   "hash": "sha256:bf9fe6b88d90338da4e473b1fb2e2e9ea0fce77c4f67964200f24f870189033c"
+  },
+  {
+   "name": "geo-seccion-2022",
+   "path": "geo/seccion_2022.geojson",
+   "format": "geojson",
+   "mediatype": "application/geo+json",
+   "encoding": "utf-8",
+   "description": "Geometría del nivel seccion, 2022 (WGS 84, generalizada). Seccionado cedido por el Instituto Nacional de Estadística.",
+   "bytes": 679476,
+   "hash": "sha256:cf9e66050a6c420c1ceeb353fe92f75790ea739ba66a91542e8b010ef9996085"
+  },
+  {
+   "name": "geo-seccion-2023",
+   "path": "geo/seccion_2023.geojson",
+   "format": "geojson",
+   "mediatype": "application/geo+json",
+   "encoding": "utf-8",
+   "description": "Geometría del nivel seccion, 2023 (WGS 84, generalizada). Seccionado cedido por el Instituto Nacional de Estadística.",
+   "bytes": 674467,
+   "hash": "sha256:71542641babf5cd7ff402a6ce46fb5d88e7b5e241a0c0416e96fd8a0c60d9599"
+  },
+  {
+   "name": "geo-seccion-2024",
+   "path": "geo/seccion_2024.geojson",
+   "format": "geojson",
+   "mediatype": "application/geo+json",
+   "encoding": "utf-8",
+   "description": "Geometría del nivel seccion, 2024 (WGS 84, generalizada). Seccionado cedido por el Instituto Nacional de Estadística.",
+   "bytes": 672320,
+   "hash": "sha256:de5aeeae4c92414da4abedd6d6650d95cf6bc02605b9c86c943bd00fc71db1ee"
+  },
+  {
+   "name": "geo-seccion-2026",
+   "path": "geo/seccion_2026.geojson",
+   "format": "geojson",
+   "mediatype": "application/geo+json",
+   "encoding": "utf-8",
+   "description": "Geometría del nivel seccion, 2026 (WGS 84, generalizada). Seccionado cedido por el Instituto Nacional de Estadística.",
+   "bytes": 677348,
+   "hash": "sha256:bd4fe04067479e402550de2a0ca82763e23b3078412e91fb73ed61feaf8c26a3"
+  },
+  {
+   "name": "geo-zbs-2026",
+   "path": "geo/zbs_2026.geojson",
+   "format": "geojson",
+   "mediatype": "application/geo+json",
+   "encoding": "utf-8",
+   "description": "Geometría del nivel zbs, 2026 (WGS 84, generalizada). Seccionado cedido por el Instituto Nacional de Estadística.",
+   "bytes": 233063,
+   "hash": "sha256:97714fcce4a210e51f0233ed9edf6f7ff963ecb379c574a61575f22307f4ff94"
+  },
+  {
+   "name": "geo-zonacap-2026",
+   "path": "geo/zonacap_2026.geojson",
+   "format": "geojson",
+   "mediatype": "application/geo+json",
+   "encoding": "utf-8",
+   "description": "Geometría del nivel zonacap, 2026 (WGS 84, generalizada). Seccionado cedido por el Instituto Nacional de Estadística.",
+   "bytes": 53783,
+   "hash": "sha256:c6ac907ab0f06f74461110177c83e2ccba8350e857a5e0b5b30b55c5ce234f4d"
+  },
+  {
+   "name": "geo-zonass-2026",
+   "path": "geo/zonass_2026.geojson",
+   "format": "geojson",
+   "mediatype": "application/geo+json",
+   "encoding": "utf-8",
+   "description": "Geometría del nivel zonass, 2026 (WGS 84, generalizada). Seccionado cedido por el Instituto Nacional de Estadística.",
+   "bytes": 233195,
+   "hash": "sha256:cd39ec5981f1726869d88f3cc3e982c512b11a7cc6dc36872b987b98eee6def7"
+  }
+ ]
+}

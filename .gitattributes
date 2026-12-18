@@ -6,3 +6,6 @@ fondo/**        linguist-generated=true
 # Bibliotecas de terceros: no cuentan en las estadísticas de lenguaje
 vendor/**       linguist-vendored=true
 *.woff2         binary
+# Paquete de datos abiertos (fase P06): generado por scripts/atlas-datos-abiertos/
+datos-abiertos/**  linguist-generated=true
+*.gz               binary

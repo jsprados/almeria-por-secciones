@@ -1,0 +1,35 @@
+indicador,categoria,nombre
+dgm1,mciu,Ciudad
+dgm1,mint,Zona de densidad intermedia
+dgm1,mrur,Zona rural
+dgm2,m2ciu,Ciudad
+dgm2,m2den,Localidad densa
+dgm2,m2sem,Localidad semidensa
+dgm2,m2per,Zona periurbana
+dgm2,m2ald,Aldea
+dgm2,m2dis,Zona rural dispersa
+dgm2,m2des,Zona mayoritariamente deshabitada
+efue,pp,PP
+efue,psoe,PSOE
+efue,vox,VOX
+efue,up,UP
+efue,cs,Cs
+efue,mp,Más País
+efue,sumar,SUMAR
+ideg1,dciu,Ciudad (zona densamente poblada)
+ideg1,dint,Localidad (zona de densidad intermedia)
+ideg1,drur,Zona rural (escasamente poblada)
+ideg2,d2ciu,Ciudad
+ideg2,d2lde,Localidad densa
+ideg2,d2lsd,Localidad semidensa
+ideg2,d2per,Zona periurbana
+ideg2,d2ald,Aldea
+ideg2,d2dis,Zona rural dispersa
+ideg2,d2des,Zona mayoritariamente deshabitada
+ittipo,ragr,Tercio bajo y bajando
+ittipo,rper,Tercio bajo sin cambio
+ittipo,caen,Entra en el tercio bajo
+ittipo,pier,Baja de posición
+ittipo,esta,Sin cambio de posición
+ittipo,avan,Sube de posición
+ittipo,remo,Sube desde el tercio bajo

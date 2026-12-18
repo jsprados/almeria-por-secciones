@@ -1,0 +1,14 @@
+nivel,nombre,plural,contenido_en,origen_adrh,origen_censo,origen_elec
+provincia,Provincia,provincias,,agregado_propio,publicado,publicado
+comarca,Comarca,comarcas,provincia,agregado_propio,agregado_propio,agregado_propio
+arciprestazgo,Arciprestazgo,arciprestazgos,provincia,agregado_propio,agregado_propio,
+areass,Área de servicios sociales,áreas de servicios sociales,provincia,agregado_propio,agregado_propio,agregado_propio
+pjud,Partido judicial,partidos judiciales,provincia,agregado_propio,agregado_propio,agregado_propio
+dsalud,Distrito de atención primaria,distritos de atención primaria,provincia,agregado_propio,agregado_propio,agregado_propio
+zonass,Zona básica de servicios sociales,zonas básicas de servicios sociales,areass provincia,agregado_propio,agregado_propio,
+zbs,Zona básica de salud,zonas básicas de salud,dsalud provincia,agregado_propio,agregado_propio,agregado_propio
+barrio,Barrio de la capital,barrios de la capital,municipio provincia,agregado_propio,agregado_propio,
+zonacap,Zona de la capital (servicios sociales),zonas de la capital,zonass municipio areass provincia,agregado_propio,agregado_propio,
+municipio,Municipio,municipios,arciprestazgo comarca zonass areass pjud zbs dsalud provincia,publicado,publicado,publicado
+distrito,Distrito censal,distritos censales,municipio arciprestazgo comarca zonass areass pjud zbs dsalud provincia,publicado,suma_de_secciones,publicado
+seccion,Sección censal,secciones censales,distrito municipio arciprestazgo comarca zonacap barrio zonass areass pjud zbs dsalud provincia,publicado,publicado,publicado
