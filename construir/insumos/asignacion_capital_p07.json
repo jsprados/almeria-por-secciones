@@ -1,0 +1,4671 @@
+{
+ "fuente": {
+  "poligonos": "Ayuntamiento de Almería, mapa «Centros de Servicios Sociales Comunitarios» (Google My Maps), enlazado desde almeriaciudad.es/integracion-social/centros-de-servicios-sociales",
+  "url_pagina": "https://almeriaciudad.es/integracion-social/centros-de-servicios-sociales",
+  "publicado": "2025-04-22",
+  "consulta": "2026-12-08",
+  "puente": "tabla_puente_secciones_SSC_2025.csv (seccionado INE 2025; códigos idénticos al de 2026), aportada por el responsable del sistema el 2026-12-08",
+  "decision": "responsable del sistema, 2026-12-08: sin zona -> Ciudad Jardín-Levante; mixtas -> prorrateo de recuentos por cuota de superficie"
+ },
+ "secciones": {
+  "0401301001": {
+   "estado_fuente": "REVISAR_MIXTA",
+   "centro": "SZ01",
+   "centro_n": "Casco Antiguo (Almería)",
+   "pesos": {
+    "SZ01": 0.913,
+    "SZ04": 0.087
+   },
+   "cuota_fuente": 0.913,
+   "otros_centros_fuente": {
+    "SZ04": 0.087
+   },
+   "cuota_area_zonificada": 1.0,
+   "cobertura_parcial": false,
+   "area_m2": 233713,
+   "regla": "prorrateo de recuentos por cuota de superficie (decisión del responsable del sistema, 08/12/2026); cuotas normalizadas a suma 1 (suma en la fuente 1.000)",
+   "zona_fuente": "Cerro San Cristóbal",
+   "subzona_fuente": null,
+   "pob_2026": 1928.0,
+   "zona_capital": "ZC07",
+   "estado_zona": "zona"
+  },
+  "0401301003": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ01",
+   "centro_n": "Casco Antiguo (Almería)",
+   "pesos": {
+    "SZ01": 1.0
+   },
+   "cuota_fuente": 1.0,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 0.996,
+   "cobertura_parcial": false,
+   "area_m2": 50105,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "Almedina",
+   "subzona_fuente": null,
+   "pob_2026": 1357.0,
+   "zona_capital": "ZC01",
+   "estado_zona": "zona"
+  },
+  "0401302001": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ01",
+   "centro_n": "Casco Antiguo (Almería)",
+   "pesos": {
+    "SZ01": 1.0
+   },
+   "cuota_fuente": 1.0,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 0.999,
+   "cobertura_parcial": false,
+   "area_m2": 63999,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "Catedral",
+   "subzona_fuente": null,
+   "pob_2026": 1447.0,
+   "zona_capital": "ZC04",
+   "estado_zona": "zona"
+  },
+  "0401302002": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ01",
+   "centro_n": "Casco Antiguo (Almería)",
+   "pesos": {
+    "SZ01": 1.0
+   },
+   "cuota_fuente": 1.0,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 1.0,
+   "cobertura_parcial": false,
+   "area_m2": 98376,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "Centro Rambla",
+   "subzona_fuente": null,
+   "pob_2026": 1483.0,
+   "zona_capital": "ZC05",
+   "estado_zona": "zona"
+  },
+  "0401302004": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ01",
+   "centro_n": "Casco Antiguo (Almería)",
+   "pesos": {
+    "SZ01": 1.0
+   },
+   "cuota_fuente": 1.0,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 1.0,
+   "cobertura_parcial": false,
+   "area_m2": 65907,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "Centro Rambla",
+   "subzona_fuente": null,
+   "pob_2026": 1362.0,
+   "zona_capital": "ZC05",
+   "estado_zona": "zona"
+  },
+  "0401302005": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ01",
+   "centro_n": "Casco Antiguo (Almería)",
+   "pesos": {
+    "SZ01": 1.0
+   },
+   "cuota_fuente": 0.999,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 1.0,
+   "cobertura_parcial": false,
+   "area_m2": 60714,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "Centro Rambla",
+   "subzona_fuente": null,
+   "pob_2026": 1145.0,
+   "zona_capital": "ZC05",
+   "estado_zona": "zona"
+  },
+  "0401302006": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ01",
+   "centro_n": "Casco Antiguo (Almería)",
+   "pesos": {
+    "SZ01": 1.0
+   },
+   "cuota_fuente": 0.999,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 1.0,
+   "cobertura_parcial": false,
+   "area_m2": 88913,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "Parque Nicolás Salmerón",
+   "subzona_fuente": null,
+   "pob_2026": 1207.0,
+   "zona_capital": "ZC11",
+   "estado_zona": "zona"
+  },
+  "0401303001": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ01",
+   "centro_n": "Casco Antiguo (Almería)",
+   "pesos": {
+    "SZ01": 1.0
+   },
+   "cuota_fuente": 0.963,
+   "otros_centros_fuente": {
+    "SZ02": 0.037
+   },
+   "cuota_area_zonificada": 0.829,
+   "cobertura_parcial": true,
+   "area_m2": 220599,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "Parque Nicolás Salmerón",
+   "subzona_fuente": null,
+   "pob_2026": 1465.0,
+   "zona_capital": "ZC11",
+   "estado_zona": "zona"
+  },
+  "0401303002": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ01",
+   "centro_n": "Casco Antiguo (Almería)",
+   "pesos": {
+    "SZ01": 1.0
+   },
+   "cuota_fuente": 1.0,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 0.996,
+   "cobertura_parcial": false,
+   "area_m2": 39432,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "Plaza de Pavía",
+   "subzona_fuente": null,
+   "pob_2026": 1231.0,
+   "zona_capital": "ZC13",
+   "estado_zona": "zona"
+  },
+  "0401303003": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ01",
+   "centro_n": "Casco Antiguo (Almería)",
+   "pesos": {
+    "SZ01": 1.0
+   },
+   "cuota_fuente": 0.963,
+   "otros_centros_fuente": {
+    "SZ04": 0.037
+   },
+   "cuota_area_zonificada": 0.027,
+   "cobertura_parcial": true,
+   "area_m2": 11375305,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "Las Pedrizas",
+   "subzona_fuente": null,
+   "pob_2026": 1734.0,
+   "zona_capital": "ZC09",
+   "estado_zona": "zona"
+  },
+  "0401303006": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ01",
+   "centro_n": "Casco Antiguo (Almería)",
+   "pesos": {
+    "SZ01": 1.0
+   },
+   "cuota_fuente": 1.0,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 1.0,
+   "cobertura_parcial": false,
+   "area_m2": 29387,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "Cuevas de las Palomas",
+   "subzona_fuente": null,
+   "pob_2026": 919.0,
+   "zona_capital": "ZC08",
+   "estado_zona": "zona"
+  },
+  "0401303007": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ01",
+   "centro_n": "Casco Antiguo (Almería)",
+   "pesos": {
+    "SZ01": 1.0
+   },
+   "cuota_fuente": 1.0,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 0.993,
+   "cobertura_parcial": false,
+   "area_m2": 33209,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "Avenida del Mar",
+   "subzona_fuente": null,
+   "pob_2026": 1325.0,
+   "zona_capital": "ZC03",
+   "estado_zona": "zona"
+  },
+  "0401303008": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ01",
+   "centro_n": "Casco Antiguo (Almería)",
+   "pesos": {
+    "SZ01": 1.0
+   },
+   "cuota_fuente": 1.0,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 0.186,
+   "cobertura_parcial": true,
+   "area_m2": 211463,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "Pescadería",
+   "subzona_fuente": null,
+   "pob_2026": 972.0,
+   "zona_capital": "ZC12",
+   "estado_zona": "zona"
+  },
+  "0401303009": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ01",
+   "centro_n": "Casco Antiguo (Almería)",
+   "pesos": {
+    "SZ01": 1.0
+   },
+   "cuota_fuente": 1.077,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 0.013,
+   "cobertura_parcial": true,
+   "area_m2": 5690839,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956); cuota de la fuente 1.077 > 1, peso 1",
+   "zona_fuente": "Pescadería",
+   "subzona_fuente": null,
+   "pob_2026": 1227.0,
+   "zona_capital": "ZC12",
+   "estado_zona": "zona"
+  },
+  "0401303010": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ01",
+   "centro_n": "Casco Antiguo (Almería)",
+   "pesos": {
+    "SZ01": 1.0
+   },
+   "cuota_fuente": 1.0,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 0.013,
+   "cobertura_parcial": true,
+   "area_m2": 8378128,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "Cerrillo del hambre",
+   "subzona_fuente": null,
+   "pob_2026": 1451.0,
+   "zona_capital": "ZC06",
+   "estado_zona": "zona"
+  },
+  "0401303011": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ01",
+   "centro_n": "Casco Antiguo (Almería)",
+   "pesos": {
+    "SZ01": 1.0
+   },
+   "cuota_fuente": 1.002,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 0.85,
+   "cobertura_parcial": true,
+   "area_m2": 84541,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956); cuota de la fuente 1.002 > 1, peso 1",
+   "zona_fuente": "Plaza de Pavía",
+   "subzona_fuente": null,
+   "pob_2026": 1538.0,
+   "zona_capital": "ZC13",
+   "estado_zona": "zona"
+  },
+  "0401304001": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ01",
+   "centro_n": "Casco Antiguo (Almería)",
+   "pesos": {
+    "SZ01": 1.0
+   },
+   "cuota_fuente": 1.0,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 1.0,
+   "cobertura_parcial": false,
+   "area_m2": 53902,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "Centro Rambla",
+   "subzona_fuente": null,
+   "pob_2026": 957.0,
+   "zona_capital": "ZC05",
+   "estado_zona": "zona"
+  },
+  "0401304002": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ01",
+   "centro_n": "Casco Antiguo (Almería)",
+   "pesos": {
+    "SZ01": 1.0
+   },
+   "cuota_fuente": 0.994,
+   "otros_centros_fuente": {
+    "SZ04": 0.006
+   },
+   "cuota_area_zonificada": 1.0,
+   "cobertura_parcial": false,
+   "area_m2": 53488,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "Centro Rambla",
+   "subzona_fuente": null,
+   "pob_2026": 1443.0,
+   "zona_capital": "ZC05",
+   "estado_zona": "zona"
+  },
+  "0401304003": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ04",
+   "centro_n": "Rambla Belén Amatisteros",
+   "pesos": {
+    "SZ04": 1.0
+   },
+   "cuota_fuente": 0.987,
+   "otros_centros_fuente": {
+    "SZ03": 0.007,
+    "SZ01": 0.006
+   },
+   "cuota_area_zonificada": 1.0,
+   "cobertura_parcial": false,
+   "area_m2": 40777,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "Santa Rita",
+   "subzona_fuente": null,
+   "pob_2026": 1469.0,
+   "zona_capital": "ZC40",
+   "estado_zona": "zona"
+  },
+  "0401304004": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ04",
+   "centro_n": "Rambla Belén Amatisteros",
+   "pesos": {
+    "SZ04": 1.0
+   },
+   "cuota_fuente": 1.0,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 1.0,
+   "cobertura_parcial": false,
+   "area_m2": 34239,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "Santa Rita",
+   "subzona_fuente": null,
+   "pob_2026": 876.0,
+   "zona_capital": "ZC40",
+   "estado_zona": "zona"
+  },
+  "0401304005": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ04",
+   "centro_n": "Rambla Belén Amatisteros",
+   "pesos": {
+    "SZ04": 1.0
+   },
+   "cuota_fuente": 1.0,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 1.0,
+   "cobertura_parcial": false,
+   "area_m2": 28131,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "Plaza de Toros",
+   "subzona_fuente": null,
+   "pob_2026": 676.0,
+   "zona_capital": "ZC37",
+   "estado_zona": "zona"
+  },
+  "0401304006": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ04",
+   "centro_n": "Rambla Belén Amatisteros",
+   "pesos": {
+    "SZ04": 1.0
+   },
+   "cuota_fuente": 0.987,
+   "otros_centros_fuente": {
+    "SZ01": 0.012
+   },
+   "cuota_area_zonificada": 1.0,
+   "cobertura_parcial": false,
+   "area_m2": 33766,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "Plaza de Toros",
+   "subzona_fuente": null,
+   "pob_2026": 946.0,
+   "zona_capital": "ZC37",
+   "estado_zona": "zona"
+  },
+  "0401304007": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ04",
+   "centro_n": "Rambla Belén Amatisteros",
+   "pesos": {
+    "SZ04": 1.0
+   },
+   "cuota_fuente": 1.0,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 1.0,
+   "cobertura_parcial": false,
+   "area_m2": 27706,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "Santa Rita",
+   "subzona_fuente": null,
+   "pob_2026": 821.0,
+   "zona_capital": "ZC40",
+   "estado_zona": "zona"
+  },
+  "0401305002": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ04",
+   "centro_n": "Rambla Belén Amatisteros",
+   "pesos": {
+    "SZ04": 1.0
+   },
+   "cuota_fuente": 1.0,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 1.0,
+   "cobertura_parcial": false,
+   "area_m2": 90327,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "Plaza de Toros",
+   "subzona_fuente": null,
+   "pob_2026": 2160.0,
+   "zona_capital": "ZC37",
+   "estado_zona": "zona"
+  },
+  "0401305003": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ04",
+   "centro_n": "Rambla Belén Amatisteros",
+   "pesos": {
+    "SZ04": 1.0
+   },
+   "cuota_fuente": 0.989,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 0.095,
+   "cobertura_parcial": true,
+   "area_m2": 7415093,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "Los Ángeles",
+   "subzona_fuente": null,
+   "pob_2026": 2052.0,
+   "zona_capital": "ZC35",
+   "estado_zona": "zona"
+  },
+  "0401305004": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ04",
+   "centro_n": "Rambla Belén Amatisteros",
+   "pesos": {
+    "SZ04": 1.0
+   },
+   "cuota_fuente": 1.0,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 1.0,
+   "cobertura_parcial": false,
+   "area_m2": 43254,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "Quemadero-Centro",
+   "subzona_fuente": null,
+   "pob_2026": 1833.0,
+   "zona_capital": "ZC38",
+   "estado_zona": "zona"
+  },
+  "0401305005": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ04",
+   "centro_n": "Rambla Belén Amatisteros",
+   "pesos": {
+    "SZ04": 1.0
+   },
+   "cuota_fuente": 0.993,
+   "otros_centros_fuente": {
+    "SZ01": 0.007
+   },
+   "cuota_area_zonificada": 0.992,
+   "cobertura_parcial": false,
+   "area_m2": 146203,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "Quemadero-Centro",
+   "subzona_fuente": null,
+   "pob_2026": 1894.0,
+   "zona_capital": "ZC38",
+   "estado_zona": "zona"
+  },
+  "0401305006": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ04",
+   "centro_n": "Rambla Belén Amatisteros",
+   "pesos": {
+    "SZ04": 1.0
+   },
+   "cuota_fuente": 1.0,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 1.0,
+   "cobertura_parcial": false,
+   "area_m2": 51028,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "Plaza de Toros",
+   "subzona_fuente": null,
+   "pob_2026": 1258.0,
+   "zona_capital": "ZC37",
+   "estado_zona": "zona"
+  },
+  "0401305007": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ04",
+   "centro_n": "Rambla Belén Amatisteros",
+   "pesos": {
+    "SZ04": 1.0
+   },
+   "cuota_fuente": 0.997,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 0.999,
+   "cobertura_parcial": false,
+   "area_m2": 39771,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "Plaza de Toros",
+   "subzona_fuente": null,
+   "pob_2026": 1121.0,
+   "zona_capital": "ZC37",
+   "estado_zona": "zona"
+  },
+  "0401305008": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ04",
+   "centro_n": "Rambla Belén Amatisteros",
+   "pesos": {
+    "SZ04": 1.0
+   },
+   "cuota_fuente": 1.0,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 1.0,
+   "cobertura_parcial": false,
+   "area_m2": 34697,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "Quemadero-Centro",
+   "subzona_fuente": null,
+   "pob_2026": 1071.0,
+   "zona_capital": "ZC38",
+   "estado_zona": "zona"
+  },
+  "0401305009": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ04",
+   "centro_n": "Rambla Belén Amatisteros",
+   "pesos": {
+    "SZ04": 1.0
+   },
+   "cuota_fuente": 1.0,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 1.0,
+   "cobertura_parcial": false,
+   "area_m2": 29032,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "Plaza de Toros",
+   "subzona_fuente": null,
+   "pob_2026": 923.0,
+   "zona_capital": "ZC37",
+   "estado_zona": "zona"
+  },
+  "0401305010": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ04",
+   "centro_n": "Rambla Belén Amatisteros",
+   "pesos": {
+    "SZ04": 1.0
+   },
+   "cuota_fuente": 1.0,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 1.0,
+   "cobertura_parcial": false,
+   "area_m2": 35991,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "Plaza de Toros",
+   "subzona_fuente": null,
+   "pob_2026": 925.0,
+   "zona_capital": "ZC37",
+   "estado_zona": "zona"
+  },
+  "0401305011": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ04",
+   "centro_n": "Rambla Belén Amatisteros",
+   "pesos": {
+    "SZ04": 1.0
+   },
+   "cuota_fuente": 1.0,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 0.058,
+   "cobertura_parcial": true,
+   "area_m2": 2237226,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "Fuentecica",
+   "subzona_fuente": null,
+   "pob_2026": 2020.0,
+   "zona_capital": "ZC33",
+   "estado_zona": "zona"
+  },
+  "0401306001": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ03",
+   "centro_n": "Nueva Andalucía",
+   "pesos": {
+    "SZ03": 1.0
+   },
+   "cuota_fuente": 0.988,
+   "otros_centros_fuente": {
+    "SZ04": 0.011
+   },
+   "cuota_area_zonificada": 1.0,
+   "cobertura_parcial": false,
+   "area_m2": 58481,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "NA - Zona 1",
+   "subzona_fuente": null,
+   "pob_2026": 1066.0,
+   "zona_capital": "ZC26",
+   "estado_zona": "zona"
+  },
+  "0401306002": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ03",
+   "centro_n": "Nueva Andalucía",
+   "pesos": {
+    "SZ03": 1.0
+   },
+   "cuota_fuente": 1.0,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 1.0,
+   "cobertura_parcial": false,
+   "area_m2": 45433,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "NA - Zona 1",
+   "subzona_fuente": null,
+   "pob_2026": 1018.0,
+   "zona_capital": "ZC26",
+   "estado_zona": "zona"
+  },
+  "0401306003": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ03",
+   "centro_n": "Nueva Andalucía",
+   "pesos": {
+    "SZ03": 1.0
+   },
+   "cuota_fuente": 1.0,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 1.0,
+   "cobertura_parcial": false,
+   "area_m2": 44640,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "NA - Zona 1",
+   "subzona_fuente": null,
+   "pob_2026": 849.0,
+   "zona_capital": "ZC26",
+   "estado_zona": "zona"
+  },
+  "0401306004": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ03",
+   "centro_n": "Nueva Andalucía",
+   "pesos": {
+    "SZ03": 1.0
+   },
+   "cuota_fuente": 1.0,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 1.0,
+   "cobertura_parcial": false,
+   "area_m2": 73142,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "NA - Zona 1",
+   "subzona_fuente": null,
+   "pob_2026": 1251.0,
+   "zona_capital": "ZC26",
+   "estado_zona": "zona"
+  },
+  "0401306005": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ03",
+   "centro_n": "Nueva Andalucía",
+   "pesos": {
+    "SZ03": 1.0
+   },
+   "cuota_fuente": 1.0,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 1.0,
+   "cobertura_parcial": false,
+   "area_m2": 109121,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "NA - Zona 3",
+   "subzona_fuente": null,
+   "pob_2026": 1557.0,
+   "zona_capital": "ZC28",
+   "estado_zona": "zona"
+  },
+  "0401306006": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ03",
+   "centro_n": "Nueva Andalucía",
+   "pesos": {
+    "SZ03": 1.0
+   },
+   "cuota_fuente": 1.0,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 1.0,
+   "cobertura_parcial": false,
+   "area_m2": 94887,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "NA - Zona 4",
+   "subzona_fuente": null,
+   "pob_2026": 2111.0,
+   "zona_capital": "ZC29",
+   "estado_zona": "zona"
+  },
+  "0401306007": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ03",
+   "centro_n": "Nueva Andalucía",
+   "pesos": {
+    "SZ03": 1.0
+   },
+   "cuota_fuente": 1.0,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 1.0,
+   "cobertura_parcial": false,
+   "area_m2": 175610,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "NA - Zona 4",
+   "subzona_fuente": null,
+   "pob_2026": 2248.0,
+   "zona_capital": "ZC29",
+   "estado_zona": "zona"
+  },
+  "0401306008": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ03",
+   "centro_n": "Nueva Andalucía",
+   "pesos": {
+    "SZ03": 1.0
+   },
+   "cuota_fuente": 1.0,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 1.0,
+   "cobertura_parcial": false,
+   "area_m2": 186815,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "NA - Zona 3",
+   "subzona_fuente": null,
+   "pob_2026": 2585.0,
+   "zona_capital": "ZC28",
+   "estado_zona": "zona"
+  },
+  "0401306009": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ03",
+   "centro_n": "Nueva Andalucía",
+   "pesos": {
+    "SZ03": 1.0
+   },
+   "cuota_fuente": 0.999,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 0.995,
+   "cobertura_parcial": false,
+   "area_m2": 35827,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "NA - Zona 1",
+   "subzona_fuente": null,
+   "pob_2026": 1238.0,
+   "zona_capital": "ZC26",
+   "estado_zona": "zona"
+  },
+  "0401306010": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ03",
+   "centro_n": "Nueva Andalucía",
+   "pesos": {
+    "SZ03": 1.0
+   },
+   "cuota_fuente": 1.0,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 1.0,
+   "cobertura_parcial": false,
+   "area_m2": 41490,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "NA - Zona 1",
+   "subzona_fuente": null,
+   "pob_2026": 971.0,
+   "zona_capital": "ZC26",
+   "estado_zona": "zona"
+  },
+  "0401306011": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ03",
+   "centro_n": "Nueva Andalucía",
+   "pesos": {
+    "SZ03": 1.0
+   },
+   "cuota_fuente": 0.976,
+   "otros_centros_fuente": {
+    "SZ04": 0.025
+   },
+   "cuota_area_zonificada": 0.998,
+   "cobertura_parcial": false,
+   "area_m2": 60465,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "NA - Zona 1",
+   "subzona_fuente": null,
+   "pob_2026": 1324.0,
+   "zona_capital": "ZC26",
+   "estado_zona": "zona"
+  },
+  "0401306012": {
+   "estado_fuente": "REVISAR_MIXTA",
+   "centro": "SZ04",
+   "centro_n": "Rambla Belén Amatisteros",
+   "pesos": {
+    "SZ03": 0.157,
+    "SZ04": 0.843
+   },
+   "cuota_fuente": 0.843,
+   "otros_centros_fuente": {
+    "SZ03": 0.157
+   },
+   "cuota_area_zonificada": 0.948,
+   "cobertura_parcial": false,
+   "area_m2": 24358,
+   "regla": "prorrateo de recuentos por cuota de superficie (decisión del responsable del sistema, 08/12/2026); cuotas normalizadas a suma 1 (suma en la fuente 1.000)",
+   "zona_fuente": "San Félix",
+   "subzona_fuente": null,
+   "pob_2026": 1151.0,
+   "zona_capital": "ZC39",
+   "estado_zona": "zona"
+  },
+  "0401306013": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ04",
+   "centro_n": "Rambla Belén Amatisteros",
+   "pesos": {
+    "SZ04": 1.0
+   },
+   "cuota_fuente": 1.0,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 1.0,
+   "cobertura_parcial": false,
+   "area_m2": 50401,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "Los Ángeles",
+   "subzona_fuente": null,
+   "pob_2026": 1885.0,
+   "zona_capital": "ZC35",
+   "estado_zona": "zona"
+  },
+  "0401306014": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ04",
+   "centro_n": "Rambla Belén Amatisteros",
+   "pesos": {
+    "SZ04": 1.0
+   },
+   "cuota_fuente": 1.0,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 1.0,
+   "cobertura_parcial": false,
+   "area_m2": 32293,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "Los Ángeles",
+   "subzona_fuente": null,
+   "pob_2026": 1276.0,
+   "zona_capital": "ZC35",
+   "estado_zona": "zona"
+  },
+  "0401306015": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ04",
+   "centro_n": "Rambla Belén Amatisteros",
+   "pesos": {
+    "SZ04": 1.0
+   },
+   "cuota_fuente": 1.0,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 1.0,
+   "cobertura_parcial": false,
+   "area_m2": 45753,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "Los Ángeles",
+   "subzona_fuente": null,
+   "pob_2026": 738.0,
+   "zona_capital": "ZC35",
+   "estado_zona": "zona"
+  },
+  "0401306016": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ04",
+   "centro_n": "Rambla Belén Amatisteros",
+   "pesos": {
+    "SZ04": 1.0
+   },
+   "cuota_fuente": 1.0,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 1.0,
+   "cobertura_parcial": false,
+   "area_m2": 101792,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "Los Ángeles",
+   "subzona_fuente": null,
+   "pob_2026": 2198.0,
+   "zona_capital": "ZC35",
+   "estado_zona": "zona"
+  },
+  "0401306017": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ04",
+   "centro_n": "Rambla Belén Amatisteros",
+   "pesos": {
+    "SZ04": 1.0
+   },
+   "cuota_fuente": 1.0,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 1.0,
+   "cobertura_parcial": false,
+   "area_m2": 72920,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "Los Ángeles",
+   "subzona_fuente": null,
+   "pob_2026": 1565.0,
+   "zona_capital": "ZC35",
+   "estado_zona": "zona"
+  },
+  "0401306018": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ04",
+   "centro_n": "Rambla Belén Amatisteros",
+   "pesos": {
+    "SZ04": 1.0
+   },
+   "cuota_fuente": 0.956,
+   "otros_centros_fuente": {
+    "SZ03": 0.045
+   },
+   "cuota_area_zonificada": 0.997,
+   "cobertura_parcial": false,
+   "area_m2": 196420,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "Araceli",
+   "subzona_fuente": null,
+   "pob_2026": 1709.0,
+   "zona_capital": "ZC31",
+   "estado_zona": "zona"
+  },
+  "0401306019": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ04",
+   "centro_n": "Rambla Belén Amatisteros",
+   "pesos": {
+    "SZ04": 1.0
+   },
+   "cuota_fuente": 0.99,
+   "otros_centros_fuente": {
+    "SZ03": 0.013
+   },
+   "cuota_area_zonificada": 0.381,
+   "cobertura_parcial": true,
+   "area_m2": 733183,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "Piedra Redonda",
+   "subzona_fuente": null,
+   "pob_2026": 1888.0,
+   "zona_capital": "ZC36",
+   "estado_zona": "zona"
+  },
+  "0401306020": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ04",
+   "centro_n": "Rambla Belén Amatisteros",
+   "pesos": {
+    "SZ04": 1.0
+   },
+   "cuota_fuente": 0.974,
+   "otros_centros_fuente": {
+    "SZ03": 0.026
+   },
+   "cuota_area_zonificada": 1.0,
+   "cobertura_parcial": false,
+   "area_m2": 119916,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "Piedra Redonda",
+   "subzona_fuente": null,
+   "pob_2026": 1676.0,
+   "zona_capital": "ZC36",
+   "estado_zona": "zona"
+  },
+  "0401306021": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ04",
+   "centro_n": "Rambla Belén Amatisteros",
+   "pesos": {
+    "SZ04": 1.0
+   },
+   "cuota_fuente": 0.985,
+   "otros_centros_fuente": {
+    "SZ03": 0.01
+   },
+   "cuota_area_zonificada": 0.206,
+   "cobertura_parcial": true,
+   "area_m2": 2118088,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "Los Almendros",
+   "subzona_fuente": null,
+   "pob_2026": 1794.0,
+   "zona_capital": "ZC34",
+   "estado_zona": "zona"
+  },
+  "0401306022": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ03",
+   "centro_n": "Nueva Andalucía",
+   "pesos": {
+    "SZ03": 1.0
+   },
+   "cuota_fuente": 0.998,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 0.825,
+   "cobertura_parcial": true,
+   "area_m2": 1719345,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "NA - Zona 4",
+   "subzona_fuente": null,
+   "pob_2026": 2608.0,
+   "zona_capital": "ZC29",
+   "estado_zona": "zona"
+  },
+  "0401306024": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ03",
+   "centro_n": "Nueva Andalucía",
+   "pesos": {
+    "SZ03": 1.0
+   },
+   "cuota_fuente": 1.0,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 0.658,
+   "cobertura_parcial": true,
+   "area_m2": 156073,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "NA - Zona 5",
+   "subzona_fuente": null,
+   "pob_2026": 2145.0,
+   "zona_capital": "ZC30",
+   "estado_zona": "zona"
+  },
+  "0401306025": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ03",
+   "centro_n": "Nueva Andalucía",
+   "pesos": {
+    "SZ03": 1.0
+   },
+   "cuota_fuente": 1.0,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 1.0,
+   "cobertura_parcial": false,
+   "area_m2": 29716,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "NA - Zona 1",
+   "subzona_fuente": null,
+   "pob_2026": 1202.0,
+   "zona_capital": "ZC26",
+   "estado_zona": "zona"
+  },
+  "0401306026": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ03",
+   "centro_n": "Nueva Andalucía",
+   "pesos": {
+    "SZ03": 1.0
+   },
+   "cuota_fuente": 1.0,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 1.0,
+   "cobertura_parcial": false,
+   "area_m2": 136210,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "NA - Zona 3",
+   "subzona_fuente": null,
+   "pob_2026": 1533.0,
+   "zona_capital": "ZC28",
+   "estado_zona": "zona"
+  },
+  "0401306027": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ03",
+   "centro_n": "Nueva Andalucía",
+   "pesos": {
+    "SZ03": 1.0
+   },
+   "cuota_fuente": 1.0,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 1.0,
+   "cobertura_parcial": false,
+   "area_m2": 29792,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "NA - Zona 1",
+   "subzona_fuente": null,
+   "pob_2026": 785.0,
+   "zona_capital": "ZC26",
+   "estado_zona": "zona"
+  },
+  "0401306028": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ03",
+   "centro_n": "Nueva Andalucía",
+   "pesos": {
+    "SZ03": 1.0
+   },
+   "cuota_fuente": 1.0,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 1.0,
+   "cobertura_parcial": false,
+   "area_m2": 31875,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "NA - Zona 1",
+   "subzona_fuente": null,
+   "pob_2026": 922.0,
+   "zona_capital": "ZC26",
+   "estado_zona": "zona"
+  },
+  "0401306029": {
+   "estado_fuente": "REVISAR_MIXTA",
+   "centro": "SZ04",
+   "centro_n": "Rambla Belén Amatisteros",
+   "pesos": {
+    "SZ03": 0.162,
+    "SZ04": 0.838
+   },
+   "cuota_fuente": 0.838,
+   "otros_centros_fuente": {
+    "SZ03": 0.162
+   },
+   "cuota_area_zonificada": 0.995,
+   "cobertura_parcial": false,
+   "area_m2": 59955,
+   "regla": "prorrateo de recuentos por cuota de superficie (decisión del responsable del sistema, 08/12/2026); cuotas normalizadas a suma 1 (suma en la fuente 1.000)",
+   "zona_fuente": "San Félix",
+   "subzona_fuente": null,
+   "pob_2026": 1920.0,
+   "zona_capital": "ZC39",
+   "estado_zona": "zona"
+  },
+  "0401306030": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ04",
+   "centro_n": "Rambla Belén Amatisteros",
+   "pesos": {
+    "SZ04": 1.0
+   },
+   "cuota_fuente": 1.0,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 1.0,
+   "cobertura_parcial": false,
+   "area_m2": 196670,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "Los Ángeles",
+   "subzona_fuente": null,
+   "pob_2026": 1695.0,
+   "zona_capital": "ZC35",
+   "estado_zona": "zona"
+  },
+  "0401306031": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ03",
+   "centro_n": "Nueva Andalucía",
+   "pesos": {
+    "SZ03": 1.0
+   },
+   "cuota_fuente": 1.0,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 0.885,
+   "cobertura_parcial": true,
+   "area_m2": 110415,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "NA - Zona 5",
+   "subzona_fuente": null,
+   "pob_2026": 2126.0,
+   "zona_capital": "ZC30",
+   "estado_zona": "zona"
+  },
+  "0401306032": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ03",
+   "centro_n": "Nueva Andalucía",
+   "pesos": {
+    "SZ03": 1.0
+   },
+   "cuota_fuente": 1.0,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 1.0,
+   "cobertura_parcial": false,
+   "area_m2": 106920,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "NA - Zona 4",
+   "subzona_fuente": null,
+   "pob_2026": 1264.0,
+   "zona_capital": "ZC29",
+   "estado_zona": "zona"
+  },
+  "0401306033": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ04",
+   "centro_n": "Rambla Belén Amatisteros",
+   "pesos": {
+    "SZ04": 1.0
+   },
+   "cuota_fuente": 1.0,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 0.139,
+   "cobertura_parcial": true,
+   "area_m2": 2838705,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "Cruz de Caravaca",
+   "subzona_fuente": null,
+   "pob_2026": 1203.0,
+   "zona_capital": "ZC32",
+   "estado_zona": "zona"
+  },
+  "0401306034": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ03",
+   "centro_n": "Nueva Andalucía",
+   "pesos": {
+    "SZ03": 1.0
+   },
+   "cuota_fuente": 1.001,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 1.0,
+   "cobertura_parcial": false,
+   "area_m2": 147587,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956); cuota de la fuente 1.001 > 1, peso 1",
+   "zona_fuente": "NA - Zona 3",
+   "subzona_fuente": null,
+   "pob_2026": 1734.0,
+   "zona_capital": "ZC28",
+   "estado_zona": "zona"
+  },
+  "0401306035": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ03",
+   "centro_n": "Nueva Andalucía",
+   "pesos": {
+    "SZ03": 1.0
+   },
+   "cuota_fuente": 0.995,
+   "otros_centros_fuente": {
+    "SZ04": 0.006
+   },
+   "cuota_area_zonificada": 0.975,
+   "cobertura_parcial": false,
+   "area_m2": 250739,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "NA - Zona 2",
+   "subzona_fuente": null,
+   "pob_2026": 2170.0,
+   "zona_capital": "ZC27",
+   "estado_zona": "zona"
+  },
+  "0401306036": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ03",
+   "centro_n": "Nueva Andalucía",
+   "pesos": {
+    "SZ03": 1.0
+   },
+   "cuota_fuente": 1.0,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 0.997,
+   "cobertura_parcial": false,
+   "area_m2": 52988,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "NA - Zona 2",
+   "subzona_fuente": null,
+   "pob_2026": 1468.0,
+   "zona_capital": "ZC27",
+   "estado_zona": "zona"
+  },
+  "0401306037": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ03",
+   "centro_n": "Nueva Andalucía",
+   "pesos": {
+    "SZ03": 1.0
+   },
+   "cuota_fuente": 1.0,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 0.926,
+   "cobertura_parcial": false,
+   "area_m2": 162241,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "NA - Zona 4",
+   "subzona_fuente": null,
+   "pob_2026": 1038.0,
+   "zona_capital": "ZC29",
+   "estado_zona": "zona"
+  },
+  "0401306038": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ03",
+   "centro_n": "Nueva Andalucía",
+   "pesos": {
+    "SZ03": 1.0
+   },
+   "cuota_fuente": 1.0,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 1.0,
+   "cobertura_parcial": false,
+   "area_m2": 143312,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "NA - Zona 3",
+   "subzona_fuente": null,
+   "pob_2026": 1555.0,
+   "zona_capital": "ZC28",
+   "estado_zona": "zona"
+  },
+  "0401306039": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ03",
+   "centro_n": "Nueva Andalucía",
+   "pesos": {
+    "SZ03": 1.0
+   },
+   "cuota_fuente": 1.0,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 1.0,
+   "cobertura_parcial": false,
+   "area_m2": 233090,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "NA - Zona 3",
+   "subzona_fuente": null,
+   "pob_2026": 2104.0,
+   "zona_capital": "ZC28",
+   "estado_zona": "zona"
+  },
+  "0401306040": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ03",
+   "centro_n": "Nueva Andalucía",
+   "pesos": {
+    "SZ03": 1.0
+   },
+   "cuota_fuente": 0.999,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 0.94,
+   "cobertura_parcial": false,
+   "area_m2": 634688,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "NA - Zona 4",
+   "subzona_fuente": null,
+   "pob_2026": 3303.0,
+   "zona_capital": "ZC29",
+   "estado_zona": "zona"
+  },
+  "0401306041": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ03",
+   "centro_n": "Nueva Andalucía",
+   "pesos": {
+    "SZ03": 1.0
+   },
+   "cuota_fuente": 1.0,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 1.0,
+   "cobertura_parcial": false,
+   "area_m2": 159727,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "NA - Zona 3",
+   "subzona_fuente": null,
+   "pob_2026": 1326.0,
+   "zona_capital": "ZC28",
+   "estado_zona": "zona"
+  },
+  "0401306042": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ03",
+   "centro_n": "Nueva Andalucía",
+   "pesos": {
+    "SZ03": 1.0
+   },
+   "cuota_fuente": 1.0,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 1.0,
+   "cobertura_parcial": false,
+   "area_m2": 251832,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "NA - Zona 2",
+   "subzona_fuente": null,
+   "pob_2026": 1644.0,
+   "zona_capital": "ZC27",
+   "estado_zona": "zona"
+  },
+  "0401306043": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ03",
+   "centro_n": "Nueva Andalucía",
+   "pesos": {
+    "SZ03": 1.0
+   },
+   "cuota_fuente": 1.0,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 1.0,
+   "cobertura_parcial": false,
+   "area_m2": 171020,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "NA - Zona 5",
+   "subzona_fuente": null,
+   "pob_2026": 1201.0,
+   "zona_capital": "ZC30",
+   "estado_zona": "zona"
+  },
+  "0401307001": {
+   "estado_fuente": "REVISAR_MIXTA",
+   "centro": "SZ01",
+   "centro_n": "Casco Antiguo (Almería)",
+   "pesos": {
+    "SZ01": 0.904,
+    "SZ03": 0.096
+   },
+   "cuota_fuente": 0.904,
+   "otros_centros_fuente": {
+    "SZ03": 0.096
+   },
+   "cuota_area_zonificada": 1.0,
+   "cobertura_parcial": false,
+   "area_m2": 42393,
+   "regla": "prorrateo de recuentos por cuota de superficie (decisión del responsable del sistema, 08/12/2026); cuotas normalizadas a suma 1 (suma en la fuente 1.000)",
+   "zona_fuente": "Altamira",
+   "subzona_fuente": null,
+   "pob_2026": 1494.0,
+   "zona_capital": "ZC02",
+   "estado_zona": "zona"
+  },
+  "0401307002": {
+   "estado_fuente": "REVISAR_MIXTA",
+   "centro": "SZ03",
+   "centro_n": "Nueva Andalucía",
+   "pesos": {
+    "SZ01": 0.283,
+    "SZ03": 0.717
+   },
+   "cuota_fuente": 0.717,
+   "otros_centros_fuente": {
+    "SZ01": 0.283
+   },
+   "cuota_area_zonificada": 0.995,
+   "cobertura_parcial": false,
+   "area_m2": 20925,
+   "regla": "prorrateo de recuentos por cuota de superficie (decisión del responsable del sistema, 08/12/2026); cuotas normalizadas a suma 1 (suma en la fuente 1.000)",
+   "zona_fuente": "NA - Zona 1",
+   "subzona_fuente": null,
+   "pob_2026": 873.0,
+   "zona_capital": "ZC26",
+   "estado_zona": "zona"
+  },
+  "0401307003": {
+   "estado_fuente": "REVISAR_MIXTA",
+   "centro": "SZ03",
+   "centro_n": "Nueva Andalucía",
+   "pesos": {
+    "SZ01": 0.191,
+    "SZ03": 0.809
+   },
+   "cuota_fuente": 0.809,
+   "otros_centros_fuente": {
+    "SZ01": 0.191
+   },
+   "cuota_area_zonificada": 0.977,
+   "cobertura_parcial": false,
+   "area_m2": 27244,
+   "regla": "prorrateo de recuentos por cuota de superficie (decisión del responsable del sistema, 08/12/2026); cuotas normalizadas a suma 1 (suma en la fuente 1.000)",
+   "zona_fuente": "NA - Zona 1",
+   "subzona_fuente": null,
+   "pob_2026": 1205.0,
+   "zona_capital": "ZC26",
+   "estado_zona": "zona"
+  },
+  "0401307004": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ01",
+   "centro_n": "Casco Antiguo (Almería)",
+   "pesos": {
+    "SZ01": 1.0
+   },
+   "cuota_fuente": 1.0,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 1.0,
+   "cobertura_parcial": false,
+   "area_m2": 24323,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "Altamira",
+   "subzona_fuente": null,
+   "pob_2026": 1027.0,
+   "zona_capital": "ZC02",
+   "estado_zona": "zona"
+  },
+  "0401307005": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ01",
+   "centro_n": "Casco Antiguo (Almería)",
+   "pesos": {
+    "SZ01": 1.0
+   },
+   "cuota_fuente": 1.0,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 1.0,
+   "cobertura_parcial": false,
+   "area_m2": 38607,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "Altamira",
+   "subzona_fuente": null,
+   "pob_2026": 885.0,
+   "zona_capital": "ZC02",
+   "estado_zona": "zona"
+  },
+  "0401307006": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ01",
+   "centro_n": "Casco Antiguo (Almería)",
+   "pesos": {
+    "SZ01": 1.0
+   },
+   "cuota_fuente": 1.0,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 0.999,
+   "cobertura_parcial": false,
+   "area_m2": 31748,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "Altamira",
+   "subzona_fuente": null,
+   "pob_2026": 1095.0,
+   "zona_capital": "ZC02",
+   "estado_zona": "zona"
+  },
+  "0401307007": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ01",
+   "centro_n": "Casco Antiguo (Almería)",
+   "pesos": {
+    "SZ01": 1.0
+   },
+   "cuota_fuente": 1.0,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 1.0,
+   "cobertura_parcial": false,
+   "area_m2": 61600,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "Oliveros",
+   "subzona_fuente": null,
+   "pob_2026": 1425.0,
+   "zona_capital": "ZC10",
+   "estado_zona": "zona"
+  },
+  "0401307008": {
+   "estado_fuente": "REVISAR_MIXTA",
+   "centro": "SZ01",
+   "centro_n": "Casco Antiguo (Almería)",
+   "pesos": {
+    "SZ01": 0.642,
+    "SZ02": 0.353,
+    "SZ03": 0.005
+   },
+   "cuota_fuente": 0.642,
+   "otros_centros_fuente": {
+    "SZ02": 0.353,
+    "SZ03": 0.005
+   },
+   "cuota_area_zonificada": 0.999,
+   "cobertura_parcial": false,
+   "area_m2": 88748,
+   "regla": "prorrateo de recuentos por cuota de superficie (decisión del responsable del sistema, 08/12/2026); cuotas normalizadas a suma 1 (suma en la fuente 1.000)",
+   "zona_fuente": "Oliveros",
+   "subzona_fuente": null,
+   "pob_2026": 1342.0,
+   "zona_capital": "ZC10",
+   "estado_zona": "zona"
+  },
+  "0401307010": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ03",
+   "centro_n": "Nueva Andalucía",
+   "pesos": {
+    "SZ03": 1.0
+   },
+   "cuota_fuente": 1.0,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 0.998,
+   "cobertura_parcial": false,
+   "area_m2": 88703,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "NA - Zona 1",
+   "subzona_fuente": null,
+   "pob_2026": 1574.0,
+   "zona_capital": "ZC26",
+   "estado_zona": "zona"
+  },
+  "0401307011": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ03",
+   "centro_n": "Nueva Andalucía",
+   "pesos": {
+    "SZ03": 1.0
+   },
+   "cuota_fuente": 1.0,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 1.0,
+   "cobertura_parcial": false,
+   "area_m2": 60488,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "NA - Zona 1",
+   "subzona_fuente": null,
+   "pob_2026": 1265.0,
+   "zona_capital": "ZC26",
+   "estado_zona": "zona"
+  },
+  "0401307012": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ02",
+   "centro_n": "Ciudad Jardín-Levante",
+   "pesos": {
+    "SZ02": 1.0
+   },
+   "cuota_fuente": 0.999,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 0.997,
+   "cobertura_parcial": false,
+   "area_m2": 157831,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "Mediterráneos",
+   "subzona_fuente": "Ciudad Jardín",
+   "pob_2026": 2164.0,
+   "zona_capital": "ZC22",
+   "estado_zona": "zona"
+  },
+  "0401307013": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ02",
+   "centro_n": "Ciudad Jardín-Levante",
+   "pesos": {
+    "SZ02": 1.0
+   },
+   "cuota_fuente": 1.0,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 1.0,
+   "cobertura_parcial": false,
+   "area_m2": 128246,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "Ciudad Jardín",
+   "subzona_fuente": "Ciudad Jardín",
+   "pob_2026": 1431.0,
+   "zona_capital": "ZC15",
+   "estado_zona": "zona"
+  },
+  "0401307014": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ02",
+   "centro_n": "Ciudad Jardín-Levante",
+   "pesos": {
+    "SZ02": 1.0
+   },
+   "cuota_fuente": 0.989,
+   "otros_centros_fuente": {
+    "SZ01": 0.011
+   },
+   "cuota_area_zonificada": 0.876,
+   "cobertura_parcial": true,
+   "area_m2": 165051,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "Mediterráneos",
+   "subzona_fuente": "Ciudad Jardín",
+   "pob_2026": 1861.0,
+   "zona_capital": "ZC22",
+   "estado_zona": "zona"
+  },
+  "0401307015": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ02",
+   "centro_n": "Ciudad Jardín-Levante",
+   "pesos": {
+    "SZ02": 1.0
+   },
+   "cuota_fuente": 1.0,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 1.0,
+   "cobertura_parcial": false,
+   "area_m2": 63860,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "Zapillo",
+   "subzona_fuente": "Ciudad Jardín",
+   "pob_2026": 2020.0,
+   "zona_capital": "ZC25",
+   "estado_zona": "zona"
+  },
+  "0401307016": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ02",
+   "centro_n": "Ciudad Jardín-Levante",
+   "pesos": {
+    "SZ02": 1.0
+   },
+   "cuota_fuente": 1.0,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 0.996,
+   "cobertura_parcial": false,
+   "area_m2": 129158,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "Zapillo",
+   "subzona_fuente": "Ciudad Jardín",
+   "pob_2026": 1920.0,
+   "zona_capital": "ZC25",
+   "estado_zona": "zona"
+  },
+  "0401307017": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ02",
+   "centro_n": "Ciudad Jardín-Levante",
+   "pesos": {
+    "SZ02": 1.0
+   },
+   "cuota_fuente": 1.0,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 1.0,
+   "cobertura_parcial": false,
+   "area_m2": 87208,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "500 Viviendas",
+   "subzona_fuente": "Ciudad Jardín",
+   "pob_2026": 1427.0,
+   "zona_capital": "ZC14",
+   "estado_zona": "zona"
+  },
+  "0401307018": {
+   "estado_fuente": "REVISAR_MIXTA",
+   "centro": "SZ02",
+   "centro_n": "Ciudad Jardín-Levante",
+   "pesos": {
+    "SZ02": 0.931,
+    "SZ03": 0.069
+   },
+   "cuota_fuente": 0.931,
+   "otros_centros_fuente": {
+    "SZ03": 0.069
+   },
+   "cuota_area_zonificada": 1.0,
+   "cobertura_parcial": false,
+   "area_m2": 580859,
+   "regla": "prorrateo de recuentos por cuota de superficie (decisión del responsable del sistema, 08/12/2026); cuotas normalizadas a suma 1 (suma en la fuente 1.000)",
+   "zona_fuente": "Cortijo Grande",
+   "subzona_fuente": "Ciudad Jardín",
+   "pob_2026": 2131.0,
+   "zona_capital": "ZC16",
+   "estado_zona": "zona"
+  },
+  "0401307019": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ02",
+   "centro_n": "Ciudad Jardín-Levante",
+   "pesos": {
+    "SZ02": 1.0
+   },
+   "cuota_fuente": 1.0,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 0.905,
+   "cobertura_parcial": false,
+   "area_m2": 93262,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "Zapillo",
+   "subzona_fuente": "Ciudad Jardín",
+   "pob_2026": 1335.0,
+   "zona_capital": "ZC25",
+   "estado_zona": "zona"
+  },
+  "0401307020": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ02",
+   "centro_n": "Ciudad Jardín-Levante",
+   "pesos": {
+    "SZ02": 1.0
+   },
+   "cuota_fuente": 1.0,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 0.859,
+   "cobertura_parcial": true,
+   "area_m2": 208553,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "Nueva Almería",
+   "subzona_fuente": "Ciudad Jardín",
+   "pob_2026": 1913.0,
+   "zona_capital": "ZC23",
+   "estado_zona": "zona"
+  },
+  "0401307021": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ02",
+   "centro_n": "Ciudad Jardín-Levante",
+   "pesos": {
+    "SZ02": 1.0
+   },
+   "cuota_fuente": 1.0,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 0.883,
+   "cobertura_parcial": true,
+   "area_m2": 7272522,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "El Bobar",
+   "subzona_fuente": "Levante",
+   "pob_2026": 2965.0,
+   "zona_capital": "ZC19",
+   "estado_zona": "zona"
+  },
+  "0401307022": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ02",
+   "centro_n": "Ciudad Jardín-Levante",
+   "pesos": {
+    "SZ02": 1.0
+   },
+   "cuota_fuente": 1.0,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 0.975,
+   "cobertura_parcial": false,
+   "area_m2": 4503003,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "El Alquián",
+   "subzona_fuente": "Levante",
+   "pob_2026": 2487.0,
+   "zona_capital": "ZC18",
+   "estado_zona": "zona"
+  },
+  "0401307023": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ02",
+   "centro_n": "Ciudad Jardín-Levante",
+   "pesos": {
+    "SZ02": 1.0
+   },
+   "cuota_fuente": 0.999,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 0.997,
+   "cobertura_parcial": false,
+   "area_m2": 1050606,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "La Cañada",
+   "subzona_fuente": "Levante",
+   "pob_2026": 2236.0,
+   "zona_capital": "ZC20",
+   "estado_zona": "zona"
+  },
+  "0401307024": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ02",
+   "centro_n": "Ciudad Jardín-Levante",
+   "pesos": {
+    "SZ02": 1.0
+   },
+   "cuota_fuente": 1.001,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 0.763,
+   "cobertura_parcial": true,
+   "area_m2": 4346827,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956); cuota de la fuente 1.001 > 1, peso 1",
+   "zona_fuente": "Loma Cabrera",
+   "subzona_fuente": "Levante",
+   "pob_2026": 1208.0,
+   "zona_capital": "ZC21",
+   "estado_zona": "zona"
+  },
+  "0401307025": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ03",
+   "centro_n": "Nueva Andalucía",
+   "pesos": {
+    "SZ03": 1.0
+   },
+   "cuota_fuente": 1.0,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 1.0,
+   "cobertura_parcial": false,
+   "area_m2": 58452,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "NA - Zona 1",
+   "subzona_fuente": null,
+   "pob_2026": 2082.0,
+   "zona_capital": "ZC26",
+   "estado_zona": "zona"
+  },
+  "0401307026": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ01",
+   "centro_n": "Casco Antiguo (Almería)",
+   "pesos": {
+    "SZ01": 1.0
+   },
+   "cuota_fuente": 0.988,
+   "otros_centros_fuente": {
+    "SZ03": 0.012
+   },
+   "cuota_area_zonificada": 1.0,
+   "cobertura_parcial": false,
+   "area_m2": 24832,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "Altamira",
+   "subzona_fuente": null,
+   "pob_2026": 796.0,
+   "zona_capital": "ZC02",
+   "estado_zona": "zona"
+  },
+  "0401307027": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ01",
+   "centro_n": "Casco Antiguo (Almería)",
+   "pesos": {
+    "SZ01": 1.0
+   },
+   "cuota_fuente": 0.999,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 0.998,
+   "cobertura_parcial": false,
+   "area_m2": 31060,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "Altamira",
+   "subzona_fuente": null,
+   "pob_2026": 756.0,
+   "zona_capital": "ZC02",
+   "estado_zona": "zona"
+  },
+  "0401307028": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ01",
+   "centro_n": "Casco Antiguo (Almería)",
+   "pesos": {
+    "SZ01": 1.0
+   },
+   "cuota_fuente": 1.0,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 1.0,
+   "cobertura_parcial": false,
+   "area_m2": 35437,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "Altamira",
+   "subzona_fuente": null,
+   "pob_2026": 1396.0,
+   "zona_capital": "ZC02",
+   "estado_zona": "zona"
+  },
+  "0401307029": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ01",
+   "centro_n": "Casco Antiguo (Almería)",
+   "pesos": {
+    "SZ01": 1.0
+   },
+   "cuota_fuente": 1.0,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 1.0,
+   "cobertura_parcial": false,
+   "area_m2": 15708,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "Oliveros",
+   "subzona_fuente": null,
+   "pob_2026": 1015.0,
+   "zona_capital": "ZC10",
+   "estado_zona": "zona"
+  },
+  "0401307030": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ02",
+   "centro_n": "Ciudad Jardín-Levante",
+   "pesos": {
+    "SZ02": 1.0
+   },
+   "cuota_fuente": 1.0,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 1.0,
+   "cobertura_parcial": false,
+   "area_m2": 50372,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "Tagarete",
+   "subzona_fuente": "Ciudad Jardín",
+   "pob_2026": 1990.0,
+   "zona_capital": "ZC24",
+   "estado_zona": "zona"
+  },
+  "0401307031": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ03",
+   "centro_n": "Nueva Andalucía",
+   "pesos": {
+    "SZ03": 1.0
+   },
+   "cuota_fuente": 1.0,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 1.0,
+   "cobertura_parcial": false,
+   "area_m2": 72345,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "NA - Zona 3",
+   "subzona_fuente": null,
+   "pob_2026": 887.0,
+   "zona_capital": "ZC28",
+   "estado_zona": "zona"
+  },
+  "0401307032": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ03",
+   "centro_n": "Nueva Andalucía",
+   "pesos": {
+    "SZ03": 1.0
+   },
+   "cuota_fuente": 1.0,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 0.998,
+   "cobertura_parcial": false,
+   "area_m2": 111627,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "NA - Zona 1",
+   "subzona_fuente": null,
+   "pob_2026": 1337.0,
+   "zona_capital": "ZC26",
+   "estado_zona": "zona"
+  },
+  "0401307033": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ01",
+   "centro_n": "Casco Antiguo (Almería)",
+   "pesos": {
+    "SZ01": 1.0
+   },
+   "cuota_fuente": 1.0,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 1.0,
+   "cobertura_parcial": false,
+   "area_m2": 46801,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "Oliveros",
+   "subzona_fuente": null,
+   "pob_2026": 1218.0,
+   "zona_capital": "ZC10",
+   "estado_zona": "zona"
+  },
+  "0401307034": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ03",
+   "centro_n": "Nueva Andalucía",
+   "pesos": {
+    "SZ03": 1.0
+   },
+   "cuota_fuente": 1.0,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 1.0,
+   "cobertura_parcial": false,
+   "area_m2": 50014,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "NA - Zona 1",
+   "subzona_fuente": null,
+   "pob_2026": 1282.0,
+   "zona_capital": "ZC26",
+   "estado_zona": "zona"
+  },
+  "0401307035": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ02",
+   "centro_n": "Ciudad Jardín-Levante",
+   "pesos": {
+    "SZ02": 1.0
+   },
+   "cuota_fuente": 1.0,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 0.782,
+   "cobertura_parcial": true,
+   "area_m2": 81359,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "Zapillo",
+   "subzona_fuente": "Ciudad Jardín",
+   "pob_2026": 1937.0,
+   "zona_capital": "ZC25",
+   "estado_zona": "zona"
+  },
+  "0401307036": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ02",
+   "centro_n": "Ciudad Jardín-Levante",
+   "pesos": {
+    "SZ02": 1.0
+   },
+   "cuota_fuente": 1.0,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 0.994,
+   "cobertura_parcial": false,
+   "area_m2": 142112,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "Nueva Almería",
+   "subzona_fuente": "Ciudad Jardín",
+   "pob_2026": 1264.0,
+   "zona_capital": "ZC23",
+   "estado_zona": "zona"
+  },
+  "0401307037": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ03",
+   "centro_n": "Nueva Andalucía",
+   "pesos": {
+    "SZ03": 1.0
+   },
+   "cuota_fuente": 1.0,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 0.997,
+   "cobertura_parcial": false,
+   "area_m2": 163758,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "NA - Zona 3",
+   "subzona_fuente": null,
+   "pob_2026": 1487.0,
+   "zona_capital": "ZC28",
+   "estado_zona": "zona"
+  },
+  "0401307038": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ02",
+   "centro_n": "Ciudad Jardín-Levante",
+   "pesos": {
+    "SZ02": 1.0
+   },
+   "cuota_fuente": 1.001,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 0.983,
+   "cobertura_parcial": false,
+   "area_m2": 507202,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956); cuota de la fuente 1.001 > 1, peso 1",
+   "zona_fuente": "Costacabana",
+   "subzona_fuente": "Levante",
+   "pob_2026": 1533.0,
+   "zona_capital": "ZC17",
+   "estado_zona": "zona"
+  },
+  "0401307039": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ02",
+   "centro_n": "Ciudad Jardín-Levante",
+   "pesos": {
+    "SZ02": 1.0
+   },
+   "cuota_fuente": 1.0,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 1.0,
+   "cobertura_parcial": false,
+   "area_m2": 94773,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "Cortijo Grande",
+   "subzona_fuente": "Ciudad Jardín",
+   "pob_2026": 1513.0,
+   "zona_capital": "ZC16",
+   "estado_zona": "zona"
+  },
+  "0401307040": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ02",
+   "centro_n": "Ciudad Jardín-Levante",
+   "pesos": {
+    "SZ02": 1.0
+   },
+   "cuota_fuente": 1.0,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 0.69,
+   "cobertura_parcial": true,
+   "area_m2": 6415799,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "Loma Cabrera",
+   "subzona_fuente": "Levante",
+   "pob_2026": 1554.0,
+   "zona_capital": "ZC21",
+   "estado_zona": "zona"
+  },
+  "0401307041": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ02",
+   "centro_n": "Ciudad Jardín-Levante",
+   "pesos": {
+    "SZ02": 1.0
+   },
+   "cuota_fuente": 1.0,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 0.998,
+   "cobertura_parcial": false,
+   "area_m2": 2174510,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "Loma Cabrera",
+   "subzona_fuente": "Levante",
+   "pob_2026": 2960.0,
+   "zona_capital": "ZC21",
+   "estado_zona": "zona"
+  },
+  "0401307042": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ02",
+   "centro_n": "Ciudad Jardín-Levante",
+   "pesos": {
+    "SZ02": 1.0
+   },
+   "cuota_fuente": 0.997,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 1.0,
+   "cobertura_parcial": false,
+   "area_m2": 38848,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "Tagarete",
+   "subzona_fuente": "Ciudad Jardín",
+   "pob_2026": 1309.0,
+   "zona_capital": "ZC24",
+   "estado_zona": "zona"
+  },
+  "0401307043": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ02",
+   "centro_n": "Ciudad Jardín-Levante",
+   "pesos": {
+    "SZ02": 1.0
+   },
+   "cuota_fuente": 1.0,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 0.724,
+   "cobertura_parcial": true,
+   "area_m2": 1318065,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "Nueva Almería",
+   "subzona_fuente": "Ciudad Jardín",
+   "pob_2026": 964.0,
+   "zona_capital": "ZC23",
+   "estado_zona": "zona"
+  },
+  "0401307044": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ02",
+   "centro_n": "Ciudad Jardín-Levante",
+   "pesos": {
+    "SZ02": 1.0
+   },
+   "cuota_fuente": 1.0,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 1.0,
+   "cobertura_parcial": false,
+   "area_m2": 106269,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "Nueva Almería",
+   "subzona_fuente": "Ciudad Jardín",
+   "pob_2026": 1823.0,
+   "zona_capital": "ZC23",
+   "estado_zona": "zona"
+  },
+  "0401307045": {
+   "estado_fuente": "REVISAR_MIXTA",
+   "centro": "SZ02",
+   "centro_n": "Ciudad Jardín-Levante",
+   "pesos": {
+    "SZ02": 0.916,
+    "SZ03": 0.084
+   },
+   "cuota_fuente": 0.916,
+   "otros_centros_fuente": {
+    "SZ03": 0.084
+   },
+   "cuota_area_zonificada": 0.92,
+   "cobertura_parcial": false,
+   "area_m2": 853347,
+   "regla": "prorrateo de recuentos por cuota de superficie (decisión del responsable del sistema, 08/12/2026); cuotas normalizadas a suma 1 (suma en la fuente 1.000)",
+   "zona_fuente": "Cortijo Grande",
+   "subzona_fuente": "Ciudad Jardín",
+   "pob_2026": 2921.0,
+   "zona_capital": "ZC16",
+   "estado_zona": "zona"
+  },
+  "0401307047": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ03",
+   "centro_n": "Nueva Andalucía",
+   "pesos": {
+    "SZ03": 1.0
+   },
+   "cuota_fuente": 0.973,
+   "otros_centros_fuente": {
+    "SZ02": 0.026
+   },
+   "cuota_area_zonificada": 0.993,
+   "cobertura_parcial": false,
+   "area_m2": 164325,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "NA - Zona 1",
+   "subzona_fuente": null,
+   "pob_2026": 1430.0,
+   "zona_capital": "ZC26",
+   "estado_zona": "zona"
+  },
+  "0401307048": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ02",
+   "centro_n": "Ciudad Jardín-Levante",
+   "pesos": {
+    "SZ02": 1.0
+   },
+   "cuota_fuente": 1.0,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 0.943,
+   "cobertura_parcial": false,
+   "area_m2": 734190,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "Nueva Almería",
+   "subzona_fuente": "Ciudad Jardín",
+   "pob_2026": 1765.0,
+   "zona_capital": "ZC23",
+   "estado_zona": "zona"
+  },
+  "0401307049": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ02",
+   "centro_n": "Ciudad Jardín-Levante",
+   "pesos": {
+    "SZ02": 1.0
+   },
+   "cuota_fuente": 0.999,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 0.908,
+   "cobertura_parcial": false,
+   "area_m2": 300349,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "Nueva Almería",
+   "subzona_fuente": "Ciudad Jardín",
+   "pob_2026": 1848.0,
+   "zona_capital": "ZC23",
+   "estado_zona": "zona"
+  },
+  "0401307050": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ02",
+   "centro_n": "Ciudad Jardín-Levante",
+   "pesos": {
+    "SZ02": 1.0
+   },
+   "cuota_fuente": 1.0,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 1.0,
+   "cobertura_parcial": false,
+   "area_m2": 43609,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "Cortijo Grande",
+   "subzona_fuente": "Ciudad Jardín",
+   "pob_2026": 1345.0,
+   "zona_capital": "ZC16",
+   "estado_zona": "zona"
+  },
+  "0401307051": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ02",
+   "centro_n": "Ciudad Jardín-Levante",
+   "pesos": {
+    "SZ02": 1.0
+   },
+   "cuota_fuente": 1.0,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 1.0,
+   "cobertura_parcial": false,
+   "area_m2": 63373,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "Tagarete",
+   "subzona_fuente": "Ciudad Jardín",
+   "pob_2026": 936.0,
+   "zona_capital": "ZC24",
+   "estado_zona": "zona"
+  },
+  "0401307052": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ03",
+   "centro_n": "Nueva Andalucía",
+   "pesos": {
+    "SZ03": 1.0
+   },
+   "cuota_fuente": 1.0,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 1.0,
+   "cobertura_parcial": false,
+   "area_m2": 105180,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "NA - Zona 3",
+   "subzona_fuente": null,
+   "pob_2026": 1117.0,
+   "zona_capital": "ZC28",
+   "estado_zona": "zona"
+  },
+  "0401308001": {
+   "estado_fuente": "SIN_ZONA_SSC",
+   "centro": "SZ02",
+   "centro_n": "Ciudad Jardín-Levante",
+   "pesos": {
+    "SZ02": 1.0
+   },
+   "cuota_fuente": null,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 0.006,
+   "cobertura_parcial": true,
+   "area_m2": 72940274,
+   "regla": "sin zona en la fuente; asignada entera a Ciudad Jardín-Levante por decisión del responsable del sistema (08/12/2026)",
+   "zona_fuente": null,
+   "subzona_fuente": null,
+   "pob_2026": 1096.0,
+   "zona_capital": null,
+   "estado_zona": "sin_zona_en_la_fuente"
+  },
+  "0401308002": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ02",
+   "centro_n": "Ciudad Jardín-Levante",
+   "pesos": {
+    "SZ02": 1.0
+   },
+   "cuota_fuente": 1.0,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 0.472,
+   "cobertura_parcial": true,
+   "area_m2": 4210426,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "El Alquián",
+   "subzona_fuente": "Levante",
+   "pob_2026": 1791.0,
+   "zona_capital": "ZC18",
+   "estado_zona": "zona"
+  },
+  "0401308003": {
+   "estado_fuente": "SIN_ZONA_SSC",
+   "centro": "SZ02",
+   "centro_n": "Ciudad Jardín-Levante",
+   "pesos": {
+    "SZ02": 1.0
+   },
+   "cuota_fuente": null,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 0.0,
+   "cobertura_parcial": true,
+   "area_m2": 46404931,
+   "regla": "sin zona en la fuente; asignada entera a Ciudad Jardín-Levante por decisión del responsable del sistema (08/12/2026)",
+   "zona_fuente": null,
+   "subzona_fuente": null,
+   "pob_2026": 1662.0,
+   "zona_capital": null,
+   "estado_zona": "sin_zona_en_la_fuente"
+  },
+  "0401308004": {
+   "estado_fuente": "SIN_ZONA_SSC",
+   "centro": "SZ02",
+   "centro_n": "Ciudad Jardín-Levante",
+   "pesos": {
+    "SZ02": 1.0
+   },
+   "cuota_fuente": null,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 0.0,
+   "cobertura_parcial": true,
+   "area_m2": 9210594,
+   "regla": "sin zona en la fuente; asignada entera a Ciudad Jardín-Levante por decisión del responsable del sistema (08/12/2026)",
+   "zona_fuente": null,
+   "subzona_fuente": null,
+   "pob_2026": 2444.0,
+   "zona_capital": null,
+   "estado_zona": "sin_zona_en_la_fuente"
+  },
+  "0401308005": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ02",
+   "centro_n": "Ciudad Jardín-Levante",
+   "pesos": {
+    "SZ02": 1.0
+   },
+   "cuota_fuente": 1.0,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 0.064,
+   "cobertura_parcial": true,
+   "area_m2": 20804810,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "El Alquián",
+   "subzona_fuente": "Levante",
+   "pob_2026": 1989.0,
+   "zona_capital": "ZC18",
+   "estado_zona": "zona"
+  },
+  "0401308006": {
+   "estado_fuente": "SIN_ZONA_SSC",
+   "centro": "SZ02",
+   "centro_n": "Ciudad Jardín-Levante",
+   "pesos": {
+    "SZ02": 1.0
+   },
+   "cuota_fuente": null,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 0.0,
+   "cobertura_parcial": true,
+   "area_m2": 50143637,
+   "regla": "sin zona en la fuente; asignada entera a Ciudad Jardín-Levante por decisión del responsable del sistema (08/12/2026)",
+   "zona_fuente": null,
+   "subzona_fuente": null,
+   "pob_2026": 1461.0,
+   "zona_capital": null,
+   "estado_zona": "sin_zona_en_la_fuente"
+  },
+  "0401308007": {
+   "estado_fuente": "SIN_ZONA_SSC",
+   "centro": "SZ02",
+   "centro_n": "Ciudad Jardín-Levante",
+   "pesos": {
+    "SZ02": 1.0
+   },
+   "cuota_fuente": null,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 0.0,
+   "cobertura_parcial": true,
+   "area_m2": 5068611,
+   "regla": "sin zona en la fuente; asignada entera a Ciudad Jardín-Levante por decisión del responsable del sistema (08/12/2026)",
+   "zona_fuente": null,
+   "subzona_fuente": null,
+   "pob_2026": 2401.0,
+   "zona_capital": null,
+   "estado_zona": "sin_zona_en_la_fuente"
+  },
+  "0401308008": {
+   "estado_fuente": "SIN_ZONA_SSC",
+   "centro": "SZ02",
+   "centro_n": "Ciudad Jardín-Levante",
+   "pesos": {
+    "SZ02": 1.0
+   },
+   "cuota_fuente": null,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 0.0,
+   "cobertura_parcial": true,
+   "area_m2": 2791259,
+   "regla": "sin zona en la fuente; asignada entera a Ciudad Jardín-Levante por decisión del responsable del sistema (08/12/2026)",
+   "zona_fuente": null,
+   "subzona_fuente": null,
+   "pob_2026": 2874.0,
+   "zona_capital": null,
+   "estado_zona": "sin_zona_en_la_fuente"
+  },
+  "0401308009": {
+   "estado_fuente": "ASIGNADA",
+   "centro": "SZ02",
+   "centro_n": "Ciudad Jardín-Levante",
+   "pesos": {
+    "SZ02": 1.0
+   },
+   "cuota_fuente": 1.0,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 1.0,
+   "cobertura_parcial": false,
+   "area_m2": 220684,
+   "regla": "sección entera al centro con mayor cuota de superficie zonificada (≥ 0,956)",
+   "zona_fuente": "El Alquián",
+   "subzona_fuente": "Levante",
+   "pob_2026": 903.0,
+   "zona_capital": "ZC18",
+   "estado_zona": "zona"
+  },
+  "0401308010": {
+   "estado_fuente": "SIN_ZONA_SSC",
+   "centro": "SZ02",
+   "centro_n": "Ciudad Jardín-Levante",
+   "pesos": {
+    "SZ02": 1.0
+   },
+   "cuota_fuente": null,
+   "otros_centros_fuente": null,
+   "cuota_area_zonificada": 0.0,
+   "cobertura_parcial": true,
+   "area_m2": 915888,
+   "regla": "sin zona en la fuente; asignada entera a Ciudad Jardín-Levante por decisión del responsable del sistema (08/12/2026)",
+   "zona_fuente": null,
+   "subzona_fuente": null,
+   "pob_2026": 1546.0,
+   "zona_capital": null,
+   "estado_zona": "sin_zona_en_la_fuente"
+  }
+ },
+ "centros": {
+  "SZ01": {
+   "n": "Casco Antiguo (Almería)",
+   "secciones_con_peso": 31,
+   "secciones_enteras": 26,
+   "secciones_prorrateadas": [
+    "0401301001",
+    "0401307001",
+    "0401307002",
+    "0401307003",
+    "0401307008"
+   ],
+   "pob_2026_prorrateada": 36325.618,
+   "seccionado": {
+    "2016": false,
+    "2017": false,
+    "2018": false,
+    "2019": false,
+    "2020": false,
+    "2021": false,
+    "2022": false,
+    "2023": true,
+    "2024": true,
+    "2026": true
+   },
+   "seccionado_no_validas": {
+    "2016": {
+     "0401302002": [
+      "contorno",
+      0.514
+     ]
+    },
+    "2017": {
+     "0401302002": [
+      "contorno",
+      0.514
+     ]
+    },
+    "2018": {
+     "0401302002": [
+      "contorno",
+      0.514
+     ]
+    },
+    "2019": {
+     "0401302002": [
+      "contorno",
+      0.514
+     ]
+    },
+    "2020": {
+     "0401302002": [
+      "contorno",
+      0.514
+     ]
+    },
+    "2021": {
+     "0401302002": [
+      "contorno",
+      0.514
+     ]
+    },
+    "2022": {
+     "0401302002": [
+      "contorno",
+      0.511
+     ]
+    }
+   }
+  },
+  "SZ02": {
+   "n": "Ciudad Jardín-Levante",
+   "secciones_con_peso": 39,
+   "secciones_enteras": 36,
+   "secciones_prorrateadas": [
+    "0401307008",
+    "0401307018",
+    "0401307045"
+   ],
+   "pob_2026_prorrateada": 69008.323,
+   "seccionado": {
+    "2016": false,
+    "2017": false,
+    "2018": false,
+    "2019": false,
+    "2020": false,
+    "2021": false,
+    "2022": false,
+    "2023": false,
+    "2024": false,
+    "2026": true
+   },
+   "seccionado_no_validas": {
+    "2016": {
+     "0401307014": [
+      "contorno",
+      0.045
+     ],
+     "0401307016": [
+      "contorno",
+      0.025
+     ],
+     "0401307018": [
+      "contorno",
+      0.111
+     ],
+     "0401307020": [
+      "contorno",
+      1.442
+     ],
+     "0401307023": [
+      "contorno",
+      5.025
+     ],
+     "0401307024": [
+      "contorno",
+      0.315
+     ],
+     "0401307036": [
+      "contorno",
+      0.017
+     ],
+     "0401307039": [
+      "contorno",
+      0.014
+     ],
+     "0401307040": [
+      "contorno",
+      0.831
+     ],
+     "0401307041": [
+      "contorno",
+      0.631
+     ],
+     "0401307042": [
+      "contorno",
+      0.058
+     ],
+     "0401307044": [
+      "contorno",
+      0.412
+     ],
+     "0401307049": [
+      "ausente",
+      null
+     ],
+     "0401307050": [
+      "ausente",
+      null
+     ],
+     "0401307051": [
+      "ausente",
+      null
+     ],
+     "0401308008": [
+      "contorno",
+      0.331
+     ],
+     "0401308010": [
+      "ausente",
+      null
+     ]
+    },
+    "2017": {
+     "0401307014": [
+      "contorno",
+      0.045
+     ],
+     "0401307016": [
+      "contorno",
+      0.025
+     ],
+     "0401307018": [
+      "contorno",
+      0.111
+     ],
+     "0401307020": [
+      "contorno",
+      1.442
+     ],
+     "0401307023": [
+      "contorno",
+      5.025
+     ],
+     "0401307024": [
+      "contorno",
+      0.315
+     ],
+     "0401307036": [
+      "contorno",
+      0.017
+     ],
+     "0401307039": [
+      "contorno",
+      0.014
+     ],
+     "0401307040": [
+      "contorno",
+      0.831
+     ],
+     "0401307041": [
+      "contorno",
+      0.631
+     ],
+     "0401307042": [
+      "contorno",
+      0.058
+     ],
+     "0401307044": [
+      "contorno",
+      0.412
+     ],
+     "0401307049": [
+      "ausente",
+      null
+     ],
+     "0401307050": [
+      "ausente",
+      null
+     ],
+     "0401307051": [
+      "ausente",
+      null
+     ],
+     "0401308008": [
+      "contorno",
+      0.331
+     ],
+     "0401308010": [
+      "ausente",
+      null
+     ]
+    },
+    "2018": {
+     "0401307014": [
+      "contorno",
+      0.045
+     ],
+     "0401307018": [
+      "contorno",
+      0.111
+     ],
+     "0401307020": [
+      "contorno",
+      1.442
+     ],
+     "0401307024": [
+      "contorno",
+      0.315
+     ],
+     "0401307039": [
+      "contorno",
+      0.014
+     ],
+     "0401307041": [
+      "contorno",
+      0.631
+     ],
+     "0401307042": [
+      "contorno",
+      0.058
+     ],
+     "0401307044": [
+      "contorno",
+      0.412
+     ],
+     "0401307049": [
+      "ausente",
+      null
+     ],
+     "0401307050": [
+      "ausente",
+      null
+     ],
+     "0401307051": [
+      "ausente",
+      null
+     ],
+     "0401308008": [
+      "contorno",
+      0.331
+     ],
+     "0401308010": [
+      "ausente",
+      null
+     ]
+    },
+    "2019": {
+     "0401307014": [
+      "contorno",
+      0.045
+     ],
+     "0401307018": [
+      "contorno",
+      0.111
+     ],
+     "0401307039": [
+      "contorno",
+      0.014
+     ],
+     "0401307042": [
+      "contorno",
+      0.058
+     ],
+     "0401307044": [
+      "contorno",
+      0.412
+     ],
+     "0401307050": [
+      "ausente",
+      null
+     ],
+     "0401307051": [
+      "ausente",
+      null
+     ]
+    },
+    "2020": {
+     "0401307014": [
+      "contorno",
+      0.045
+     ],
+     "0401307018": [
+      "contorno",
+      0.111
+     ],
+     "0401307039": [
+      "contorno",
+      0.014
+     ],
+     "0401307042": [
+      "contorno",
+      0.058
+     ],
+     "0401307044": [
+      "contorno",
+      0.412
+     ],
+     "0401307050": [
+      "ausente",
+      null
+     ],
+     "0401307051": [
+      "ausente",
+      null
+     ]
+    },
+    "2021": {
+     "0401307014": [
+      "contorno",
+      0.045
+     ],
+     "0401307018": [
+      "contorno",
+      0.111
+     ],
+     "0401307039": [
+      "contorno",
+      0.014
+     ],
+     "0401307042": [
+      "contorno",
+      0.058
+     ],
+     "0401307044": [
+      "contorno",
+      0.412
+     ],
+     "0401307050": [
+      "ausente",
+      null
+     ],
+     "0401307051": [
+      "ausente",
+      null
+     ]
+    },
+    "2022": {
+     "0401307014": [
+      "contorno",
+      0.045
+     ],
+     "0401307018": [
+      "contorno",
+      0.111
+     ],
+     "0401307039": [
+      "contorno",
+      0.014
+     ],
+     "0401307042": [
+      "contorno",
+      0.058
+     ],
+     "0401307044": [
+      "contorno",
+      0.412
+     ],
+     "0401307050": [
+      "ausente",
+      null
+     ],
+     "0401307051": [
+      "ausente",
+      null
+     ]
+    },
+    "2023": {
+     "0401307014": [
+      "contorno",
+      0.045
+     ],
+     "0401307018": [
+      "contorno",
+      0.111
+     ],
+     "0401307039": [
+      "contorno",
+      0.014
+     ],
+     "0401307042": [
+      "contorno",
+      0.058
+     ],
+     "0401307044": [
+      "contorno",
+      0.412
+     ],
+     "0401307050": [
+      "ausente",
+      null
+     ],
+     "0401307051": [
+      "ausente",
+      null
+     ]
+    },
+    "2024": {
+     "0401307018": [
+      "contorno",
+      0.111
+     ],
+     "0401307044": [
+      "contorno",
+      0.412
+     ],
+     "0401307050": [
+      "ausente",
+      null
+     ],
+     "0401307051": [
+      "ausente",
+      null
+     ]
+    }
+   }
+  },
+  "SZ03": {
+   "n": "Nueva Andalucía",
+   "secciones_con_peso": 46,
+   "secciones_enteras": 38,
+   "secciones_prorrateadas": [
+    "0401306012",
+    "0401306029",
+    "0401307001",
+    "0401307002",
+    "0401307003",
+    "0401307008",
+    "0401307018",
+    "0401307045"
+   ],
+   "pob_2026_prorrateada": 61442.07,
+   "seccionado": {
+    "2016": false,
+    "2017": false,
+    "2018": false,
+    "2019": false,
+    "2020": false,
+    "2021": false,
+    "2022": false,
+    "2023": false,
+    "2024": false,
+    "2026": true
+   },
+   "seccionado_no_validas": {
+    "2016": {
+     "0401306003": [
+      "contorno",
+      0.146
+     ],
+     "0401306005": [
+      "contorno",
+      0.024
+     ],
+     "0401306006": [
+      "contorno",
+      1.891
+     ],
+     "0401306008": [
+      "contorno",
+      0.075
+     ],
+     "0401306024": [
+      "contorno",
+      0.277
+     ],
+     "0401306025": [
+      "contorno",
+      0.22
+     ],
+     "0401306031": [
+      "contorno",
+      0.414
+     ],
+     "0401306032": [
+      "contorno",
+      0.011
+     ],
+     "0401306036": [
+      "contorno",
+      4.771
+     ],
+     "0401306037": [
+      "contorno",
+      0.034
+     ],
+     "0401306042": [
+      "ausente",
+      null
+     ],
+     "0401306043": [
+      "ausente",
+      null
+     ],
+     "0401307018": [
+      "contorno",
+      0.111
+     ],
+     "0401307037": [
+      "contorno",
+      0.619
+     ],
+     "0401307052": [
+      "ausente",
+      null
+     ]
+    },
+    "2017": {
+     "0401306003": [
+      "contorno",
+      0.146
+     ],
+     "0401306005": [
+      "contorno",
+      0.024
+     ],
+     "0401306006": [
+      "contorno",
+      1.891
+     ],
+     "0401306008": [
+      "contorno",
+      0.075
+     ],
+     "0401306024": [
+      "contorno",
+      0.277
+     ],
+     "0401306025": [
+      "contorno",
+      0.22
+     ],
+     "0401306031": [
+      "contorno",
+      0.414
+     ],
+     "0401306032": [
+      "contorno",
+      0.011
+     ],
+     "0401306036": [
+      "contorno",
+      4.771
+     ],
+     "0401306037": [
+      "contorno",
+      0.034
+     ],
+     "0401306042": [
+      "ausente",
+      null
+     ],
+     "0401306043": [
+      "ausente",
+      null
+     ],
+     "0401307018": [
+      "contorno",
+      0.111
+     ],
+     "0401307037": [
+      "contorno",
+      0.619
+     ],
+     "0401307052": [
+      "ausente",
+      null
+     ]
+    },
+    "2018": {
+     "0401306003": [
+      "contorno",
+      0.146
+     ],
+     "0401306006": [
+      "contorno",
+      1.891
+     ],
+     "0401306008": [
+      "contorno",
+      0.075
+     ],
+     "0401306024": [
+      "contorno",
+      0.277
+     ],
+     "0401306025": [
+      "contorno",
+      0.22
+     ],
+     "0401306031": [
+      "contorno",
+      0.414
+     ],
+     "0401306032": [
+      "contorno",
+      0.011
+     ],
+     "0401306036": [
+      "contorno",
+      4.771
+     ],
+     "0401306037": [
+      "contorno",
+      0.019
+     ],
+     "0401306042": [
+      "ausente",
+      null
+     ],
+     "0401306043": [
+      "ausente",
+      null
+     ],
+     "0401307018": [
+      "contorno",
+      0.111
+     ],
+     "0401307037": [
+      "contorno",
+      0.619
+     ],
+     "0401307052": [
+      "ausente",
+      null
+     ]
+    },
+    "2019": {
+     "0401306003": [
+      "contorno",
+      0.146
+     ],
+     "0401306006": [
+      "contorno",
+      1.891
+     ],
+     "0401306024": [
+      "contorno",
+      0.277
+     ],
+     "0401306025": [
+      "contorno",
+      0.22
+     ],
+     "0401306031": [
+      "contorno",
+      0.414
+     ],
+     "0401306032": [
+      "contorno",
+      0.011
+     ],
+     "0401306036": [
+      "contorno",
+      0.018
+     ],
+     "0401306037": [
+      "contorno",
+      0.019
+     ],
+     "0401306043": [
+      "ausente",
+      null
+     ],
+     "0401307018": [
+      "contorno",
+      0.111
+     ],
+     "0401307037": [
+      "contorno",
+      0.619
+     ],
+     "0401307052": [
+      "ausente",
+      null
+     ]
+    },
+    "2020": {
+     "0401306003": [
+      "contorno",
+      0.146
+     ],
+     "0401306006": [
+      "contorno",
+      1.891
+     ],
+     "0401306024": [
+      "contorno",
+      0.277
+     ],
+     "0401306025": [
+      "contorno",
+      0.22
+     ],
+     "0401306031": [
+      "contorno",
+      0.414
+     ],
+     "0401306032": [
+      "contorno",
+      0.011
+     ],
+     "0401306036": [
+      "contorno",
+      0.018
+     ],
+     "0401306037": [
+      "contorno",
+      0.019
+     ],
+     "0401306043": [
+      "ausente",
+      null
+     ],
+     "0401307018": [
+      "contorno",
+      0.111
+     ],
+     "0401307037": [
+      "contorno",
+      0.619
+     ],
+     "0401307052": [
+      "ausente",
+      null
+     ]
+    },
+    "2021": {
+     "0401306003": [
+      "contorno",
+      0.146
+     ],
+     "0401306006": [
+      "contorno",
+      1.891
+     ],
+     "0401306024": [
+      "contorno",
+      0.277
+     ],
+     "0401306025": [
+      "contorno",
+      0.22
+     ],
+     "0401306031": [
+      "contorno",
+      0.414
+     ],
+     "0401306032": [
+      "contorno",
+      0.011
+     ],
+     "0401306036": [
+      "contorno",
+      0.018
+     ],
+     "0401306037": [
+      "contorno",
+      0.019
+     ],
+     "0401306043": [
+      "ausente",
+      null
+     ],
+     "0401307018": [
+      "contorno",
+      0.111
+     ],
+     "0401307037": [
+      "contorno",
+      0.619
+     ],
+     "0401307052": [
+      "ausente",
+      null
+     ]
+    },
+    "2022": {
+     "0401306024": [
+      "contorno",
+      0.277
+     ],
+     "0401306031": [
+      "contorno",
+      0.412
+     ],
+     "0401306032": [
+      "contorno",
+      0.011
+     ],
+     "0401306036": [
+      "contorno",
+      0.018
+     ],
+     "0401306037": [
+      "contorno",
+      0.019
+     ],
+     "0401307018": [
+      "contorno",
+      0.111
+     ],
+     "0401307037": [
+      "contorno",
+      0.619
+     ],
+     "0401307052": [
+      "ausente",
+      null
+     ]
+    },
+    "2023": {
+     "0401306032": [
+      "contorno",
+      0.011
+     ],
+     "0401306036": [
+      "contorno",
+      0.018
+     ],
+     "0401306037": [
+      "contorno",
+      0.019
+     ],
+     "0401307018": [
+      "contorno",
+      0.111
+     ],
+     "0401307037": [
+      "contorno",
+      0.619
+     ],
+     "0401307052": [
+      "ausente",
+      null
+     ]
+    },
+    "2024": {
+     "0401307018": [
+      "contorno",
+      0.111
+     ],
+     "0401307037": [
+      "contorno",
+      0.619
+     ],
+     "0401307052": [
+      "ausente",
+      null
+     ]
+    }
+   }
+  },
+  "SZ04": {
+   "n": "Rambla Belén Amatisteros",
+   "secciones_con_peso": 29,
+   "secciones_enteras": 26,
+   "secciones_prorrateadas": [
+    "0401301001",
+    "0401306012",
+    "0401306029"
+   ],
+   "pob_2026_prorrateada": 40418.989,
+   "seccionado": {
+    "2016": true,
+    "2017": true,
+    "2018": true,
+    "2019": true,
+    "2020": true,
+    "2021": true,
+    "2022": true,
+    "2023": true,
+    "2024": true,
+    "2026": true
+   },
+   "seccionado_no_validas": {}
+  }
+ },
+ "zonas": {
+  "ZC01": {
+   "n": "Almedina",
+   "zonass": "SZ01",
+   "subzona": null,
+   "secciones": [
+    "0401301003"
+   ],
+   "sin_nombre_de_barrio": false,
+   "pob_2026": 1357.0,
+   "secciones_mixtas": [],
+   "seccionado": {
+    "2016": true,
+    "2017": true,
+    "2018": true,
+    "2019": true,
+    "2020": true,
+    "2021": true,
+    "2022": true,
+    "2023": true,
+    "2024": true,
+    "2026": true
+   }
+  },
+  "ZC02": {
+   "n": "Altamira",
+   "zonass": "SZ01",
+   "subzona": null,
+   "secciones": [
+    "0401307001",
+    "0401307004",
+    "0401307005",
+    "0401307006",
+    "0401307026",
+    "0401307027",
+    "0401307028"
+   ],
+   "sin_nombre_de_barrio": false,
+   "pob_2026": 7449.0,
+   "secciones_mixtas": [
+    "0401307001"
+   ],
+   "seccionado": {
+    "2016": true,
+    "2017": true,
+    "2018": true,
+    "2019": true,
+    "2020": true,
+    "2021": true,
+    "2022": true,
+    "2023": true,
+    "2024": true,
+    "2026": true
+   }
+  },
+  "ZC03": {
+   "n": "Avenida del Mar",
+   "zonass": "SZ01",
+   "subzona": null,
+   "secciones": [
+    "0401303007"
+   ],
+   "sin_nombre_de_barrio": false,
+   "pob_2026": 1325.0,
+   "secciones_mixtas": [],
+   "seccionado": {
+    "2016": true,
+    "2017": true,
+    "2018": true,
+    "2019": true,
+    "2020": true,
+    "2021": true,
+    "2022": true,
+    "2023": true,
+    "2024": true,
+    "2026": true
+   }
+  },
+  "ZC04": {
+   "n": "Catedral",
+   "zonass": "SZ01",
+   "subzona": null,
+   "secciones": [
+    "0401302001"
+   ],
+   "sin_nombre_de_barrio": false,
+   "pob_2026": 1447.0,
+   "secciones_mixtas": [],
+   "seccionado": {
+    "2016": true,
+    "2017": true,
+    "2018": true,
+    "2019": true,
+    "2020": true,
+    "2021": true,
+    "2022": true,
+    "2023": true,
+    "2024": true,
+    "2026": true
+   }
+  },
+  "ZC05": {
+   "n": "Centro Rambla",
+   "zonass": "SZ01",
+   "subzona": null,
+   "secciones": [
+    "0401302002",
+    "0401302004",
+    "0401302005",
+    "0401304001",
+    "0401304002"
+   ],
+   "sin_nombre_de_barrio": false,
+   "pob_2026": 6390.0,
+   "secciones_mixtas": [],
+   "seccionado": {
+    "2016": false,
+    "2017": false,
+    "2018": false,
+    "2019": false,
+    "2020": false,
+    "2021": false,
+    "2022": false,
+    "2023": true,
+    "2024": true,
+    "2026": true
+   }
+  },
+  "ZC06": {
+   "n": "Cerrillo del hambre",
+   "zonass": "SZ01",
+   "subzona": null,
+   "secciones": [
+    "0401303010"
+   ],
+   "sin_nombre_de_barrio": false,
+   "pob_2026": 1451.0,
+   "secciones_mixtas": [],
+   "seccionado": {
+    "2016": true,
+    "2017": true,
+    "2018": true,
+    "2019": true,
+    "2020": true,
+    "2021": true,
+    "2022": true,
+    "2023": true,
+    "2024": true,
+    "2026": true
+   }
+  },
+  "ZC07": {
+   "n": "Cerro San Cristóbal",
+   "zonass": "SZ01",
+   "subzona": null,
+   "secciones": [
+    "0401301001"
+   ],
+   "sin_nombre_de_barrio": false,
+   "pob_2026": 1928.0,
+   "secciones_mixtas": [
+    "0401301001"
+   ],
+   "seccionado": {
+    "2016": true,
+    "2017": true,
+    "2018": true,
+    "2019": true,
+    "2020": true,
+    "2021": true,
+    "2022": true,
+    "2023": true,
+    "2024": true,
+    "2026": true
+   }
+  },
+  "ZC08": {
+   "n": "Cuevas de las Palomas",
+   "zonass": "SZ01",
+   "subzona": null,
+   "secciones": [
+    "0401303006"
+   ],
+   "sin_nombre_de_barrio": false,
+   "pob_2026": 919.0,
+   "secciones_mixtas": [],
+   "seccionado": {
+    "2016": true,
+    "2017": true,
+    "2018": true,
+    "2019": true,
+    "2020": true,
+    "2021": true,
+    "2022": true,
+    "2023": true,
+    "2024": true,
+    "2026": true
+   }
+  },
+  "ZC09": {
+   "n": "Las Pedrizas",
+   "zonass": "SZ01",
+   "subzona": null,
+   "secciones": [
+    "0401303003"
+   ],
+   "sin_nombre_de_barrio": false,
+   "pob_2026": 1734.0,
+   "secciones_mixtas": [],
+   "seccionado": {
+    "2016": true,
+    "2017": true,
+    "2018": true,
+    "2019": true,
+    "2020": true,
+    "2021": true,
+    "2022": true,
+    "2023": true,
+    "2024": true,
+    "2026": true
+   }
+  },
+  "ZC10": {
+   "n": "Oliveros",
+   "zonass": "SZ01",
+   "subzona": null,
+   "secciones": [
+    "0401307007",
+    "0401307008",
+    "0401307029",
+    "0401307033"
+   ],
+   "sin_nombre_de_barrio": false,
+   "pob_2026": 5000.0,
+   "secciones_mixtas": [
+    "0401307008"
+   ],
+   "seccionado": {
+    "2016": true,
+    "2017": true,
+    "2018": true,
+    "2019": true,
+    "2020": true,
+    "2021": true,
+    "2022": true,
+    "2023": true,
+    "2024": true,
+    "2026": true
+   }
+  },
+  "ZC11": {
+   "n": "Parque Nicolás Salmerón",
+   "zonass": "SZ01",
+   "subzona": null,
+   "secciones": [
+    "0401302006",
+    "0401303001"
+   ],
+   "sin_nombre_de_barrio": false,
+   "pob_2026": 2672.0,
+   "secciones_mixtas": [],
+   "seccionado": {
+    "2016": true,
+    "2017": true,
+    "2018": true,
+    "2019": true,
+    "2020": true,
+    "2021": true,
+    "2022": true,
+    "2023": true,
+    "2024": true,
+    "2026": true
+   }
+  },
+  "ZC12": {
+   "n": "Pescadería",
+   "zonass": "SZ01",
+   "subzona": null,
+   "secciones": [
+    "0401303008",
+    "0401303009"
+   ],
+   "sin_nombre_de_barrio": false,
+   "pob_2026": 2199.0,
+   "secciones_mixtas": [],
+   "seccionado": {
+    "2016": true,
+    "2017": true,
+    "2018": true,
+    "2019": true,
+    "2020": true,
+    "2021": true,
+    "2022": true,
+    "2023": true,
+    "2024": true,
+    "2026": true
+   }
+  },
+  "ZC13": {
+   "n": "Plaza de Pavía",
+   "zonass": "SZ01",
+   "subzona": null,
+   "secciones": [
+    "0401303002",
+    "0401303011"
+   ],
+   "sin_nombre_de_barrio": false,
+   "pob_2026": 2769.0,
+   "secciones_mixtas": [],
+   "seccionado": {
+    "2016": true,
+    "2017": true,
+    "2018": true,
+    "2019": true,
+    "2020": true,
+    "2021": true,
+    "2022": true,
+    "2023": true,
+    "2024": true,
+    "2026": true
+   }
+  },
+  "ZC14": {
+   "n": "500 Viviendas",
+   "zonass": "SZ02",
+   "subzona": "Ciudad Jardín",
+   "secciones": [
+    "0401307017"
+   ],
+   "sin_nombre_de_barrio": false,
+   "pob_2026": 1427.0,
+   "secciones_mixtas": [],
+   "seccionado": {
+    "2016": true,
+    "2017": true,
+    "2018": true,
+    "2019": true,
+    "2020": true,
+    "2021": true,
+    "2022": true,
+    "2023": true,
+    "2024": true,
+    "2026": true
+   }
+  },
+  "ZC15": {
+   "n": "Ciudad Jardín",
+   "zonass": "SZ02",
+   "subzona": "Ciudad Jardín",
+   "secciones": [
+    "0401307013"
+   ],
+   "sin_nombre_de_barrio": false,
+   "pob_2026": 1431.0,
+   "secciones_mixtas": [],
+   "seccionado": {
+    "2016": true,
+    "2017": true,
+    "2018": true,
+    "2019": true,
+    "2020": true,
+    "2021": true,
+    "2022": true,
+    "2023": true,
+    "2024": true,
+    "2026": true
+   }
+  },
+  "ZC16": {
+   "n": "Cortijo Grande",
+   "zonass": "SZ02",
+   "subzona": "Ciudad Jardín",
+   "secciones": [
+    "0401307018",
+    "0401307039",
+    "0401307045",
+    "0401307050"
+   ],
+   "sin_nombre_de_barrio": false,
+   "pob_2026": 7910.0,
+   "secciones_mixtas": [
+    "0401307018",
+    "0401307045"
+   ],
+   "seccionado": {
+    "2016": false,
+    "2017": false,
+    "2018": false,
+    "2019": false,
+    "2020": false,
+    "2021": false,
+    "2022": false,
+    "2023": false,
+    "2024": false,
+    "2026": true
+   }
+  },
+  "ZC17": {
+   "n": "Costacabana",
+   "zonass": "SZ02",
+   "subzona": "Levante",
+   "secciones": [
+    "0401307038"
+   ],
+   "sin_nombre_de_barrio": false,
+   "pob_2026": 1533.0,
+   "secciones_mixtas": [],
+   "seccionado": {
+    "2016": true,
+    "2017": true,
+    "2018": true,
+    "2019": true,
+    "2020": true,
+    "2021": true,
+    "2022": true,
+    "2023": true,
+    "2024": true,
+    "2026": true
+   }
+  },
+  "ZC18": {
+   "n": "El Alquián",
+   "zonass": "SZ02",
+   "subzona": "Levante",
+   "secciones": [
+    "0401307022",
+    "0401308002",
+    "0401308005",
+    "0401308009"
+   ],
+   "sin_nombre_de_barrio": false,
+   "pob_2026": 7170.0,
+   "secciones_mixtas": [],
+   "seccionado": {
+    "2016": true,
+    "2017": true,
+    "2018": true,
+    "2019": true,
+    "2020": true,
+    "2021": true,
+    "2022": true,
+    "2023": true,
+    "2024": true,
+    "2026": true
+   }
+  },
+  "ZC19": {
+   "n": "El Bobar",
+   "zonass": "SZ02",
+   "subzona": "Levante",
+   "secciones": [
+    "0401307021"
+   ],
+   "sin_nombre_de_barrio": false,
+   "pob_2026": 2965.0,
+   "secciones_mixtas": [],
+   "seccionado": {
+    "2016": true,
+    "2017": true,
+    "2018": true,
+    "2019": true,
+    "2020": true,
+    "2021": true,
+    "2022": true,
+    "2023": true,
+    "2024": true,
+    "2026": true
+   }
+  },
+  "ZC20": {
+   "n": "La Cañada",
+   "zonass": "SZ02",
+   "subzona": "Levante",
+   "secciones": [
+    "0401307023"
+   ],
+   "sin_nombre_de_barrio": false,
+   "pob_2026": 2236.0,
+   "secciones_mixtas": [],
+   "seccionado": {
+    "2016": false,
+    "2017": false,
+    "2018": true,
+    "2019": true,
+    "2020": true,
+    "2021": true,
+    "2022": true,
+    "2023": true,
+    "2024": true,
+    "2026": true
+   }
+  },
+  "ZC21": {
+   "n": "Loma Cabrera",
+   "zonass": "SZ02",
+   "subzona": "Levante",
+   "secciones": [
+    "0401307024",
+    "0401307040",
+    "0401307041"
+   ],
+   "sin_nombre_de_barrio": false,
+   "pob_2026": 5722.0,
+   "secciones_mixtas": [],
+   "seccionado": {
+    "2016": false,
+    "2017": false,
+    "2018": false,
+    "2019": true,
+    "2020": true,
+    "2021": true,
+    "2022": true,
+    "2023": true,
+    "2024": true,
+    "2026": true
+   }
+  },
+  "ZC22": {
+   "n": "Mediterráneos",
+   "zonass": "SZ02",
+   "subzona": "Ciudad Jardín",
+   "secciones": [
+    "0401307012",
+    "0401307014"
+   ],
+   "sin_nombre_de_barrio": false,
+   "pob_2026": 4025.0,
+   "secciones_mixtas": [],
+   "seccionado": {
+    "2016": false,
+    "2017": false,
+    "2018": false,
+    "2019": false,
+    "2020": false,
+    "2021": false,
+    "2022": false,
+    "2023": false,
+    "2024": true,
+    "2026": true
+   }
+  },
+  "ZC23": {
+   "n": "Nueva Almería",
+   "zonass": "SZ02",
+   "subzona": "Ciudad Jardín",
+   "secciones": [
+    "0401307020",
+    "0401307036",
+    "0401307043",
+    "0401307044",
+    "0401307048",
+    "0401307049"
+   ],
+   "sin_nombre_de_barrio": false,
+   "pob_2026": 9577.0,
+   "secciones_mixtas": [],
+   "seccionado": {
+    "2016": false,
+    "2017": false,
+    "2018": false,
+    "2019": false,
+    "2020": false,
+    "2021": false,
+    "2022": false,
+    "2023": false,
+    "2024": false,
+    "2026": true
+   }
+  },
+  "ZC24": {
+   "n": "Tagarete",
+   "zonass": "SZ02",
+   "subzona": "Ciudad Jardín",
+   "secciones": [
+    "0401307030",
+    "0401307042",
+    "0401307051"
+   ],
+   "sin_nombre_de_barrio": false,
+   "pob_2026": 4235.0,
+   "secciones_mixtas": [],
+   "seccionado": {
+    "2016": false,
+    "2017": false,
+    "2018": false,
+    "2019": false,
+    "2020": false,
+    "2021": false,
+    "2022": false,
+    "2023": false,
+    "2024": false,
+    "2026": true
+   }
+  },
+  "ZC25": {
+   "n": "Zapillo",
+   "zonass": "SZ02",
+   "subzona": "Ciudad Jardín",
+   "secciones": [
+    "0401307015",
+    "0401307016",
+    "0401307019",
+    "0401307035"
+   ],
+   "sin_nombre_de_barrio": false,
+   "pob_2026": 7212.0,
+   "secciones_mixtas": [],
+   "seccionado": {
+    "2016": false,
+    "2017": false,
+    "2018": true,
+    "2019": true,
+    "2020": true,
+    "2021": true,
+    "2022": true,
+    "2023": true,
+    "2024": true,
+    "2026": true
+   }
+  },
+  "ZC26": {
+   "n": "NA - Zona 1",
+   "zonass": "SZ03",
+   "subzona": null,
+   "secciones": [
+    "0401306001",
+    "0401306002",
+    "0401306003",
+    "0401306004",
+    "0401306009",
+    "0401306010",
+    "0401306011",
+    "0401306025",
+    "0401306027",
+    "0401306028",
+    "0401307002",
+    "0401307003",
+    "0401307010",
+    "0401307011",
+    "0401307025",
+    "0401307032",
+    "0401307034",
+    "0401307047"
+   ],
+   "sin_nombre_de_barrio": true,
+   "pob_2026": 21674.0,
+   "secciones_mixtas": [
+    "0401307002",
+    "0401307003"
+   ],
+   "seccionado": {
+    "2016": false,
+    "2017": false,
+    "2018": false,
+    "2019": false,
+    "2020": false,
+    "2021": false,
+    "2022": true,
+    "2023": true,
+    "2024": true,
+    "2026": true
+   }
+  },
+  "ZC27": {
+   "n": "NA - Zona 2",
+   "zonass": "SZ03",
+   "subzona": null,
+   "secciones": [
+    "0401306035",
+    "0401306036",
+    "0401306042"
+   ],
+   "sin_nombre_de_barrio": true,
+   "pob_2026": 5282.0,
+   "secciones_mixtas": [],
+   "seccionado": {
+    "2016": false,
+    "2017": false,
+    "2018": false,
+    "2019": false,
+    "2020": false,
+    "2021": false,
+    "2022": false,
+    "2023": false,
+    "2024": true,
+    "2026": true
+   }
+  },
+  "ZC28": {
+   "n": "NA - Zona 3",
+   "zonass": "SZ03",
+   "subzona": null,
+   "secciones": [
+    "0401306005",
+    "0401306008",
+    "0401306026",
+    "0401306034",
+    "0401306038",
+    "0401306039",
+    "0401306041",
+    "0401307031",
+    "0401307037",
+    "0401307052"
+   ],
+   "sin_nombre_de_barrio": true,
+   "pob_2026": 15885.0,
+   "secciones_mixtas": [],
+   "seccionado": {
+    "2016": false,
+    "2017": false,
+    "2018": false,
+    "2019": false,
+    "2020": false,
+    "2021": false,
+    "2022": false,
+    "2023": false,
+    "2024": false,
+    "2026": true
+   }
+  },
+  "ZC29": {
+   "n": "NA - Zona 4",
+   "zonass": "SZ03",
+   "subzona": null,
+   "secciones": [
+    "0401306006",
+    "0401306007",
+    "0401306022",
+    "0401306032",
+    "0401306037",
+    "0401306040"
+   ],
+   "sin_nombre_de_barrio": true,
+   "pob_2026": 12572.0,
+   "secciones_mixtas": [],
+   "seccionado": {
+    "2016": false,
+    "2017": false,
+    "2018": false,
+    "2019": false,
+    "2020": false,
+    "2021": false,
+    "2022": false,
+    "2023": false,
+    "2024": true,
+    "2026": true
+   }
+  },
+  "ZC30": {
+   "n": "NA - Zona 5",
+   "zonass": "SZ03",
+   "subzona": null,
+   "secciones": [
+    "0401306024",
+    "0401306031",
+    "0401306043"
+   ],
+   "sin_nombre_de_barrio": true,
+   "pob_2026": 5472.0,
+   "secciones_mixtas": [],
+   "seccionado": {
+    "2016": false,
+    "2017": false,
+    "2018": false,
+    "2019": false,
+    "2020": false,
+    "2021": false,
+    "2022": false,
+    "2023": true,
+    "2024": true,
+    "2026": true
+   }
+  },
+  "ZC31": {
+   "n": "Araceli",
+   "zonass": "SZ04",
+   "subzona": null,
+   "secciones": [
+    "0401306018"
+   ],
+   "sin_nombre_de_barrio": false,
+   "pob_2026": 1709.0,
+   "secciones_mixtas": [],
+   "seccionado": {
+    "2016": true,
+    "2017": true,
+    "2018": true,
+    "2019": true,
+    "2020": true,
+    "2021": true,
+    "2022": true,
+    "2023": true,
+    "2024": true,
+    "2026": true
+   }
+  },
+  "ZC32": {
+   "n": "Cruz de Caravaca",
+   "zonass": "SZ04",
+   "subzona": null,
+   "secciones": [
+    "0401306033"
+   ],
+   "sin_nombre_de_barrio": false,
+   "pob_2026": 1203.0,
+   "secciones_mixtas": [],
+   "seccionado": {
+    "2016": true,
+    "2017": true,
+    "2018": true,
+    "2019": true,
+    "2020": true,
+    "2021": true,
+    "2022": true,
+    "2023": true,
+    "2024": true,
+    "2026": true
+   }
+  },
+  "ZC33": {
+   "n": "Fuentecica",
+   "zonass": "SZ04",
+   "subzona": null,
+   "secciones": [
+    "0401305011"
+   ],
+   "sin_nombre_de_barrio": false,
+   "pob_2026": 2020.0,
+   "secciones_mixtas": [],
+   "seccionado": {
+    "2016": true,
+    "2017": true,
+    "2018": true,
+    "2019": true,
+    "2020": true,
+    "2021": true,
+    "2022": true,
+    "2023": true,
+    "2024": true,
+    "2026": true
+   }
+  },
+  "ZC34": {
+   "n": "Los Almendros",
+   "zonass": "SZ04",
+   "subzona": null,
+   "secciones": [
+    "0401306021"
+   ],
+   "sin_nombre_de_barrio": false,
+   "pob_2026": 1794.0,
+   "secciones_mixtas": [],
+   "seccionado": {
+    "2016": true,
+    "2017": true,
+    "2018": true,
+    "2019": true,
+    "2020": true,
+    "2021": true,
+    "2022": true,
+    "2023": true,
+    "2024": true,
+    "2026": true
+   }
+  },
+  "ZC35": {
+   "n": "Los Ángeles",
+   "zonass": "SZ04",
+   "subzona": null,
+   "secciones": [
+    "0401305003",
+    "0401306013",
+    "0401306014",
+    "0401306015",
+    "0401306016",
+    "0401306017",
+    "0401306030"
+   ],
+   "sin_nombre_de_barrio": false,
+   "pob_2026": 11409.0,
+   "secciones_mixtas": [],
+   "seccionado": {
+    "2016": true,
+    "2017": true,
+    "2018": true,
+    "2019": true,
+    "2020": true,
+    "2021": true,
+    "2022": true,
+    "2023": true,
+    "2024": true,
+    "2026": true
+   }
+  },
+  "ZC36": {
+   "n": "Piedra Redonda",
+   "zonass": "SZ04",
+   "subzona": null,
+   "secciones": [
+    "0401306019",
+    "0401306020"
+   ],
+   "sin_nombre_de_barrio": false,
+   "pob_2026": 3564.0,
+   "secciones_mixtas": [],
+   "seccionado": {
+    "2016": true,
+    "2017": true,
+    "2018": true,
+    "2019": true,
+    "2020": true,
+    "2021": true,
+    "2022": true,
+    "2023": true,
+    "2024": true,
+    "2026": true
+   }
+  },
+  "ZC37": {
+   "n": "Plaza de Toros",
+   "zonass": "SZ04",
+   "subzona": null,
+   "secciones": [
+    "0401304005",
+    "0401304006",
+    "0401305002",
+    "0401305006",
+    "0401305007",
+    "0401305009",
+    "0401305010"
+   ],
+   "sin_nombre_de_barrio": false,
+   "pob_2026": 8009.0,
+   "secciones_mixtas": [],
+   "seccionado": {
+    "2016": true,
+    "2017": true,
+    "2018": true,
+    "2019": true,
+    "2020": true,
+    "2021": true,
+    "2022": true,
+    "2023": true,
+    "2024": true,
+    "2026": true
+   }
+  },
+  "ZC38": {
+   "n": "Quemadero-Centro",
+   "zonass": "SZ04",
+   "subzona": null,
+   "secciones": [
+    "0401305004",
+    "0401305005",
+    "0401305008"
+   ],
+   "sin_nombre_de_barrio": false,
+   "pob_2026": 4798.0,
+   "secciones_mixtas": [],
+   "seccionado": {
+    "2016": true,
+    "2017": true,
+    "2018": true,
+    "2019": true,
+    "2020": true,
+    "2021": true,
+    "2022": true,
+    "2023": true,
+    "2024": true,
+    "2026": true
+   }
+  },
+  "ZC39": {
+   "n": "San Félix",
+   "zonass": "SZ04",
+   "subzona": null,
+   "secciones": [
+    "0401306012",
+    "0401306029"
+   ],
+   "sin_nombre_de_barrio": false,
+   "pob_2026": 3071.0,
+   "secciones_mixtas": [
+    "0401306012",
+    "0401306029"
+   ],
+   "seccionado": {
+    "2016": true,
+    "2017": true,
+    "2018": true,
+    "2019": true,
+    "2020": true,
+    "2021": true,
+    "2022": true,
+    "2023": true,
+    "2024": true,
+    "2026": true
+   }
+  },
+  "ZC40": {
+   "n": "Santa Rita",
+   "zonass": "SZ04",
+   "subzona": null,
+   "secciones": [
+    "0401304003",
+    "0401304004",
+    "0401304007"
+   ],
+   "sin_nombre_de_barrio": false,
+   "pob_2026": 3166.0,
+   "secciones_mixtas": [],
+   "seccionado": {
+    "2016": true,
+    "2017": true,
+    "2018": true,
+    "2019": true,
+    "2020": true,
+    "2021": true,
+    "2022": true,
+    "2023": true,
+    "2024": true,
+    "2026": true
+   }
+  }
+ },
+ "comprobaciones": {
+  "secciones": 135,
+  "con_estado_final": 135,
+  "estados_fuente": {
+   "REVISAR_MIXTA": 9,
+   "ASIGNADA": 119,
+   "SIN_ZONA_SSC": 7
+  },
+  "pob_2026_por_estado_fuente": {
+   "REVISAR_MIXTA": 14965.0,
+   "ASIGNADA": 178746.0,
+   "SIN_ZONA_SSC": 13484.0
+  },
+  "pob_2026_municipio_censo": 207195.0,
+  "pob_2026_suma_secciones": 207195.0,
+  "pob_2026_centros": {
+   "SZ01": 36325.618,
+   "SZ02": 69008.323,
+   "SZ03": 61442.07,
+   "SZ04": 40418.989
+  },
+  "pob_2026_no_asignada": 0,
+  "pob_2026_centros_mas_no_asignada": 207195.0,
+  "cumple_suma_207195": true,
+  "pob_2026_mixtas_a_otro_centro_estimada": 2152.96,
+  "pob_2026_asignadas_en_otro_centro_no_repartida": 458.74,
+  "zonas": 40,
+  "zonas_sin_nombre_de_barrio": [
+   "ZC26",
+   "ZC27",
+   "ZC28",
+   "ZC29",
+   "ZC30"
+  ],
+  "zona_pob_2026_min": 919.0,
+  "zona_pob_2026_max": 21674.0,
+  "zona_min": [
+   "Cuevas de las Palomas"
+  ],
+  "zona_max": [
+   "NA - Zona 1"
+  ],
+  "secciones_sin_zona_en_la_fuente": [
+   "0401308001",
+   "0401308003",
+   "0401308004",
+   "0401308006",
+   "0401308007",
+   "0401308008",
+   "0401308010"
+  ],
+  "pob_2026_sin_zona_en_la_fuente": 13484.0,
+  "cuota_mayor_que_1": {
+   "0401303009": 1.077,
+   "0401303011": 1.002,
+   "0401306034": 1.001,
+   "0401307024": 1.001,
+   "0401307038": 1.001
+  },
+  "cobertura_parcial_menor_90": {
+   "0401303001": 0.829,
+   "0401303003": 0.027,
+   "0401303008": 0.186,
+   "0401303009": 0.013,
+   "0401303010": 0.013,
+   "0401303011": 0.85,
+   "0401305003": 0.095,
+   "0401305011": 0.058,
+   "0401306019": 0.381,
+   "0401306021": 0.206,
+   "0401306022": 0.825,
+   "0401306024": 0.658,
+   "0401306031": 0.885,
+   "0401306033": 0.139,
+   "0401307014": 0.876,
+   "0401307020": 0.859,
+   "0401307021": 0.883,
+   "0401307024": 0.763,
+   "0401307035": 0.782,
+   "0401307040": 0.69,
+   "0401307043": 0.724,
+   "0401308002": 0.472,
+   "0401308005": 0.064
+  },
+  "suma_cuotas_fuente_distinta_de_1": {
+   "0401306019": 1.003,
+   "0401306021": 0.995
+  }
+ }
+}

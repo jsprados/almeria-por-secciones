@@ -1,0 +1,1793 @@
+{
+ "zonas": {
+  "SZ01": {
+   "boja": "0401001101",
+   "n": "Casco Antiguo (Almería)",
+   "n_boja": "CASCO ANTIGUO (ALMERÍA)",
+   "area": "SA1",
+   "gestion": "Ayuntamiento",
+   "entidad_boja": "AYTO. ALMERÍA",
+   "municipios": [
+    "04013"
+   ],
+   "alias": "Casco Antiguo"
+  },
+  "SZ02": {
+   "boja": "0401001102",
+   "n": "Ciudad Jardín-Levante",
+   "n_boja": "CIUDAD JARDIN-LEVANTE",
+   "area": "SA1",
+   "gestion": "Ayuntamiento",
+   "entidad_boja": "AYTO. ALMERÍA",
+   "municipios": [
+    "04013"
+   ],
+   "alias": "Ciudad Jardín-Levante"
+  },
+  "SZ03": {
+   "boja": "0401001103",
+   "n": "Nueva Andalucía",
+   "n_boja": "NUEVA ANDALUCIA",
+   "area": "SA1",
+   "gestion": "Ayuntamiento",
+   "entidad_boja": "AYTO. ALMERÍA",
+   "municipios": [
+    "04013"
+   ],
+   "alias": "Nueva Andalucía"
+  },
+  "SZ04": {
+   "boja": "0401001104",
+   "n": "Rambla Belén Amatisteros",
+   "n_boja": "RAMBLA BELÉN AMATISTEROS",
+   "area": "SA1",
+   "gestion": "Ayuntamiento",
+   "entidad_boja": "AYTO. ALMERÍA",
+   "municipios": [
+    "04013"
+   ],
+   "alias": "Rambla Belén-Amatisteros"
+  },
+  "SZ05": {
+   "boja": "0402002105",
+   "n": "Alpujarra (Almería)",
+   "n_boja": "ALPUJARRA (ALMERÍA)",
+   "area": "SA2",
+   "gestion": "Diputación",
+   "entidad_boja": "D.P. ALMERÍA",
+   "municipios": [
+    "04007",
+    "04020",
+    "04029",
+    "04038",
+    "04046",
+    "04057",
+    "04073",
+    "04904"
+   ],
+   "alias": "Alpujarra",
+   "sede": "Berja",
+   "direccion": "C/ Ramón y Cajal nº 21. 04760 Berja"
+  },
+  "SZ06": {
+   "boja": "0402002106",
+   "n": "Alto Andarax",
+   "n_boja": "ALTO ANDARAX",
+   "area": "SA1",
+   "gestion": "Diputación",
+   "entidad_boja": "D.P. ALMERÍA",
+   "municipios": [
+    "04005",
+    "04010",
+    "04011",
+    "04012",
+    "04014",
+    "04015",
+    "04023",
+    "04028",
+    "04030",
+    "04051",
+    "04054",
+    "04055",
+    "04067",
+    "04071",
+    "04077",
+    "04080",
+    "04091"
+   ],
+   "alias": "Alto Andarax",
+   "sede": "Alhama de Almería",
+   "direccion": "C/ Artés de Arco Marco, 3, 3ª planta. 04400 Alhama de Almería"
+  },
+  "SZ07": {
+   "boja": "0402002107",
+   "n": "Alto Almanzora",
+   "n_boja": "ALTO ALMANZORA",
+   "area": "SA3",
+   "gestion": "Diputación",
+   "entidad_boja": "D.P. ALMERÍA",
+   "municipios": [
+    "04008",
+    "04018",
+    "04019",
+    "04021",
+    "04061",
+    "04069",
+    "04076",
+    "04083",
+    "04084",
+    "04085",
+    "04087",
+    "04092",
+    "04096"
+   ],
+   "alias": "Alto Almanzora",
+   "sede": "Olula del Río",
+   "direccion": "Avda. Ver de Olula, s/n, bajo. 04860 Olula del Río"
+  },
+  "SZ08": {
+   "boja": "0402002108",
+   "n": "Bajo Andarax",
+   "n_boja": "BAJO ANDARAX",
+   "area": "SA1",
+   "gestion": "Diputación",
+   "entidad_boja": "D.P. ALMERÍA",
+   "municipios": [
+    "04024",
+    "04047",
+    "04052",
+    "04074",
+    "04078",
+    "04081",
+    "04101"
+   ],
+   "alias": "Bajo Andarax",
+   "sede": "Benahadux",
+   "direccion": "C/ Olivo. 04410 Benahadux"
+  },
+  "SZ09": {
+   "boja": "0402002109",
+   "n": "Filabres",
+   "n_boja": "FILABRES",
+   "area": "SA1",
+   "gestion": "Diputación",
+   "entidad_boja": "D.P. ALMERÍA",
+   "municipios": [
+    "04009",
+    "04026",
+    "04027",
+    "04033",
+    "04059",
+    "04060",
+    "04082",
+    "04086",
+    "04088",
+    "04090",
+    "04094",
+    "04095",
+    "04097"
+   ],
+   "alias": "Filabres-Alhamilla",
+   "sede": "Tabernas",
+   "direccion": "C/ Circunvalación s/n. 04200 Tabernas"
+  },
+  "SZ10": {
+   "boja": "0402002110",
+   "n": "Huércal Overa",
+   "n_boja": "HUÉRCAL OVERA",
+   "area": "SA3",
+   "gestion": "Ayuntamiento",
+   "entidad_boja": "D.P. ALMERÍA",
+   "municipios": [
+    "04053"
+   ]
+  },
+  "SZ11": {
+   "boja": "0402002111",
+   "n": "Levante Norte",
+   "n_boja": "LEVANTE NORTE",
+   "area": "SA3",
+   "gestion": "Diputación",
+   "entidad_boja": "D.P. ALMERÍA",
+   "municipios": [
+    "04016",
+    "04035",
+    "04075",
+    "04100"
+   ],
+   "alias": "Levante Norte",
+   "sede": "Vera",
+   "direccion": "Plaza Mayor nº 11, 1ª planta. 04620 Vera"
+  },
+  "SZ12": {
+   "boja": "0402002112",
+   "n": "Levante Sur",
+   "n_boja": "LEVANTE SUR",
+   "area": "SA3",
+   "gestion": "Diputación",
+   "entidad_boja": "D.P. ALMERÍA",
+   "municipios": [
+    "04022",
+    "04032",
+    "04048",
+    "04049",
+    "04064",
+    "04093"
+   ],
+   "alias": "Levante Sur",
+   "sede": "Turre",
+   "direccion": "C/ Rosaleda, 6. 04639 Turre"
+  },
+  "SZ13": {
+   "boja": "0402002113",
+   "n": "Mármol",
+   "n_boja": "MÁRMOL",
+   "area": "SA3",
+   "gestion": "Diputación",
+   "entidad_boja": "D.P. ALMERÍA",
+   "municipios": [
+    "04004",
+    "04031",
+    "04034",
+    "04036",
+    "04044",
+    "04056",
+    "04058",
+    "04062"
+   ],
+   "alias": "Mármol",
+   "sede": "Cantoria",
+   "direccion": "Avda. del Almanzora, 21. 04850 Cantoria"
+  },
+  "SZ14": {
+   "boja": "0402002114",
+   "n": "Nacimiento",
+   "n_boja": "NACIMIENTO",
+   "area": "SA1",
+   "gestion": "Diputación",
+   "entidad_boja": "D.P. ALMERÍA",
+   "municipios": [
+    "04001",
+    "04002",
+    "04045",
+    "04050",
+    "04065",
+    "04068",
+    "04901"
+   ],
+   "alias": "Río Nacimiento",
+   "sede": "Abrucena",
+   "direccion": "Paraje Las Chinas s/n. 04520 Abrucena"
+  },
+  "SZ15": {
+   "boja": "0402002116",
+   "n": "Poniente",
+   "n_boja": "PONIENTE",
+   "area": "SA2",
+   "gestion": "Diputación",
+   "entidad_boja": "D.P. ALMERÍA",
+   "municipios": [
+    "04041",
+    "04043",
+    "04903"
+   ],
+   "alias": "Poniente",
+   "sede": "La Mojonera",
+   "direccion": "C/ Carlos V, nº 11, 1ª planta. 04745 La Mojonera"
+  },
+  "SZ16": {
+   "boja": "0402002117",
+   "n": "Saliente",
+   "n_boja": "SALIENTE",
+   "area": "SA3",
+   "gestion": "Diputación",
+   "entidad_boja": "D.P. ALMERÍA",
+   "municipios": [
+    "04006",
+    "04017",
+    "04070",
+    "04072",
+    "04089",
+    "04103"
+   ],
+   "alias": "Saliente",
+   "sede": "Albox",
+   "direccion": "Ctra. Estación s/n, Edf. Cámara Agraria 2ª planta. 04800 Albox"
+  },
+  "SZ17": {
+   "boja": "0402002118",
+   "n": "Los Vélez",
+   "n_boja": "LOS VÉLEZ",
+   "area": "SA3",
+   "gestion": "Diputación",
+   "entidad_boja": "D.P. ALMERÍA",
+   "municipios": [
+    "04037",
+    "04063",
+    "04098",
+    "04099"
+   ],
+   "alias": "Los Vélez",
+   "sede": "Vélez Rubio",
+   "direccion": "C/ Ronda de Abastos, s/n. 04820 Vélez Rubio"
+  },
+  "SZ18": {
+   "boja": "0403100122",
+   "n": "Níjar",
+   "n_boja": "NÍJAR",
+   "area": "SA1",
+   "gestion": "Ayuntamiento",
+   "entidad_boja": "AYTO. NÍJAR",
+   "municipios": [
+    "04066"
+   ]
+  },
+  "SZ19": {
+   "boja": "0403510119",
+   "n": "Adra",
+   "n_boja": "ADRA",
+   "area": "SA2",
+   "gestion": "Ayuntamiento",
+   "entidad_boja": "AYTO. ADRA",
+   "municipios": [
+    "04003"
+   ]
+  },
+  "SZ20": {
+   "boja": "0403700120",
+   "n": "El Ejido",
+   "n_boja": "EL EJIDO",
+   "area": "SA2",
+   "gestion": "Ayuntamiento",
+   "entidad_boja": "AYTO. EL EJIDO",
+   "municipios": [
+    "04902"
+   ]
+  },
+  "SZ21": {
+   "boja": "0403738123",
+   "n": "Vícar",
+   "n_boja": "VÍCAR",
+   "area": "SA2",
+   "gestion": "Ayuntamiento",
+   "entidad_boja": "AYTO. VÍCAR",
+   "municipios": [
+    "04102"
+   ]
+  },
+  "SZ22": {
+   "boja": "0403740121",
+   "n": "Roquetas de Mar",
+   "n_boja": "ROQUETAS DE MAR",
+   "area": "SA2",
+   "gestion": "Ayuntamiento",
+   "entidad_boja": "AYTO. ROQUETAS DE MAR",
+   "municipios": [
+    "04079"
+   ]
+  }
+ },
+ "areas": {
+  "SA1": {
+   "n": "Almería",
+   "boja": "ALMER04"
+  },
+  "SA2": {
+   "n": "Poniente de Almería",
+   "boja": "PONIE04"
+  },
+  "SA3": {
+   "n": "Levante-Alto Almanzora",
+   "boja": "LEVAN04"
+  }
+ },
+ "municipio_zona": {
+  "04007": "SZ05",
+  "04020": "SZ05",
+  "04029": "SZ05",
+  "04038": "SZ05",
+  "04046": "SZ05",
+  "04057": "SZ05",
+  "04073": "SZ05",
+  "04904": "SZ05",
+  "04005": "SZ06",
+  "04010": "SZ06",
+  "04011": "SZ06",
+  "04012": "SZ06",
+  "04014": "SZ06",
+  "04015": "SZ06",
+  "04023": "SZ06",
+  "04028": "SZ06",
+  "04030": "SZ06",
+  "04051": "SZ06",
+  "04054": "SZ06",
+  "04055": "SZ06",
+  "04067": "SZ06",
+  "04071": "SZ06",
+  "04077": "SZ06",
+  "04080": "SZ06",
+  "04091": "SZ06",
+  "04008": "SZ07",
+  "04018": "SZ07",
+  "04019": "SZ07",
+  "04021": "SZ07",
+  "04061": "SZ07",
+  "04069": "SZ07",
+  "04076": "SZ07",
+  "04083": "SZ07",
+  "04084": "SZ07",
+  "04085": "SZ07",
+  "04087": "SZ07",
+  "04092": "SZ07",
+  "04096": "SZ07",
+  "04024": "SZ08",
+  "04047": "SZ08",
+  "04052": "SZ08",
+  "04074": "SZ08",
+  "04078": "SZ08",
+  "04081": "SZ08",
+  "04101": "SZ08",
+  "04009": "SZ09",
+  "04026": "SZ09",
+  "04027": "SZ09",
+  "04033": "SZ09",
+  "04059": "SZ09",
+  "04060": "SZ09",
+  "04082": "SZ09",
+  "04086": "SZ09",
+  "04088": "SZ09",
+  "04090": "SZ09",
+  "04094": "SZ09",
+  "04095": "SZ09",
+  "04097": "SZ09",
+  "04053": "SZ10",
+  "04016": "SZ11",
+  "04035": "SZ11",
+  "04075": "SZ11",
+  "04100": "SZ11",
+  "04022": "SZ12",
+  "04032": "SZ12",
+  "04048": "SZ12",
+  "04049": "SZ12",
+  "04064": "SZ12",
+  "04093": "SZ12",
+  "04004": "SZ13",
+  "04031": "SZ13",
+  "04034": "SZ13",
+  "04036": "SZ13",
+  "04044": "SZ13",
+  "04056": "SZ13",
+  "04058": "SZ13",
+  "04062": "SZ13",
+  "04001": "SZ14",
+  "04002": "SZ14",
+  "04045": "SZ14",
+  "04050": "SZ14",
+  "04065": "SZ14",
+  "04068": "SZ14",
+  "04901": "SZ14",
+  "04041": "SZ15",
+  "04043": "SZ15",
+  "04903": "SZ15",
+  "04006": "SZ16",
+  "04017": "SZ16",
+  "04070": "SZ16",
+  "04072": "SZ16",
+  "04089": "SZ16",
+  "04103": "SZ16",
+  "04037": "SZ17",
+  "04063": "SZ17",
+  "04098": "SZ17",
+  "04099": "SZ17",
+  "04066": "SZ18",
+  "04003": "SZ19",
+  "04902": "SZ20",
+  "04102": "SZ21",
+  "04079": "SZ22"
+ },
+ "seccion_zona": {
+  "0401301003": "SZ01",
+  "0401302001": "SZ01",
+  "0401302002": "SZ01",
+  "0401302004": "SZ01",
+  "0401302005": "SZ01",
+  "0401302006": "SZ01",
+  "0401303001": "SZ01",
+  "0401303002": "SZ01",
+  "0401303003": "SZ01",
+  "0401303006": "SZ01",
+  "0401303007": "SZ01",
+  "0401303008": "SZ01",
+  "0401303009": "SZ01",
+  "0401303010": "SZ01",
+  "0401303011": "SZ01",
+  "0401304001": "SZ01",
+  "0401304002": "SZ01",
+  "0401304003": "SZ04",
+  "0401304004": "SZ04",
+  "0401304005": "SZ04",
+  "0401304006": "SZ04",
+  "0401304007": "SZ04",
+  "0401305002": "SZ04",
+  "0401305003": "SZ04",
+  "0401305004": "SZ04",
+  "0401305005": "SZ04",
+  "0401305006": "SZ04",
+  "0401305007": "SZ04",
+  "0401305008": "SZ04",
+  "0401305009": "SZ04",
+  "0401305010": "SZ04",
+  "0401305011": "SZ04",
+  "0401306001": "SZ03",
+  "0401306002": "SZ03",
+  "0401306003": "SZ03",
+  "0401306004": "SZ03",
+  "0401306005": "SZ03",
+  "0401306006": "SZ03",
+  "0401306007": "SZ03",
+  "0401306008": "SZ03",
+  "0401306009": "SZ03",
+  "0401306010": "SZ03",
+  "0401306011": "SZ03",
+  "0401306013": "SZ04",
+  "0401306014": "SZ04",
+  "0401306015": "SZ04",
+  "0401306016": "SZ04",
+  "0401306017": "SZ04",
+  "0401306018": "SZ04",
+  "0401306019": "SZ04",
+  "0401306020": "SZ04",
+  "0401306021": "SZ04",
+  "0401306022": "SZ03",
+  "0401306024": "SZ03",
+  "0401306025": "SZ03",
+  "0401306026": "SZ03",
+  "0401306027": "SZ03",
+  "0401306028": "SZ03",
+  "0401306030": "SZ04",
+  "0401306031": "SZ03",
+  "0401306032": "SZ03",
+  "0401306033": "SZ04",
+  "0401306034": "SZ03",
+  "0401306035": "SZ03",
+  "0401306036": "SZ03",
+  "0401306037": "SZ03",
+  "0401306038": "SZ03",
+  "0401306039": "SZ03",
+  "0401306040": "SZ03",
+  "0401306041": "SZ03",
+  "0401306042": "SZ03",
+  "0401306043": "SZ03",
+  "0401307004": "SZ01",
+  "0401307005": "SZ01",
+  "0401307006": "SZ01",
+  "0401307007": "SZ01",
+  "0401307010": "SZ03",
+  "0401307011": "SZ03",
+  "0401307012": "SZ02",
+  "0401307013": "SZ02",
+  "0401307014": "SZ02",
+  "0401307015": "SZ02",
+  "0401307016": "SZ02",
+  "0401307017": "SZ02",
+  "0401307019": "SZ02",
+  "0401307020": "SZ02",
+  "0401307021": "SZ02",
+  "0401307022": "SZ02",
+  "0401307023": "SZ02",
+  "0401307024": "SZ02",
+  "0401307025": "SZ03",
+  "0401307026": "SZ01",
+  "0401307027": "SZ01",
+  "0401307028": "SZ01",
+  "0401307029": "SZ01",
+  "0401307030": "SZ02",
+  "0401307031": "SZ03",
+  "0401307032": "SZ03",
+  "0401307033": "SZ01",
+  "0401307034": "SZ03",
+  "0401307035": "SZ02",
+  "0401307036": "SZ02",
+  "0401307037": "SZ03",
+  "0401307038": "SZ02",
+  "0401307039": "SZ02",
+  "0401307040": "SZ02",
+  "0401307041": "SZ02",
+  "0401307042": "SZ02",
+  "0401307043": "SZ02",
+  "0401307044": "SZ02",
+  "0401307047": "SZ03",
+  "0401307048": "SZ02",
+  "0401307049": "SZ02",
+  "0401307050": "SZ02",
+  "0401307051": "SZ02",
+  "0401307052": "SZ03",
+  "0401308002": "SZ02",
+  "0401308005": "SZ02",
+  "0401308009": "SZ02"
+ },
+ "sin_asignar": {
+  "0401301001": {
+   "estado": "REVISAR_MIXTA",
+   "centro_mayoritario": "Casco Antiguo",
+   "cuota": "0.913",
+   "otros": "Rambla Belén-Amatisteros 0.087",
+   "cuota_area_zonificada": "1.000"
+  },
+  "0401306012": {
+   "estado": "REVISAR_MIXTA",
+   "centro_mayoritario": "Rambla Belén-Amatisteros",
+   "cuota": "0.843",
+   "otros": "Nueva Andalucía 0.157",
+   "cuota_area_zonificada": "0.948"
+  },
+  "0401306029": {
+   "estado": "REVISAR_MIXTA",
+   "centro_mayoritario": "Rambla Belén-Amatisteros",
+   "cuota": "0.838",
+   "otros": "Nueva Andalucía 0.162",
+   "cuota_area_zonificada": "0.995"
+  },
+  "0401307001": {
+   "estado": "REVISAR_MIXTA",
+   "centro_mayoritario": "Casco Antiguo",
+   "cuota": "0.904",
+   "otros": "Nueva Andalucía 0.096",
+   "cuota_area_zonificada": "1.000"
+  },
+  "0401307002": {
+   "estado": "REVISAR_MIXTA",
+   "centro_mayoritario": "Nueva Andalucía",
+   "cuota": "0.717",
+   "otros": "Casco Antiguo 0.283",
+   "cuota_area_zonificada": "0.995"
+  },
+  "0401307003": {
+   "estado": "REVISAR_MIXTA",
+   "centro_mayoritario": "Nueva Andalucía",
+   "cuota": "0.809",
+   "otros": "Casco Antiguo 0.191",
+   "cuota_area_zonificada": "0.977"
+  },
+  "0401307008": {
+   "estado": "REVISAR_MIXTA",
+   "centro_mayoritario": "Casco Antiguo",
+   "cuota": "0.642",
+   "otros": "Ciudad Jardín-Levante 0.353; Nueva Andalucía 0.005",
+   "cuota_area_zonificada": "0.999"
+  },
+  "0401307018": {
+   "estado": "REVISAR_MIXTA",
+   "centro_mayoritario": "Ciudad Jardín-Levante",
+   "cuota": "0.931",
+   "otros": "Nueva Andalucía 0.069",
+   "cuota_area_zonificada": "1.000"
+  },
+  "0401307045": {
+   "estado": "REVISAR_MIXTA",
+   "centro_mayoritario": "Ciudad Jardín-Levante",
+   "cuota": "0.916",
+   "otros": "Nueva Andalucía 0.084",
+   "cuota_area_zonificada": "0.920"
+  },
+  "0401308001": {
+   "estado": "SIN_ZONA_SSC",
+   "centro_mayoritario": null,
+   "cuota": "",
+   "otros": null,
+   "cuota_area_zonificada": "0.006"
+  },
+  "0401308003": {
+   "estado": "SIN_ZONA_SSC",
+   "centro_mayoritario": null,
+   "cuota": "",
+   "otros": null,
+   "cuota_area_zonificada": "0.000"
+  },
+  "0401308004": {
+   "estado": "SIN_ZONA_SSC",
+   "centro_mayoritario": null,
+   "cuota": "",
+   "otros": null,
+   "cuota_area_zonificada": "0.000"
+  },
+  "0401308006": {
+   "estado": "SIN_ZONA_SSC",
+   "centro_mayoritario": null,
+   "cuota": "",
+   "otros": null,
+   "cuota_area_zonificada": "0.000"
+  },
+  "0401308007": {
+   "estado": "SIN_ZONA_SSC",
+   "centro_mayoritario": null,
+   "cuota": "",
+   "otros": null,
+   "cuota_area_zonificada": "0.000"
+  },
+  "0401308008": {
+   "estado": "SIN_ZONA_SSC",
+   "centro_mayoritario": null,
+   "cuota": "",
+   "otros": null,
+   "cuota_area_zonificada": "0.000"
+  },
+  "0401308010": {
+   "estado": "SIN_ZONA_SSC",
+   "centro_mayoritario": null,
+   "cuota": "",
+   "otros": null,
+   "cuota_area_zonificada": "0.000"
+  }
+ },
+ "seccionado": {
+  "2016": {
+   "n": 130,
+   "no_validas": {
+    "0401302002": [
+     "contorno",
+     0.514
+    ],
+    "0401302003": [
+     "sin_puente",
+     null
+    ],
+    "0401306003": [
+     "contorno",
+     0.146
+    ],
+    "0401306005": [
+     "contorno",
+     0.024
+    ],
+    "0401306006": [
+     "contorno",
+     1.891
+    ],
+    "0401306008": [
+     "contorno",
+     0.075
+    ],
+    "0401306023": [
+     "sin_puente",
+     null
+    ],
+    "0401306024": [
+     "contorno",
+     0.277
+    ],
+    "0401306025": [
+     "contorno",
+     0.22
+    ],
+    "0401306031": [
+     "contorno",
+     0.414
+    ],
+    "0401306032": [
+     "contorno",
+     0.011
+    ],
+    "0401306036": [
+     "contorno",
+     4.771
+    ],
+    "0401306037": [
+     "contorno",
+     0.034
+    ],
+    "0401307014": [
+     "contorno",
+     0.045
+    ],
+    "0401307016": [
+     "contorno",
+     0.025
+    ],
+    "0401307018": [
+     "contorno",
+     0.111
+    ],
+    "0401307020": [
+     "contorno",
+     1.442
+    ],
+    "0401307023": [
+     "contorno",
+     5.025
+    ],
+    "0401307024": [
+     "contorno",
+     0.315
+    ],
+    "0401307036": [
+     "contorno",
+     0.017
+    ],
+    "0401307037": [
+     "contorno",
+     0.619
+    ],
+    "0401307039": [
+     "contorno",
+     0.014
+    ],
+    "0401307040": [
+     "contorno",
+     0.831
+    ],
+    "0401307041": [
+     "contorno",
+     0.631
+    ],
+    "0401307042": [
+     "contorno",
+     0.058
+    ],
+    "0401307044": [
+     "contorno",
+     0.412
+    ],
+    "0401308008": [
+     "contorno",
+     0.331
+    ]
+   },
+   "zonas": {
+    "SZ01": {
+     "secciones": 26,
+     "no_validas": {
+      "0401302002": "contorno"
+     }
+    },
+    "SZ02": {
+     "secciones": 29,
+     "no_validas": {
+      "0401307014": "contorno",
+      "0401307016": "contorno",
+      "0401307020": "contorno",
+      "0401307023": "contorno",
+      "0401307024": "contorno",
+      "0401307036": "contorno",
+      "0401307039": "contorno",
+      "0401307040": "contorno",
+      "0401307041": "contorno",
+      "0401307042": "contorno",
+      "0401307044": "contorno",
+      "0401307049": "ausente",
+      "0401307050": "ausente",
+      "0401307051": "ausente"
+     }
+    },
+    "SZ03": {
+     "secciones": 38,
+     "no_validas": {
+      "0401306003": "contorno",
+      "0401306005": "contorno",
+      "0401306006": "contorno",
+      "0401306008": "contorno",
+      "0401306024": "contorno",
+      "0401306025": "contorno",
+      "0401306031": "contorno",
+      "0401306032": "contorno",
+      "0401306036": "contorno",
+      "0401306037": "contorno",
+      "0401306042": "ausente",
+      "0401306043": "ausente",
+      "0401307037": "contorno",
+      "0401307052": "ausente"
+     }
+    },
+    "SZ04": {
+     "secciones": 26,
+     "no_validas": {}
+    }
+   },
+   "completas": [
+    "SZ04"
+   ]
+  },
+  "2017": {
+   "n": 130,
+   "no_validas": {
+    "0401302002": [
+     "contorno",
+     0.514
+    ],
+    "0401302003": [
+     "sin_puente",
+     null
+    ],
+    "0401306003": [
+     "contorno",
+     0.146
+    ],
+    "0401306005": [
+     "contorno",
+     0.024
+    ],
+    "0401306006": [
+     "contorno",
+     1.891
+    ],
+    "0401306008": [
+     "contorno",
+     0.075
+    ],
+    "0401306023": [
+     "sin_puente",
+     null
+    ],
+    "0401306024": [
+     "contorno",
+     0.277
+    ],
+    "0401306025": [
+     "contorno",
+     0.22
+    ],
+    "0401306031": [
+     "contorno",
+     0.414
+    ],
+    "0401306032": [
+     "contorno",
+     0.011
+    ],
+    "0401306036": [
+     "contorno",
+     4.771
+    ],
+    "0401306037": [
+     "contorno",
+     0.034
+    ],
+    "0401307014": [
+     "contorno",
+     0.045
+    ],
+    "0401307016": [
+     "contorno",
+     0.025
+    ],
+    "0401307018": [
+     "contorno",
+     0.111
+    ],
+    "0401307020": [
+     "contorno",
+     1.442
+    ],
+    "0401307023": [
+     "contorno",
+     5.025
+    ],
+    "0401307024": [
+     "contorno",
+     0.315
+    ],
+    "0401307036": [
+     "contorno",
+     0.017
+    ],
+    "0401307037": [
+     "contorno",
+     0.619
+    ],
+    "0401307039": [
+     "contorno",
+     0.014
+    ],
+    "0401307040": [
+     "contorno",
+     0.831
+    ],
+    "0401307041": [
+     "contorno",
+     0.631
+    ],
+    "0401307042": [
+     "contorno",
+     0.058
+    ],
+    "0401307044": [
+     "contorno",
+     0.412
+    ],
+    "0401308008": [
+     "contorno",
+     0.331
+    ]
+   },
+   "zonas": {
+    "SZ01": {
+     "secciones": 26,
+     "no_validas": {
+      "0401302002": "contorno"
+     }
+    },
+    "SZ02": {
+     "secciones": 29,
+     "no_validas": {
+      "0401307014": "contorno",
+      "0401307016": "contorno",
+      "0401307020": "contorno",
+      "0401307023": "contorno",
+      "0401307024": "contorno",
+      "0401307036": "contorno",
+      "0401307039": "contorno",
+      "0401307040": "contorno",
+      "0401307041": "contorno",
+      "0401307042": "contorno",
+      "0401307044": "contorno",
+      "0401307049": "ausente",
+      "0401307050": "ausente",
+      "0401307051": "ausente"
+     }
+    },
+    "SZ03": {
+     "secciones": 38,
+     "no_validas": {
+      "0401306003": "contorno",
+      "0401306005": "contorno",
+      "0401306006": "contorno",
+      "0401306008": "contorno",
+      "0401306024": "contorno",
+      "0401306025": "contorno",
+      "0401306031": "contorno",
+      "0401306032": "contorno",
+      "0401306036": "contorno",
+      "0401306037": "contorno",
+      "0401306042": "ausente",
+      "0401306043": "ausente",
+      "0401307037": "contorno",
+      "0401307052": "ausente"
+     }
+    },
+    "SZ04": {
+     "secciones": 26,
+     "no_validas": {}
+    }
+   },
+   "completas": [
+    "SZ04"
+   ]
+  },
+  "2018": {
+   "n": 130,
+   "no_validas": {
+    "0401302002": [
+     "contorno",
+     0.514
+    ],
+    "0401302003": [
+     "sin_puente",
+     null
+    ],
+    "0401306003": [
+     "contorno",
+     0.146
+    ],
+    "0401306006": [
+     "contorno",
+     1.891
+    ],
+    "0401306008": [
+     "contorno",
+     0.075
+    ],
+    "0401306023": [
+     "sin_puente",
+     null
+    ],
+    "0401306024": [
+     "contorno",
+     0.277
+    ],
+    "0401306025": [
+     "contorno",
+     0.22
+    ],
+    "0401306031": [
+     "contorno",
+     0.414
+    ],
+    "0401306032": [
+     "contorno",
+     0.011
+    ],
+    "0401306036": [
+     "contorno",
+     4.771
+    ],
+    "0401306037": [
+     "contorno",
+     0.019
+    ],
+    "0401307014": [
+     "contorno",
+     0.045
+    ],
+    "0401307018": [
+     "contorno",
+     0.111
+    ],
+    "0401307020": [
+     "contorno",
+     1.442
+    ],
+    "0401307024": [
+     "contorno",
+     0.315
+    ],
+    "0401307037": [
+     "contorno",
+     0.619
+    ],
+    "0401307039": [
+     "contorno",
+     0.014
+    ],
+    "0401307041": [
+     "contorno",
+     0.631
+    ],
+    "0401307042": [
+     "contorno",
+     0.058
+    ],
+    "0401307044": [
+     "contorno",
+     0.412
+    ],
+    "0401308008": [
+     "contorno",
+     0.331
+    ]
+   },
+   "zonas": {
+    "SZ01": {
+     "secciones": 26,
+     "no_validas": {
+      "0401302002": "contorno"
+     }
+    },
+    "SZ02": {
+     "secciones": 29,
+     "no_validas": {
+      "0401307014": "contorno",
+      "0401307020": "contorno",
+      "0401307024": "contorno",
+      "0401307039": "contorno",
+      "0401307041": "contorno",
+      "0401307042": "contorno",
+      "0401307044": "contorno",
+      "0401307049": "ausente",
+      "0401307050": "ausente",
+      "0401307051": "ausente"
+     }
+    },
+    "SZ03": {
+     "secciones": 38,
+     "no_validas": {
+      "0401306003": "contorno",
+      "0401306006": "contorno",
+      "0401306008": "contorno",
+      "0401306024": "contorno",
+      "0401306025": "contorno",
+      "0401306031": "contorno",
+      "0401306032": "contorno",
+      "0401306036": "contorno",
+      "0401306037": "contorno",
+      "0401306042": "ausente",
+      "0401306043": "ausente",
+      "0401307037": "contorno",
+      "0401307052": "ausente"
+     }
+    },
+    "SZ04": {
+     "secciones": 26,
+     "no_validas": {}
+    }
+   },
+   "completas": [
+    "SZ04"
+   ]
+  },
+  "2019": {
+   "n": 133,
+   "no_validas": {
+    "0401302002": [
+     "contorno",
+     0.514
+    ],
+    "0401302003": [
+     "sin_puente",
+     null
+    ],
+    "0401306003": [
+     "contorno",
+     0.146
+    ],
+    "0401306006": [
+     "contorno",
+     1.891
+    ],
+    "0401306023": [
+     "sin_puente",
+     null
+    ],
+    "0401306024": [
+     "contorno",
+     0.277
+    ],
+    "0401306025": [
+     "contorno",
+     0.22
+    ],
+    "0401306031": [
+     "contorno",
+     0.414
+    ],
+    "0401306032": [
+     "contorno",
+     0.011
+    ],
+    "0401306036": [
+     "contorno",
+     0.018
+    ],
+    "0401306037": [
+     "contorno",
+     0.019
+    ],
+    "0401307014": [
+     "contorno",
+     0.045
+    ],
+    "0401307018": [
+     "contorno",
+     0.111
+    ],
+    "0401307037": [
+     "contorno",
+     0.619
+    ],
+    "0401307039": [
+     "contorno",
+     0.014
+    ],
+    "0401307042": [
+     "contorno",
+     0.058
+    ],
+    "0401307044": [
+     "contorno",
+     0.412
+    ]
+   },
+   "zonas": {
+    "SZ01": {
+     "secciones": 26,
+     "no_validas": {
+      "0401302002": "contorno"
+     }
+    },
+    "SZ02": {
+     "secciones": 29,
+     "no_validas": {
+      "0401307014": "contorno",
+      "0401307039": "contorno",
+      "0401307042": "contorno",
+      "0401307044": "contorno",
+      "0401307050": "ausente",
+      "0401307051": "ausente"
+     }
+    },
+    "SZ03": {
+     "secciones": 38,
+     "no_validas": {
+      "0401306003": "contorno",
+      "0401306006": "contorno",
+      "0401306024": "contorno",
+      "0401306025": "contorno",
+      "0401306031": "contorno",
+      "0401306032": "contorno",
+      "0401306036": "contorno",
+      "0401306037": "contorno",
+      "0401306043": "ausente",
+      "0401307037": "contorno",
+      "0401307052": "ausente"
+     }
+    },
+    "SZ04": {
+     "secciones": 26,
+     "no_validas": {}
+    }
+   },
+   "completas": [
+    "SZ04"
+   ]
+  },
+  "2020": {
+   "n": 133,
+   "no_validas": {
+    "0401302002": [
+     "contorno",
+     0.514
+    ],
+    "0401302003": [
+     "sin_puente",
+     null
+    ],
+    "0401306003": [
+     "contorno",
+     0.146
+    ],
+    "0401306006": [
+     "contorno",
+     1.891
+    ],
+    "0401306023": [
+     "sin_puente",
+     null
+    ],
+    "0401306024": [
+     "contorno",
+     0.277
+    ],
+    "0401306025": [
+     "contorno",
+     0.22
+    ],
+    "0401306031": [
+     "contorno",
+     0.414
+    ],
+    "0401306032": [
+     "contorno",
+     0.011
+    ],
+    "0401306036": [
+     "contorno",
+     0.018
+    ],
+    "0401306037": [
+     "contorno",
+     0.019
+    ],
+    "0401307014": [
+     "contorno",
+     0.045
+    ],
+    "0401307018": [
+     "contorno",
+     0.111
+    ],
+    "0401307037": [
+     "contorno",
+     0.619
+    ],
+    "0401307039": [
+     "contorno",
+     0.014
+    ],
+    "0401307042": [
+     "contorno",
+     0.058
+    ],
+    "0401307044": [
+     "contorno",
+     0.412
+    ]
+   },
+   "zonas": {
+    "SZ01": {
+     "secciones": 26,
+     "no_validas": {
+      "0401302002": "contorno"
+     }
+    },
+    "SZ02": {
+     "secciones": 29,
+     "no_validas": {
+      "0401307014": "contorno",
+      "0401307039": "contorno",
+      "0401307042": "contorno",
+      "0401307044": "contorno",
+      "0401307050": "ausente",
+      "0401307051": "ausente"
+     }
+    },
+    "SZ03": {
+     "secciones": 38,
+     "no_validas": {
+      "0401306003": "contorno",
+      "0401306006": "contorno",
+      "0401306024": "contorno",
+      "0401306025": "contorno",
+      "0401306031": "contorno",
+      "0401306032": "contorno",
+      "0401306036": "contorno",
+      "0401306037": "contorno",
+      "0401306043": "ausente",
+      "0401307037": "contorno",
+      "0401307052": "ausente"
+     }
+    },
+    "SZ04": {
+     "secciones": 26,
+     "no_validas": {}
+    }
+   },
+   "completas": [
+    "SZ04"
+   ]
+  },
+  "2021": {
+   "n": 133,
+   "no_validas": {
+    "0401302002": [
+     "contorno",
+     0.514
+    ],
+    "0401302003": [
+     "sin_puente",
+     null
+    ],
+    "0401306003": [
+     "contorno",
+     0.146
+    ],
+    "0401306006": [
+     "contorno",
+     1.891
+    ],
+    "0401306023": [
+     "sin_puente",
+     null
+    ],
+    "0401306024": [
+     "contorno",
+     0.277
+    ],
+    "0401306025": [
+     "contorno",
+     0.22
+    ],
+    "0401306031": [
+     "contorno",
+     0.414
+    ],
+    "0401306032": [
+     "contorno",
+     0.011
+    ],
+    "0401306036": [
+     "contorno",
+     0.018
+    ],
+    "0401306037": [
+     "contorno",
+     0.019
+    ],
+    "0401307014": [
+     "contorno",
+     0.045
+    ],
+    "0401307018": [
+     "contorno",
+     0.111
+    ],
+    "0401307037": [
+     "contorno",
+     0.619
+    ],
+    "0401307039": [
+     "contorno",
+     0.014
+    ],
+    "0401307042": [
+     "contorno",
+     0.058
+    ],
+    "0401307044": [
+     "contorno",
+     0.412
+    ]
+   },
+   "zonas": {
+    "SZ01": {
+     "secciones": 26,
+     "no_validas": {
+      "0401302002": "contorno"
+     }
+    },
+    "SZ02": {
+     "secciones": 29,
+     "no_validas": {
+      "0401307014": "contorno",
+      "0401307039": "contorno",
+      "0401307042": "contorno",
+      "0401307044": "contorno",
+      "0401307050": "ausente",
+      "0401307051": "ausente"
+     }
+    },
+    "SZ03": {
+     "secciones": 38,
+     "no_validas": {
+      "0401306003": "contorno",
+      "0401306006": "contorno",
+      "0401306024": "contorno",
+      "0401306025": "contorno",
+      "0401306031": "contorno",
+      "0401306032": "contorno",
+      "0401306036": "contorno",
+      "0401306037": "contorno",
+      "0401306043": "ausente",
+      "0401307037": "contorno",
+      "0401307052": "ausente"
+     }
+    },
+    "SZ04": {
+     "secciones": 26,
+     "no_validas": {}
+    }
+   },
+   "completas": [
+    "SZ04"
+   ]
+  },
+  "2022": {
+   "n": 134,
+   "no_validas": {
+    "0401302002": [
+     "contorno",
+     0.511
+    ],
+    "0401302003": [
+     "sin_puente",
+     null
+    ],
+    "0401306023": [
+     "sin_puente",
+     null
+    ],
+    "0401306024": [
+     "contorno",
+     0.277
+    ],
+    "0401306031": [
+     "contorno",
+     0.412
+    ],
+    "0401306032": [
+     "contorno",
+     0.011
+    ],
+    "0401306036": [
+     "contorno",
+     0.018
+    ],
+    "0401306037": [
+     "contorno",
+     0.019
+    ],
+    "0401307014": [
+     "contorno",
+     0.045
+    ],
+    "0401307018": [
+     "contorno",
+     0.111
+    ],
+    "0401307037": [
+     "contorno",
+     0.619
+    ],
+    "0401307039": [
+     "contorno",
+     0.014
+    ],
+    "0401307042": [
+     "contorno",
+     0.058
+    ],
+    "0401307044": [
+     "contorno",
+     0.412
+    ]
+   },
+   "zonas": {
+    "SZ01": {
+     "secciones": 26,
+     "no_validas": {
+      "0401302002": "contorno"
+     }
+    },
+    "SZ02": {
+     "secciones": 29,
+     "no_validas": {
+      "0401307014": "contorno",
+      "0401307039": "contorno",
+      "0401307042": "contorno",
+      "0401307044": "contorno",
+      "0401307050": "ausente",
+      "0401307051": "ausente"
+     }
+    },
+    "SZ03": {
+     "secciones": 38,
+     "no_validas": {
+      "0401306024": "contorno",
+      "0401306031": "contorno",
+      "0401306032": "contorno",
+      "0401306036": "contorno",
+      "0401306037": "contorno",
+      "0401307037": "contorno",
+      "0401307052": "ausente"
+     }
+    },
+    "SZ04": {
+     "secciones": 26,
+     "no_validas": {}
+    }
+   },
+   "completas": [
+    "SZ04"
+   ]
+  },
+  "2023": {
+   "n": 132,
+   "no_validas": {
+    "0401306032": [
+     "contorno",
+     0.011
+    ],
+    "0401306036": [
+     "contorno",
+     0.018
+    ],
+    "0401306037": [
+     "contorno",
+     0.019
+    ],
+    "0401307014": [
+     "contorno",
+     0.045
+    ],
+    "0401307018": [
+     "contorno",
+     0.111
+    ],
+    "0401307037": [
+     "contorno",
+     0.619
+    ],
+    "0401307039": [
+     "contorno",
+     0.014
+    ],
+    "0401307042": [
+     "contorno",
+     0.058
+    ],
+    "0401307044": [
+     "contorno",
+     0.412
+    ]
+   },
+   "zonas": {
+    "SZ01": {
+     "secciones": 26,
+     "no_validas": {}
+    },
+    "SZ02": {
+     "secciones": 29,
+     "no_validas": {
+      "0401307014": "contorno",
+      "0401307039": "contorno",
+      "0401307042": "contorno",
+      "0401307044": "contorno",
+      "0401307050": "ausente",
+      "0401307051": "ausente"
+     }
+    },
+    "SZ03": {
+     "secciones": 38,
+     "no_validas": {
+      "0401306032": "contorno",
+      "0401306036": "contorno",
+      "0401306037": "contorno",
+      "0401307037": "contorno",
+      "0401307052": "ausente"
+     }
+    },
+    "SZ04": {
+     "secciones": 26,
+     "no_validas": {}
+    }
+   },
+   "completas": [
+    "SZ01",
+    "SZ04"
+   ]
+  },
+  "2024": {
+   "n": 132,
+   "no_validas": {
+    "0401307018": [
+     "contorno",
+     0.111
+    ],
+    "0401307037": [
+     "contorno",
+     0.619
+    ],
+    "0401307044": [
+     "contorno",
+     0.412
+    ]
+   },
+   "zonas": {
+    "SZ01": {
+     "secciones": 26,
+     "no_validas": {}
+    },
+    "SZ02": {
+     "secciones": 29,
+     "no_validas": {
+      "0401307044": "contorno",
+      "0401307050": "ausente",
+      "0401307051": "ausente"
+     }
+    },
+    "SZ03": {
+     "secciones": 38,
+     "no_validas": {
+      "0401307037": "contorno",
+      "0401307052": "ausente"
+     }
+    },
+    "SZ04": {
+     "secciones": 26,
+     "no_validas": {}
+    }
+   },
+   "completas": [
+    "SZ01",
+    "SZ04"
+   ]
+  },
+  "2026": {
+   "n": 135,
+   "no_validas": {},
+   "zonas": {
+    "SZ01": {
+     "secciones": 26,
+     "no_validas": {}
+    },
+    "SZ02": {
+     "secciones": 29,
+     "no_validas": {}
+    },
+    "SZ03": {
+     "secciones": 38,
+     "no_validas": {}
+    },
+    "SZ04": {
+     "secciones": 26,
+     "no_validas": {}
+    }
+   },
+   "completas": [
+    "SZ01",
+    "SZ02",
+    "SZ03",
+    "SZ04"
+   ]
+  }
+ },
+ "tolerancia_contorno": 0.01
+}

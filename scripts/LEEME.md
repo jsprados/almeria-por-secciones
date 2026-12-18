@@ -2,7 +2,7 @@
 
 Esta carpeta reúne los scripts con los que se construyeron `datos/` y `geo/` entre el 5 y el 14 de diciembre de 2026. La página no los usa.
 
-**Estado: archivo, no cadena reproducible.** Cada script está tal como se ejecutó en su fase de trabajo, en una carpeta con el nombre de esa fase (`atlas-sid`, `atlas-p06`…). Muchos escriben sobre una copia del sitio de la fase anterior. 38 de ellos llevan rutas absolutas del entorno en que se ejecutaron (`/mnt/project-files/…`, `/home/user/…`). Hoy no hay una orden única que regenere el sitio desde las tablas originales. `INDICE.json` da, para cada script, su huella sha256, su primera línea de descripción y los ficheros de `datos/` y `geo/` que nombra. Que un script nombre un fichero no prueba que lo genere: puede solo leerlo.
+**Estado: archivo.** La cadena reproducible está empezando en `construir/` (fase 1: el ADRH del INE; ver `construir/LEEME.md`), que reescribe sin rutas absolutas lo que estos scripts hacían con esas tablas. Cada script está tal como se ejecutó en su fase de trabajo, en una carpeta con el nombre de esa fase (`atlas-sid`, `atlas-p06`…). Muchos escriben sobre una copia del sitio de la fase anterior. 38 de ellos llevan rutas absolutas del entorno en que se ejecutaron (`/mnt/project-files/…`, `/home/user/…`). Para el ADRH hay ya una orden única (`python3 construir/todo.py --crudos <carpeta>`); para el resto de fuentes, todavía no. `INDICE.json` da, para cada script, su huella sha256, su primera línea de descripción y los ficheros de `datos/` y `geo/` que nombra. Que un script nombre un fichero no prueba que lo genere: puede solo leerlo.
 
 Las tablas originales del INE, del IECA, del Ministerio del Interior y del SIEL no están en el repositorio por su tamaño. Los scripts las leen con el nombre con que se aportaron, por ejemplo `30842.json` (tabla 30842 del INE, descarga `DATOS_TABLA/30842?tip=AM`). La procedencia de cada fichero de `datos/` da la tabla, la fecha de consulta y, si existe, la huella de los crudos (`sha256_crudos`).
 
@@ -37,9 +37,10 @@ Las tablas originales del INE, del IECA, del Ministerio del Interior y del SIEL 
 ## Lo que falta
 
 - Grado de urbanización por sección, clasificación propia (`ideg1`, `ideg2`, `idgau`, `idgcu`, `idgru`): no hay script en el proyecto. El municipal oficial sí (`atlas-github`).
-- `scripts/manifiesto.py`, que el manifiesto declara como generador (`generado_por`): no está. `atlas-agregados/scripts/manifiesto_nuevo.py` solo añade las entradas de su fase.
+- `scripts/manifiesto.py`, que el manifiesto declara como generador (`generado_por`): no se conservó. `construir/manifiesto.py` lo reconstruye para las entradas de la fuente adrh; las demás fuentes, pendientes.
 - Las 67 láminas de `fondo/` y su `indice.json`: no hay script.
-- `d4_no_calculable.py` y `comprobar_clases.cjs`, citados en fases anteriores: no están.
+- `d4_no_calculable.py`: reconstruido en `construir/d4_no_calculable.py` (comprobado con la tabla 69109 en cm15, cm65, cdep y cenv; cmasc, cext y cnx necesitan 69106 y 69107).
+- `comprobar_clases.cjs`, citado en fases anteriores: no está.
 - `tests/test_badea.py` (pruebas del cliente BADEA, citado en `datos/comprobaciones.json`) y `banco/p09_control.mjs` (control del motor de Zona a medida, citado en `js/zona.js`): no están.
 
-El control vigente del repositorio es `herramientas/comprueba_repositorio.py`, que avisa (regla A04) de cada script que `datos/` nombra y no está en el repositorio. Los `valida_datos.py` de esta carpeta son las versiones de cada fase, con esquemas anteriores a los niveles y estados añadidos después.
+El control vigente del repositorio es `herramientas/comprueba_repositorio.py`, que avisa (regla A04) de cada script que `datos/` nombra y no está en `scripts/`, `herramientas/` ni `construir/`. Los `valida_datos.py` de esta carpeta son las versiones de cada fase, con esquemas anteriores a los niveles y estados añadidos después.
