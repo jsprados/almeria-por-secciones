@@ -39,7 +39,7 @@ Este código de conducta aplica tanto a espacios del proyecto como a espacios p�
 
 ## Aplicación
 
-Instancias de comportamiento abusivo, acosador o inaceptable de otro modo podrán ser reportadas a los administradores de la comunidad responsables del cumplimiento a través de un mensaje al responsable del proyecto, Juan Sebastián Fernández-Prados, por los medios de contacto de su [página personal](https://w3.ual.es/~jsprados/). Todas las quejas serán evaluadas e investigadas de una manera puntual y justa.
+Instancias de comportamiento abusivo, acosador o inaceptable de otro modo podrán ser reportadas a los administradores de la comunidad responsables del cumplimiento a través de un mensaje al responsable del proyecto, Juan Sebastián Fernández-Prados, a su correo de la Universidad de Almería, [jsprados@ual.es](mailto:jsprados@ual.es), o por los medios de contacto de su [página personal](https://w3.ual.es/~jsprados/). Todas las quejas serán evaluadas e investigadas de una manera puntual y justa.
 
 Todos los administradores de la comunidad están obligados a respetar la privacidad y la seguridad de quienes reporten incidentes.
 
