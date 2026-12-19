@@ -2415,6 +2415,18 @@
     "glosario"
    ],
    "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-desfase-censo/control_poblacion_atlas_censo.py",
+   "origen": "/mnt/project-files/atlas-desfase-censo/scripts/compara_pob.py",
+   "sha256": "b255c4344d99bcc0912a52651ab3ea9bee9a0676d5d714ae2319b5244523a34f",
+   "lineas": 19,
+   "descripcion": "Control: población del Atlas (30850) del año t frente al Censo Anual (69106) a 1 de enero de t y de t+1, por nivel.",
+   "nombra_datos": [
+    "cpob",
+    "pob"
+   ],
+   "nombra_geo": []
   }
  ]
 }

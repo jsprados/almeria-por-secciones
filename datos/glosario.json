@@ -7,7 +7,7 @@
     "url": "https://github.com/jsprados/almeria-por-secciones"
    },
    "adrh": {
-    "cita": "INE, Atlas de distribución de renta de los hogares (ADRH), metodología: variables de estudio y anexo I, cuadro de rentas",
+    "cita": "INE, Atlas de distribución de renta de los hogares (ADRH), metodología: población objeto de estudio y periodo de referencia (apartados 2.1 y 2.3), variables de estudio y anexo I, cuadro de rentas",
     "url": "https://www.ine.es/metodologia/metodologia_adrh.pdf",
     "consulta": "2026-12-19"
    }
@@ -28,8 +28,8 @@
   {
    "id": "atlas",
    "t": "Atlas (ADRH)",
-   "c": "Atlas de distribución de renta de los hogares del INE: renta, indicadores demográficos y umbrales por sección censal, distrito y municipio.",
-   "f": "pagina"
+   "c": "Atlas de distribución de renta de los hogares del INE: renta, indicadores demográficos y umbrales por sección censal, distrito y municipio. Renta del año t; población en viviendas familiares a 1 de enero de t+1, sin establecimientos colectivos.",
+   "f": "adrh"
   },
   {
    "id": "censo",
@@ -50,7 +50,7 @@
   {
    "id": "seccionado",
    "t": "Seccionado",
-   "c": "El mapa de secciones de un año. El Atlas del año t casa con el seccionado del año t+1; el Censo a 1 de enero del año t, con el del año t.",
+   "c": "El mapa de secciones de un año. El Atlas del año t casa con el seccionado del año t+1, porque su población es la de 1 de enero de t+1; el Censo a 1 de enero del año t, con el del año t.",
    "f": "pagina"
   },
   {
