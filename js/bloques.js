@@ -32,8 +32,8 @@ function anioCtl(ys,s){
  const una=ys.length<2;
  // un solo año: no hay nada que elegir
  const et=todosAnios(ys)?'Año':'Periodo';
- if(una)return `<div class="yctl una"><span class="lbl">${et} <span class="src solo-d">${esc(s.fu)}</span></span><p class="why" id="wi">Solo ${esc(perC(ys[0]))}</p></div>`;
- return `<div class="yctl"><label class="lbl" for="ysel">${et} <span class="src solo-d">${esc(s.fu)}</span></label><select id="ysel">${ys.map(y=>`<option value="${y}"${y===S.y?' selected':''}>${esc(perC(y))}</option>`).join('')}</select><p class="why" id="wi">${una?`Solo ${esc(perC(ys[0]))}`:`${esc(perC(ys[0]))} a ${esc(perC(ys[ys.length-1]))}`}</p></div>`}
+ if(una)return `<div class="yctl una"><span class="ylab"><span class="lbl">${et} <span class="src solo-d">${esc(s.fu)}</span></span><span class="solo-d">${AY('f:'+s.g,s.fu)}</span></span><p class="why" id="wi">Solo ${esc(perC(ys[0]))}</p></div>`;
+ return `<div class="yctl"><span class="ylab"><label class="lbl" for="ysel">${et} <span class="src solo-d">${esc(s.fu)}</span></label><span class="solo-d">${AY('f:'+s.g,s.fu)}</span></span><select id="ysel">${ys.map(y=>`<option value="${y}"${y===S.y?' selected':''}>${esc(perC(y))}</option>`).join('')}</select><p class="why" id="wi">${una?`Solo ${esc(perC(ys[0]))}`:`${esc(perC(ys[0]))} a ${esc(perC(ys[ys.length-1]))}`}</p></div>`}
 // los años, como siempre (con los huecos); con otros periodos, sus etiquetas cortas y sin huecos, que no se pueden contar
 function notaAnios(I,lv,ys){const an=todosAnios(ys),yn=ys.map(Number);return I.src.length>1?`${an?'Años':'Periodos'} ${perC(ys[0])}-${perC(ys[ys.length-1])}. Donde el Atlas tiene el dato (${srcYears(I.src[0],lv).map(perC).join(', ')}), manda el Atlas; el resto de ${an?`años`:`periodos`} viene del Censo.`:(ys.length<2?`Solo ${perC(ys[0])}.`:an?`Años disponibles en este ámbito: ${ys[0]} a ${ys[ys.length-1]}`+((g=>g.length?` (sin ${g.join(', ')})`:'')(Array.from({length:yn[yn.length-1]-yn[0]+1},(_,i)=>yn[0]+i).filter(y=>!yn.includes(y))))+'.':`Periodos disponibles en este ámbito: ${perC(ys[0])} a ${perC(ys[ys.length-1])}.`)+(ANUAL.includes(lv)?` Los años que no casan con un seccionado cargado se ven en la evolución, pero no se cartografían.`:'')}
 async function bloque(B){
@@ -138,11 +138,11 @@ function kpis(){
   const cv=cov&&typeof cov.pob_cubierta_pct==='number'&&cov.pob_cubierta_pct<100?(()=>{const ex=(cov.excluidos||[]).map(c=>nm(c)),lv1=ex.length>2?(cov.excluidos||[]).map(c=>U[c]?.l).filter(Boolean):[],mismo=lv1.length===ex.length&&lv1.every(l=>l===lv1[0]);
    // E4: con más de 2 unidades fuera, la tarjeta da el número y el title, la lista
    return ex.length>2?`<small title="${esc('Sin '+ex.join(', '))}">Cubre el ${esc(nf(+cov.pob_cubierta_pct,2))} % de la población${/^x[ru]\d+T|^n60/.test(s.f)?' del grupo':''} (sin ${ex.length} ${esc(mismo?PL[lv1[0]]:'unidades')})</small>`:`<small>Cubre el ${esc(nf(+cov.pob_cubierta_pct,2))} % de la población${/^x[ru]\d+T|^n60/.test(s.f)?' del grupo':''} (sin ${ex.map(esc).join(', ')})</small>`})():cov&&cov.pob_cubierta_pct==null&&(cov.excluidos||[]).length&&st(r)!=='ok'?`<small>Fuera por cota u oculto: ${(cov.excluidos||[]).map(c=>esc(nm(c))).join(', ')}</small>`:''; // P09
-  const pq=s?pobR(s,lv,c,S.y):null,bq=peq(pq)?`<small>Base pequeña: ${esc(pobTxt(pq,true))} (menos de ${esc(nf(BASEI()))})</small>`:'';
+  const pq=s?pobR(s,lv,c,S.y):null,bq=peq(pq)?`<small>Base pequeña: ${esc(pobTxt(pq,true))} (menos de ${esc(nf(BASEI()))})${AY('g:base_pequena','Base pequeña')}</small>`:'';
   const ct='';// A5 (auditoría 2): la regla 4 deja fuera de los agregados las unidades con cota; ya no hay agregados acotados
   // E7: en un nivel propio, la marca dice «Agregado propio» y su title, la fórmula y la cobertura del fichero
   const pr=s&&orig(s,lv)==='propio'?(cache['d:'+s.f]?.procedencia||{}):null,fo=pr?[aggTxt(pr,lv),cov&&typeof cov.pob_cubierta_pct==='number'?`Cubre el ${nf(+cov.pob_cubierta_pct,2)} % de la población${/^x[ru]\d+T|^n60/.test(s.f)?' del grupo':''}.`:''].filter(x=>typeof x==='string'&&x).join(' '):'';
-  return `<li class="kpi${j?'':' me'}"><small>${esc(kpiT(lv,c,nmLargo(c)))}${s?` <span class="src"${fo?` title="${esc(fo)}"`:''}>${esc(fuL(s,lv))}</span>`:''}</small><div class="v${['ok','ci','cs'].includes(st(r))?'':' na'}${fmt(I,r).length>24?' tx':''}">${esc(fmt(I,r))}</div>${dif}${nota}${cv}${ct}${bq}</li>`});
+  return `<li class="kpi${j?'':' me'}"><small>${esc(kpiT(lv,c,nmLargo(c)))}${s?` <span class="srcg"><span class="src"${fo?` title="${esc(fo)}"`:''}>${esc(fuL(s,lv))}</span>${AY('f:'+s.g+(['propio','suma'].includes(orig(s,lv))?':'+orig(s,lv):''),fuL(s,lv))}</span>`:''}</small><div class="v${['ok','ci','cs'].includes(st(r))?'':' na'}${fmt(I,r).length>24?' tx':''}">${esc(fmt(I,r))}</div>${dif}${nota}${cv}${ct}${bq}</li>`});
  $('kp').innerHTML=tiles.join('');
 }
 // ---------- ranking (E8)

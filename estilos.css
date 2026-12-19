@@ -270,3 +270,17 @@ nav.grupos button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .inicio{display:grid;gap:14px}
 .inicio .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .inicio button.lnk{min-height:0;display:inline;line-height:inherit}
+/* P14: ayuda «?» junto a indicador, sello de fuente y estado (24 px: tamaño mínimo de WCAG 2.2, 2.5.8) */
+button.ayu{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;min-width:24px;margin:0 0 0 4px;border:1px solid var(--line);border-radius:50%;background:var(--pan);color:var(--ink);font:600 13px/1 inherit;cursor:pointer;vertical-align:middle;flex:none}
+button.ayu:hover,button.ayu[aria-expanded="true"]{border-color:var(--ink)}
+button.ayu:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+.ayupop{position:absolute;z-index:3000;box-sizing:border-box;padding:10px 34px 10px 12px;background:var(--pan);color:var(--ink);border:1px solid var(--ink);border-radius:6px;box-shadow:0 4px 16px rgba(0,0,0,.18);font-size:14px;line-height:1.4}
+.ayupop:focus{outline:none}.ayupop:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+.ayupop p{margin:0 0 6px}.ayupop p:last-of-type{margin:0}.ayupop .ayut{font-weight:600}.ayupop .ayuu{font-weight:400;color:var(--mute)}
+.ayupop .ayul{font-size:13px}
+.ayupop button.ayux{all:unset;position:absolute;top:4px;right:4px;width:24px;height:24px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:18px;border-radius:4px}
+.ayupop button.ayux:focus-visible{outline:3px solid var(--acc)}
+#m-glosario dt:focus{outline:3px solid var(--acc);outline-offset:2px}
+@media print{button.ayu,.ayupop{display:none!important}}
+.srcg{display:inline-flex;align-items:center;white-space:nowrap;max-width:100%}
+.ylab{display:flex;align-items:center;gap:0}.ylab .lbl{margin:0}

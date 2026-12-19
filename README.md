@@ -63,6 +63,8 @@ Se elige una **unidad territorial** y un **bloque temático**, y la página mues
 
 Las pestañas se agrupan en un menú de dos niveles: **Inicio** (la portada *Empieza aquí*, con recorridos para investigar, enseñar y curiosear, y la Ficha), **Población y hogares**, **Renta y desigualdad**, **Trabajo y economía**, **Vivienda y territorio**, **Elecciones** y **Herramientas**.
 
+Cada indicador, sello de fuente y estado lleva un botón **«?»** con su definición, que sale del glosario único [`datos/glosario.json`](datos/glosario.json); el mismo fichero da el Glosario de Método.
+
 Además de los bloques temáticos, la pestaña **Buscar** filtra unidades por valores de los indicadores, **Zona a medida** agrega las secciones que se elijan con las mismas reglas que los agregados propios, y **Método** documenta fuentes, reglas de agregación, secreto estadístico y controles.
 
 El detalle completo de cada indicador (tabla de origen, años, fecha de consulta y si es dato publicado o agregado propio) está en [`datos/manifiesto.json`](datos/manifiesto.json).
