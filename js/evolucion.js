@@ -114,32 +114,60 @@ async function perfil(){
 const yF=k=>String(MF(k).ultimo);
 const FB=[['pob',yF('pob'),`Población ${perC(yF('pob'))} (Atlas)`],['cpob',yF('cpob'),`Población ${perC(yF('cpob'))} (Censo)`],['cm65',yF('cm65'),`65 y más años ${perC(yF('cm65'))} (%)`],['ext',yF('ext'),`Extranjeros ${perC(yF('ext'))} (%)`],['rnp',yF('rnp'),`Renta neta por persona ${perC(yF('rnp'))} (€)`],['u10',yF('u10'),`${PUC} bajo 10.000 € ${perC(yF('u10'))} (%)`]];
 const FI0={pob:IND.pob,cpob:IND.pob,cm65:IND.cm65,ext:IND.ext,rnp:IND.rnp,u10:IND.u10},FF0={pob:'pob',cpob:'cpob',cm65:'cm65',ext:'ext',rnp:'rnp',u10:'u10'};
-// P9 (auditoría 2): además de las seis condiciones fijas, cualquier indicador de los bloques temáticos (no las elecciones, que van
-// por convocatoria, ni los cruces por edad y nacionalidad): su último periodo con valor en el ámbito elegido
+// P9 (auditoría 2) y P16 (plan 18-12): además de los seis indicadores básicos, cualquier indicador numérico de los bloques temáticos
+// (no las elecciones, que van por convocatoria, ni los cruces por edad y nacionalidad, ni los categóricos): su último periodo con
+// valor en el ámbito elegido
 const FXL=()=>BLK.filter(b=>b.ind&&!b.elec).map(b=>[b.t,[...new Set(b.ind)].filter(k=>IND[k]&&!IND[k].elec&&!XK.includes(k))]).filter(([,ks])=>ks.length);
-const FXK=k=>{const I=IND[k];if(!I||!okLev(I,FS.l))return null;const ys=yearsFor(I,FS.l),y=ys[ys.length-1];if(y==null)return null;const s=srcFor(I,FS.l,y);return s?{y:String(y),f:s.f,t:`${I.t} ${perC(y)} (${I.u})`}:null};
+const FXK=k=>{const I=IND[k];if(!I||!okLev(I,FS.l))return null;const ys=yearsFor(I,FS.l),y=ys[ys.length-1];if(y==null)return null;const s=srcFor(I,FS.l,y);return s&&escala(s)!=='categorica'?{y:String(y),f:s.f,t:`${I.t} ${perC(y)} (${I.u})`}:null};
 let F=[],FI={},FF={},FY={};
-function setF(){F=FB.slice();FI={...FI0};FF={...FF0};FS.xo=[];for(const k of FS.x){const o=FXK(k);if(!o){FS.xo.push(k);continue}const q='x:'+k;F.push([q,o.y,o.t]);FI[q]=IND[k];FF[q]=o.f}FY=Object.fromEntries(F.map(([k,y])=>[k,y]))}
+// P16: constructor de condiciones «indicador, operador, valor». Cada condición: k (clave de columna: una de las seis básicas
+// o «x:indicador»), op y uno o dos valores. Se combinan con «todas» (y) o «alguna» (o)
+const FOP=[['ge','al menos (≥)'],['le','como mucho (≤)'],['gt','más de (>)'],['lt','menos de (<)'],['eq','igual a (=)'],['bt','entre (ambos incluidos)']];
+const FOPT=Object.fromEntries(FOP.map(([o,t])=>[o,t.replace(/ \(.*$/,'')]));
+const fcmp=(op,v,a,b)=>op==='ge'?v>=a:op==='le'?v<=a:op==='gt'?v>a:op==='lt'?v<a:op==='eq'?v===a:v>=Math.min(a,b)&&v<=Math.max(a,b);
+const fcomp=q=>q.k&&FY[q.k]&&q.a!=null&&(q.op!=='bt'||q.b!=null);
+function setF(){F=FB.slice();FI={...FI0};FF={...FF0};FS.xo=[];const xs=[...new Set(FS.q.map(q=>q.k).filter(k=>k&&k.startsWith('x:')))];
+ for(const q of xs){const k=q.slice(2),o=FXK(k);if(!o){FS.xo.push(k);continue}F.push([q,o.y,o.t]);FI[q]=IND[k];FF[q]=o.f}FY=Object.fromEntries(F.map(([k,y])=>[k,y]))}
 // filtros de Buscar: uno por nivel marcado «filtro» en el registro, con su clave de pertenencia
-let FS={l:'municipio',fx:Object.fromEntries(NIV.filter(n=>n.filtro).map(n=>[n.clave,''])),f:{},sort:'rnp',dir:-1,x:[],xo:[]};
-async function buscar(){
+let FS={l:'municipio',fx:Object.fromEntries(NIV.filter(n=>n.filtro).map(n=>[n.clave,''])),q:[{k:'',op:'ge',a:null,b:null}],y:'y',sort:'rnp',dir:-1,xo:[]};
+const fnum=v=>v==null?'':nf(v,v%1?2:0);
+async function buscar(foco){
  // E8: el ámbito de Buscar sigue al de la barra hasta que se aplica uno propio
  if(!FS.propio&&S.l!==RAIZ&&ALL.includes(S.l))FS.l=S.l;
  const g=GEN;setF();for(const [k] of F)await loadF(FF[k]);if(g!==GEN)return;
- $('view').innerHTML=`<div class="box"><h2>Buscar unidades que cumplen condiciones</h2><p class="meta">Elige un ámbito y uno o varios límites; la búsqueda sigue el modelo del Sistema Integrado de Datos Municipales (SIDAMUN), aplicado a Almería y por debajo del municipio. Deja vacío un límite para no aplicarlo. Las unidades con cota u oculto en una variable filtrada no se evalúan y se cuentan aparte.</p>
- <form id="ff"><div class="f4"><div><label class="lbl" for="fl">Ámbito</label><select id="fl">${[...ALL].reverse().filter(l=>l!==RAIZ).map(l=>`<option value="${l}"${l===FS.l?' selected':''}>${LVN[l]}</option>`).join('')}</select></div>${NIV.filter(n=>n.filtro).map(n=>`
- <div><label class="lbl" for="f${n.clave}">${esc(n.nombre)}</label><select id="f${n.clave}"><option value="">${n.genero==='f'?'Todas':'Todos'}</option>${kids(n.id).map(c=>`<option value="${esc(c)}"${c===FS.fx[n.clave]?` selected`:''}>${esc(nm(c))}</option>`).join('')}</select></div>`).join('')}
- ${F.map(([k,y,t])=>`<div><span class="lbl">${esc(t)}</span><div class="rng"><input inputmode="decimal" aria-label="${esc(t)}, mínimo" placeholder="mín." data-f="${k}" data-m="0" value="${esc(FS.f[k]?.[0]??'')}"><input inputmode="decimal" aria-label="${esc(t)}, máximo" placeholder="máx." data-f="${k}" data-m="1" value="${esc(FS.f[k]?.[1]??'')}"></div>${k.startsWith('x:')?`<button type="button" class="lnk" data-q="${esc(k.slice(2))}">Quitar «${esc(IND[k.slice(2)].t)}»</button>`:''}</div>`).join('')}</div>
- <div class="fxa" style="margin:4px 0 10px;max-width:520px"><label class="lbl" for="fxs" style="display:block">Añadir una condición con otro indicador</label><select id="fxs"><option value="">Elige un indicador…</option>${FXL().map(([t,ks])=>`<optgroup label="${esc(t)}">${ks.map(k=>`<option value="${k}"${FS.x.includes(k)?' disabled':''}>${esc(IND[k].t)}</option>`).join('')}</optgroup>`).join('')}</select>${FS.xo.length?`<p class="why">No ${FS.xo.length===1?'se ofrece':'se ofrecen'} en ${esc(LVN[FS.l].toLowerCase())}: ${esc(FS.xo.map(k=>IND[k].t).join(', '))}. ${FS.xo.length===1?'Sigue elegido':'Siguen elegidos'} para otros ámbitos.</p>`:''}</div>
- <button class="btn" type="submit">Aplicar</button> <button class="btn sec" type="button" id="fc">Copiar resultados</button> <span class="meta" id="fm" aria-live="polite"></span></form>
- <div class="scroll" style="margin-top:10px"><table id="ft"></table></div></div>`;
- // lee el formulario; si cambia el ámbito y hay condiciones añadidas, su periodo puede cambiar: se vuelve a dibujar
- const lee=()=>{const l0=FS.l;if($('fl').value!==FS.l)FS.propio=true;FS.l=$('fl').value;for(const k in FS.fx)FS.fx[k]=$('f'+k).value;FS.f={};document.querySelectorAll('[data-f]').forEach(i=>{
- const v=numES(i.value);if(v!=null)(FS.f[i.dataset.f]??=[null,null])[+i.dataset.m]=v});return l0!==FS.l&&FS.x.length};
+ // la columna de filtros queda fija bajo la barra, que también es fija en pantallas anchas
+ try{document.documentElement.style.setProperty('--bh',($('barra')&&getComputedStyle($('barra')).position==='sticky'?$('barra').offsetHeight:0)+'px')}catch(e){}
+ const ops=q=>FOP.map(([o,t])=>`<option value="${o}"${q.op===o?' selected':''}>${esc(t)}</option>`).join('');
+ const inds=q=>`<option value="">Elige un indicador…</option><optgroup label="Básicos">${FB.map(([k,y,t])=>`<option value="${k}"${q.k===k?' selected':''}>${esc(t)}</option>`).join('')}</optgroup>${FXL().map(([t,ks])=>`<optgroup label="${esc(t)}">${ks.map(k=>{const o=FXK(k),v='x:'+k;return `<option value="${v}"${q.k===v?' selected':''}${o||q.k===v?'':' disabled'}>${esc(o?o.t:IND[k].t+' (no en este ámbito)')}</option>`}).join('')}</optgroup>`).join('')}`;
+ const cnd=(q,i)=>{const no=q.k&&!FY[q.k];return `<fieldset class="cnd" data-i="${i}"><legend>Condición ${i+1}</legend>
+ <label class="lbl" for="fqk${i}">Indicador</label><select id="fqk${i}" data-q="k">${inds(q)}</select>
+ <div class="cop"><div><label class="lbl" for="fqo${i}">Operador</label><select id="fqo${i}" data-q="op">${ops(q)}</select></div>
+ <div><label class="lbl" for="fqa${i}">${q.op==='bt'?'Desde':'Valor'}</label><input id="fqa${i}" data-q="a" inputmode="decimal" autocomplete="off" value="${esc(fnum(q.a))}"></div>
+ ${q.op==='bt'?`<div><label class="lbl" for="fqb${i}">Hasta</label><input id="fqb${i}" data-q="b" inputmode="decimal" autocomplete="off" value="${esc(fnum(q.b))}"></div>`:''}</div>
+ ${no?`<p class="why">No se ofrece en ${esc(LVN[FS.l].toLowerCase())}: no se aplica.</p>`:''}<button type="button" class="lnk" data-x="${i}">Quitar la condición ${i+1}</button></fieldset>`};
+ $('view').innerHTML=`<div class="box"><h2>Buscar unidades que cumplen condiciones</h2><p class="meta">Elige un ámbito y una o varias condiciones «indicador, operador, valor», y combínalas. La búsqueda sigue el modelo del Sistema Integrado de Datos Municipales (SIDAMUN), aplicado a Almería y por debajo del municipio. Cada indicador usa su último periodo con valor en el ámbito elegido. Las cotas y los ocultos no entran en las condiciones: las unidades que no se pueden evaluar se cuentan aparte.</p>
+ <div class="bus"><form id="ff" class="busf" aria-label="Condiciones de la búsqueda"><div class="busg"><div><label class="lbl" for="fl">Ámbito</label><select id="fl">${[...ALL].reverse().filter(l=>l!==RAIZ).map(l=>`<option value="${l}"${l===FS.l?' selected':''}>${LVN[l]}</option>`).join('')}</select></div></div>
+ <details class="busd"${Object.values(FS.fx).some(Boolean)?' open':''}><summary>Limitar a una parte de la provincia${(n=>n?` (${n} ${n===1?'límite':'límites'})`:'')(Object.values(FS.fx).filter(Boolean).length)}</summary><div class="busg">${NIV.filter(n=>n.filtro).map(n=>`
+ <div><label class="lbl" for="f${n.clave}">${esc(n.nombre)}</label><select id="f${n.clave}"><option value="">${n.genero==='f'?'Todas':'Todos'}</option>${kids(n.id).map(c=>`<option value="${esc(c)}"${c===FS.fx[n.clave]?` selected`:''}>${esc(nm(c))}</option>`).join('')}</select></div>`).join('')}</div></details>
+ <div class="comb"><label class="lbl" for="fy">Combinar las condiciones</label><select id="fy"><option value="y"${FS.y==='y'?' selected':''}>Que se cumplan todas (y)</option><option value="o"${FS.y==='o'?' selected':''}>Que se cumpla alguna (o)</option></select></div>
+ ${FS.q.map(cnd).join('')}
+ <p class="busb"><button type="button" class="btn sec" id="fqn">Añadir una condición</button> <button class="btn" type="submit">Aplicar</button></p></form>
+ <div class="busr"><p class="meta" id="fm" aria-live="polite"></p><p class="busb"><button class="btn sec" type="button" id="fc">Copiar resultados</button></p>
+ <div class="scroll fres" tabindex="0" role="region" aria-label="Resultado de la búsqueda"><table id="ft"></table></div></div></div></div>`;
+ // lee el formulario; si cambia el ámbito, los periodos de las condiciones pueden cambiar: se vuelve a dibujar
+ const lee=()=>{const l0=FS.l;if($('fl').value!==FS.l)FS.propio=true;FS.l=$('fl').value;for(const k in FS.fx)FS.fx[k]=$('f'+k).value;FS.y=$('fy').value;
+  $('ff').querySelectorAll('fieldset.cnd').forEach(fs=>{const q=FS.q[+fs.dataset.i];q.k=fs.querySelector('[data-q=k]').value;q.op=fs.querySelector('[data-q=op]').value;q.a=numES(fs.querySelector('[data-q=a]').value);const b=fs.querySelector('[data-q=b]');q.b=b?numES(b.value):q.op==='bt'?q.b:null});
+  return l0!==FS.l};
+ const otra=id=>{lee();buscar(id)};
  $('ff').onsubmit=e=>{e.preventDefault();if(lee())buscar();else res()};
- $('fxs').onchange=e=>{const k=e.target.value;if(!k)return;lee();FS.x.push(k);buscar().then(()=>$('fxs')?.focus())};
- $('ff').querySelectorAll('button[data-q]').forEach(b=>b.onclick=()=>{lee();const k=b.dataset.q;FS.x=FS.x.filter(x=>x!==k);delete FS.f['x:'+k];if(FS.sort==='x:'+k)FS.sort='rnp';buscar().then(()=>$('fxs')?.focus())});
+ $('fl').onchange=()=>otra('fl');
+ $('ff').querySelectorAll('[data-q=k]').forEach(s=>s.onchange=()=>otra(s.id));
+ $('ff').querySelectorAll('[data-q=op]').forEach(s=>s.onchange=()=>{const was=FS.q[+s.closest('fieldset').dataset.i].op;lee();if((was==='bt')!==(s.value==='bt'))buscar(s.id);else res()});
+ $('fy').onchange=()=>{lee();res()};
+ $('fqn').onclick=()=>{lee();FS.q.push({k:'',op:'ge',a:null,b:null});buscar('fqk'+(FS.q.length-1))};
+ $('ff').querySelectorAll('button[data-x]').forEach(b=>b.onclick=()=>{lee();const i=+b.dataset.x,k=FS.q[i].k;FS.q.splice(i,1);if(!FS.q.length)FS.q.push({k:'',op:'ge',a:null,b:null});if(FS.sort===k&&!FS.q.some(q=>q.k===k)&&!FB.some(f=>f[0]===k))FS.sort='rnp';buscar(FS.q.length?'fqk'+Math.min(i,FS.q.length-1):'fqn')});
  $('fc').onclick=copy;res();
+ if(foco&&$(foco))$(foco).focus();
 }
 // M06 y T06b: número escrito a la española o con punto decimal: «12,5» y «12.5» son 12,5; «1.250» y «1.250,5», miles
 const numES=t=>{let v=String(t).trim().replace(/\s/g,'');if(!v)return null;if(v.includes(','))v=v.replace(/\./g,'').replace(',','.');else if(/^-?\d{1,3}(\.\d{3})+$/.test(v))v=v.replace(/\./g,'');return isNaN(+v)?null:+v};
@@ -147,19 +175,25 @@ let FR=[];
 const fr=(k,lv,c)=>recF(FF[k],lv,c,FY[k]);
 function res(){
  const lv=FS.l;let cs=kids(lv);for(const [k,v] of Object.entries(FS.fx))if(v)cs=cs.filter(c=>c===v||U[c][k]===v);let ne=0;
- // P9: una unidad que no se puede evaluar se cuenta una vez, por su caso más informativo: cota, oculto u otro (sin dato, no calculable, no procede)
- const NE={cota:0,oculto:0,otro:0};const fk=Object.keys(FS.f).filter(k=>FY[k]);
- FR=cs.filter(c=>{const es=fk.map(k=>st(fr(k,lv,c)));if(es.some(e=>e!=='ok')){ne++;NE[es.some(e=>e==='ci'||e==='cs')?'cota':es.includes('oc')?'oculto':'otro']++;return false}
-  for(const k of fk){const [a,b]=FS.f[k],r=fr(k,lv,c);if(a!=null&&r[0]<a)return false;if(b!=null&&r[0]>b)return false}return true});
+ // P16: lógica de tres valores. Cada condición vale «se cumple», «no se cumple» o «no se puede evaluar» (cota, oculto, sin dato,
+ // no calculable o no procede: solo cuentan los valores publicados). Con «todas», una condición que no se cumple decide; con
+ // «alguna», una que se cumple. Si no decide ninguna y alguna queda sin evaluar, la unidad se cuenta aparte, una vez, por su
+ // caso más informativo: cota, oculto u otro
+ const NE={cota:0,oculto:0,otro:0},qs=FS.q.filter(fcomp),Y=FS.y!=='o';
+ FR=qs.length?cs.filter(c=>{let si=0,no=0;const es=[];for(const q of qs){const r=fr(q.k,lv,c),x=st(r);if(x!=='ok'){es.push(x);continue}if(fcmp(q.op,r[0],q.a,q.b))si++;else no++}
+  if(Y?no:si)return !Y;if(!es.length)return Y;ne++;NE[es.some(e=>e==='ci'||e==='cs')?'cota':es.includes('oc')?'oculto':'otro']++;return false}):cs.slice();
  const v=(c,k)=>{const r=fr(k,lv,c);return st(r)==='ok'?r[0]:null};
- FR.sort((a,b)=>{if(FS.sort==='n')return FS.dir*nm(a).localeCompare(nm(b),'es');const x=v(a,FS.sort),y=v(b,FS.sort);if(x==null)return 1;if(y==null)return -1;return FS.dir*(x-y)});
- const th=(k,t,r)=>`<th scope="col" class="${r?'r':''}"><button type="button" data-s="${k}">${esc(t)}${FS.sort===k?(FS.dir>0?' ▲':' ▼'):''}</button></th>`;
- $('ft').innerHTML=`<thead><tr><th scope="col">Código</th>${th('n','Unidad')}${F.map(([k,y,t])=>th(k,t,1)).join('')}</tr></thead><tbody>${FR.map(c=>`<tr><td>${esc(c)}</td><td><button type="button" class="ch" data-c="${esc(c)}">${esc(nm(c))}</button></td>${F.map(([k])=>`<td class="r">${esc(fmt(FI[k],fr(k,lv,c)))}</td>`).join('')}</tr>`).join('')}</tbody>`;
- const ent=F.filter(([k])=>FS.f[k]).map(([k,y,t])=>{const [a,b]=FS.f[k];return `${t}: ${a!=null?`desde ${nf(a,a%1?2:0)}`:''}${a!=null&&b!=null?' ':''}${b!=null?`hasta ${nf(b,b%1?2:0)}`:''}`});
- $('fm').textContent=`${FR.length} de ${cs.length} ${PL[lv]} cumplen las condiciones${ne?`; ${ne} no se ${ne===1?'evalúa':'evalúan'} (${[[NE.cota,'con cota del '+ORG()+''],[NE.oculto,'con valor oculto por secreto estadístico'],[NE.otro,'sin dato (o no calculable, o no procede)']].filter(x=>x[0]).map(([n,t])=>`${n} ${t}`).join('; ')})`:''}.${ent.length?` Límites aplicados: ${ent.join('; ')}.`:''}`;
- $('ft').querySelector('thead').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.s;if(FS.sort===k)FS.dir=-FS.dir;else{FS.sort=k;FS.dir=k==='n'?1:-1}res()};
- // T06c: el resultado abre el bloque del primer límite aplicado (o de la columna ordenada), no siempre Renta
- $('ft').querySelector('tbody').onclick=e=>{const b=e.target.closest('button');if(b){const k0=Object.keys(FS.f).filter(k=>FY[k])[0]||(FS.sort!=='n'&&FY[FS.sort]?FS.sort:'rnp'),ki=k0==='cpob'?'pob':k0.replace(/^x:/,''),B=BLK.find(x=>x.ind&&x.ind.includes(ki))||BLK.find(x=>x.k==='renta');S.c=b.dataset.c;S.l=lv;S.b=B.k;S.i=B.ind.includes(ki)?ki:'rnp';go()}};
+ FR.sort((a,b)=>{if(FS.sort==='n')return FS.dir*nm(a).localeCompare(nm(b),'es');const x=v(a,FS.sort),y=v(b,FS.sort);if(x==null&&y==null)return nm(a).localeCompare(nm(b),'es');if(x==null)return 1;if(y==null)return -1;return FS.dir*(x-y)});
+ // primero las columnas de las condiciones, después el resto de los básicos
+ const qk=[...new Set(qs.map(q=>q.k))],COL=[...qk.map(k=>F.find(f=>f[0]===k)),...F.filter(f=>!qk.includes(f[0]))];
+ const th=(k,t,r)=>`<th scope="col" class="${r?'r':''}" aria-sort="${FS.sort===k?(FS.dir>0?'ascending':'descending'):'none'}"><button type="button" data-s="${k}">${esc(t)}${FS.sort===k?(FS.dir>0?' ▲':' ▼'):''}</button></th>`;
+ $('ft').innerHTML=`<thead><tr><th scope="col">Código</th>${th('n','Unidad')}${COL.map(([k,y,t])=>th(k,t,1)).join('')}</tr></thead><tbody>${FR.map(c=>`<tr><td>${esc(c)}</td><td><button type="button" class="ch" data-c="${esc(c)}">${esc(nm(c))}</button></td>${COL.map(([k])=>`<td class="r">${esc(fmt(FI[k],fr(k,lv,c)))}</td>`).join('')}</tr>`).join('')}</tbody>`;
+ const ent=qs.map(q=>{const t=F.find(f=>f[0]===q.k)[2];return `${t} ${q.op==='bt'?`entre ${fnum(Math.min(q.a,q.b))} y ${fnum(Math.max(q.a,q.b))}`:`${FOPT[q.op]} ${fnum(q.a)}`}`});
+ const inc=FS.q.filter(q=>(q.k||q.a!=null)&&!fcomp(q)).length;
+ $('fm').textContent=`${FR.length} de ${cs.length} ${PL[lv]} ${qs.length?'cumplen las condiciones':'en el ámbito (sin condiciones aplicadas)'}${ne?`; ${ne} no se ${ne===1?'puede':'pueden'} evaluar (${[[NE.cota,'con cota del '+ORG()+''],[NE.oculto,'con valor oculto por secreto estadístico'],[NE.otro,'sin dato (o no calculable, o no procede)']].filter(x=>x[0]).map(([n,t])=>`${n} ${t}`).join('; ')})`:''}.${ent.length?` Condiciones aplicadas${ent.length>1?(Y?', todas a la vez':', basta una'):''}: ${ent.join(Y?'; y ':'; o ')}.`:''}${inc?` ${inc===1?'Una condición está incompleta y no se aplica':inc+' condiciones están incompletas y no se aplican'}.`:''}`;
+ $('ft').querySelector('thead').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.s;if(FS.sort===k)FS.dir=-FS.dir;else{FS.sort=k;FS.dir=k==='n'?1:-1}res();$('ft').querySelector(`button[data-s="${k}"]`)?.focus()};
+ // T06c: el resultado abre el bloque de la primera condición aplicada (o de la columna ordenada), no siempre Renta
+ $('ft').querySelector('tbody').onclick=e=>{const b=e.target.closest('button');if(b){const k0=qs[0]?.k||(FS.sort!=='n'&&FY[FS.sort]?FS.sort:'rnp'),ki=k0==='cpob'?'pob':k0.replace(/^x:/,''),B=BLK.find(x=>x.ind&&x.ind.includes(ki))||BLK.find(x=>x.k==='renta');S.c=b.dataset.c;S.l=lv;S.b=B.k;S.i=B.ind.includes(ki)?ki:'rnp';go()}};
 }
 // tablas y años de los filtros de una fuente, para la nota de «Copiar resultados»
 const fuF=g=>{const fs=F.filter(([k])=>MF(FF[k]).fuente===g);return `(${[...new Set(fs.map(([k])=>MF(FF[k]).tabla))].sort().join(', ')}), ${rangoP([...new Set(fs.map(([,y])=>y))])}`};

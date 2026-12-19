@@ -7,7 +7,7 @@ const nf=(v,d=0)=>v.toLocaleString('es-ES',{minimumFractionDigits:d,maximumFract
 // P01: los años, las tablas y las fechas salen de datos/manifiesto.json, que genera scripts/manifiesto.py; aquí no se escriben
 let M, UJ;
 {
- const MODULOS = ["datos", "ayuda", "barra", "fondo", "mapa", "bloques", "evolucion", "compara", "metodo", "zona", "elec", "bbvv", "eracis", "inicio", "estado", "informe", "salida"];
+ const MODULOS = ["datos", "ayuda", "barra", "fondo", "mapa", "tabla", "bloques", "evolucion", "compara", "metodo", "zona", "elec", "bbvv", "eracis", "inicio", "estado", "informe", "salida"];
  const fallo = e => { $('status').textContent = 'No se pudo cargar (' + e.message + ').'; };
  // un error al ejecutar un módulo se muestra como antes (estado de la página, sin error en consola) y detiene la carga
  let roto = null;

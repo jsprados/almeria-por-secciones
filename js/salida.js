@@ -105,7 +105,7 @@ try {
   if (d.matches('details')) d.appendChild(p); else (tb0.closest('.scroll') || tb0).after(p);
   if (copiarBase) p.querySelector(`#${pre}c`).onclick = () => { const tb = tabla(); if (tb) copiarBase(tablaTexto(tb), pre + 'm', `${tb.tBodies[0]?.rows.length || 0} filas copiadas, listas para pegar en una hoja de cálculo.`) };
   if (!ENMARCO) p.querySelector(`#${pre}d`).onclick = () => { const tb = tabla(), m = p.querySelector(`#${pre}m`), f = nombre(suf); if (!tb) return; try { baja(aCSV(tablaTexto(tb)), f); m.textContent = `Descarga iniciada: ${f}` } catch (e) { m.textContent = NOBAJA } } };
- const ponEv = () => { ponT('#evb details.mas', 'ev', '_evolucion'); ponT('#zt', 'zt', '_zona'); ponT('#inf', 'inf', '_informe') };
+ const ponEv = () => { ponT('#evb details.mas', 'ev', '_evolucion'); ponT('#zt', 'zt', '_zona'); ponT('#inf', 'inf', '_informe'); ponT('#mtw', 'mt', '_tabla_mapa') };
  // ---------- mapa en JPG: el mapa tal como se ve (fondo, relleno, rótulos), con título, leyenda y fuente debajo. Se dibuja en un
  // lienzo con lo que ya hay en la página: las láminas de fondo (lienzos), el SVG del relleno y los rótulos; no pide nada fuera.
  const rgbDe = t => (String(t).match(/rgba?\([^)]*\)/) || ['#888'])[0];

@@ -284,3 +284,27 @@ button.ayu:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
 @media print{button.ayu,.ayupop{display:none!important}}
 .srcg{display:inline-flex;align-items:center;white-space:nowrap;max-width:100%}
 .ylab{display:flex;align-items:center;gap:0}.ylab .lbl{margin:0}
+/* P16: «Ver como tabla» bajo el mapa */
+.mtab{margin-top:10px}.mtbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+.mtsc{max-height:min(70vh,640px);overflow:auto;margin-top:6px}
+.mtcap{font-weight:600;margin:8px 0 4px}
+.mtsc thead th,.fres thead th{position:sticky;top:0;background:var(--pan);z-index:1}
+.mtsc tfoot th,.mtsc tfoot td{font-weight:600;border-bottom:0}
+.mtsc td,.mtsc th{white-space:normal}.mtsc td.r{white-space:nowrap}.mtsc td:last-child{min-width:12em}
+.mtsw{display:inline-block;vertical-align:-2px;margin-right:6px}.mtsw .sw{display:inline-block}
+.mtsc tr.on td{font-weight:700}
+.mtsc:focus-visible,.fres:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+/* P16: Buscar con los filtros en una columna fija y el resultado al lado */
+.bus{display:grid;gap:14px;margin-top:10px}
+.busg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.comb{margin-top:8px}details.busd{margin-top:8px}details.busd>summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}details.busd[open]>summary{margin-bottom:4px}
+fieldset.cnd{border:1px solid var(--line);border-radius:6px;margin:10px 0 0;padding:6px 10px 2px}
+fieldset.cnd legend{font-weight:600;font-size:14px;padding:0 4px}
+.cop{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:6px;margin-top:4px}
+.busb{margin:10px 0 0;display:flex;flex-wrap:wrap;gap:8px}.busr .busb{margin:0 0 8px}
+.busr #fm{margin:0 0 6px}
+.fres{max-height:70vh;overflow:auto}
+@media(min-width:900px){.bus{grid-template-columns:minmax(300px,360px) minmax(0,1fr);align-items:start}
+ .busf,.busr{position:sticky;top:calc(var(--bh,0px) + 8px);max-height:calc(100vh - var(--bh,0px) - 16px);overflow:auto;padding-right:4px}
+ .fres{max-height:calc(100vh - var(--bh,0px) - 130px)}}
+@media print{.mtbar,.busf,.busb{display:none!important}.mtsc,.fres{max-height:none;overflow:visible}}

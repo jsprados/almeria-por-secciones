@@ -43,6 +43,9 @@ jobs:
       - name: Ayuda «?» y glosario (P14)
         if: always() && steps.dependencias.outcome == 'success'
         run: node ayuda.mjs --dir ../.. --out ayuda.json
+      - name: Tabla del mapa y Buscar con condiciones (P16)
+        if: always() && steps.dependencias.outcome == 'success'
+        run: node tabla.mjs --dir ../.. --out tabla.json
       - name: Comparación con la versión anterior (informativa)
         if: always() && steps.dependencias.outcome == 'success'
         env:
@@ -66,5 +69,6 @@ jobs:
             pruebas/navegador/banco_base.json
             pruebas/navegador/accesibilidad.json
             pruebas/navegador/ayuda.json
+            pruebas/navegador/tabla.json
             pruebas/navegador/comparacion.md
           if-no-files-found: ignore
