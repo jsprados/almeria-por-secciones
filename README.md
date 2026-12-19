@@ -71,6 +71,8 @@ Cada indicador, sello de fuente y estado lleva un botón **«?»** con su defini
 
 Además de los bloques temáticos, la pestaña **Buscar** filtra unidades con condiciones «indicador, operador, valor» combinables (todas o alguna), con los filtros en una columna fija y el resultado al lado; bajo cada mapa, **Ver como tabla** da las mismas unidades en texto (nombre, código, valor, estado y tramo, ordenable); **Zona a medida** agrega las secciones que se elijan con las mismas reglas que los agregados propios, y **Método** documenta fuentes, reglas de agregación, secreto estadístico y controles.
 
+Para usar el atlas en clase hay tres guías didácticas en [`docs/guias-didacticas.md`](docs/guias-didacticas.md): Secundaria y Bachillerato (leer un mapa de coropletas y comparar municipios), grado (desigualdad de renta, nivel territorial y secreto estadístico) y máster o metodología (falacia ecológica, unidad espacial modificable y cambios de seccionado), con actividades enlazadas a vistas del atlas, soluciones comprobadas y criterios de evaluación.
+
 El detalle completo de cada indicador (tabla de origen, años, fecha de consulta y si es dato publicado o agregado propio) está en [`datos/manifiesto.json`](datos/manifiesto.json).
 
 ## Criterios de calidad
@@ -93,6 +95,7 @@ almeria-por-secciones/
 ├── geo/              # geometrías de cada escala territorial
 ├── fondo/            # índice y 67 teselas .webp de fondo cartográfico
 ├── vendor/           # Leaflet 1.9.4 y tipografía Schibsted Grotesk, alojados en el repositorio
+├── docs/             # guías didácticas (no las usa la página)
 ├── herramientas/     # comprobaciones de integridad (no las usa la página)
 └── scripts/          # scripts de construcción archivados por fase (no los usa la página)
 ```
