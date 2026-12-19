@@ -109,8 +109,12 @@ function head(){
  // E10: pertenencias en pares nivel y unidad; con más de 3, el resto se pliega tras «Ver todas»
  const pp=[...parents(S.c).filter(c=>c!==RC).map(c=>[LVN[U[c].l],nmLargo(c)]),...LV[u.l].contenido_en.filter(l=>LV[l].sin_unidad&&LV[l].clave&&u[LV[l].clave]===null).map(l=>[LVN[l],LV[l].sin_unidad])],
   dl=a=>`<dl class="par">${a.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`,
-  par=pp.length?dl(pp.slice(0,3))+(pp.length>3?`<details class="parx"><summary>Ver todas (${pp.length})</summary>${dl(pp.slice(3))}</details>`:''):'';
- const cells=[`<small>${esc(LVN[u.l])} · ${esc(S.c)}</small><span class="big">${esc(nm(S.c))}</span>${par||`<small class="par">Provincia de Almería</small>`}${u.nota?`<small class="nota">${esc(u.nota)}</small>`:''}${u.e?`<small>Entre paréntesis, la entidad singular principal según el callejero del INE</small>`:''}`,
+  // P13 (plan 18-12): para que la tira quepa en una fila, las pertenencias y las notas de la unidad van plegadas tras un
+  // resumen que dice cuántas hay; abiertas, se ven todas, como antes. Al imprimir se abren (js/salida.js).
+  notas=(u.nota?`<small class="nota">${esc(u.nota)}</small>`:'')+(u.e?`<small>Entre paréntesis, la entidad singular principal según el callejero del INE</small>`:''),
+  res=[pp.length?`Pertenece a ${pp.length===1?'1 unidad':pp.length+' unidades'}`:'',notas?(pp.length?'notas':'Notas de la unidad'):''].filter(Boolean).join(' y '),
+  par=res?`<details class="parx"><summary>${esc(res)}</summary>${pp.length?dl(pp):''}${notas}</details>`:'';
+ const cells=[`<small>${esc(LVN[u.l])} · ${esc(S.c)}</small><span class="big">${esc(nm(S.c))}</span>${pp.length?'':`<small class="par">Provincia de Almería</small>`}${par}`,
   `<small>Población ${yP} <span class="src">Atlas</span></small><b>${esc(fmt(IND.pob,P))}</b>`,`<small>Población ${yC} <span class="src">Censo</span></small><b>${esc(fmt(IND.pob,P26))}</b>`,
   (LV[u.l].superficie_no_procede?`<small>Superficie</small><b>no procede</b><small>${esc(LV[u.l].superficie_no_procede)}</small>`:`<small>Superficie</small><b>${esc(nf(u.km2,u.km2<10?2:0))} km²</b>`),`<small>Densidad ${yD}</small>${(t=>{const m=/^no procede: */.exec(t);return m?`<b>no procede</b><small>${esc(t.slice(m[0].length))}</small>`:`<b${t.length>24?' class="tx"':''}>${esc(t)}</b><small>hab./km²</small>`})(fmt(IND.den,Dn))}`];
  for(const n of NIV)if(n.recuento&&u[n.recuento])cells.push(`<small>${esc(may(n.plural))}</small><b>${esc(u[n.recuento])}</b>`);
