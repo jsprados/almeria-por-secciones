@@ -308,3 +308,12 @@ fieldset.cnd legend{font-weight:600;font-size:14px;padding:0 4px}
  .busf,.busr{position:sticky;top:calc(var(--bh,0px) + 8px);max-height:calc(100vh - var(--bh,0px) - 16px);overflow:auto;padding-right:4px}
  .fres{max-height:calc(100vh - var(--bh,0px) - 130px)}}
 @media print{.mtbar,.busf,.busb{display:none!important}.mtsc,.fres{max-height:none;overflow:visible}}
+/* P17: selector de idioma ES/EN (arriba a la derecha de la cabecera) y aviso de la versión mínima en inglés */
+header.top{position:relative}header.top h1{padding-right:100px}
+.idio{position:absolute;top:10px;right:max(3vw,14px);display:flex;gap:4px}
+.idio button.ch{min-height:32px;min-width:2.9em;padding:2px 8px;font-size:14px}
+.enav{margin:4px 0 0;font-size:14px;max-width:75em}
+@media(max-width:899px){.idio{top:6px}header.top h1{padding-right:94px}}
+/* con la fila de herramientas visible (salida.css pone la cabecera en fila), el selector va detrás de ella, en el flujo */
+@media(min-width:900px){header.top:has(#herr:not([hidden])) .idio{position:static;order:2;align-self:center}header.top:has(#herr:not([hidden])) h1{padding-right:0}}
+@media print{.idio{display:none}}

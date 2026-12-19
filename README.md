@@ -34,6 +34,10 @@ Se elige una **unidad territorial** y un **bloque temático**, y la página mues
 | 🏆 **Ranking** | la posición de cada unidad frente al resto |
 | 📈 **Evolución** | la serie temporal disponible para el indicador |
 
+### In English
+
+A minimal English version is available with the ES/EN selector in the header or by adding `?lang=en` to the address ([open in English](https://jsprados.github.io/almeria-por-secciones/?lang=en)). It translates the group and block titles, the start page, a summary of the method and how to cite; indicator names, data, place names and the full method notes stay in Spanish, and indicator names keep their official name in the source table. *Almería por secciones* is a static web atlas of official statistics for the province of Almería (Spain) by census tract, aggregated to census district, municipality, comarca and province.
+
 ## Escalas territoriales
 
 - **Sección censal** y **distrito**, la malla más fina que publica el INE.
@@ -84,7 +88,7 @@ almeria-por-secciones/
 ├── index.html        # la página
 ├── estilos.css       # estilos
 ├── salida.css        # herramientas de salida y hoja de impresión
-├── js/               # lógica: mapa, fichas, rankings, evolución, elecciones, método y salida (imprimir, enlace, CSV, imagen del mapa y de los gráficos) e informe de barrio y de sección
+├── js/               # lógica: mapa, fichas, rankings, evolución, elecciones, método y salida (imprimir, enlace, CSV, imagen del mapa y de los gráficos), informe de barrio y de sección y versión mínima en inglés (idioma.js)
 ├── datos/            # un .json por indicador + manifiesto.json
 ├── geo/              # geometrías de cada escala territorial
 ├── fondo/            # índice y 67 teselas .webp de fondo cartográfico
