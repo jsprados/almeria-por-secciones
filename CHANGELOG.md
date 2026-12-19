@@ -2,7 +2,7 @@
 
 ## 1.3.0, 19 de diciembre de 2026
 
-Página pública: versión del artefacto PENDIENTE (commit de esta entrada). Recoge las PR 18 y 20 a 34, publicadas después de la 1.2.0 (commit 70eedc1, que aún no tiene etiqueta). Incluye también la PR 36 (población del Atlas frente al Censo). Las PR 15, 16, 17, 19, 24, 31 y 32 siguen abiertas y no entran.
+Página pública: versión del artefacto 1797654693-b56f (commit de esta entrada). Recoge las PR 18 y 20 a 34, publicadas después de la 1.2.0 (commit 70eedc1, que aún no tiene etiqueta). Incluye también la PR 36 (población del Atlas frente al Censo). Las PR 15, 16, 17, 19, 24, 31 y 32 siguen abiertas y no entran.
 
 ### Datos
 - Vivienda (P08 del plan de mejora): bloque nuevo con el Censo de Población y Viviendas 2021 por sección (INE, consulta de tablas a medida): porcentaje de viviendas no principales y régimen de tenencia de las principales (propiedad, alquiler, otra forma), en `datos/censo_viv21.json`. Casado con el seccionado de 2021: 463 de 463 secciones. Con menos de 100 viviendas principales no se calcula el porcentaje (11 secciones), porque la consulta redondea al azar a múltiplos de 3 (PR 21).
