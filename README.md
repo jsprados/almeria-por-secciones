@@ -65,7 +65,7 @@ Las pestañas se agrupan en un menú de dos niveles: **Inicio** (la portada *Emp
 
 Cada indicador, sello de fuente y estado lleva un botón **«?»** con su definición, que sale del glosario único [`datos/glosario.json`](datos/glosario.json); el mismo fichero da el Glosario de Método.
 
-Además de los bloques temáticos, la pestaña **Buscar** filtra unidades por valores de los indicadores, **Zona a medida** agrega las secciones que se elijan con las mismas reglas que los agregados propios, y **Método** documenta fuentes, reglas de agregación, secreto estadístico y controles.
+Además de los bloques temáticos, la pestaña **Buscar** filtra unidades con condiciones «indicador, operador, valor» combinables (todas o alguna), con los filtros en una columna fija y el resultado al lado; bajo cada mapa, **Ver como tabla** da las mismas unidades en texto (nombre, código, valor, estado y tramo, ordenable); **Zona a medida** agrega las secciones que se elijan con las mismas reglas que los agregados propios, y **Método** documenta fuentes, reglas de agregación, secreto estadístico y controles.
 
 El detalle completo de cada indicador (tabla de origen, años, fecha de consulta y si es dato publicado o agregado propio) está en [`datos/manifiesto.json`](datos/manifiesto.json).
 

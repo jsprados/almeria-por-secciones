@@ -1,6 +1,7 @@
 // Pasada de axe-core (WCAG 2.0, 2.1 y 2.2, niveles A y AA) por todas las pestañas de la página, en escritorio,
 // con las mismas comprobaciones del banco: sin errores de consola y leyenda que suma las unidades dibujadas.
-// La pestaña Zona a medida se pasa dos veces: vacía y con tres municipios elegidos; la Ficha, también con el comparador abierto (P15).
+// La pestaña Zona a medida se pasa dos veces: vacía y con tres municipios elegidos; la Ficha, también con el comparador abierto (P15);
+// Renta, también con «Ver como tabla» abierta, y Buscar, también con tres condiciones aplicadas (P16).
 // Uso: node accesibilidad.mjs --dir <carpeta del sitio> [--out informe.json] [--unidad municipio-04013-2024]
 // Sale con código 1 si axe encuentra algún fallo o si falla otra comprobación.
 import fs from 'fs'; import path from 'path'; import { createRequire } from 'module';
@@ -34,6 +35,13 @@ const ZONA = { l: 'municipio', c: ['04013', '04079', '04902'] };
 { const z = pestanas.find(p => p.id === 'tab-zona'); if (z) pestanas.push({ id: 'tab-zona', grupo: z.grupo, nombre: 'Zona a medida con tres municipios', zona: ZONA }); }
 // P15: la Ficha se repite con el comparador de dos unidades abierto (una sección con cotas frente a su municipio)
 { const f = pestanas.find(p => p.id === 'tab-ficha'); if (f) pestanas.push({ id: 'tab-ficha', grupo: f.grupo, nombre: 'Ficha con el comparador de dos unidades', hash: 'ficha-rnp-seccion-0401303003-2024~v=04013' }); }
+// P16: Renta con «Ver como tabla» abierta (sección con cotas y ocultos) y Buscar con tres condiciones aplicadas
+{ const r = pestanas.find(p => p.id === 'tab-renta'); if (r) pestanas.push({ id: 'tab-renta', grupo: r.grupo, nombre: 'Renta con la tabla del mapa abierta', hash: 'renta-rnp-seccion-0401303003-2024',
+  tras: async page => { await page.click('#mtb'); await estable(page); } }); }
+{ const b = pestanas.find(p => p.id === 'tab-buscar'); if (b) pestanas.push({ id: 'tab-buscar', grupo: b.grupo, nombre: 'Buscar con tres condiciones', hash: 'buscar-rnp-seccion-0401303003-2024',
+  tras: async page => { await page.selectOption('#fqk0', 'rnp'); await estable(page); await page.fill('#fqa0', '12000'); await page.click('#fqn'); await estable(page);
+    await page.selectOption('#fqk1', 'x:gini'); await estable(page); await page.selectOption('#fqo1', 'bt'); await estable(page); await page.fill('#fqa1', '28'); await page.fill('#fqb1', '34');
+    await page.click('#fqn'); await estable(page); await page.selectOption('#fqk2', 'ext'); await estable(page); await page.selectOption('#fy', 'o'); await page.click('#ff button[type=submit]'); await estable(page); } }); }
 const res = [];
 for (const p of pestanas) {
   errores.length = 0;
@@ -44,6 +52,7 @@ for (const p of pestanas) {
   if (p.hash) { await page.goto('http://atlas.test/index.html#' + p.hash, { waitUntil: 'load' }); await page.reload({ waitUntil: 'load' }); await estable(page); errores.length = 0; }
   if (p.grupo && !(await page.isVisible('#' + p.id))) { await page.click('#' + p.grupo); await estable(page); }
   if ((await page.getAttribute('#' + p.id, 'aria-selected')) !== 'true') await page.click('#' + p.id);
+  if (p.tras) { await estable(page); await p.tras(page); }
   const { foto, estable: ok } = await estable(page);
   await page.evaluate(AXE);
   const ax = await page.evaluate(async t => { const r = await axe.run(document, { runOnly: { type: 'tag', values: t }, resultTypes: ['violations', 'incomplete'] });
