@@ -59,7 +59,7 @@ async function bloque(B){
  await thematic(I.nomap?(I.mapa||'den'):S.i);
  // P09: capa histórica del Catálogo de Barrios Vulnerables 2011, con su propio mapa (js/bbvv.js)
  if(B.k==='vulner'&&typeof bbvv==='function'&&g===GEN)await bbvv();
- // P10: zonas de la ERACIS, desactivadas con su motivo (js/eracis.js)
+ // P10: zonas de la ERACIS, tabla de zonas, reglas y controles (js/eracis.js)
  if(B.k==='vulner'&&typeof eracis==='function'&&g===GEN)await eracis();
 }
 const primera=t=>{const m=String(t).match(/^(.+?\.)(?=\s+[A-ZÁÉÍÓÚÑ¿(]|$)/);return m?m[1]:String(t)};
@@ -119,7 +119,7 @@ function frase(){
 // E13j: «Provincia: Provincia de Almería» repite el nivel; si el nombre ya lo lleva, va solo
 const kpiT=(lv,c,n)=>n.toLowerCase().startsWith(LVN[lv].toLowerCase())?n:`${LVN[lv]}: ${n}`;
 // I08: el texto de la fórmula del agregado, el del esquema del nivel (los ficheros traen uno por esquema; la clave general es «agregado» o «agregados»)
-const AGK={areass:'agregado_servicios_sociales',zonass:'agregado_servicios_sociales',zonacap:'agregado_capital_p07',pjud:'agregado_partido_judicial',dsalud:'agregado_salud',zbs:'agregado_salud',barrio:'agregado_barrios'};
+const AGK={areass:'agregado_servicios_sociales',zonass:'agregado_servicios_sociales',zonacap:'agregado_capital_p07',pjud:'agregado_partido_judicial',dsalud:'agregado_salud',zbs:'agregado_salud',barrio:'agregado_barrios',eracis:'agregado_eracis'};
 const aggTxt=(pr,lv)=>{let t=AGK[lv]&&pr[AGK[lv]];if(t&&typeof t==='object')t=t[lv];return typeof t==='string'&&t?t:(pr.agregado||pr.agregados||'')};
 // ---------- KPI (E6): una fila; las diferencias de la unidad, con el nombre de cada referencia
 function kpis(){

@@ -42,7 +42,7 @@ A minimal English version is available with the ES/EN selector in the header or 
 
 - **Sección censal** y **distrito**, la malla más fina que publica el INE.
 - **Municipio**, **comarca** y **provincia**.
-- Agrupaciones propias: **arciprestazgos**, **zonas de servicios sociales**, **partidos judiciales**, **distritos sanitarios y zonas básicas de salud**, y **barrios de la capital**.
+- Agrupaciones propias: **arciprestazgos**, **zonas de servicios sociales**, **partidos judiciales**, **distritos sanitarios y zonas básicas de salud**, **barrios de la capital** y **zonas desfavorecidas de la ERACIS** (11 zonas reconstruidas por secciones desde la Estrategia de 2018 y los planes locales, con la regla y el control de cada una).
 
 ## Bloques temáticos y fuentes
 
@@ -53,7 +53,7 @@ A minimal English version is available with the ES/EN selector in the header or 
 | Estudios y actividad | INE, Censo Anual de Población, tablas 66637 a 66640 y 70022 a 70024 (ocupados por ocupación, rama y situación profesional) | 2021-2024 |
 | Segregación | INE, Censo Anual de Población, tablas 66474, 66475 y 69108 (lugar de nacimiento respecto a la residencia) (2021-2026) y 70513 (2021-2025) | 2021-2026 |
 | Trayectoria | Índice propio de nivel y trayectoria por sección (2015-2017 frente a 2022-2024) a partir de la renta por persona, la población bajo el 60 % de la mediana (ADRH) y la tasa de desempleo registrado (IECA, EPABRA) | 2015-2024 |
-| Vulnerabilidad | Selección de indicadores de los bloques anteriores (ADRH, Censo); capa histórica del Catálogo de Barrios Vulnerables 2011 y de Barrios de Inmigración 2011 del Ministerio de Vivienda y Agenda Urbana (Observatorio de la Vulnerabilidad Urbana), por áreas de secciones del Censo 2011 en Almería, Roquetas de Mar y El Ejido; zonas desfavorecidas de la ERACIS (Junta de Andalucía), listadas con sus planes locales y desactivadas como división territorial porque no hay lista de secciones con fuente | según indicador; catálogo, 2011 |
+| Vulnerabilidad | Selección de indicadores de los bloques anteriores (ADRH, Censo); capa histórica del Catálogo de Barrios Vulnerables 2011 y de Barrios de Inmigración 2011 del Ministerio de Vivienda y Agenda Urbana (Observatorio de la Vulnerabilidad Urbana), por áreas de secciones del Censo 2011 en Almería, Roquetas de Mar y El Ejido; zonas desfavorecidas de la ERACIS (Junta de Andalucía), con sus planes locales y como división territorial propia reconstruida por secciones | según indicador; catálogo, 2011 |
 | Vivienda | INE, Censos de Población y Viviendas 2021, consulta de tablas a medida (viviendas familiares convencionales por uso y régimen de tenencia) | 2021 |
 | Vivienda turística | INE, estadística experimental de viviendas turísticas, tabla 5 | 2021-2026 |
 | Alquiler de vivienda | Ministerio de Vivienda y Agenda Urbana, SERPAVI, vía IECA (SIMA) | 2022-2024 |
@@ -64,6 +64,7 @@ A minimal English version is available with the ES/EN selector in the header or 
 | Elecciones | Ministerio del Interior, resultados por mesa agregados a sección: generales (Congreso y Senado) de 2016, abril y noviembre de 2019 y 2023, municipales de 2019 y 2023 y europeas de 2019 y 2024 | 2016-2024 |
 | Elecciones autonómicas | Junta de Andalucía, Sistema de Información Electoral de Andalucía (SIEL) | 2018, 2022 y 2026 |
 | Barrios de la capital | Wikimedia Commons, *Zonas Almería* (Miguillen, 2010) | 2010 |
+| Zonas ERACIS | Estrategia Regional Andaluza para la Cohesión e Inclusión Social (2018, anexo I), Orden de 15 de noviembre de 2023 (BOJA extraordinario 25), planes locales de intervención y callejero del INE a 31-12-2025 | 2018-2024 |
 
 Las pestañas se agrupan en un menú de dos niveles: **Inicio** (la portada *Empieza aquí*, con recorridos para investigar, enseñar y curiosear, tres recorridos guiados de seis o siete vistas enlazadas, y la Ficha), **Población y hogares**, **Renta y desigualdad**, **Trabajo y economía**, **Vivienda y territorio**, **Elecciones** y **Herramientas**.
 

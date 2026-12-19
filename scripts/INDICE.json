@@ -2427,6 +2427,86 @@
     "pob"
    ],
    "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-p10-eracis/nivel/e_asignacion.py",
+   "origen": "/mnt/project-files/atlas-p10-eracis/nivel/scripts/e_asignacion.py",
+   "sha256": "6a111f6787340e8461c2104473b158bd5868da0753652a0e69fa968812c356e7",
+   "lineas": 98,
+   "descripcion": "P10b (19-12): asignación sección-zona de las 11 zonas ERACIS con fuente, regla, partes fuera y cifra de control (callejero INE 31-12-2025, planes locales)",
+   "nombra_datos": [
+    "cpob",
+    "pob",
+    "unidades"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-p10-eracis/nivel/e_agregados.py",
+   "origen": "/mnt/project-files/atlas-p10-eracis/nivel/scripts/e_agregados.py",
+   "sha256": "1356facb44497890de160c4b7d4c8ded5109569a64d90ef72d26304035d3b0ce",
+   "lineas": 180,
+   "descripcion": "P10b (19-12): agregados por zona ERACIS con las reglas del Atlas (suma, ponderación, cobertura >= 95 %, validez por seccionado)",
+   "nombra_datos": [
+    "cambios_seccionado",
+    "cden",
+    "cdep",
+    "cenv",
+    "cext",
+    "cm15",
+    "cm65",
+    "cmasc",
+    "cnx",
+    "cpob",
+    "den",
+    "edad",
+    "ext",
+    "m18",
+    "m65a",
+    "manifiesto",
+    "perfil",
+    "pob",
+    "rbh",
+    "rbp",
+    "rnh",
+    "rnp",
+    "thog",
+    "u10",
+    "u5",
+    "u75",
+    "unidades",
+    "unip"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-p10-eracis/nivel/e_registro.py",
+   "origen": "/mnt/project-files/atlas-p10-eracis/nivel/scripts/e_registro.py",
+   "sha256": "1ea0bfaeb780ccf34d03a2759e351d32e6a9b551d22e6b4ff4f7a81cf3443a8a",
+   "lineas": 109,
+   "descripcion": "P10b (19-12): registra el nivel eracis en unidades, manifiesto, comprobaciones y agrupaciones_desactivadas; escribe geo/eracis_2026",
+   "nombra_datos": [
+    "agrupaciones_desactivadas",
+    "comprobaciones",
+    "elec",
+    "manifiesto",
+    "unidades"
+   ],
+   "nombra_geo": [
+    "eracis_2026",
+    "seccion_2026"
+   ]
+  },
+  {
+   "ruta": "scripts/atlas-p10-eracis/nivel/e_ficha.py",
+   "origen": "/mnt/project-files/atlas-p10-eracis/nivel/scripts/e_ficha.py",
+   "sha256": "cacdcec35d78249c434332ec97be68c13b212e9ff3d1813f81a5d3396c7ab4d0",
+   "lineas": 22,
+   "descripcion": "P10b (19-12): regenera datos/ficha.json con el nivel eracis (copia de build_ficha.py con ruta por argumento)",
+   "nombra_datos": [
+    "ficha"
+   ],
+   "nombra_geo": []
   }
  ]
 }
