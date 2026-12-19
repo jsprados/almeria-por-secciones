@@ -93,7 +93,7 @@ try {
   c.click() };
  // tabla de datos del gráfico de evolución: no tenía «Copiar». Se copia y se descarga tal como está en la página
  // (título con el indicador y su unidad, cabecera y celdas con su estado), con la dirección de la vista al final.
- const celda = e => (e.innerText ?? e.textContent ?? '').replace(/\s+/g, ' ').trim();
+ const celda = e => sinAy(e, true).replace(/\s+/g, ' ').trim();
  const tablaTexto = tb => [...(tb.caption ? [celda(tb.caption)] : []), ...[...tb.rows].map(tr => [...tr.cells].map(celda).join('\t')),
   `Vista: ${location.href}`, 'Fuentes, tablas y fechas de consulta: pie de la página y pestaña Método. Seccionado cedido por el Instituto Nacional de Estadística.'].join('\n');
  // tablas sin «Copiar»: la de datos del gráfico de evolución y la del resultado de Zona a medida. Se copian y se descargan
@@ -112,9 +112,9 @@ try {
  const lineas = (ctx, t, w) => { const ps = String(t).split(/\s+/), out = []; let l = ''; for (const x of ps) { const n = l ? l + ' ' + x : x; if (ctx.measureText(n).width > w && l) { out.push(l); l = x } else l = n } if (l) out.push(l); return out };
  const dibujaMapa = async () => {
   const m = $('map'); if (!m) return null; const R = m.getBoundingClientRect(), W = Math.round(R.width), Hm = Math.round(R.height), sc = 2;
-  const box = m.closest('.box') || DOC, tit = (box.querySelector('h2,h3')?.textContent || DOC.title).trim();
+  const box = m.closest('.box') || DOC, tit = (sinAy(box.querySelector('h2,h3')) || DOC.title).trim();
   const fu = ($('legm')?.childNodes[0]?.textContent || '').trim(), fat = ($('fat') && !$('fat').hidden) ? $('fat').textContent.trim() : '';
-  const leg = [...($('leg')?.querySelectorAll('li') || [])].map(li => { const sw = li.querySelector('.sw'), cs = sw && getComputedStyle(sw), sp = [...li.children].filter(e => e !== sw && e.tagName !== 'SMALL').map(e => e.textContent.trim()).filter(Boolean).join(' '), n = li.querySelector('small')?.textContent.trim();
+  const leg = [...($('leg')?.querySelectorAll('li') || [])].map(li => { const sw = li.querySelector('.sw'), cs = sw && getComputedStyle(sw), sp = [...li.children].filter(e => e !== sw && e.tagName !== 'SMALL').map(e => sinAy(e).trim()).filter(Boolean).join(' '), n = li.querySelector('small')?.textContent.trim();
    return { sw: !!sw, sub: li.classList.contains('sub'), bg: cs ? cs.backgroundImage : 'none', col: cs ? cs.backgroundColor : '', t: sp + (n ? ` (${n})` : '') } });
   const fam = getComputedStyle(DOC.body).fontFamily, c0 = DOC.createElement('canvas').getContext('2d'); c0.font = `600 17px ${fam}`;
   const tl = lineas(c0, tit, W - 24); c0.font = `13px ${fam}`;
@@ -172,7 +172,7 @@ try {
   f.querySelector(`#${id}k`).onclick = async () => { try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': bl })]); if (m) m.textContent = 'Imagen copiada: se puede pegar en un documento.' } catch (e) { if (m) m.textContent = 'El navegador no permitió copiar la imagen; guárdala con el menú del botón derecho.' } } };
  const ponFig = () => { DOC.querySelectorAll('#view .fig > svg').forEach((sv, i) => { const fg = sv.parentElement, id = 'gim' + i; if (fg.nextElementSibling?.classList.contains('salg')) return;
    const p = DOC.createElement('p'); p.className = 'salt salg'; p.innerHTML = `<button type="button" class="ch" id="${id}i">Ver como imagen</button><span class="meta" id="${id}m" aria-live="polite"></span>`; fg.after(p);
-   const box = fg.closest('.box'), tit = (box?.querySelector('h2,h3')?.textContent || DOC.title).trim(), nota = (box?.querySelector('.fig ~ p.meta:not(.salt)')?.textContent || '').trim();
+   const box = fg.closest('.box'), tit = (sinAy(box?.querySelector('h2,h3')) || DOC.title).trim(), nota = (box?.querySelector('.fig ~ p.meta:not(.salt)')?.textContent || '').trim();
    p.querySelector('button').onclick = () => { const g = fg.querySelector('svg'); if (g) verImagen(() => dibujaSvg(g, tit, nota), p, id) } }) };
  const ponMapa = () => { const lg = $('leg'); if (!lg || !$('map') || $('mapi')) return; const p = DOC.createElement('p'); p.className = 'salt';
   p.innerHTML = `<button type="button" class="ch" id="mapi">Ver como imagen</button>${ENMARCO ? '' : '<button type="button" class="ch" id="mapd">Descargar mapa (JPG)</button>'}<span class="meta" id="mapm" aria-live="polite"></span>`; lg.after(p);

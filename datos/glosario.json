@@ -1,0 +1,673 @@
+{
+ "procedencia": {
+  "descripcion": "Glosario único de la página (fase P14). Lo leen el apartado «Glosario» de Método y los botones «?» junto a cada indicador, sello de fuente y estado. Los términos de nivel territorial (sección, distrito y los demás) toman nombre y definición de datos/unidades.json, que ya cita su fuente.",
+  "fuentes": {
+   "pagina": {
+    "cita": "Textos de método y fórmulas de los indicadores que la propia página publica (js/datos.js y js/metodo.js), versión del 18 de diciembre de 2026",
+    "url": "https://github.com/jsprados/almeria-por-secciones"
+   },
+   "adrh": {
+    "cita": "INE, Atlas de distribución de renta de los hogares (ADRH), metodología: variables de estudio y anexo I, cuadro de rentas",
+    "url": "https://www.ine.es/metodologia/metodologia_adrh.pdf",
+    "consulta": "2026-12-19"
+   }
+  },
+  "campos": {
+   "id": "clave del término",
+   "t": "término",
+   "c": "definición corta, la del botón «?»",
+   "d": "definición larga de Método, si difiere de la corta",
+   "f": "fuente de la definición (clave de «fuentes»; «unidades» = datos/unidades.json)",
+   "reglas": "expresión regular sobre la clave del indicador y términos que lo explican; gana la primera que casa",
+   "sellos": "grupo de fuente del sello -> término"
+  },
+  "script": "scripts/atlas-p14/glosario_fuente.py",
+  "fecha": "2026-12-19"
+ },
+ "terminos": [
+  {
+   "id": "atlas",
+   "t": "Atlas (ADRH)",
+   "c": "Atlas de distribución de renta de los hogares del INE: renta, indicadores demográficos y umbrales por sección censal, distrito y municipio.",
+   "f": "pagina"
+  },
+  {
+   "id": "censo",
+   "t": "Censo Anual de Población",
+   "c": "Estadística del INE con la población residente a 1 de enero, por sexo, edad, nacionalidad y país de nacimiento.",
+   "f": "pagina"
+  },
+  {
+   "id": "seccion",
+   "nivel": "seccion",
+   "f": "unidades"
+  },
+  {
+   "id": "distrito",
+   "nivel": "distrito",
+   "f": "unidades"
+  },
+  {
+   "id": "seccionado",
+   "t": "Seccionado",
+   "c": "El mapa de secciones de un año. El Atlas del año t casa con el seccionado del año t+1; el Censo a 1 de enero del año t, con el del año t.",
+   "f": "pagina"
+  },
+  {
+   "id": "niveles",
+   "niveles": "resto",
+   "f": "unidades"
+  },
+  {
+   "id": "agregado_propio",
+   "t": "Agregado propio",
+   "c": "Valor que la página calcula a partir de los publicados por la fuente, con la regla de la tabla de fuentes; no lo publica la fuente.",
+   "f": "pagina",
+   "d": "Valor de {propios} que calcula la página a partir de los publicados, con la regla de la tabla de fuentes."
+  },
+  {
+   "id": "unidad_consumo",
+   "t": "Unidad de consumo",
+   "c": "Escala de la OCDE modificada: 1 para el primer adulto, 0,5 para cada otro miembro de 14 o más años y 0,3 para cada menor de 14. La renta del hogar se divide entre esas unidades.",
+   "f": "adrh",
+   "d": "Para comparar hogares de distinto tamaño, el INE pondera a sus miembros con la escala de la OCDE modificada: 1 para el primer adulto, 0,5 para cada otro miembro de 14 o más años y 0,3 para cada menor de 14. La renta del hogar dividida entre esas unidades se asigna a cada uno de sus miembros (metadatos del Atlas en el INE)."
+  },
+  {
+   "id": "mediana",
+   "t": "Mediana",
+   "c": "Valor que deja a la mitad de la población por debajo y a la otra mitad por encima.",
+   "f": "pagina"
+  },
+  {
+   "id": "gini",
+   "t": "Índice de Gini",
+   "c": "Desigualdad de la renta de 0 a 100: 0 si todos tienen la misma renta, 100 si una persona la concentra toda. El Atlas lo calcula sin el 1,5 % de rentas más bajas y más altas.",
+   "f": "adrh",
+   "d": "Mide la desigualdad de la renta en una escala de 0 a 100: 0 si todos tienen la misma renta y 100 si una persona la concentra toda. El INE lo rotula como porcentaje; en el Atlas se calcula sin el 1,5 % de rentas más bajas y más altas."
+  },
+  {
+   "id": "p8020",
+   "t": "Razón P80/P20",
+   "c": "Cociente entre la renta que deja por debajo al 80 % de la población y la que deja por debajo al 20 %.",
+   "f": "adrh"
+  },
+  {
+   "id": "cota",
+   "t": "Cota (≤ o ≥)",
+   "c": "Límite que publica el INE en lugar del valor: el valor real es igual o menor (≤), o igual o mayor (≥).",
+   "f": "pagina"
+  },
+  {
+   "id": "oculto",
+   "t": "Oculto",
+   "c": "Valor que el INE no publica por secreto estadístico.",
+   "f": "pagina"
+  },
+  {
+   "id": "no_calculable",
+   "t": "No calculable",
+   "c": "Cociente cuyo denominador es 0.",
+   "f": "pagina"
+  },
+  {
+   "id": "base_pequena",
+   "t": "Base pequeña",
+   "c": "Unidad de menos de {base} habitantes: su valor puede cambiar mucho de un año a otro.",
+   "f": "pagina"
+  },
+  {
+   "id": "renta_bruta",
+   "t": "Renta bruta",
+   "c": "Suma de las rentas del trabajo, del capital mobiliario, del arrendamiento de inmuebles, de actividades económicas y otras rentas, antes de impuestos y cotizaciones.",
+   "f": "adrh"
+  },
+  {
+   "id": "renta_neta",
+   "t": "Renta neta",
+   "c": "Renta bruta menos el impuesto sobre la renta, el impuesto sobre el patrimonio y las cotizaciones sociales de empleados y parados.",
+   "f": "adrh"
+  },
+  {
+   "id": "fuentes_ingreso",
+   "t": "Fuentes de ingreso",
+   "c": "Peso de cada fuente en la renta bruta media de la unidad, en porcentaje. Las cinco fuentes del INE cubren toda la renta: salarios, pensiones, prestaciones por desempleo, otras prestaciones y otros ingresos.",
+   "f": "adrh"
+  },
+  {
+   "id": "renta_relativa",
+   "t": "Renta relativa al municipio",
+   "c": "Renta neta media por hogar de la unidad entre la de su municipio, por 100: 100 es igual que el municipio; 50, la mitad.",
+   "f": "pagina"
+  },
+  {
+   "id": "umbral_fijo",
+   "t": "Umbral fijo de renta",
+   "c": "Porcentaje de la población con ingresos por unidad de consumo por debajo de 5.000, 7.500 o 10.000 €.",
+   "f": "adrh"
+  },
+  {
+   "id": "umbral_relativo",
+   "t": "Umbral relativo de renta",
+   "c": "Porcentaje de la población con ingresos por unidad de consumo por debajo del 40, 50 o 60 % de la mediana, o por encima del 140, 160 o 200 %. Desde la edición de 2023 del Atlas, la mediana de referencia es la nacional.",
+   "f": "adrh"
+  },
+  {
+   "id": "cruces",
+   "t": "Cruces por sexo, edad y nacionalidad",
+   "c": "Desglose de un umbral de renta por sexo, por edad (menores de 18, de 18 a 64 y de 65 y más años) o por nacionalidad (española o extranjera), y de sexo con edad o con nacionalidad.",
+   "f": "adrh"
+  },
+  {
+   "id": "brecha_pobreza",
+   "t": "Brecha de pobreza relativa",
+   "c": "Porcentaje bajo el 60 % de la mediana de un grupo menos el de otro (extranjeros menos españoles; mujeres menos hombres de 18 a 64 años), en puntos. Positiva: el primer grupo está más por debajo.",
+   "f": "pagina"
+  },
+  {
+   "id": "demografia_atlas",
+   "t": "Indicadores demográficos del Atlas",
+   "c": "El INE los elabora con el Censo Anual de Población para las mismas unidades que la renta: población, edad media, menores de 18, 65 y más años, tamaño medio del hogar, hogares unipersonales y población española.",
+   "f": "adrh"
+  },
+  {
+   "id": "densidad",
+   "t": "Densidad de población",
+   "c": "Población entre la superficie de la unidad en el seccionado con el que casa el dato, en habitantes por km².",
+   "f": "pagina"
+  },
+  {
+   "id": "indice_envejecimiento",
+   "t": "Índice de envejecimiento",
+   "c": "Población de 65 y más años entre la de 0 a 14, por 100.",
+   "f": "pagina"
+  },
+  {
+   "id": "tasa_dependencia",
+   "t": "Tasa de dependencia",
+   "c": "Población de 0 a 14 y de 65 y más años entre la de 15 a 64, por 100.",
+   "f": "pagina"
+  },
+  {
+   "id": "razon_masculinidad",
+   "t": "Razón de masculinidad",
+   "c": "Hombres entre mujeres, por 100.",
+   "f": "pagina"
+  },
+  {
+   "id": "nacionalidad",
+   "t": "Nacionalidad",
+   "c": "Nacionalidad de la persona en el Censo, española o extranjera, por país o continente. No es el lugar de nacimiento.",
+   "f": "pagina"
+  },
+  {
+   "id": "lugar_nacimiento",
+   "t": "Lugar de nacimiento",
+   "c": "Municipio, provincia, comunidad, país o continente en que nació la persona, según el Censo. No es la nacionalidad.",
+   "f": "pagina"
+  },
+  {
+   "id": "anio_llegada",
+   "t": "Año de llegada a España",
+   "c": "Cinco tramos del Censo que suman la población, según el año de llegada a España. El tramo «después de 2020» se ensancha cada año: no es una tasa anual de llegadas.",
+   "f": "pagina"
+  },
+  {
+   "id": "nacionalidad_sima",
+   "t": "Nacionalidad por país (IECA)",
+   "c": "Personas con esa nacionalidad entre la población, por 100: Censo por secciones de 2021 a 2025 y Padrón de 2016 a 2020 (IECA, SIMA). Las dos fuentes no se encadenan.",
+   "f": "pagina"
+  },
+  {
+   "id": "disimilitud",
+   "t": "Índice de disimilitud",
+   "c": "Parte de un grupo que tendría que cambiar de sección para repartirse como el otro, de 0 a 1 (Duncan y Duncan, 1955). Solo en unidades con 5 o más secciones y 100 o más personas del grupo.",
+   "f": "pagina"
+  },
+  {
+   "id": "aislamiento",
+   "t": "Índice de aislamiento",
+   "c": "Proporción media del grupo en la sección donde vive una persona del grupo, de 0 a 1 (Lieberson); se lee frente al peso del grupo en la unidad.",
+   "f": "pagina"
+  },
+  {
+   "id": "cociente_localizacion",
+   "t": "Cociente de localización",
+   "c": "Porcentaje del grupo en la unidad entre el de su municipio: 1 es igual que el municipio; 2, el doble.",
+   "f": "pagina"
+  },
+  {
+   "id": "nivel_formacion",
+   "t": "Nivel de formación (Censo)",
+   "c": "Nivel de formación alcanzado por la población de 15 y más años, con las categorías del INE. No es comparable con «Estudios superiores» del IECA, que mide la población de 25 a 64 años.",
+   "f": "pagina"
+  },
+  {
+   "id": "actividad_censo",
+   "t": "Relación con la actividad (Censo)",
+   "c": "Ocupados, parados e inactivos de 16 y más años a 1 de enero, con registros administrativos. Tasa de actividad: ocupados más parados entre el total; tasa de paro: parados entre ocupados más parados. No es la Encuesta de Población Activa.",
+   "f": "pagina"
+  },
+  {
+   "id": "ocupados_censo",
+   "t": "Ocupación, rama y situación profesional (Censo)",
+   "c": "Ocupados de 16 y más años a 1 de enero según su ocupación, su rama de actividad (CNAE-09) o su situación profesional. No es la afiliación a la Seguridad Social ni la Encuesta de Población Activa.",
+   "f": "pagina"
+  },
+  {
+   "id": "epabra",
+   "t": "EPABRA (IECA)",
+   "c": "Explotación estadística del Padrón y registros administrativos de Andalucía: indicadores por sección a 1 de enero, publicados sin numerador ni denominador. El empleo registrado cuenta afiliaciones, no personas.",
+   "f": "pagina"
+  },
+  {
+   "id": "tope_ieca",
+   "t": "Tope del IECA (≤ o ≥)",
+   "c": "El IECA sustituye los valores extremos por los percentiles 0,5 y 99,5 de Andalucía: esas secciones llevan «≤» o «≥» y no entran en tramos ni medias.",
+   "f": "pagina"
+  },
+  {
+   "id": "trayectoria",
+   "t": "Índice de nivel y trayectoria",
+   "c": "Posición de la sección, de 0 a 100, entre las de la provincia en renta neta por persona, población bajo el 60 % de la mediana y desempleo registrado; compara 2015-2017 con 2022-2024. Es una posición relativa.",
+   "f": "pagina"
+  },
+  {
+   "id": "cpv21",
+   "t": "Censo de Población y Viviendas 2021",
+   "c": "Censo del INE a 1 de enero de 2021. Las viviendas por sección salen de una consulta a medida, y el INE redondea al azar cada celda a múltiplos de 3.",
+   "f": "pagina"
+  },
+  {
+   "id": "vivienda_principal",
+   "t": "Vivienda principal y no principal",
+   "c": "Viviendas familiares convencionales del Censo de 2021. No principal: secundaria o vacía. Las principales se dividen por régimen de tenencia: propiedad, alquiler u otro régimen.",
+   "f": "pagina"
+  },
+  {
+   "id": "vivienda_turistica",
+   "t": "Viviendas turísticas (INE)",
+   "c": "Estadística experimental del INE que mide las viviendas turísticas y sus plazas por sección y distrito, en ediciones de febrero (2021 a 2024) y de mayo (2025 y 2026).",
+   "f": "pagina"
+  },
+  {
+   "id": "alquiler_serpavi",
+   "t": "Renta del alquiler (SERPAVI)",
+   "c": "Mediana de los arrendamientos de vivienda habitual (depósitos de fianzas e IRPF), del Ministerio de Vivienda y Agenda Urbana vía IECA. Con menos de 10 inmuebles no se publica.",
+   "f": "pagina"
+  },
+  {
+   "id": "degurba",
+   "t": "Grado de urbanización (DEGURBA)",
+   "c": "Clasificación de Eurostat en malla estadística: celdas de centro urbano, agrupación urbana o rurales según densidad, contigüidad y tamaño. Por sección es clasificación propia; por municipio, la oficial del IECA.",
+   "f": "pagina"
+  },
+  {
+   "id": "establecimientos",
+   "t": "Directorio de establecimientos (IECA)",
+   "c": "Establecimientos de personas jurídicas (sin autónomos) del Directorio del IECA a 1 de enero de 2024, contados en la sección que los contiene. Es un agregado propio.",
+   "f": "pagina"
+  },
+  {
+   "id": "sima",
+   "t": "SIMA (IECA)",
+   "c": "Sistema de Información Multiterritorial de Andalucía del IECA: de él salen la nacionalidad por país y el alquiler por sección.",
+   "f": "pagina"
+  },
+  {
+   "id": "elecciones",
+   "t": "Resultados electorales",
+   "c": "Recuentos oficiales por mesa (Ministerio del Interior; autonómicas, Junta de Andalucía) sumados por sección y por ámbito.",
+   "f": "pagina"
+  },
+  {
+   "id": "participacion",
+   "t": "Participación y abstención",
+   "c": "Participación: votantes entre censo electoral, por 100. Abstención: censo menos votantes, entre censo, por 100.",
+   "f": "pagina"
+  },
+  {
+   "id": "voto_valido",
+   "t": "Voto válido",
+   "c": "Votos en blanco más votos a candidaturas. El voto a cada candidatura y el voto en blanco se miden sobre él; el voto nulo, sobre los votantes.",
+   "f": "pagina"
+  },
+  {
+   "id": "censo_electoral",
+   "t": "Censo electoral",
+   "c": "Electores del censo de la convocatoria, sin residentes ausentes (CERA).",
+   "f": "pagina"
+  },
+  {
+   "id": "fuerza_votada",
+   "t": "Fuerza más votada",
+   "c": "Candidatura con más votos en la unidad. Si dos o más empatan en el máximo, la unidad se marca como empate.",
+   "f": "pagina"
+  },
+  {
+   "id": "suma_secciones",
+   "t": "Suma de secciones",
+   "c": "Valor que la página obtiene sumando los recuentos de las secciones de la unidad, porque la fuente no lo publica para ese nivel.",
+   "f": "pagina"
+  },
+  {
+   "id": "sin_dato",
+   "t": "Sin dato",
+   "c": "La fuente no trae valor para esa unidad y ese año en el fichero cargado. No es un cero ni un valor oculto.",
+   "f": "pagina"
+  },
+  {
+   "id": "no_procede",
+   "t": "No procede",
+   "c": "El indicador no se aplica a la unidad: por ejemplo, un índice de segregación con menos de 5 secciones, o plazas por vivienda donde no hay viviendas turísticas. No entra en ordenaciones ni recuentos.",
+   "f": "pagina"
+  },
+  {
+   "id": "cobertura_95",
+   "t": "Agregado sin valor por cobertura",
+   "c": "Un agregado propio solo se publica si las unidades con valor publicado cubren al menos el 95 % de su población; las cotas y los ocultos no entran.",
+   "f": "pagina"
+  }
+ ],
+ "reglas": [
+  {
+   "re": "^(rnp|rnh)$",
+   "g": [
+    "renta_neta"
+   ]
+  },
+  {
+   "re": "^(rbp|rbh)$",
+   "g": [
+    "renta_bruta"
+   ]
+  },
+  {
+   "re": "^ruc$",
+   "g": [
+    "unidad_consumo"
+   ]
+  },
+  {
+   "re": "^mduc$",
+   "g": [
+    "mediana",
+    "unidad_consumo"
+   ]
+  },
+  {
+   "re": "^rrh$",
+   "g": [
+    "renta_relativa"
+   ]
+  },
+  {
+   "re": "^f(sal|pen|des|opr|otr)$",
+   "g": [
+    "fuentes_ingreso"
+   ]
+  },
+  {
+   "re": "^gini$",
+   "g": [
+    "gini"
+   ]
+  },
+  {
+   "re": "^p8020$",
+   "g": [
+    "p8020"
+   ]
+  },
+  {
+   "re": "^u\\d+[HM]?$",
+   "g": [
+    "umbral_fijo"
+   ]
+  },
+  {
+   "re": "^r\\d+$",
+   "g": [
+    "umbral_relativo"
+   ]
+  },
+  {
+   "re": "^n60[ex]$",
+   "g": [
+    "umbral_relativo",
+    "cruces"
+   ]
+  },
+  {
+   "re": "^xr\\d+[THM]",
+   "g": [
+    "cruces",
+    "umbral_relativo"
+   ]
+  },
+  {
+   "re": "^xu\\d+[THM]",
+   "g": [
+    "cruces",
+    "umbral_fijo"
+   ]
+  },
+  {
+   "re": "^bp[ns]$",
+   "g": [
+    "brecha_pobreza"
+   ]
+  },
+  {
+   "re": "^den$",
+   "g": [
+    "densidad"
+   ]
+  },
+  {
+   "re": "^(pob|ext)$",
+   "g": [
+    "censo",
+    "demografia_atlas"
+   ]
+  },
+  {
+   "re": "^(edad|m18|thog|unip)$",
+   "g": [
+    "demografia_atlas"
+   ]
+  },
+  {
+   "re": "^cm(65|15)$",
+   "g": [
+    "censo"
+   ]
+  },
+  {
+   "re": "^cenv$",
+   "g": [
+    "indice_envejecimiento"
+   ]
+  },
+  {
+   "re": "^cdep$",
+   "g": [
+    "tasa_dependencia"
+   ]
+  },
+  {
+   "re": "^cm(asc|nx)$",
+   "g": [
+    "razon_masculinidad"
+   ]
+  },
+  {
+   "re": "^ced",
+   "g": [
+    "nivel_formacion"
+   ]
+  },
+  {
+   "re": "^ca(ocu|act|par|pen|est|ina)",
+   "g": [
+    "actividad_censo"
+   ]
+  },
+  {
+   "re": "^(co(prof|elem)|cr(agr|ind|con|ser)|cspro)$",
+   "g": [
+    "ocupados_censo"
+   ]
+  },
+  {
+   "re": "^cl(r|1120|0110|a01|sv)$",
+   "g": [
+    "anio_llegada"
+   ]
+  },
+  {
+   "re": "^cid",
+   "g": [
+    "disimilitud"
+   ]
+  },
+  {
+   "re": "^cism$",
+   "g": [
+    "aislamiento"
+   ]
+  },
+  {
+   "re": "^clqm$",
+   "g": [
+    "cociente_localizacion"
+   ]
+  },
+  {
+   "re": "^(cmar|cafr|cnoe)$",
+   "g": [
+    "nacionalidad"
+   ]
+  },
+  {
+   "re": "^(cnx|cne[u]|cna[fms]|ln[a-z]+)$",
+   "g": [
+    "lugar_nacimiento"
+   ]
+  },
+  {
+   "re": "^nd\\d+$",
+   "g": [
+    "disimilitud",
+    "nacionalidad_sima"
+   ]
+  },
+  {
+   "re": "^ni\\d+$",
+   "g": [
+    "aislamiento",
+    "nacionalidad_sima"
+   ]
+  },
+  {
+   "re": "^nq\\d+$",
+   "g": [
+    "cociente_localizacion",
+    "nacionalidad_sima"
+   ]
+  },
+  {
+   "re": "^(np|pp)\\d+$",
+   "g": [
+    "nacionalidad_sima"
+   ]
+  },
+  {
+   "re": "^it",
+   "g": [
+    "trayectoria"
+   ]
+  },
+  {
+   "re": "^v(np|prop|alq|otr)$",
+   "g": [
+    "vivienda_principal",
+    "cpv21"
+   ]
+  },
+  {
+   "re": "^vt",
+   "g": [
+    "vivienda_turistica"
+   ]
+  },
+  {
+   "re": "^alq",
+   "g": [
+    "alquiler_serpavi"
+   ]
+  },
+  {
+   "re": "^(ideg|idg|dgm)",
+   "g": [
+    "degurba"
+   ]
+  },
+  {
+   "re": "^i[a-z]+\\d*$",
+   "g": [
+    "epabra"
+   ]
+  },
+  {
+   "re": "^e(st|mil|10p|serv|com|con|agr|adm|hos|ind|tra|ban|inf)$",
+   "g": [
+    "establecimientos"
+   ]
+  },
+  {
+   "re": "^e(par|abs)$",
+   "g": [
+    "participacion"
+   ]
+  },
+  {
+   "re": "^e(blc|nul)$",
+   "g": [
+    "voto_valido"
+   ]
+  },
+  {
+   "re": "^efue$",
+   "g": [
+    "fuerza_votada"
+   ]
+  },
+  {
+   "re": "^ecen$",
+   "g": [
+    "censo_electoral"
+   ]
+  },
+  {
+   "re": "^ep[a-z]+$",
+   "g": [
+    "voto_valido"
+   ]
+  }
+ ],
+ "sellos": {
+  "adrh": "atlas",
+  "censo": "censo",
+  "cpv21": "cpv21",
+  "vt": "vivienda_turistica",
+  "epabra": "epabra",
+  "alq": "alquiler_serpavi",
+  "sima": "nacionalidad_sima",
+  "simap": "nacionalidad_sima",
+  "est": "establecimientos",
+  "degurba": "degurba",
+  "degurbam": "degurba",
+  "indice": "trayectoria",
+  "elec": "elecciones"
+ }
+}

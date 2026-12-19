@@ -40,6 +40,9 @@ jobs:
       - name: Accesibilidad (axe-core, WCAG 2.2 AA)
         if: always() && steps.dependencias.outcome == 'success'
         run: node accesibilidad.mjs --dir ../.. --out accesibilidad.json
+      - name: Ayuda «?» y glosario (P14)
+        if: always() && steps.dependencias.outcome == 'success'
+        run: node ayuda.mjs --dir ../.. --out ayuda.json
       - name: Comparación con la versión anterior (informativa)
         if: always() && steps.dependencias.outcome == 'success'
         env:
@@ -62,5 +65,6 @@ jobs:
             pruebas/navegador/banco.json
             pruebas/navegador/banco_base.json
             pruebas/navegador/accesibilidad.json
+            pruebas/navegador/ayuda.json
             pruebas/navegador/comparacion.md
           if-no-files-found: ignore

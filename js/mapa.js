@@ -190,7 +190,7 @@ function valoresMapa(f,lv,ys){const D=cache['d:'+f],v=[];for(const y of ys){cons
 async function thematic(k){
  const g=GEN,I=IND[k],lv=effLv();await loadInd(k);await LEAF;if(g!==GEN)return;const s=srcFor(I,lv,S.y);
  const E=escala(s),sy=srcYears(s,lv),fixed=E!=='categorica'&&CL==='fija'&&sy.length>1,bys=fixed?sy:[S.y];
- $('mapt').textContent=`${I.t} por ${LVN[lv].toLowerCase()}${S.fb?` de ${nm(S.c)}`:''}, ${perC(S.y)}`;
+ $('mapt').innerHTML=esc(`${I.t} por ${LVN[lv].toLowerCase()}${S.fb?` de ${nm(S.c)}`:''}, ${perC(S.y)}`)+AY('i:'+k,I.t);
  const gjA=await getG(geoFile(I,lv,S.y));if(g!==GEN)return;
  // P07: un polígono con sin:true no es una unidad (secciones que la fuente deja fuera del nivel): se dibuja aparte y no cuenta en la leyenda
  const sinF=gjA.features.filter(f=>f.properties.sin),gj0=sinF.length?{...gjA,features:gjA.features.filter(f=>!f.properties.sin)}:gjA;
@@ -232,15 +232,15 @@ async function thematic(k){
   // P04: solo las clases con unidades dibujadas; sus rótulos, de clasificar(); con cota comprobada en una clase extrema, «Menos de» y «o más»
   ok=n.ok.reduce((a,b)=>a+b,0);
   const lab=i=>i===0&&n.t[0]?`Menos de ${I.f(brk.cortes[0])}`:i===U1&&n.t[U1]?`${I.f(brk.cortes[U1-1])} o más`:brk.etiqueta(i);
-  h=(TM.m!=='q'?`<li class="sub"><span></span><span>Método: ${esc(min(TMN[TM.m]))}${brk.cortes.length?`; cortes: ${esc(brk.cortes.map(I.f).join('; '))}`:''}</span><small></small></li>`:'')+TON.map((c,i)=>n.ok[i]||TM.m!=='q'?`<li><span class="sw" style="background:${c}"></span><span>${esc(lab(i))}${n.ok[i]?'':' (clase vacía)'}</span><small>${n.ok[i]}</small></li>`+(n.t[i]?`<li class="sub"><span class="sw" style="background:${trama(c,contra(c))}"></span><span>Con trama: ${n.t[i]===1?`1 de ellas tiene`:n.t[i]+` de ellas tienen`} cota del ${ORG()} (${i?'≥':'≤'}) y está${n.t[i]===1?'':'n'} con certeza en esta clase</span><small></small></li>`:''):'').join('');
-  if(n.ci)h+=`<li><span class="sw" style="background:${trama(na,ink)}"></span><span>Cota inferior del ${ORG()} (≤), fuera de tramos</span><small>${n.ci}</small></li>`;
-  if(n.cs)h+=`<li><span class="sw" style="background:repeating-linear-gradient(-45deg,${na} 0 3px,${ink} 3px 5px)"></span><span>Cota superior del ${ORG()} (≥), fuera de tramos</span><small>${n.cs}</small></li>`;
+  h=(TM.m!=='q'?`<li class="sub"><span></span><span>Método: ${esc(min(TMN[TM.m]))}${brk.cortes.length?`; cortes: ${esc(brk.cortes.map(I.f).join('; '))}`:''}</span><small></small></li>`:'')+TON.map((c,i)=>n.ok[i]||TM.m!=='q'?`<li><span class="sw" style="background:${c}"></span><span>${esc(lab(i))}${n.ok[i]?'':' (clase vacía)'}</span><small>${n.ok[i]}</small></li>`+(n.t[i]?`<li class="sub"><span class="sw" style="background:${trama(c,contra(c))}"></span><span>Con trama: ${n.t[i]===1?`1 de ellas tiene`:n.t[i]+` de ellas tienen`} cota del ${ORG()} (${i?'≥':'≤'}) y está${n.t[i]===1?'':'n'} con certeza en esta clase${AYC()}</span><small></small></li>`:''):'').join('');
+  if(n.ci)h+=`<li><span class="sw" style="background:${trama(na,ink)}"></span><span>Cota inferior del ${ORG()} (≤), fuera de tramos${AYC()}</span><small>${n.ci}</small></li>`;
+  if(n.cs)h+=`<li><span class="sw" style="background:repeating-linear-gradient(-45deg,${na} 0 3px,${ink} 3px 5px)"></span><span>Cota superior del ${ORG()} (≥), fuera de tramos${AYC()}</span><small>${n.cs}</small></li>`;
  }
- if(n.oc)h+=`<li>${swP('pnd')}<span>Oculto por secreto estadístico</span><small>${n.oc}</small></li>`;
- for(const[m,v]of Object.entries(n.nc))h+=`<li>${swP('pnd')}<span>No calculable${m?': '+esc(m):''}</span><small>${v}</small></li>`;
- if(n.nd)h+=`<li>${swP('pnd')}<span>Sin dato en el fichero</span><small>${n.nd}</small></li>`;
- if(n.nb)h+=`<li>${swP('pnd')}<span>Agregado sin valor: cubriría menos del 95 % de la población</span><small>${n.nb}</small></li>`;
- if(n.np)h+=`<li>${swP('pnp')}<span>No procede</span><small>${n.np}</small></li>`;
+ if(n.oc)h+=`<li>${swP('pnd')}<span>Oculto por secreto estadístico${AY('g:oculto','Oculto')}</span><small>${n.oc}</small></li>`;
+ for(const[m,v]of Object.entries(n.nc))h+=`<li>${swP('pnd')}<span>No calculable${m?': '+esc(m):''}${AY('g:no_calculable','No calculable')}</span><small>${v}</small></li>`;
+ if(n.nd)h+=`<li>${swP('pnd')}<span>Sin dato en el fichero${AY('g:sin_dato','Sin dato')}</span><small>${n.nd}</small></li>`;
+ if(n.nb)h+=`<li>${swP('pnd')}<span>Agregado sin valor: cubriría menos del 95 % de la población${AY('g:cobertura_95','Agregado sin valor por cobertura')}</span><small>${n.nb}</small></li>`;
+ if(n.np)h+=`<li>${swP('pnp')}<span>No procede${AY('g:no_procede','No procede')}</span><small>${n.np}</small></li>`;
  if(sinF.length&&!keep)h+=`<li><span class="sw" style="background:${ink};opacity:.35;outline:1px dashed ${ink}"></span><span>${esc(may(LV[lv].sin_unidad||'fuera de las unidades'))}: ${esc(pal(sinF.reduce((t,f)=>t+(f.properties.ns||0),0),true))} secciones, que no son ${esc(PL[lv])} (no es «sin dato»)</span><small></small></li>`;
  h+=`<li><span></span><b>Unidades dibujadas</b><small>${codes.length}</small></li>`;
  $('leg').innerHTML=h;

@@ -2404,6 +2404,17 @@
     "seccion_2024",
     "seccion_2026"
    ]
+  },
+  {
+   "ruta": "scripts/atlas-p14/glosario_fuente.py",
+   "origen": "repositorio (fase P14)",
+   "sha256": "30b0532a073dd31cc03f187a28887ec506e29dc1aee843c37502e3465b6ea857",
+   "lineas": 139,
+   "descripcion": "P14 (19-12): escribe datos/glosario.json, el glosario único de la página (términos, reglas indicador-término y sellos de fuente)",
+   "nombra_datos": [
+    "glosario"
+   ],
+   "nombra_geo": []
   }
  ]
 }
