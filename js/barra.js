@@ -137,9 +137,9 @@ const GULT={};
 function grupoDe(k){return GRUPOS.find(G=>G.b.includes(k))||GRUPOS[GRUPOS.length-1]}
 function bloquesDe(G){const ks=G.b.filter(k=>BLK.some(b=>b.k===k));if(G===GRUPOS[GRUPOS.length-1])for(const b of BLK)if(!GRUPOS.some(H=>H.b.includes(b.k)))ks.splice(ks.length-1,0,b.k);return ks.map(k=>BLK.find(b=>b.k===k))}
 function tabs(){const G=grupoDe(S.b);GULT[G.g]=S.b;
- $('grupos').innerHTML=`<ul>${GRUPOS.filter(H=>bloquesDe(H).length).map(H=>`<li><button type="button" id="grp-${H.g}" data-g="${H.g}" aria-controls="tabs"${H===G?' aria-current="true"':''}>${esc(H.t)}</button></li>`).join('')}</ul>`;
- $('tabs').setAttribute('aria-label',`Bloques de ${G.t}`);
- $('tabs').innerHTML=bloquesDe(G).map(b=>`<button type="button" role="tab" id="tab-${b.k}" data-k="${b.k}" aria-selected="${b.k===S.b}" aria-controls="view" tabindex="${b.k===S.b?0:-1}">${esc(b.t)}</button>`).join('');$(`view`).setAttribute(`aria-labelledby`,`tab-`+S.b);tabVer()}
+ $('grupos').innerHTML=`<ul>${GRUPOS.filter(H=>bloquesDe(H).length).map(H=>`<li><button type="button" id="grp-${H.g}" data-g="${H.g}" aria-controls="tabs"${H===G?' aria-current="true"':''}${lG(H)}>${esc(tG(H))}</button></li>`).join('')}</ul>`;
+ $('tabs').setAttribute('aria-label',EN()?`Blocks in ${tG(G)}`:`Bloques de ${G.t}`);
+ $('tabs').innerHTML=bloquesDe(G).map(b=>`<button type="button" role="tab" id="tab-${b.k}" data-k="${b.k}" aria-selected="${b.k===S.b}" aria-controls="view" tabindex="${b.k===S.b?0:-1}"${lB(b)}>${esc(tB(b))}</button>`).join('');$(`view`).setAttribute(`aria-labelledby`,`tab-`+S.b);tabVer()}
 $('grupos').onclick=e=>{const x=e.target.closest('button[data-g]');if(!x)return;const G=GRUPOS.find(H=>H.g===x.dataset.g),bs=bloquesDe(G),k=bs.some(b=>b.k===GULT[G.g])?GULT[G.g]:bs[0].k;if(k!==S.b){abrirB(k);arriba()}};
 // P7 (auditoría 2): en pantallas estrechas la tira de pestañas se desplaza; un degradado en el borde avisa de que hay más
 // pestañas a ese lado, y la pestaña activa se trae a la vista

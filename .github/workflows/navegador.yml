@@ -46,6 +46,9 @@ jobs:
       - name: Tabla del mapa y Buscar con condiciones (P16)
         if: always() && steps.dependencias.outcome == 'success'
         run: node tabla.mjs --dir ../.. --out tabla.json
+      - name: Versión mínima en inglés (P17)
+        if: always() && steps.dependencias.outcome == 'success'
+        run: node idioma.mjs --dir ../.. --out idioma.json
       - name: Comparación con la versión anterior (informativa)
         if: always() && steps.dependencias.outcome == 'success'
         env:
@@ -70,5 +73,6 @@ jobs:
             pruebas/navegador/accesibilidad.json
             pruebas/navegador/ayuda.json
             pruebas/navegador/tabla.json
+            pruebas/navegador/idioma.json
             pruebas/navegador/comparacion.md
           if-no-files-found: ignore

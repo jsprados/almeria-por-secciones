@@ -18,15 +18,17 @@ async function inicio(){
   ['¿En qué secciones es más alta la renta neta media por persona?','renta','rnp'],
   ['¿En qué secciones es más alta la tasa de desempleo registrado?','empleo','ides'],
   ['¿En qué secciones pesan más las viviendas turísticas sobre el total de viviendas?','vtur','vtp']
- ].map(([t,b,i])=>[t,iniVista(b,i,INI_SEC)]).filter(x=>x[1]);
+ ].map(([t,b,i],n)=>[t,iniVista(b,i,INI_SEC),n]).filter(x=>x[1]);
  const act=[
   ['Leer una ficha','ficha','rnp','04013','Los datos titulares de Almería capital frente a la provincia: en qué indicadores se separa más y de qué tabla sale cada uno.'],
   ['Situar una unidad en un ranking','renta','rnp','04013','La renta neta media por persona de los municipios: el puesto de cada uno en la provincia y, cambiando el ámbito del ranking, en su comarca.'],
   ['Seguir una serie','poblacion','pob','04013','La población de un municipio año a año, comparada con la de las unidades que lo contienen.'],
   ['Comparar escalas','renta','rnp','0401301','La misma renta por distrito censal: cuánto cambia el mapa al bajar del municipio al distrito y, desde la barra, a la sección.']
- ].map(([t,b,i,c,d])=>[t,iniVista(b,i,c),d]).filter(x=>x[1]);
+ ].map(([t,b,i,c,d],n)=>[t,iniVista(b,i,c),d,n]).filter(x=>x[1]);
  const ci=iniCita(),gr=GRUPOS.map(G=>[G,bloquesDe(G)]).filter(([,bs])=>bs.length);
- const ext=(h,t)=>`<a href="${esc(h)}" target="_blank" rel="noopener">${esc(t)}<span class="sr"> (se abre en una ventana nueva)</span></a>`;
+ const ext=(h,t)=>`<a href="${esc(h)}" target="_blank" rel="noopener">${esc(t)}<span class="sr">${EN()?' (opens in a new window)':' (se abre en una ventana nueva)'}</span></a>`;
+ // P17: en inglés, los mismos enlaces con los textos de INI_EN (js/idioma.js)
+ if(EN()){const qE=q.map(([,h,n])=>[INI_EN.q[n],h]),aE=act.map(([,h,,n])=>[INI_EN.act[n][0],h,INI_EN.act[n][1]]);$('view').innerHTML=inicioEN(qE,aE,gr,ext)}else
  $('view').innerHTML=`<div class="inicio">
  <div class="box"><h2>Empieza aquí</h2><p>Este atlas reúne estadísticas oficiales por sección censal, la unidad más fina que publica el INE, y las lleva hasta el municipio, la comarca y la provincia. Elige una unidad en la barra de arriba y un grupo de bloques, o sigue uno de estos tres recorridos. Los datos describen áreas, no a las personas que viven en ellas.</p></div>
  <div class="rec">

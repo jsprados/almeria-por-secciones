@@ -11,7 +11,7 @@ const rkSuf=()=>(S.a&&S.a!==RAIZ)||PMIN?`~r=${S.a||RAIZ}.${PMIN||0}`:'';
 // M15: unidad de comparación libre de la Evolución, en el sufijo ~v=código
 const cvSuf=()=>CMPV&&U[CMPV]&&CMPV!==S.c?`~v=${CMPV}`:'';
 function cvLee(sufs){const v=sufs.find(x=>x.startsWith('v='));CMPV=v&&U[v.slice(2)]?v.slice(2):null}
-const H=()=>[S.b,S.i,S.l,S.c,S.y].join('-')+tmSuf()+rkSuf()+cvSuf();
+const H=()=>[S.b,S.i,S.l,S.c,S.y].join('-')+tmSuf()+rkSuf()+cvSuf()+langSuf();
 const marcaH=()=>{try{if(location.hash.slice(1)!==H())history.replaceState(null,'','#'+H())}catch(e){}};
 function rkLee(sufs){S.a=RAIZ;PMIN=0;const r=sufs.find(x=>x.startsWith('r='));if(!r)return;const m=/^r=([a-z]+)\.(\d+)$/.exec(r);if(!m)return;if(LV[m[1]])S.a=m[1];if([0,BASE,2*BASE,10*BASE,25,50,250].includes(+m[2]))PMIN=+m[2]}
 let GEN=0;
@@ -26,7 +26,7 @@ function norm(){
   const lv=effLv();if(lv){const ys=yearsFor(I,lv);if(ys.length&&!ys.includes(S.y)){const o=S.y;S.y=ys.includes(UA)?UA:ys[ys.length-1];av.push(`${I.t} no tiene dato de ${perC(o)} en este ámbito: se muestra ${perC(S.y)}.`)}}
  }
  return av}
-function fromHash(){const [h0,...sufs]=location.hash.slice(1).split('~'),p=h0.split('-');if(p.length!==5)return;tmLee(sufs.find(x=>x.startsWith('t=')),p[1]);rkLee(sufs);cvLee(sufs);const b=VIEJO[p[0]]||p[0];if(BLK.some(x=>x.k===b)&&IND[p[1]]&&U[p[3]]){S.b=b;S.i=p[
+function fromHash(){const [h0,...sufs]=location.hash.slice(1).split('~'),p=h0.split('-');if(p.length!==5)return;tmLee(sufs.find(x=>x.startsWith('t=')),p[1]);rkLee(sufs);cvLee(sufs);langLee(sufs);const b=VIEJO[p[0]]||p[0];if(BLK.some(x=>x.k===b)&&IND[p[1]]&&U[p[3]]){S.b=b;S.i=p[
  1];S.l=U[p[3]].l;S.c=p[3];const n=+p[4];S.y=n?String(n):PER[p[4]]?p[4]:UA}}
 async function go(aviso){
  const f=foco(),g=++GEN,av=norm();if(aviso)av.unshift(aviso);
