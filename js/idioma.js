@@ -45,7 +45,7 @@ function citaEN(){let d={};try{d=JSON.parse(document.querySelector('script[type=
  const nmA=(d.creator?.name||'').trim().split(/\s+/),a=nmA.length>1?`${nmA[nmA.length-1]}, ${nmA.slice(0,-1).map(x=>x[0]+'.').join(' ')}`:nmA.join(''),v=d.version?` (Version ${d.version})`:'',y=(d.dateModified||'').slice(0,4),doi=d.identifier||'';
  return {txt:`${a}${y?` (${y})`:''}. ${d.name||'Almería por secciones'} [Almería by census tract: statistical atlas of the province of Almería by census tract]${v} [Data set and web application]. Zenodo.${doi?' '+doi:''}`,doi}}
 // ---------- portada en inglés (la llama inicio() de js/inicio.js con las mismas vistas que la española)
-function inicioEN(q,act,gr,ext){const ci=citaEN();
+function inicioEN(q,act,gr,ext,rec=''){const ci=citaEN();
  return `<div class="inicio" lang="en">
  <div class="box"><h2>Start here</h2><p>This atlas brings together official statistics by census tract (sección censal), the finest unit published by the Spanish National Statistics Institute (INE), and carries them up to the municipality, the comarca and the province of Almería. Choose a unit in the bar above and a group of blocks, or follow one of these three routes. The data describe areas, not the people who live in them.</p><p class="meta">${esc(ENAVISO)}</p></div>
  <div class="rec">
@@ -64,6 +64,7 @@ function inicioEN(q,act,gr,ext){const ci=citaEN();
   ${q.map(([t,h])=>`<li><a href="${esc(h)}">${esc(t)}</a></li>`).join('')}
  </ul><p class="meta">The ranking leaves out, and counts separately, the census tracts with a hidden value or a bound.</p></section>
  </div>
+ ${rec}
  <nav class="box" aria-labelledby="ini-blq"><h3 id="ini-blq" style="margin:0">All blocks</h3><ul class="grpl">${gr.map(([G,bs])=>`<li><b${lG(G)}>${esc(tG(G))}</b>: ${bs.map(b=>`<button type="button" class="lnk" data-b="${b.k}"${lB(b)}>${esc(tB(b))}</button>`).join(', ')}</li>`).join('')}</ul></nav>
  </div>`}
 // textos de las preguntas y actividades de la portada en inglés, en el mismo orden que las españolas de js/inicio.js
@@ -76,6 +77,31 @@ const INI_EN={
   ['Place a unit in a ranking','Mean net income per person (Renta neta media por persona, INE table 30842) of the municipalities: the position of each one in the province and, changing the scope of the ranking, in its comarca.'],
   ['Follow a series','The population (Población, INE table 30850) of a municipality year by year, compared with that of the units that contain it.'],
   ['Compare scales','The same income by census district (distrito censal): how much the map changes when moving down from the municipality to the district and, from the bar, to the census tract.']]};
+// P19: recorridos guiados en inglés, en el mismo orden y con los mismos enlaces que INI_REC de js/inicio.js
+const INI_REC_EN=[
+ {t:'Income and inequality, from the Poniente to the city of Almería',d:'Seven steps that move down from the comarca to the census tract and from mean income to its distribution within each unit.',p:[
+  ['The seven comarcas','In 2024, mean net income per person (Renta neta media por persona) in the Poniente Almeriense is €11,343, the lowest of the seven comarcas; in the comarca of Almería it is €13,347 and in the province, €12,244 (INE, ADRH, table 30842; comarca and province are the page\'s own aggregates, the mean of the municipalities weighted by the population of the same year).'],
+  ['The municipalities of the Poniente','Within the Poniente, in 2024, mean net income per person ranges from €9,650 in La Mojonera to €13,865 in Enix; El Ejido, with €10,994, ranks 86th of the 102 municipalities of the province with a published value (table 30842).'],
+  ['The census tracts of the Poniente','All 150 census tracts of the Poniente have a published value in 2024. The highest and the lowest are in the same municipality: El Ejido 01-046, with €19,845, and El Ejido 01-011, with €7,464, a ratio of 2.7 between them (table 30842).'],
+  ['Inequality within each municipality','The 2024 Gini index (Índice de Gini) of the municipalities of the Poniente ranges from 26.2 (La Mojonera) to 32.5 (Roquetas de Mar), all below that of Almería, 33.5, the fifth highest of the 102 municipalities with a value (table 37680). The Gini index is not aggregated: the comarca has no value of its own.'],
+  ['The census districts of the city','The eight census districts of Almería range in 2024 from €8,750 (district 03) to €21,615 (district 02), which is also first among the 142 districts of the province with a published value (table 30842).'],
+  ['The census tracts of the city','The census tracts of Almería range in 2024 from €25,901 (Almería 07-033, the highest in the province) to €5,850 (Almería 06-021), a ratio of 4.4. Four other census tracts carry an INE ceiling (≤ €5,828): they are drawn hatched in the lowest class and do not enter the class breaks (table 30842).'],
+  ['Inequality within the census tracts','In 2024, 116 of the 135 census tracts of Almería have a Gini index lower than that of the municipality as a whole (33.5); the highest is that of Almería 01-001, at 35.4 (table 37680).']]},
+ {t:'Ageing in the inland municipalities',d:'Six steps. Assumption: «inland» means the four comarcas with no coastal municipality (Alpujarra Almeriense, Filabres-Tabernas, Los Vélez and Valle del Almanzora).',p:[
+  ['The comarcas','On 1 January 2026, the four inland comarcas have between 25.8 % (Valle del Almanzora) and 26.6 % (Los Vélez) of their population aged 65 and over (Población de 65 y más años), against 16.7 % in the province and 12.4 % in the Poniente (INE, Annual Population Census, table 69109; the comarcas are the page\'s own aggregates, summing counts).'],
+  ['The ageing index','In those four comarcas there are in 2026 between 227.1 and 242.3 people aged 65 and over per 100 under 15 (Índice de envejecimiento); in the province, 109.4, and in the Poniente, 74.9 (table 69109).'],
+  ['The municipalities of the province','In 2026 Bacares heads the 103 municipalities, with 46.4 % aged 65 and over. Of the 39 municipalities at 30 % or more, 35 are in the four inland comarcas and 4 in the Levante (table 69109).'],
+  ['Differences within a comarca','The inland area is not uniform: within the Valle del Almanzora, in 2026, the share ranges from 16.6 % in Fines, below the provincial figure, to 46.4 % in Bacares (table 69109).'],
+  ['Mean age','In 2024 the highest mean age (Edad media de la población) is that of Velefique, 59.7 years, followed by Partaloa, 59.0; the province is at 41.0 and the lowest, Vícar, at 36.8 (INE, ADRH, table 30850).'],
+  ['Two sources, two series','For 2024 the page has two sources for the share aged 65 and over: the Income Atlas gives Bacares 40.4 % (table 30850) and the Annual Census, 43.5 % (table 69109). The series chart draws them as separate lines: Atlas, from 35.5 % in 2015 to 40.4 % in 2024; Census, from 39.8 % in 2021 to 46.4 % in 2026. With about 200 inhabitants, each person moves the share by almost half a point.']]},
+ {t:'Rents and tourist dwellings on the coast',d:'Six steps that bring together two indicators from different sources, first separately and then within one municipality.',p:[
+  ['Density of tourist dwellings','In May 2026 Vera has 20.19 tourist dwellings per km² (Viviendas turísticas por km²), the highest density in the province, followed by Garrucha (18.11), Roquetas de Mar (17.37) and Mojácar (14.44); the province, 0.81. In the series chart, Vera goes from 14.36 in February 2021 to 20.19 (INE, experimental statistics on tourist dwellings, table 5; the municipal density is derived from the sum of its census tracts).'],
+  ['Weight of tourist dwellings by census tract','In May 2026 the highest shares of tourist dwellings in the total stock of dwellings are in Níjar 03-001 (16.08 %), Níjar 02-001 (13.01 %) and Mojácar 01-002 (11.62 %). 455 of the 462 census tracts have a value; 7 are hidden by statistical confidentiality (table 5, 2024 census tract map).'],
+  ['Rents by municipality','In 2024 the median monthly rent per m² of rented flats (Renta mensual mediana por m², vivienda colectiva) is highest in Mojácar, €7.33/m², followed by Almería, €6.77; the province, €5.94. Only 36 of the 103 municipalities have a value: 31 are hidden and 36 are missing from the query (SERPAVI via IECA, query 102084).'],
+  ['Rents by census tract','By census tract, in 2024, the highest values are in district 07 of Almería: Almería 07-038, €10.16/m² (with only 11 properties), and Almería 07-049, €10.07. 306 of the 463 census tracts of the 2021 map, with which the data are matched, have a value (SERPAVI via IECA, query 121064).'],
+  ['Mojácar: tourist dwellings by census tract','In Mojácar, census tract 01-002 has 11.62 % tourist dwellings in May 2026, twice the 5.69 % of tract 01-001 (table 5).'],
+  ['Mojácar: rents by census tract','The same tract 01-002 has in 2024 the highest median rent for flats in the municipality, €7.61/m² (207 properties), against €4.12 in tract 01-001 (19 properties). They are different sources and years (table 5, 2026; SERPAVI, 2024), and both tracts have the same outline in the 2021 and 2024 maps; the page shows them side by side, with no causal link.']]}
+];
 // ---------- resumen de Método en inglés (al principio de Método; enlaza con los apartados españoles)
 function metodoEN(){if(!EN())return '';const ci=citaEN(),A=M.fuentes.adrh,C=M.fuentes.censo,r=a=>a&&a.length?(a.length>1?`${a[0]}-${a[a.length-1]}`:`${a[0]}`):'';
  // casado del ADRH por sección, del manifiesto: año del dato y año del seccionado con que casa
