@@ -6,6 +6,7 @@ Dos pruebas que abren la página en Chromium sin cabeza, sin red: todas las peti
 |---|---|---|
 | `banco.mjs` | Banco de regresión de la fase P05: 62 direcciones de `direcciones.json` (60 vistas publicadas y 2 con un valor cambiado a «no procede» al servirlo), en escritorio (1280 px) y móvil (390 px), tema claro y oscuro. Guarda cabecera, frase, KPI, leyenda y las 20 primeras filas del ranking | Error de consola o excepción, leyenda cuyas filas no suman «Unidades dibujadas», vista que no se estabiliza en 45 s |
 | `accesibilidad.mjs` | axe-core con las reglas WCAG 2.0, 2.1 y 2.2 de nivel A y AA en cada pestaña de la barra (se leen de la página), en escritorio. Zona a medida se pasa dos veces: vacía y con tres municipios elegidos | Cualquier fallo de axe, y las mismas comprobaciones del banco |
+| `mide_cabecera.mjs` | Medida de la fase P13: en cada pestaña, a 1.366, 1.024, 768 y 390 px, dónde empieza el mapa, cuánto se ve en la primera pantalla, alto de la cabecera, de la barra y de la información básica, y ancho desplazable de la tira y de la página. No la ejecuta la CI | No falla: escribe la medida en `--out` y en la consola |
 | `compara.py` | Compara dos ejecuciones del banco campo a campo | En la CI es informativa: compara con la versión anterior (base de la PR o commit previo) y deja el resultado en el resumen del trabajo |
 
 ## Uso local
@@ -17,6 +18,7 @@ npx playwright install chromium        # o CHROMIUM=/ruta/a/chrome para usar uno
 node banco.mjs --dir ../.. --out banco.json
 node accesibilidad.mjs --dir ../.. --out accesibilidad.json
 python3 compara.py antes.json banco.json
+node mide_cabecera.mjs --dir ../.. --out cabecera.json   # --unidad seccion-0401301001 por defecto
 ```
 
 `--solo 01,26` limita el banco a esos casos. `HILOS` fija cuántas vistas se abren a la vez (4 por defecto).

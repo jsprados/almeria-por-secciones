@@ -43,7 +43,7 @@ try {
  // gráfico un viewBox con su tamaño actual, para que en el papel se reduzca entero en vez de cortarse por la derecha.
  // Se puede repetir: si la vista se repinta con la impresión en marcha, se vuelve a aplicar a lo nuevo.
  const ajusta = () => { const p = prep || (prep = {abiertos: [], svgs: []}); p.ajustada = true; HT.classList.add('imprimiendo'); if (!p.preparada && oscuro()) HT.classList.add('oscura');
-  for (const d of DOC.querySelectorAll('#head details:not([open]), #view details:not([open]):not(.tramos)')) { d.open = true; p.abiertos.push(d) }
+  for (const d of DOC.querySelectorAll('header.top details:not([open]), #head details:not([open]), #view details:not([open]):not(.tramos)')) { d.open = true; p.abiertos.push(d) }
   for (const s of DOC.querySelectorAll('#view .fig > svg')) { const w = s.clientWidth, h = s.clientHeight;
    if (w && h && !s.hasAttribute('viewBox')) { s.setAttribute('viewBox', `0 0 ${w} ${h}`); s.setAttribute('preserveAspectRatio', 'xMinYMin meet'); s.parentElement.style.aspectRatio = `${w} / ${h}`; p.svgs.push(s) } } };
  const restaura = () => { const p = prep; if (!p) return; prep = null;
@@ -178,13 +178,14 @@ try {
   p.innerHTML = `<button type="button" class="ch" id="mapi">Ver como imagen</button>${ENMARCO ? '' : '<button type="button" class="ch" id="mapd">Descargar mapa (JPG)</button>'}<span class="meta" id="mapm" aria-live="polite"></span>`; lg.after(p);
   p.querySelector('#mapi').onclick = () => verImagen(dibujaMapa, p, 'map');
   if (!ENMARCO) p.querySelector('#mapd').onclick = () => { const m = $('mapm'); if (m) m.textContent = 'Preparando la imagen…'; exportaMapa().catch(() => { if (m) m.textContent = 'El navegador no permitió crear la imagen del mapa.' }) } };
- // ---------- tarjetas de ámbito plegadas en pantallas estrechas: la unidad, los dos ámbitos que la contienen y la provincia a la
- // vista; los demás, tras un botón. En pantallas anchas y al imprimir se ven todas.
+ // ---------- tarjetas de ámbito plegadas: la unidad, los dos ámbitos que la contienen y la provincia a la vista; los demás,
+ // tras un botón. Al imprimir se ven todas.
  let kpAbierto = false;
- const plegar = () => { const kp = $('kp'); if (!kp) return; const li = [...kp.children].filter(e => e.matches('li.kpi')), estrecha = matchMedia('(max-width: 699px)').matches;
+ const plegar = () => { const kp = $('kp'); if (!kp) return; const li = [...kp.children].filter(e => e.matches('li.kpi'));
   let b = $('kpb'); const extra = li.slice(3, -1);
   li.forEach(e => e.classList.toggle('plg', extra.includes(e)));
-  if (!estrecha || extra.length < 2) { kp.classList.remove('plegado'); if (b) b.parentElement.remove(); return }
+  // P13 (plan 18-12): también en pantallas anchas, para que el mapa entre en la primera pantalla (antes, solo por debajo de 700 px)
+  if (extra.length < 2) { kp.classList.remove('plegado'); if (b) b.parentElement.remove(); return }
   kp.classList.toggle('plegado', !kpAbierto);
   if (!b) { const p = DOC.createElement('p'); p.className = 'salt kpt'; p.innerHTML = '<button type="button" class="ch" id="kpb" aria-controls="kp"></button>'; kp.after(p); b = $('kpb'); b.onclick = () => { kpAbierto = !kpAbierto; plegar() } }
   // solo se escribe lo que cambia: escribir el mismo texto también avisaría al observador de la vista y se repetiría sin fin
