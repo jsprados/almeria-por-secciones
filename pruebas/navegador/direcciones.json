@@ -469,6 +469,34 @@
 "v": "d",
 "t": "claro",
 "cubre": "Comparador P15: la misma unidad en ~v= se descarta"
+},
+{
+"id": "68",
+"h": "ficha-rnp-eracis-ZD049021-2024",
+"v": "d",
+"t": "claro",
+"cubre": "P10 ERACIS: ficha de una zona reconstruida (El Ejido Centro)"
+},
+{
+"id": "69",
+"h": "poblacion-pob-eracis-ZD040132-2024",
+"v": "d",
+"t": "claro",
+"cubre": "P10 ERACIS: mapa y ranking del nivel zona ERACIS"
+},
+{
+"id": "70",
+"h": "vulner-cdep-eracis-ZD040661-2026",
+"v": "m",
+"t": "oscuro",
+"cubre": "P10 ERACIS: bloque Vulnerabilidad con la tabla de zonas, 390 px"
+},
+{
+"id": "71",
+"h": "renta-rnp-eracis-ZD040132-2020",
+"v": "d",
+"t": "claro",
+"cubre": "P10 ERACIS: año cuyo seccionado no conserva las secciones de la zona (no procede)"
 }
 ],
 "fixtures": [
