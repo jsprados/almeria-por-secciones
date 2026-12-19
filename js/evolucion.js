@@ -14,10 +14,10 @@ function resumenEstados(sts,ys){const g={};sts.forEach((x,i)=>{if(x==='ok')retur
 function cmpCtl(){return `<div class="cmpv"><label class="lbl" for="cmpq">Comparar con otra unidad</label><div class="cmpf"><input id="cmpq" type="text" list="cmpl" autocomplete="off" spellcheck="false" value="${CMPV&&U[CMPV]?esc(cmpNom(CMPV)):''}" aria-describedby="cmph"><button type="button" class="ch" id="cmpa">Comparar</button>${CMPV?'<button type="button" class="ch" id="cmpx">Quitar</button>':''}</div><small id="cmph" class="meta">Cualquier unidad de cualquier nivel; su línea se dibuja en morado y entra en la tabla de datos. Solo se comparan valores publicados del mismo indicador.</small><p id="cmpe" class="err" role="alert"></p></div>`}
 const cmpNom=c=>`${nm(c)} (${LVN[U[c].l]})`;
 let CMPI=null;
-function cmpEngancha(){const q=$('cmpq');if(!q)return;
+function cmpEngancha(fn){const q=$('cmpq');if(!q)return;
  if(!$('cmpl')){const d=document.createElement('datalist');d.id='cmpl';document.body.appendChild(d)}
  if(!CMPI){CMPI=new Map();for(const c of Object.keys(U))CMPI.set(cmpNom(c).toLowerCase(),c);$('cmpl').innerHTML=[...Object.keys(U)].sort((a,b)=>nmINE(a).localeCompare(nmINE(b),'es')).map(c=>`<option value="${esc(cmpNom(c))}"></option>`).join('')}
- const pon=v=>{const f={id:v?'cmpx':'cmpq'};CMPV=v;try{history.replaceState(null,'','#'+H())}catch(e){}evolucion();reFoco(f)};
+ const pon=v=>{const f={id:v?'cmpx':'cmpq'};CMPV=v;try{history.replaceState(null,'','#'+H())}catch(e){}if(fn)Promise.resolve(fn()).then(()=>reFoco(f));else{evolucion();reFoco(f)}};
  const ap=()=>{const t=q.value.trim().toLowerCase();if(!t){pon(null);return}const c=CMPI.get(t)||(U[q.value.trim()]?q.value.trim():null)||[...CMPI].find(([k])=>k.startsWith(t))?.[1];
   if(!c){$('cmpe').textContent='No encuentro esa unidad: elige una de la lista.';return}if(c===S.c){$('cmpe').textContent='Es la unidad elegida: elige otra.';return}pon(c)};
  $('cmpa').onclick=ap;q.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ap()}};q.onchange=()=>{if(CMPI.get(q.value.trim().toLowerCase()))ap()};

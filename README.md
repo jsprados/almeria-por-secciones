@@ -29,7 +29,7 @@ Se elige una **unidad territorial** y un **bloque temático**, y la página mues
 
 | | |
 |---|---|
-| 🧾 **Ficha** | los valores de la unidad elegida, con su fuente y su año |
+| 🧾 **Ficha** | los valores de la unidad elegida, con su fuente y su año, y su comparación con otra unidad de cualquier nivel |
 | 🗺️ **Mapa coroplético** | la distribución del indicador en el territorio, sobre ortofoto o imagen de satélite |
 | 🏆 **Ranking** | la posición de cada unidad frente al resto |
 | 📈 **Evolución** | la serie temporal disponible para el indicador |

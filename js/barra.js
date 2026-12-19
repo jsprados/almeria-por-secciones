@@ -115,7 +115,7 @@ function head(){
   res=[pp.length?`Pertenece a ${pp.length===1?'1 unidad':pp.length+' unidades'}`:'',notas?(pp.length?'notas':'Notas de la unidad'):''].filter(Boolean).join(' y '),
   par=res?`<details class="parx"><summary>${esc(res)}</summary>${pp.length?dl(pp):''}${notas}</details>`:'';
  const cells=[`<small>${esc(LVN[u.l])} · ${esc(S.c)}</small><span class="big">${esc(nm(S.c))}</span>${pp.length?'':`<small class="par">Provincia de Almería</small>`}${par}`,
-  `<small>Población ${yP} <span class="src">Atlas</span>${AY('f:adrh','Atlas de renta (ADRH)')}</small><b>${esc(fmt(IND.pob,P))}</b>`,`<small>Población ${yC} <span class="src">Censo</span>${AY('f:censo','Censo Anual de Población')}</small><b>${esc(fmt(IND.pob,P26))}</b>`,
+  `<small>Población ${yP} <span class="srcg"><span class="src">Atlas</span>${AY('f:adrh','Atlas de renta (ADRH)')}</span></small><b>${esc(fmt(IND.pob,P))}</b>`,`<small>Población ${yC} <span class="srcg"><span class="src">Censo</span>${AY('f:censo','Censo Anual de Población')}</span></small><b>${esc(fmt(IND.pob,P26))}</b>`,
   (LV[u.l].superficie_no_procede?`<small>Superficie</small><b>no procede</b><small>${esc(LV[u.l].superficie_no_procede)}</small>`:`<small>Superficie</small><b>${esc(nf(u.km2,u.km2<10?2:0))} km²</b>`),`<small>Densidad ${yD}</small>${(t=>{const m=/^no procede: */.exec(t);return m?`<b>no procede</b><small>${esc(t.slice(m[0].length))}</small>`:`<b${t.length>24?' class="tx"':''}>${esc(t)}</b><small>hab./km²</small>`})(fmt(IND.den,Dn))}`];
  for(const n of NIV)if(n.recuento&&u[n.recuento])cells.push(`<small>${esc(may(n.plural))}</small><b>${esc(u[n.recuento])}</b>`);
  $('head').innerHTML=cells.map(c=>`<div>${c}</div>`).join('');
@@ -192,7 +192,10 @@ async function ficha(){
  <div class="scroll"><table class="ftab" role="table"><caption class="meta" style="text-align:left;padding:0 0 6px">${esc(kpiT(lv,c,nm(c)))}. Último ${fA?'año':'periodo'} disponible de cada indicador en este ámbito. Diferencia con la provincia: para porcentajes, en puntos; para la población, la parte de la provincia; para el resto, en porcentaje; solo entre valores publicados de la misma fuente.</caption><thead><tr role="row"><th scope="col" role="columnheader">Indicador</th><th scope="col" role="columnheader" class="r">Unidad</th><th scope="col" role="columnheader" class="r">Provincia</th><th scope="col" role="columnheader" class="r">Diferencia</th><th scope="col" role="columnheader" class="r">${fT}</th><th scope="col" role="columnheader">Fuente</th></tr></thead><tbody>${filas}</tbody></table></div>
  <p class="meta" style="margin:10px 0 0">Cada indicador abre su bloque.</p><p class="meta" style="margin:4px 0 0">Niveles: ${[...ALL].reverse().filter(l=>l!==RAIZ).map(
  l=>{const n=kids(l).length;return `${n} ${n===1?cto(l):LV[l].plural_corto}`}).join(', ')} y ${art(RAIZ)} ${cto(RAIZ)} (seccionado de ${esc(anioSecc())}).</p></div>
- <div class="box"><h2 class="mt">Dónde está ${esc(nm(c))}</h2><p class="meta prog" id="mapst" aria-live="polite"></p><div id="map" role="region" aria-label="Mapa de situación de ${esc(nm(c))}"></div><p class="meta">Contorno de la unidad elegida sobre los límites municipales y comarcales. Pulsa una unidad para elegirla.</p></div></div>`;
+ <div class="box"><h2 class="mt">Dónde está ${esc(nm(c))}</h2><p class="meta prog" id="mapst" aria-live="polite"></p><div id="map" role="region" aria-label="Mapa de situación de ${esc(nm(c))}"></div><p class="meta">Contorno de la unidad elegida sobre los límites municipales y comarcales. Pulsa una unidad para elegirla.</p></div></div>
+ <div class="box" id="fcmp" style="margin-top:14px"></div>`;
  $('view').querySelectorAll('button[data-b]').forEach(x=>x.onclick=()=>{const k=x.dataset.k,I=IND[k],ys=yearsFor(I,S.l);if(ys.length)S.y=ys[ys.length-1];abrirB(x.dataset.b,k)});
+ // P15: comparador de dos unidades (js/compara.js), sin esperar al mapa
+ if(typeof fichaCmp==='function')fichaCmp().catch(e=>{if($('cmps'))$('cmps').textContent='No se pudo cargar la comparación ('+e.message+').'});
  await locator();
 }
