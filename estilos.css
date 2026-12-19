@@ -268,6 +268,8 @@ nav.grupos button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 @media(max-width:860px){.inicio .rec{grid-template-columns:1fr}}
 @media print{nav.grupos{display:none!important}}
 .inicio{display:grid;gap:14px}
+.inicio .recg h3{margin:0 0 6px;font-size:17px}.inicio .recg details{border-top:1px solid var(--line);padding:6px 0}.inicio .recg summary{cursor:pointer;font-weight:600;min-height:44px}.inicio .recg summary::before{content:'';width:0;height:0;border:5px solid transparent;border-left:7px solid currentColor;border-right:0;transition:transform .15s}.inicio .recg details[open]>summary::before{transform:rotate(90deg)}
+.inicio .recg ol{margin:6px 0 0;padding-left:1.4em}.inicio .recg li{margin:0 0 8px}.inicio .recg a{font-weight:600;text-underline-offset:3px;color:inherit}.inicio .recg a:focus-visible,.inicio .recg summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .inicio .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .inicio button.lnk{min-height:0;display:inline;line-height:inherit}
 /* P14: ayuda «?» junto a indicador, sello de fuente y estado (24 px: tamaño mínimo de WCAG 2.2, 2.5.8) */

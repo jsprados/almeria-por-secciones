@@ -65,7 +65,7 @@ A minimal English version is available with the ES/EN selector in the header or 
 | Elecciones autonómicas | Junta de Andalucía, Sistema de Información Electoral de Andalucía (SIEL) | 2018, 2022 y 2026 |
 | Barrios de la capital | Wikimedia Commons, *Zonas Almería* (Miguillen, 2010) | 2010 |
 
-Las pestañas se agrupan en un menú de dos niveles: **Inicio** (la portada *Empieza aquí*, con recorridos para investigar, enseñar y curiosear, y la Ficha), **Población y hogares**, **Renta y desigualdad**, **Trabajo y economía**, **Vivienda y territorio**, **Elecciones** y **Herramientas**.
+Las pestañas se agrupan en un menú de dos niveles: **Inicio** (la portada *Empieza aquí*, con recorridos para investigar, enseñar y curiosear, tres recorridos guiados de seis o siete vistas enlazadas, y la Ficha), **Población y hogares**, **Renta y desigualdad**, **Trabajo y economía**, **Vivienda y territorio**, **Elecciones** y **Herramientas**.
 
 Cada indicador, sello de fuente y estado lleva un botón **«?»** con su definición, que sale del glosario único [`datos/glosario.json`](datos/glosario.json); el mismo fichero da el Glosario de Método.
 
