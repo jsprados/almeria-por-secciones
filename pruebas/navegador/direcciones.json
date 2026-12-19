@@ -1,5 +1,5 @@
 {
-"nota": "Banco de regresión P05. Cada caso: dirección (hash b-i-l-c-y), ancho (d = 1280 px, m = 390 px), tema (claro u oscuro) y qué cubre. Los casos con «fixture» no usan solo la versión publicada: el banco sustituye un valor por no_procede al servirlo, porque ningún fichero publicado tiene ese estado.",
+"nota": "Banco de regresión P05. Cada caso: dirección (hash b-i-l-c-y), ancho (d = 1280 px, m = 390 px), tema (claro u oscuro) y qué cubre. Los casos con «fixture» no usan solo la versión publicada: el banco sustituye un valor por no_procede al servirlo, porque ningún fichero publicado tiene ese estado. Los casos 61 a 67 (P15, 19-12-2026) abren el comparador de dos unidades de la Ficha (~v=código).",
 "casos": [
 {
 "id": "01",
@@ -420,6 +420,55 @@
 "v": "d",
 "t": "oscuro",
 "cubre": "Método, tema oscuro"
+},
+{
+"id": "61",
+"h": "ficha-rnp-seccion-0407901001-2024~v=04066",
+"v": "d",
+"t": "claro",
+"cubre": "Comparador P15: sección de Roquetas con el municipio de Níjar"
+},
+{
+"id": "62",
+"h": "ficha-rnp-seccion-0401303003-2024~v=04013",
+"v": "d",
+"t": "claro",
+"cubre": "Comparador P15: sección con cotas (≥ y ≤) frente a su municipio, sin restar"
+},
+{
+"id": "63",
+"h": "ficha-rnp-seccion-0402601001-2024~v=04013",
+"v": "m",
+"t": "oscuro",
+"cubre": "Comparador P15: sección con valores ocultos, 390 px, tema oscuro"
+},
+{
+"id": "64",
+"h": "ficha-rnp-comarca-C06-2024~v=04",
+"v": "d",
+"t": "claro",
+"cubre": "Comparador P15: comarca (agregado propio) con la provincia, peso del recuento"
+},
+{
+"id": "65",
+"h": "ficha-rnp-barrio-BA07-2024~v=SZ18",
+"v": "d",
+"t": "claro",
+"cubre": "Comparador P15: barrio con una zona de servicios sociales, indicadores que no se agregan"
+},
+{
+"id": "66",
+"h": "ficha-rnp-provincia-04-2024~v=0490201",
+"v": "m",
+"t": "claro",
+"cubre": "Comparador P15: provincia con un distrito, 390 px"
+},
+{
+"id": "67",
+"h": "ficha-rnp-municipio-04013-2024~v=04013",
+"v": "d",
+"t": "claro",
+"cubre": "Comparador P15: la misma unidad en ~v= se descarta"
 }
 ],
 "fixtures": [

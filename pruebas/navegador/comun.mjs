@@ -52,6 +52,8 @@ export const foto = () => {
     leyenda: { filas: filas.map(li => li.innerText.trim()), nota: t(q('#legm')), html: q('#leg') ? q('#leg').innerHTML : null, suma, dibujadas },
     ranking: [...document.querySelectorAll('#rk > li')].slice(0, 20).map(li => li.innerText.trim()),
     ranking_filas: document.querySelectorAll('#rk > li').length,
+    // P15: filas del comparador de dos unidades de la Ficha (indicador, unidad A, unidad B, comparación)
+    comparador: [...document.querySelectorAll('#cmpt tbody tr')].map(tr => [tr.querySelector('th'), ...tr.querySelectorAll('td')].map(e => e.innerText.replace(/\?$/, '').replace(/\s+/g, ' ').trim())),
     extra: { estado: t(q('#status')), mapa_estado: t(q('#mapst')), vista: t(q('#view')), mapa: cuenta, hash: location.hash, tema: getComputedStyle(document.body).backgroundColor }
   };
 };
@@ -78,6 +80,13 @@ export function fallos(r) {
   const l = r.leyenda;
   if (l && l.dibujadas !== null && l.suma !== l.dibujadas) f.push(`leyenda: las filas suman ${l.suma} y «Unidades dibujadas» dice ${l.dibujadas}`);
   if (!r.estable) f.push('la página no se estabilizó en 45 s');
+  // P15: el comparador solo resta valores publicados y, en los recuentos, da el peso y no la diferencia
+  for (const x of r.comparador || []) {
+    if (x.length < 6) continue;
+    const [ind, a, b, cmp] = x;
+    if (/≤|≥|oculto|sin dato|no procede|no calculable/.test(a + ' ' + b) && !/^(No se compara|Categorías)/.test(cmp)) f.push(`comparador: ${ind} resta una cota o un valor no publicado («${cmp}»)`);
+    if (ind === 'Población' && /^[+−]|^Iguales/.test(cmp)) f.push(`comparador: ${ind} es un recuento y da una diferencia («${cmp}»)`);
+  }
   return f;
 }
 
