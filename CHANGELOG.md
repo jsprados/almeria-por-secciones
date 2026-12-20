@@ -26,6 +26,9 @@ Página pública: versión del artefacto 1797654693-b56f (commit de esta entrada
 - Pruebas en navegador (P05 del plan de mejora): banco de regresión y pasada de axe-core (WCAG 2.0, 2.1 y 2.2, A y AA) en cada cambio, en `pruebas/navegador/` y `.github/workflows/navegador.yml`. Zona a medida corrige dos fallos de accesibilidad (`aria-prohibited-attr` y `scrollable-region-focusable`) (PR 18).
 - Versión 1.3.0 en `CITATION.cff`, `.zenodo.json` y el JSON-LD de `index.html`.
 
+### Repositorio
+- Elecciones municipales de 2027 preparadas de antemano (P11 del plan de mejora): `herramientas/elecciones/carga_municipales.py` reúne en un paso la lectura de mesas del Ministerio del Interior, el casado con el seccionado, los controles y la emisión de `datos/elec/<id>.json`, con las reglas de 2019 y 2023. Con los ficheros de esas dos convocatorias reproduce byte a byte lo publicado y el manifiesto. Sin datos nuevos en la página.
+
 ## 1.2.0, 18 de diciembre de 2026
 
 Página pública: versión del artefacto 1797408030-c905 (commit f9c7c40). Recoge las PR 11 a 13, publicadas después de la etiqueta v1.1.0 (commit 037ea3f).
