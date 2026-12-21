@@ -119,6 +119,16 @@ python3 -m http.server 8000
 python3 herramientas/comprueba_repositorio.py
 ```
 
+### Vigilancia de datos nuevos
+
+Cada lunes, `herramientas/vigila_fuentes.py` (Python 3, sin dependencias; `.github/workflows/vigila-fuentes.yml`) comprueba si las fuentes han publicado datos nuevos o revisados de las tablas del manifiesto, sin tocar `datos/`:
+
+- **INE, ADRH y Censo Anual** (28 tablas): último año publicado (servicio Tempus, `DATOS_TABLA/<tabla>?nult=1`) frente a los años de `datos/`; fecha de última modificación de la tabla (`TABLAS_OPERACION`) frente a la fecha de consulta de la procedencia; huella SHA-256 del último año frente a la referencia.
+- **INE, viviendas turísticas (tabla 5)**: ediciones de la página de descarga y fecha y tamaño de los ficheros de las ediciones cargadas.
+- **IECA, consultas BADEA** (EPABRA, SIMA, alquiler y grado de urbanización): repite cada petición con la que se construyó `datos/` y compara su huella SHA-256 con la de la procedencia.
+
+Si algo cambia, abre una incidencia «Datos nuevos: tabla X» con el motivo, las fechas y los recuentos (o comenta la que ya esté abierta). Las huellas de referencia están en [`herramientas/vigilancia/referencia.json`](herramientas/vigilancia/referencia.json) y los servidores que responden, y sus límites, en [`herramientas/vigilancia/SERVIDORES.md`](herramientas/vigilancia/SERVIDORES.md). En local: `python3 herramientas/vigila_fuentes.py` (informe en `vigilancia.md`).
+
 Los scripts con los que se construyeron `datos/` y `geo/` están archivados en [`scripts/`](scripts/LEEME.md), por fases y con su huella; todavía no forman una cadena que regenere el sitio con una sola orden.
 
 ## Autoría
