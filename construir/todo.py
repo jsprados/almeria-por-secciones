@@ -39,9 +39,8 @@ import escritura  # noqa: E402
 import ine  # noqa: E402
 import manifiesto  # noqa: E402
 
-# Indicadores del ADRH que la página publica en zona ERACIS (fase P10, 19-12-2026). El resto llega a ERACIS
-# en la fase 2 del plan del 21-12-2026 (G1), con el sí del responsable; hasta entonces la cadena no lo genera.
-ERACIS_PUBLICADO = {'pob', 'edad', 'm18', 'm65a', 'thog', 'unip', 'ext', 'rnp', 'rbp', 'rnh', 'rbh', 'u5', 'u75', 'u10'}
+# Zona ERACIS: todos los indicadores agregables del ADRH llegan a ella con las mismas reglas que el barrio
+# (fase 2 del plan del 21-12-2026, G1). Un derivado solo llega a ERACIS si llega a barrio.
 
 FUERA = {
     'den': 'densidad: necesita la superficie de cada unidad en el seccionado de cada año, sin simplificar (fase cartográfica)',
@@ -98,8 +97,7 @@ def construye(crudos, registro):
         vals = dict(V[k])
         espec = adrh.especificacion_agregado(k)
         if espec:
-            niv = [nv for nv in ag.PROPIOS if not (nv == 'provincia' and 'provincia' in vals)
-                   and not (nv == 'eracis' and k not in ERACIS_PUBLICADO)]
+            niv = [nv for nv in ag.PROPIOS if not (nv == 'provincia' and 'provincia' in vals)]
             o, cob = ag.agrega(T, V[k], an, espec[0], espec[1], P, adrh.ANIOS, niv)
             vals.update(o)
             cobs[k] = cob
@@ -123,7 +121,7 @@ def construye(crudos, registro):
                 'Porcentaje bajo el 60 % de la mediana de xr60Ma1864 menos el de xr60Ha1864, en puntos. No se agrega.'),
     }
     for k, (t, vals, an, txt) in der.items():
-        if k not in ERACIS_PUBLICADO:
+        if 'barrio' not in vals:
             vals.pop('eracis', None)
         sp = {'tabla': t, 'filtro': {'derivado': k}, 'unidad': 'índice' if k == 'rrh' else 'puntos porcentuales'}
         docs[k] = {'procedencia': escritura.procedencia(k, sp, list(vals), an, registro, derivado=txt), 'anios': an, 'valores': vals}

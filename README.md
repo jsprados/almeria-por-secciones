@@ -15,7 +15,7 @@ con datos oficiales del INE, el IECA, el Ministerio del Interior y la Junta de A
 ![JavaScript](https://img.shields.io/badge/JavaScript-vanilla-F7DF1E?logo=javascript&logoColor=black)
 ![Datos](https://img.shields.io/badge/datos-INE_·_IECA_·_Interior_·_SIEL-1f6feb)
 [![Licencia de los datos](https://img.shields.io/badge/datos-CC_BY--SA_4.0-lightgrey)](LICENSE) [![Licencia del código](https://img.shields.io/badge/código-MIT-lightgrey)](LICENSE-CODIGO)
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25206360.svg)](https://doi.org/10.5281/zenodo.25206360)
+[![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25206360-1682D4)](https://doi.org/10.5281/zenodo.25206360)
 
 </div>
 
@@ -42,7 +42,7 @@ A minimal English version is available with the ES/EN selector in the header or 
 
 - **Sección censal** y **distrito**, la malla más fina que publica el INE.
 - **Municipio**, **comarca** y **provincia**.
-- Agrupaciones propias: **arciprestazgos**, **zonas de servicios sociales**, **partidos judiciales**, **distritos sanitarios y zonas básicas de salud**, **barrios de la capital** y **zonas desfavorecidas de la ERACIS** (11 zonas reconstruidas por secciones desde la Estrategia de 2018 y los planes locales, con la regla y el control de cada una).
+- Agrupaciones propias: **arciprestazgos**, **zonas de servicios sociales**, **partidos judiciales**, **distritos sanitarios y zonas básicas de salud**, **barrios de la capital** y **zonas desfavorecidas de la ERACIS** (11 zonas reconstruidas por secciones desde la Estrategia de 2018 y los planes locales, con la regla y el control de cada una). Los indicadores que llegan a barrio llegan también a zona ERACIS, y las elecciones llegan a todas las agrupaciones propias, cada convocatoria con su seccionado.
 
 ## Bloques temáticos y fuentes
 
@@ -56,7 +56,7 @@ A minimal English version is available with the ES/EN selector in the header or 
 | Vulnerabilidad | Selección de indicadores de los bloques anteriores (ADRH, Censo); capa histórica del Catálogo de Barrios Vulnerables 2011 y de Barrios de Inmigración 2011 del Ministerio de Vivienda y Agenda Urbana (Observatorio de la Vulnerabilidad Urbana), por áreas de secciones del Censo 2011 en Almería, Roquetas de Mar y El Ejido; zonas desfavorecidas de la ERACIS (Junta de Andalucía), con sus planes locales y como división territorial propia reconstruida por secciones | según indicador; catálogo, 2011 |
 | Vivienda | INE, Censos de Población y Viviendas 2021, consulta de tablas a medida (viviendas familiares convencionales por uso y régimen de tenencia) | 2021 |
 | Vivienda turística | INE, estadística experimental de viviendas turísticas, tabla 5 | 2021-2026 |
-| Alquiler de vivienda | Ministerio de Vivienda y Agenda Urbana, SERPAVI, vía IECA (SIMA) | 2022-2024 |
+| Alquiler de vivienda | Ministerio de Vivienda y Agenda Urbana, SERPAVI, vía IECA (SIMA); evolución del precio: INE, Índice de Precios de Vivienda en Alquiler (IPVA, base 2015), tablas 59058 (provincia), 59060 (municipios de más de 10.000 habitantes) y 59061 (distritos de Almería capital) | 2022-2024; índice, 2015-2024 |
 | Empleo y pensiones | IECA, Explotación estadística del Padrón y registros administrativos de Andalucía (EPABRA) | 2016-2025 |
 | Nacionalidad por país | IECA, SIMA: Censo Anual por secciones (2021-2025) y Padrón municipal por secciones (2016-2020), sin encadenar | 2016-2025 |
 | Grado de urbanización | Por sección, clasificación propia a partir de la malla DEGURBA de 250 m del IECA; por municipio y provincia, la clasificación oficial del IECA (consultas BADEA 6803, 83338, 19824 y 19825) | 2024 (municipio, también 2002) |
