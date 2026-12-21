@@ -1,5 +1,22 @@
 # Registro de cambios
 
+## 1.4.0, 21 de diciembre de 2026
+
+Página pública: versión del artefacto que publica esta entrada (su número va en el mensaje del commit). Recoge las PR 37 y 38, publicadas después de la 1.3.0 (commit 40176c7), y la herramienta «Buscar la sección de una calle».
+
+### Página
+- Buscar la sección de una calle: bajo el buscador de unidades, un panel pide municipio, vía y número y da la sección (o las secciones) del tramo de numeración que lo contiene, con su entidad singular, su núcleo y su código postal, y un botón que abre la sección en la página. Sin número, da todas las secciones que cruza la vía; con «s/n», los tramos sin numeración. Si el número cae en tramos de dos secciones que el INE separa por la letra del portal, da las dos y no elige. La búsqueda se hace en el navegador y `datos/callejero.json` (1,8 MB) se carga solo al abrir el panel. Método: apartado «Buscar por calle».
+
+### Datos
+- `datos/callejero.json`: Callejero del Censo Electoral del INE, fichero nacional de enero de 2026 (referencia 31-12-2025, `caj_esp_012026.zip`), provincia 04: 103 municipios, 18.794 vías con tramos y 34.690 tramos. Casado con el seccionado de 2026: 469 de 469 secciones. El callejero de julio de 2026 trae tres secciones nuevas (04013 06 044, 04013 08 011 y 04902 01 052, 74 tramos), del seccionado de 2027, y no se usa. Lo genera `scripts/atlas-callejero/genera_callejero.py`, que falla si un tramo numerado no tiene la paridad de su tipo de numeración, si el número inferior supera al superior, si una vía de TRAM falta en VIAS o si alguna sección no casa con `geo/seccion_2026.json`. Control: los 34.690 tramos del fichero del INE están en el JSON, uno a uno.
+- Auditoría 4, fases 1 y 2 (PR 38): actualización automática de `datos/` (cadena del ADRH y del Censo, vigilancia semanal de fuentes y `actualiza-datos.yml`); ERACIS en los 187 indicadores que llegan a barrio y corrección de u5, u75 y u10 en ERACIS (ponían «sin dato» donde toca «no procede»); elecciones en todos los ámbitos propios; Índice de Precios de Vivienda en Alquiler del INE (tablas 59058, 59060 y 59061).
+- Nivel ERACIS (PR 37): las 11 zonas desfavorecidas de Almería reconstruidas por secciones.
+
+### Pruebas
+- `pruebas/navegador/calle.mjs`: 120 direcciones de una muestra fija dan la sección de su tramo; una vía de varias secciones las da todas sin número; «s/n» da su sección; el botón abre la sección; Escape cierra el panel y devuelve el foco; axe-core sin fallos con el panel y sus resultados; sin errores de consola ni peticiones fuera del sitio. Paso nuevo en `.github/workflows/navegador.yml`.
+- El comprobador del repositorio cuenta `datos/callejero.json` como fichero auxiliar.
+- Versión 1.4.0 en `CITATION.cff`, `.zenodo.json` y el JSON-LD de `index.html`.
+
 ## 1.3.0, 19 de diciembre de 2026
 
 Página pública: versión del artefacto 1797654693-b56f (commit de esta entrada). Recoge las PR 18 y 20 a 34, publicadas después de la 1.2.0 (commit 70eedc1, que aún no tiene etiqueta). Incluye también la PR 36 (población del Atlas frente al Censo). Las PR 15, 16, 17, 19, 24, 31 y 32 siguen abiertas y no entran.

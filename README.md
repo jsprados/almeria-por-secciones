@@ -70,7 +70,7 @@ Las pestañas se agrupan en un menú de dos niveles: **Inicio** (la portada *Emp
 
 Cada indicador, sello de fuente y estado lleva un botón **«?»** con su definición, que sale del glosario único [`datos/glosario.json`](datos/glosario.json); el mismo fichero da el Glosario de Método.
 
-Además de los bloques temáticos, la pestaña **Buscar** filtra unidades con condiciones «indicador, operador, valor» combinables (todas o alguna), con los filtros en una columna fija y el resultado al lado; bajo cada mapa, **Ver como tabla** da las mismas unidades en texto (nombre, código, valor, estado y tramo, ordenable); **Zona a medida** agrega las secciones que se elijan con las mismas reglas que los agregados propios, y **Método** documenta fuentes, reglas de agregación, secreto estadístico y controles.
+Además de los bloques temáticos, la pestaña **Buscar** filtra unidades con condiciones «indicador, operador, valor» combinables (todas o alguna), con los filtros en una columna fija y el resultado al lado; bajo cada mapa, **Ver como tabla** da las mismas unidades en texto (nombre, código, valor, estado y tramo, ordenable); **Buscar la sección de una calle** (bajo el buscador de unidades) da la sección de una dirección (municipio, vía y número) con el Callejero del Censo Electoral del INE de enero de 2026, que casa con el seccionado de 2026, sin enviar la dirección fuera de la página; **Zona a medida** agrega las secciones que se elijan con las mismas reglas que los agregados propios, y **Método** documenta fuentes, reglas de agregación, secreto estadístico y controles.
 
 El detalle completo de cada indicador (tabla de origen, años, fecha de consulta y si es dato publicado o agregado propio) está en [`datos/manifiesto.json`](datos/manifiesto.json).
 
@@ -146,7 +146,7 @@ El DOI anterior apunta siempre a la última versión; cada versión tiene ademá
 
 ## Créditos y licencias de los datos
 
-- Seccionado censal, ADRH, Censo Anual de Población y viviendas turísticas: **Instituto Nacional de Estadística (INE)**, cesión según la Ley 12/1989 de la Función Estadística Pública.
+- Seccionado censal, Callejero del Censo Electoral, ADRH, Censo Anual de Población y viviendas turísticas: **Instituto Nacional de Estadística (INE)**, cesión según la Ley 12/1989 de la Función Estadística Pública.
 - Datos del **Instituto de Estadística y Cartografía de Andalucía (IECA)**: licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.es).
 - Resultados electorales: **Ministerio del Interior** (infoelectoral) y **Junta de Andalucía** (SIEL).
 - Delimitación de barrios de la capital: Miguillen, Wikimedia Commons, licencia [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/deed.es).

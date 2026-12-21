@@ -53,6 +53,9 @@ jobs:
       - name: Recorridos guiados de la portada (P19)
         if: always() && steps.dependencias.outcome == 'success'
         run: node recorridos.mjs --dir ../.. --out recorridos.json
+      - name: Buscar la sección de una calle (callejero del INE)
+        if: always() && steps.dependencias.outcome == 'success'
+        run: node calle.mjs --dir ../.. --out calle.json
       - name: Comparación con la versión anterior (informativa)
         if: always() && steps.dependencias.outcome == 'success'
         env:
@@ -79,5 +82,6 @@ jobs:
             pruebas/navegador/tabla.json
             pruebas/navegador/idioma.json
             pruebas/navegador/recorridos.json
+            pruebas/navegador/calle.json
             pruebas/navegador/comparacion.md
           if-no-files-found: ignore
