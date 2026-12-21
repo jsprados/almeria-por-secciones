@@ -129,7 +129,9 @@ Cada lunes, `herramientas/vigila_fuentes.py` (Python 3, sin dependencias; `.gith
 
 Si algo cambia, abre una incidencia «Datos nuevos: tabla X» con el motivo, las fechas y los recuentos (o comenta la que ya esté abierta). Las huellas de referencia están en [`herramientas/vigilancia/referencia.json`](herramientas/vigilancia/referencia.json) y los servidores que responden, y sus límites, en [`herramientas/vigilancia/SERVIDORES.md`](herramientas/vigilancia/SERVIDORES.md). En local: `python3 herramientas/vigila_fuentes.py` (informe en `vigilancia.md`).
 
-Los scripts con los que se construyeron `datos/` y `geo/` están archivados en [`scripts/`](scripts/LEEME.md), por fases y con su huella; todavía no forman una cadena que regenere el sitio con una sola orden.
+Además comprueba que los recuentos de personas de cada ámbito propio son la suma de sus secciones (regla E14).
+
+Los scripts con los que se construyeron `datos/` y `geo/` están archivados en [`scripts/`](scripts/LEEME.md), por fases y con su huella. [`construir/`](construir/LEEME.md) es la cadena que los sustituye con una sola orden: hoy regenera el ADRH y el bloque de población del Censo Anual desde las tablas del INE. La vigilancia semanal (`vigila-fuentes.yml`) avisa de datos nuevos y lanza *Actualización de datos* (`actualiza-datos.yml`), que regenera, comprueba y abre una pull request en borrador con los cambios; nada se publica sin revisión.
 
 ## Autoría
 

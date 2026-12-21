@@ -1,14 +1,17 @@
-name: Cadena del ADRH
+name: Cadena de datos
 
-# Regenera los ficheros del Atlas de distribución de renta de los hogares (INE)
-# desde las tablas de origen y los compara con datos/ valor a valor y estado a
-# estado. No toca datos/: escribe en salida_construir/ y sube el informe.
+# Regenera desde las tablas de origen los ficheros del Atlas de distribución de
+# renta de los hogares y del bloque de población del Censo Anual (INE) y los
+# compara con datos/ valor a valor y estado a estado. No toca datos/: escribe en
+# salida_construir/ y sube el informe. Las diferencias ya presentadas al
+# responsable están en construir/diferencias_presentadas.json; otra cualquiera
+# hace fallar el trabajo.
 
 on:
   push:
-    paths: ['construir/**', 'datos/**', 'geo/**', '.github/workflows/cadena-adrh.yml']
+    paths: ['construir/**', 'datos/**', 'geo/**', '.github/workflows/cadena.yml']
   pull_request:
-    paths: ['construir/**', 'datos/**', 'geo/**', '.github/workflows/cadena-adrh.yml']
+    paths: ['construir/**', 'datos/**', 'geo/**', '.github/workflows/cadena.yml']
   workflow_dispatch:
 
 permissions:
@@ -27,9 +30,9 @@ jobs:
         uses: actions/cache@v4
         with:
           path: crudos
-          key: crudos-adrh-v1
+          key: crudos-v2
       - name: Construye y compara con datos/
-        run: python3 construir/todo.py --crudos crudos --descargar --salida salida_construir
+        run: python3 construir/todo.py --crudos crudos --descargar --salida salida_construir --esperadas construir/diferencias_presentadas.json
       - name: Registro de los crudos (fecha y sha256)
         if: always()
         run: cp crudos/registro.json salida_construir/ 2>/dev/null || true
@@ -37,7 +40,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: cadena-adrh
+          name: cadena
           path: |
             salida_construir/informe_diferencias.md
             salida_construir/informe_diferencias.json

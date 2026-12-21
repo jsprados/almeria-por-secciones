@@ -24,6 +24,7 @@ on:
 permissions:
   contents: read
   issues: write
+  actions: write   # lanza actualiza-datos.yml cuando hay cambios
 
 concurrency:
   group: vigila-fuentes
@@ -61,6 +62,11 @@ jobs:
             vigilancia.json
             vigilancia.md
           if-no-files-found: ignore
+      - name: Lanza la actualización de datos si hay cambios
+        if: steps.vigila.outputs.codigo == '1' && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run actualiza-datos.yml --ref main
       - name: Aviso si algún servidor no respondió
         if: steps.vigila.outputs.codigo == '2'
         run: echo "::warning::Algún servidor no respondió; ver el informe vigilancia.md"

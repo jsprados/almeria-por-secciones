@@ -79,11 +79,15 @@ def _n(x):
 
 
 def markdown(inf, fuera):
-    L = ['# Informe de diferencias: cadena del ADRH frente a main', '',
+    L = ['# Informe de diferencias: cadena de datos/ frente a main', '',
          f'- Indicadores generados: {inf["indicadores_generados"]}',
          f'- Celdas comparadas: {_n(inf["celdas_comparadas"])}',
          f'- Celdas iguales (valor, estado y motivo): {_n(inf["celdas_iguales"])}',
          f'- Diferencias: {inf["diferencias"]}', '']
+    if inf.get('anios_nuevos'):
+        L += ['## Años nuevos en las tablas de origen', '',
+              'La cadena no los añade sola: cada año nuevo se casa antes con su seccionado.', '']
+        L += [f'- Tabla {t}: {", ".join(map(str, ys))}' for t, ys in sorted(inf['anios_nuevos'].items())] + ['']
     if inf['tipos']:
         L += ['## Diferencias', '', '| Indicador y tipo | Celdas | Ejemplo |', '|---|---:|---|']
         for t, v in sorted(inf['tipos'].items()):

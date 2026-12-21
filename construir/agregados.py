@@ -1,7 +1,8 @@
 """Agregados propios con la regla 4: unidades con cota u oculto fuera, cobertura
 mínima del 95 % del ponderador del mismo año. Comarca, provincia (cuando el INE
 no la publica), arciprestazgo, área y zona de servicios sociales, zona de la
-capital, partido judicial, distrito sanitario, zona básica de salud y barrio.
+capital, partido judicial, distrito sanitario, zona básica de salud, barrio y
+zona desfavorecida de la ERACIS.
 
 Reglas (instrucciones del proyecto, <niveles> 3 y 4):
 - un recuento se suma, y solo si todas sus unidades son dato;
@@ -22,13 +23,15 @@ import os
 
 REGLA = 'regla 4: cotas y ocultos fuera'
 CLAVE = {'comarca': 'k', 'pjud': 'pj', 'dsalud': 'ds', 'zbs': 'zb', 'areass': 'sa', 'zonass': 'z',
-         'arciprestazgo': 'a', 'zonacap': 'zc', 'barrio': 'ba'}
-PROPIOS = ['comarca', 'provincia', 'arciprestazgo', 'areass', 'zonass', 'zonacap', 'pjud', 'dsalud', 'zbs', 'barrio']
+         'arciprestazgo': 'a', 'zonacap': 'zc', 'barrio': 'ba', 'eracis': 'zd'}
+PROPIOS = ['comarca', 'provincia', 'arciprestazgo', 'areass', 'zonass', 'zonacap', 'pjud', 'dsalud', 'zbs', 'barrio', 'eracis']
 CAPITAL = ['SZ01', 'SZ02', 'SZ03', 'SZ04']
 MOTIVO_PUENTE = ('el seccionado de {s} cambia {n} de sus secciones respecto al de la tabla puente (2025); '
                  'la asignación de secciones no se traslada a otro seccionado')
 MOTIVO_BARRIO = ('el seccionado de {s} cambia {n} de sus secciones respecto al de 2025-2026 con el que se asignaron '
                  'los barrios; la asignación no se traslada a otro seccionado')
+MOTIVO_ERACIS = ('el seccionado de {s} no conserva con el contorno de 2026 {n} de sus secciones; '
+                 'la zona se reconstruyó sobre el seccionado de 2026 y no se traslada a otro')
 
 
 class Territorio:
@@ -42,6 +45,9 @@ class Territorio:
         alm = L(os.path.join(raiz, 'geo', 'seccion_anual.json'))
         self.codigos = {int(y): {alm['features'][i]['properties']['c'] for i in v['f']} for y, v in alm['anios'].items()}
         self.codigos[2026] = {f['properties']['c'] for f in L(os.path.join(raiz, 'geo', 'seccion_2026.json'))['features']}
+        # Zonas ERACIS: validez por seccionado según datos/cambios_seccionado.json (fase P10, e_agregados.py):
+        # una sección rompe la zona en el seccionado g si después de g es nueva, suprimida o cambia con 1 - IoU > 1 %.
+        self.CB = L(os.path.join(raiz, 'datos', 'cambios_seccionado.json'))['niveles']['seccion']
         self.MUN = sorted(c for c, u in self.U.items() if u['l'] == 'municipio')
         self.SEC = sorted(c for c, u in self.U.items() if u['l'] == 'seccion')
 
@@ -55,6 +61,12 @@ class Territorio:
         if not malas:
             return None
         return (MOTIVO_BARRIO if barrio else MOTIVO_PUENTE).format(s=seccionado, n=len(malas))
+
+    def _rompe_eracis(self, s, seccionado):
+        for y, ev in self.CB.get(s, {}).items():
+            if int(y) > seccionado and (ev['tipo'] in ('nueva', 'suprimida') or (ev['tipo'] == 'cambio' and 1 - ev['iou'] > 0.01)):
+                return True
+        return False
 
     def miembros(self, nivel, c, anio, secciones_con_fila):
         """([(nivel, código, peso)], motivo_no_procede) para el año."""
@@ -81,6 +93,12 @@ class Territorio:
             mot = self._validez(ss, sd, barrio=True)
             if mot:
                 return None, mot
+            return [('seccion', s, 1.0) for s in ss], None
+        if nivel == 'eracis':
+            ss = [s for s in self.SEC if U[s].get('zd') == c]
+            malas = [s for s in ss if self._rompe_eracis(s, sd)]
+            if malas:
+                return None, MOTIVO_ERACIS.format(s=sd, n=len(malas))
             return [('seccion', s, 1.0) for s in ss], None
         if nivel == 'arciprestazgo':
             mm = [('municipio', m, 1.0) for m in self.MUN if U[m].get('a') == c]

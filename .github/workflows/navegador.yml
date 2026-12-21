@@ -10,6 +10,7 @@ name: Navegador
 on:
   push:
   pull_request:
+  workflow_dispatch:   # lo lanza actualiza-datos.yml sobre su rama, cuyos envíos no disparan otros flujos
 
 permissions:
   contents: read

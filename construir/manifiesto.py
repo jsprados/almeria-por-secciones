@@ -63,6 +63,8 @@ def entradas(carpeta):
             for k, x in d['indicadores'].items():
                 out[k] = entrada(k, x, f[:-5])
         elif 'valores' in d:
+            if not str(d.get('procedencia', {}).get('fuente', '')).startswith('INE, Atlas de distribución de renta'):
+                continue  # otras fuentes de la cadena (Censo Anual): su manifiesto se compara aparte
             out[f[:-5]] = entrada(f[:-5], d)
     return out
 

@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Cadena reproducible de datos/ desde las tablas de origen. Fase 1: el Atlas de
-distribución de renta de los hogares (ADRH) del INE.
+distribución de renta de los hogares (ADRH) del INE. Fase 2: Censo Anual de
+Población, bloque de población (tablas 69106, 69107 y 69109).
 
 Uso:
   python3 construir/todo.py --crudos <carpeta> [--descargar] [--salida <carpeta>] [--esperadas <json>]
 
   --crudos      carpeta con las tablas del INE en JSON (<id>.json): 30842 a 30850 y 37680,
-                y las provinciales 53688, 53689, 53690 y 53776. Allí se guarda registro.json
+                las provinciales 53688, 53689, 53690 y 53776, y las del Censo 69106, 69107 y 69109. Allí se guarda registro.json
                 con la URL, la fecha, los bytes y la huella sha256 de cada tabla (no va al repositorio).
   --descargar   descarga de www.ine.es/jaxiT3/files/t/es/json/<id>.json las tablas que falten
                 (con --forzar, todas).
@@ -31,11 +32,16 @@ RAIZ = os.path.dirname(AQUI)
 sys.path.insert(0, AQUI)
 import adrh  # noqa: E402
 import agregados as ag  # noqa: E402
+import censo  # noqa: E402
 import compara  # noqa: E402
 import derivados  # noqa: E402
 import escritura  # noqa: E402
 import ine  # noqa: E402
 import manifiesto  # noqa: E402
+
+# Indicadores del ADRH que la página publica en zona ERACIS (fase P10, 19-12-2026). El resto llega a ERACIS
+# en la fase 2 del plan del 21-12-2026 (G1), con el sí del responsable; hasta entonces la cadena no lo genera.
+ERACIS_PUBLICADO = {'pob', 'edad', 'm18', 'm65a', 'thog', 'unip', 'ext', 'rnp', 'rbp', 'rnh', 'rbh', 'u5', 'u75', 'u10'}
 
 FUERA = {
     'den': 'densidad: necesita la superficie de cada unidad en el seccionado de cada año, sin simplificar (fase cartográfica)',
@@ -64,6 +70,18 @@ def registro_de(crudos, tablas, descargar, forzar):
     return reg
 
 
+def anios_nuevos(crudos):
+    """{tabla: [años]} publicados en los crudos y que la cadena no conoce todavía (adrh.ANIOS, censo.ANIOS).
+    Un año nuevo necesita casarse con su seccionado (instrucciones, <como_trabajar> 3): la cadena no lo añade sola."""
+    out = {}
+    for t, conocidos in [(t, adrh.ANIOS) for t in adrh.TABLAS] + [(t, censo.ANIOS) for t in censo.TABLAS]:
+        ys = {x['Anyo'] for s in json.load(open(os.path.join(crudos, f'{t}.json'), encoding='utf-8')) for x in s['Data']}
+        nuevos = sorted(y for y in ys if y not in conocidos)
+        if nuevos:
+            out[t] = nuevos
+    return out
+
+
 def construye(crudos, registro):
     S = {t: ine.leer(os.path.join(crudos, f'{t}.json')) for t in adrh.TABLAS}
     S.update({t: ine.leer(os.path.join(crudos, f'{t}.json'), solo_provincia=adrh.PROVINCIA)
@@ -80,7 +98,8 @@ def construye(crudos, registro):
         vals = dict(V[k])
         espec = adrh.especificacion_agregado(k)
         if espec:
-            niv = [nv for nv in ag.PROPIOS if not (nv == 'provincia' and 'provincia' in vals)]
+            niv = [nv for nv in ag.PROPIOS if not (nv == 'provincia' and 'provincia' in vals)
+                   and not (nv == 'eracis' and k not in ERACIS_PUBLICADO)]
             o, cob = ag.agrega(T, V[k], an, espec[0], espec[1], P, adrh.ANIOS, niv)
             vals.update(o)
             cobs[k] = cob
@@ -104,6 +123,8 @@ def construye(crudos, registro):
                 'Porcentaje bajo el 60 % de la mediana de xr60Ma1864 menos el de xr60Ha1864, en puntos. No se agrega.'),
     }
     for k, (t, vals, an, txt) in der.items():
+        if k not in ERACIS_PUBLICADO:
+            vals.pop('eracis', None)
         sp = {'tabla': t, 'filtro': {'derivado': k}, 'unidad': 'índice' if k == 'rrh' else 'puntos porcentuales'}
         docs[k] = {'procedencia': escritura.procedencia(k, sp, list(vals), an, registro, derivado=txt), 'anios': an, 'valores': vals}
     return docs, avisos
@@ -117,9 +138,14 @@ def main():
     ap.add_argument('--salida', default='salida_construir')
     ap.add_argument('--esperadas')
     a = ap.parse_args()
-    tablas = adrh.TABLAS + list(adrh.TABLAS_PROVINCIA.values())
+    tablas = adrh.TABLAS + list(adrh.TABLAS_PROVINCIA.values()) + censo.TABLAS
     reg = registro_de(a.crudos, tablas, a.descargar, a.forzar)
     docs, avisos = construye(a.crudos, reg)
+    for k, d in censo.construye(RAIZ, os.path.join(AQUI, 'insumos'), a.crudos, ag.PROPIOS).items():
+        t = d['procedencia']['tabla']
+        d['procedencia'].update({'consulta': (reg[t].get('fecha') or '')[:10] or None,
+                                 'fichero_origen': reg[t]['url'], 'sha256_crudos': {t: reg[t]['sha256']}})
+        docs[k] = d
     cat = adrh.catalogo()
     sal = os.path.join(a.salida, 'datos')
     paquetes = {}
@@ -139,11 +165,15 @@ def main():
     inf['avisos_unidad'] = avisos
     inf['crudos'] = {t: {c: reg[t][c] for c in ('url', 'fecha', 'bytes', 'sha256')} for t in tablas}
     inf['fuera_de_esta_fase'] = FUERA
+    inf['anios_nuevos'] = anios_nuevos(a.crudos)
     escritura.escribe(os.path.join(a.salida, 'informe_diferencias.json'), inf)
     with open(os.path.join(a.salida, 'informe_diferencias.md'), 'w', encoding='utf-8') as f:
         f.write(compara.markdown(inf, FUERA))
     print(f'indicadores {inf["indicadores_generados"]}, celdas {inf["celdas_comparadas"]}, iguales {inf["celdas_iguales"]}, '
           f'diferencias {inf["diferencias"]}, manifiesto con diferencias {len(inf["manifiesto"]["diferencias_estructurales"])}')
+    if inf['anios_nuevos']:
+        print('años nuevos en las tablas de origen, sin casar con su seccionado:', json.dumps(inf['anios_nuevos']))
+        return 4
     if a.esperadas:
         esp = json.load(open(a.esperadas, encoding='utf-8'))
         nuevas = {t: v for t, v in inf['tipos'].items() if esp.get('tipos', {}).get(t) != v}

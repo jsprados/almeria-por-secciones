@@ -1,0 +1,13 @@
+{
+ "presentadas": "2026-12-21, auditoría 4 (hilo «Auditar el atlas y planificar ampliaciones»)",
+ "explicacion": "Zona ERACIS, umbrales fijos u5, u75 y u10: la página publicada (v 1797662485-97b3) solo da valor en 2024 porque la fase P10 (scripts/atlas-p10-eracis/nivel/e_agregados.py) limitó esos tres indicadores a 2024, y deja como sin_dato los años 2015-2021 en que el seccionado no conserva la zona (deberían ser no_procede). La cadena aplica la misma regla que en barrio y comarca: valor en 2015-2023 cuando el seccionado conserva la zona y la cobertura llega al 95 %. Corregirlo en la página necesita el sí del responsable para publicar.",
+ "tipos": {
+  "u10 | eracis: estado sin_dato en main, no_procede generado": 18,
+  "u10 | eracis: estado sin_dato en main, dato generado": 36,
+  "u5 | eracis: estado sin_dato en main, no_procede generado": 18,
+  "u5 | eracis: estado sin_dato en main, dato generado": 46,
+  "u75 | eracis: estado sin_dato en main, no_procede generado": 18,
+  "u75 | eracis: estado sin_dato en main, dato generado": 40
+ },
+ "manifiesto": {}
+}
