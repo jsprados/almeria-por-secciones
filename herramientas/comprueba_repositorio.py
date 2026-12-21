@@ -50,7 +50,7 @@ COTAS = {'cota_inferior', 'cota_superior'}
 COD_INE = {'provincia': r'04', 'municipio': r'04\d{3}', 'distrito': r'04\d{5}', 'seccion': r'04\d{8}'}
 PROPIOS = {'comarca', 'provincia', 'arciprestazgo', 'areass', 'zonass', 'zonacap', 'pjud', 'dsalud', 'zbs', 'barrio', 'eracis'}
 PROC = ('fuente', 'indicador', 'unidad', 'niveles', 'consulta')
-AUX = {'manifiesto', 'unidades', 'comprobaciones', 'extremos', 'ficha', 'perfil', 'cambios_seccionado', 'agrupaciones_desactivadas', 'glosario'}
+AUX = {'manifiesto', 'unidades', 'comprobaciones', 'extremos', 'ficha', 'perfil', 'cambios_seccionado', 'agrupaciones_desactivadas', 'glosario', 'callejero'}
 UMBRAL = 95.0
 
 
