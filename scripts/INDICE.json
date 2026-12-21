@@ -2507,6 +2507,135 @@
     "ficha"
    ],
    "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-auditoria4/transplanta_eracis.py",
+   "origen": "auditoría 4, fase 2 (21-12-2026)",
+   "sha256": "4135f2cbc7cd7c8fdc52a45874225cf88b3a72d76bf639bed2b6849de7cfea2b",
+   "lineas": 85,
+   "descripcion": "Añade el nivel zona ERACIS a los indicadores que llegan a barrio, con control del nivel barrio.",
+   "nombra_datos": [
+    "cpob",
+    "den",
+    "pob",
+    "vtd"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-auditoria4/segreg_eracis.py",
+   "origen": "auditoría 4, fase 2 (21-12-2026)",
+   "sha256": "0782d685358addb8ff7c94efbd32064908064e4a57e3d3a63b3cd0589046b4f2",
+   "lineas": 49,
+   "descripcion": "Índices de segregación (66475) en zona ERACIS.",
+   "nombra_datos": [
+    "cidm",
+    "cidx",
+    "cism",
+    "cpob",
+    "edad",
+    "ext",
+    "unidades"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-auditoria4/elec_ambitos.py",
+   "origen": "auditoría 4, fase 2 (21-12-2026)",
+   "sha256": "bbdbe9eb453a6da393f1e3fc1c66540cc19da72c76bfbf99ea85114d71d6aff1",
+   "lineas": 101,
+   "descripcion": "Convocatorias electorales a arciprestazgo, zonas de servicios sociales, zonas de la capital, barrios y ERACIS.",
+   "nombra_datos": [
+    "cambios_seccionado",
+    "unidades"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-auditoria4/genera_ipva.py",
+   "origen": "auditoría 4, fase 2 (21-12-2026)",
+   "sha256": "0a7feffe18fd14273623e0d41c504aac4c548cdd48c2fb64fc125733ac1b039a",
+   "lineas": 53,
+   "descripcion": "Índice de Precios de Vivienda en Alquiler del INE (59058, 59060, 59061).",
+   "nombra_datos": [
+    "cambios_seccionado",
+    "ipva",
+    "ipvav"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-auditoria4/regenera/build_oda.py",
+   "origen": "auditoría 4, fase 2 (21-12-2026)",
+   "sha256": "ebfc92456243e531149a8fe454f4cb4e2ee695e03e32150d63061f4bd54cad3c",
+   "lineas": 202,
+   "descripcion": "Copia parcheada de atlas-oda: busca indicadores en paquetes cruce_*.",
+   "nombra_datos": [
+    "bpn",
+    "bps",
+    "cida",
+    "cidam",
+    "cidmn",
+    "cidn",
+    "cmnx",
+    "cnaf",
+    "cnam",
+    "cnas",
+    "cneu",
+    "cnoe",
+    "cpob",
+    "manifiesto",
+    "n60e",
+    "n60x",
+    "rnh",
+    "rrh",
+    "unidades"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-auditoria4/regenera/build_llegada.py",
+   "origen": "auditoría 4, fase 2 (21-12-2026)",
+   "sha256": "f9a3da1d39f296cd24cf62b7f4a44dbeaeefd8feff5f8468e17731dfb28b365e",
+   "lineas": 115,
+   "descripcion": "Copia parcheada de atlas-llegada: salta Sexo Total.",
+   "nombra_datos": [
+    "cl0110",
+    "cl1120",
+    "cla01",
+    "clr",
+    "clsv",
+    "cpob",
+    "unidades"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-auditoria4/regenera/build_viv21.py",
+   "origen": "auditoría 4, fase 2 (21-12-2026)",
+   "sha256": "d7e883bb48c8e44b1305ac1857ad538ef2e8962552873acb4220d08c5674dca2",
+   "lineas": 146,
+   "descripcion": "Copia parcheada de atlas-p08-vivienda: sin control 59525.",
+   "nombra_datos": [
+    "censo_viv21",
+    "cpob",
+    "pob",
+    "unidades"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-auditoria4/regenera/c75.py",
+   "origen": "auditoría 4, fase 2 (21-12-2026)",
+   "sha256": "492a1b2d747067b876fdc9ab5b7bcdd5fff2fa060ef5c34d065e77fb1fd6441b",
+   "lineas": 26,
+   "descripcion": "cmar y cafr para ERACIS (66475).",
+   "nombra_datos": [
+    "cafr",
+    "cmar",
+    "edad"
+   ],
+   "nombra_geo": []
   }
  ]
 }

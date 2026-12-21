@@ -1,0 +1,140 @@
+name: Actualización de datos
+
+# Descarga de nuevo las tablas de origen, regenera con la cadena (construir/todo.py)
+# los ficheros que cubre y, si alguno cambia, lleva los cambios a datos/ en una
+# rama propia y abre una pull request en borrador con el informe. Nunca toca main
+# ni la página publicada: la PR la revisa y la fusiona el responsable, y la
+# página de claude.ai solo se republica con su sí.
+#
+# Se lanza a mano, cada mes (día 3, por si la vigilancia no lo hizo) y desde la
+# vigilancia semanal cuando detecta cambios en las tablas del INE.
+#
+# Salvaguardas: si las tablas traen un año que la cadena no conoce (hay que casarlo
+# antes con su seccionado) o si lo generado borraría unidades publicadas, no se
+# escribe nada y se abre una incidencia.
+#
+# Los envíos con el GITHUB_TOKEN no disparan otros flujos: el trabajo lanza él mismo
+# Comprobaciones y Navegador sobre la rama, que son las comprobaciones obligatorias
+# para fusionar. Requiere en Settings → Actions → General la opción «Allow GitHub
+# Actions to create and approve pull requests»; si no está, deja la rama y abre una
+# incidencia con el enlace.
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '41 5 3 * *'   # día 3 de cada mes, 05:41 UTC
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+  actions: write
+
+concurrency:
+  group: actualiza-datos
+  cancel-in-progress: false
+
+jobs:
+  actualiza:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Cadena desde tablas recién descargadas
+        id: cadena
+        run: |
+          set +e
+          python3 construir/todo.py --crudos crudos --descargar --forzar --salida salida_construir
+          codigo=$?
+          echo "codigo=$codigo" >> "$GITHUB_OUTPUT"
+          cp crudos/registro.json salida_construir/ 2>/dev/null
+          # 0 sin diferencias, 1 diferencias, 4 años nuevos sin casar; otro código, error de la cadena
+          if [ "$codigo" -ne 0 ] && [ "$codigo" -ne 1 ] && [ "$codigo" -ne 4 ]; then exit "$codigo"; fi
+          exit 0
+      - name: Lleva los cambios a datos/
+        id: actualiza
+        if: steps.cadena.outputs.codigo == '1'
+        run: |
+          set +e
+          python3 construir/actualiza.py --salida salida_construir --escribe --informe salida_construir/informe_actualizacion
+          echo "codigo=$?" >> "$GITHUB_OUTPUT"
+          exit 0
+      - name: Comprobador del repositorio
+        if: steps.actualiza.outputs.codigo == '0'
+        run: python3 herramientas/comprueba_repositorio.py --json salida_construir/comprobaciones.json
+      - name: Rama, commit y pull request
+        if: steps.actualiza.outputs.codigo == '0'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if git diff --quiet -- datos; then echo "Nada que cambiar en datos/."; exit 0; fi
+          # una sola PR de datos abierta a la vez: si ya hay una, se comenta allí con el informe nuevo
+          previa=$(gh api "repos/${GITHUB_REPOSITORY}/pulls?state=open&per_page=100" --jq '[.[] | select(.head.ref | startswith("datos/actualizacion-"))][0].number // empty')
+          if [ -n "$previa" ]; then
+            gh api "repos/${GITHUB_REPOSITORY}/issues/$previa/comments" -F body=@salida_construir/informe_actualizacion.md
+            echo "Ya hay una PR de datos abierta (#$previa): se comenta y no se abre otra." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          rama="datos/actualizacion-$(date -u +%Y%m%d-%H%M)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$rama"
+          git add datos
+          git commit -q -m "Actualización de datos desde la cadena ($(date -u +%F))" -m "$(head -c 3000 salida_construir/informe_actualizacion.md)"
+          git push -q origin "$rama"
+          {
+            echo "Pull request abierta por el flujo **Actualización de datos** (ejecución ${{ github.run_id }})."
+            echo
+            echo "Antes de fusionar: revisar el informe, las comprobaciones (Comprobaciones y Navegador se lanzan sobre esta rama) y la cobertura. Al fusionar, main deja de coincidir con la página de claude.ai hasta que se republique con el sí del responsable."
+            echo
+            cat salida_construir/informe_actualizacion.md
+            echo
+            echo "<details><summary>Informe de la cadena</summary>"
+            echo
+            head -c 40000 salida_construir/informe_diferencias.md
+            echo
+            echo "</details>"
+          } > cuerpo.md
+          if url=$(gh api "repos/${GITHUB_REPOSITORY}/pulls" -f title="Datos: actualización desde la cadena ($(date -u +%F))" \
+                -f head="$rama" -f base=main -F draft=true -F body=@cuerpo.md --jq .html_url); then
+            echo "PR: $url" >> "$GITHUB_STEP_SUMMARY"
+          else
+            gh api "repos/${GITHUB_REPOSITORY}/issues" -f title="Datos: actualización lista en la rama $rama" \
+              -f body="El flujo no pudo abrir la pull request (¿falta permitir que Actions cree PR?). Rama: $rama. Ejecución: ${{ github.server_url }}/${GITHUB_REPOSITORY}/actions/runs/${{ github.run_id }}"
+          fi
+          gh workflow run comprobaciones.yml --ref "$rama" || true
+          gh workflow run navegador.yml --ref "$rama" || true
+      - name: Incidencia si no se puede actualizar sola
+        if: steps.cadena.outputs.codigo == '4' || steps.actualiza.outputs.codigo == '2'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ "${{ steps.cadena.outputs.codigo }}" = "4" ]; then
+            titulo="Datos: año nuevo en las tablas de origen, hay que casarlo con su seccionado"
+            cuerpo=salida_construir/informe_diferencias.md
+          else
+            titulo="Datos: la cadena borraría unidades publicadas; no se ha escrito nada"
+            cuerpo=salida_construir/informe_actualizacion.md
+          fi
+          abierta=$(gh api "repos/${GITHUB_REPOSITORY}/issues?state=open&per_page=100" --jq ".[] | select(.title == \"$titulo\") | .number" | head -1)
+          texto="$(head -c 60000 "$cuerpo")
+
+          Ejecución: ${{ github.server_url }}/${GITHUB_REPOSITORY}/actions/runs/${{ github.run_id }}"
+          if [ -n "$abierta" ]; then gh api "repos/${GITHUB_REPOSITORY}/issues/$abierta/comments" -f body="$texto"
+          else gh api "repos/${GITHUB_REPOSITORY}/issues" -f title="$titulo" -f body="$texto"; fi
+      - name: Informes
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: actualizacion
+          path: |
+            salida_construir/informe_diferencias.md
+            salida_construir/informe_diferencias.json
+            salida_construir/informe_actualizacion.md
+            salida_construir/informe_actualizacion.json
+            salida_construir/comprobaciones.json
+            salida_construir/registro.json
+          if-no-files-found: ignore

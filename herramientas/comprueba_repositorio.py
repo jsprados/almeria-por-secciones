@@ -20,12 +20,16 @@ Errores (salida con código 1):
   E11  fila de valores con longitud distinta del número de años o periodos del fichero
   E12  agregado propio publicado como «dato» con cobertura de población inferior al 95 %
   E13  la versión no coincide en CITATION.cff, .zenodo.json, el JSON-LD de index.html y la última entrada de CHANGELOG.md
+  E14  control de totales: un recuento de personas de un ámbito propio formado por secciones enteras (comarca,
+       arciprestazgo, área de servicios sociales, partido judicial, salud, zona de la capital, barrio, ERACIS)
+       publicado como «dato» no es la suma de sus secciones, en los años casados con el seccionado de 2026
 Avisos (no cambian el código de salida):
   A01  fichero de datos/ que el manifiesto no lista (auxiliares conocidos aparte)
   A02  cota sin valor publicado (la cota es el valor publicado: debería traerlo), salvo las de COTAS_SIN_VALOR_EN_ORIGEN,
        comprobadas en la tabla del INE: el INE las publica así (nota de cota superior y valor nulo)
   A03  tabla de manifiesto.fuentes (número de cinco o seis cifras) que README.md no cita, ni suelta ni en un tramo «N a M»
-  A04  script que un fichero de datos/ nombra (en la procedencia de un indicador o en un fichero auxiliar) y no está en scripts/ ni en herramientas/
+  A05  control de totales en municipio y distrito (valores del INE): el recuento publicado no es la suma de sus secciones
+  A04  script que un fichero de datos/ nombra (en la procedencia de un indicador o en un fichero auxiliar) y no está en scripts/, herramientas/ ni construir/
 """
 import glob, json, os, re, sys
 
@@ -216,7 +220,7 @@ def main():
         info.append(f'{n_tab} tablas del manifiesto contrastadas con README.md')
 
     # A04: scripts que datos/ nombra y no están en el repositorio
-    en_repo = {os.path.basename(p) for d in ('scripts', 'herramientas')
+    en_repo = {os.path.basename(p) for d in ('scripts', 'herramientas', 'construir')
                for p in glob.glob(os.path.join(R, d, '**', '*'), recursive=True) if os.path.isfile(p)}
     pat = re.compile(r'[\w./-]*\b[\w-]+\.(?:py|mjs|cjs|sh)\b')
     nombrados = {}
@@ -230,8 +234,54 @@ def main():
             if os.path.basename(m) not in en_repo:
                 nombrados.setdefault(m, []).append(r_)
     for m, fs in sorted(nombrados.items()):
-        A('A04', fs[0], f'nombra {m}, que no está en scripts/ ni en herramientas/' + (f' (y {len(fs) - 1} ficheros más)' if len(fs) > 1 else ''))
+        A('A04', fs[0], f'nombra {m}, que no está en scripts/, herramientas/ ni construir/' + (f' (y {len(fs) - 1} ficheros más)' if len(fs) > 1 else ''))
     info.append(f'{len(nombrados)} scripts nombrados en datos/ que no están en el repositorio')
+
+    # E14 / A05: control de totales de los recuentos de personas, en los años casados con el seccionado de 2026
+    # (la pertenencia de datos/unidades.json es la de ese seccionado). Las zonas de servicios sociales de la
+    # capital se prorratean por superficie y no entran.
+    UJ = (J.get('datos/unidades.json') or {}).get('unidades') or {}
+    CLAVES = {'comarca': 'k', 'arciprestazgo': 'a', 'areass': 'sa', 'pjud': 'pj', 'dsalud': 'ds', 'zbs': 'zb',
+              'zonacap': 'zc', 'barrio': 'ba', 'eracis': 'zd', 'municipio': 'm', 'distrito': 'd'}
+    secc = {c: u for c, u in UJ.items() if u.get('l') == 'seccion'}
+    n_tot = 0
+    for r_, D in sorted(J.items()):
+        if not (r_.startswith('datos/') and isinstance(D, dict) and isinstance(D.get('valores'), dict)):
+            continue
+        k = os.path.basename(r_)[:-5]
+        P = D.get('procedencia') or {}
+        fu = ((M or {}).get('ficheros') or {}).get(k, {}).get('fuente')
+        cas = (((M or {}).get('fuentes') or {}).get(fu) or {}).get('casado', {}).get('seccion', {}) if fu else {}
+        if P.get('unidad') != 'personas' or 'seccion' not in D['valores'] or not cas:
+            continue
+        V, an = D['valores'], D.get('anios') or []
+        for i, y in enumerate(an):
+            if (cas.get(str(y)) or {}).get('seccionado') != 2026:
+                continue
+            for lv, cl in CLAVES.items():
+                if lv not in V:
+                    continue
+                suma, completa = {}, {}
+                for c, u in secc.items():
+                    g = u.get(cl)
+                    if g is None:
+                        continue
+                    fila = V['seccion'].get(c)
+                    x = fila[i] if fila and i < len(fila) else None
+                    if x and x[1] == 'dato' and isinstance(x[0], (int, float)):
+                        suma[g] = suma.get(g, 0) + x[0]
+                        completa.setdefault(g, True)
+                    else:
+                        completa[g] = False
+                for g, fila in V[lv].items():
+                    x = fila[i] if fila and i < len(fila) else None
+                    if not (x and x[1] == 'dato' and completa.get(g)):
+                        continue
+                    n_tot += 1
+                    if abs(x[0] - suma[g]) > 0.5:
+                        (A if lv in ('municipio', 'distrito') else E)('A05' if lv in ('municipio', 'distrito') else 'E14',
+                                                                      r_, f'{lv} {g} {y}: publicado {x[0]}, suma de secciones {round(suma[g], 1)}')
+    info.append(f'{n_tot} controles de totales de recuentos de personas (seccionado de 2026)')
 
     # E13: una sola versión en los metadatos
     V = versiones(R)

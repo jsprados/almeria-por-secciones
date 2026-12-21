@@ -15,7 +15,7 @@ con datos oficiales del INE, el IECA, el Ministerio del Interior y la Junta de A
 ![JavaScript](https://img.shields.io/badge/JavaScript-vanilla-F7DF1E?logo=javascript&logoColor=black)
 ![Datos](https://img.shields.io/badge/datos-INE_·_IECA_·_Interior_·_SIEL-1f6feb)
 [![Licencia de los datos](https://img.shields.io/badge/datos-CC_BY--SA_4.0-lightgrey)](LICENSE) [![Licencia del código](https://img.shields.io/badge/código-MIT-lightgrey)](LICENSE-CODIGO)
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25206360.svg)](https://doi.org/10.5281/zenodo.25206360)
+[![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25206360-1682D4)](https://doi.org/10.5281/zenodo.25206360)
 
 </div>
 
@@ -42,7 +42,7 @@ A minimal English version is available with the ES/EN selector in the header or 
 
 - **Sección censal** y **distrito**, la malla más fina que publica el INE.
 - **Municipio**, **comarca** y **provincia**.
-- Agrupaciones propias: **arciprestazgos**, **zonas de servicios sociales**, **partidos judiciales**, **distritos sanitarios y zonas básicas de salud**, **barrios de la capital** y **zonas desfavorecidas de la ERACIS** (11 zonas reconstruidas por secciones desde la Estrategia de 2018 y los planes locales, con la regla y el control de cada una).
+- Agrupaciones propias: **arciprestazgos**, **zonas de servicios sociales**, **partidos judiciales**, **distritos sanitarios y zonas básicas de salud**, **barrios de la capital** y **zonas desfavorecidas de la ERACIS** (11 zonas reconstruidas por secciones desde la Estrategia de 2018 y los planes locales, con la regla y el control de cada una). Los indicadores que llegan a barrio llegan también a zona ERACIS, y las elecciones llegan a todas las agrupaciones propias, cada convocatoria con su seccionado.
 
 ## Bloques temáticos y fuentes
 
@@ -56,7 +56,7 @@ A minimal English version is available with the ES/EN selector in the header or 
 | Vulnerabilidad | Selección de indicadores de los bloques anteriores (ADRH, Censo); capa histórica del Catálogo de Barrios Vulnerables 2011 y de Barrios de Inmigración 2011 del Ministerio de Vivienda y Agenda Urbana (Observatorio de la Vulnerabilidad Urbana), por áreas de secciones del Censo 2011 en Almería, Roquetas de Mar y El Ejido; zonas desfavorecidas de la ERACIS (Junta de Andalucía), con sus planes locales y como división territorial propia reconstruida por secciones | según indicador; catálogo, 2011 |
 | Vivienda | INE, Censos de Población y Viviendas 2021, consulta de tablas a medida (viviendas familiares convencionales por uso y régimen de tenencia) | 2021 |
 | Vivienda turística | INE, estadística experimental de viviendas turísticas, tabla 5 | 2021-2026 |
-| Alquiler de vivienda | Ministerio de Vivienda y Agenda Urbana, SERPAVI, vía IECA (SIMA) | 2022-2024 |
+| Alquiler de vivienda | Ministerio de Vivienda y Agenda Urbana, SERPAVI, vía IECA (SIMA); evolución del precio: INE, Índice de Precios de Vivienda en Alquiler (IPVA, base 2015), tablas 59058 (provincia), 59060 (municipios de más de 10.000 habitantes) y 59061 (distritos de Almería capital) | 2022-2024; índice, 2015-2024 |
 | Empleo y pensiones | IECA, Explotación estadística del Padrón y registros administrativos de Andalucía (EPABRA) | 2016-2025 |
 | Nacionalidad por país | IECA, SIMA: Censo Anual por secciones (2021-2025) y Padrón municipal por secciones (2016-2020), sin encadenar | 2016-2025 |
 | Grado de urbanización | Por sección, clasificación propia a partir de la malla DEGURBA de 250 m del IECA; por municipio y provincia, la clasificación oficial del IECA (consultas BADEA 6803, 83338, 19824 y 19825) | 2024 (municipio, también 2002) |
@@ -119,7 +119,19 @@ python3 -m http.server 8000
 python3 herramientas/comprueba_repositorio.py
 ```
 
-Los scripts con los que se construyeron `datos/` y `geo/` están archivados en [`scripts/`](scripts/LEEME.md), por fases y con su huella; todavía no forman una cadena que regenere el sitio con una sola orden.
+### Vigilancia de datos nuevos
+
+Cada lunes, `herramientas/vigila_fuentes.py` (Python 3, sin dependencias; `.github/workflows/vigila-fuentes.yml`) comprueba si las fuentes han publicado datos nuevos o revisados de las tablas del manifiesto, sin tocar `datos/`:
+
+- **INE, ADRH y Censo Anual** (28 tablas): último año publicado (servicio Tempus, `DATOS_TABLA/<tabla>?nult=1`) frente a los años de `datos/`; fecha de última modificación de la tabla (`TABLAS_OPERACION`) frente a la fecha de consulta de la procedencia; huella SHA-256 del último año frente a la referencia.
+- **INE, viviendas turísticas (tabla 5)**: ediciones de la página de descarga y fecha y tamaño de los ficheros de las ediciones cargadas.
+- **IECA, consultas BADEA** (EPABRA, SIMA, alquiler y grado de urbanización): repite cada petición con la que se construyó `datos/` y compara su huella SHA-256 con la de la procedencia.
+
+Si algo cambia, abre una incidencia «Datos nuevos: tabla X» con el motivo, las fechas y los recuentos (o comenta la que ya esté abierta). Las huellas de referencia están en [`herramientas/vigilancia/referencia.json`](herramientas/vigilancia/referencia.json) y los servidores que responden, y sus límites, en [`herramientas/vigilancia/SERVIDORES.md`](herramientas/vigilancia/SERVIDORES.md). En local: `python3 herramientas/vigila_fuentes.py` (informe en `vigilancia.md`).
+
+Además comprueba que los recuentos de personas de cada ámbito propio son la suma de sus secciones (regla E14).
+
+Los scripts con los que se construyeron `datos/` y `geo/` están archivados en [`scripts/`](scripts/LEEME.md), por fases y con su huella. [`construir/`](construir/LEEME.md) es la cadena que los sustituye con una sola orden: hoy regenera el ADRH y el bloque de población del Censo Anual desde las tablas del INE. La vigilancia semanal (`vigila-fuentes.yml`) avisa de datos nuevos y lanza *Actualización de datos* (`actualiza-datos.yml`), que regenera, comprueba y abre una pull request en borrador con los cambios; nada se publica sin revisión.
 
 ## Autoría
 

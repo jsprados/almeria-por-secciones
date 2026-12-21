@@ -1,0 +1,72 @@
+name: Vigilancia de datos nuevos
+
+# Cada lunes comprueba si el INE y el IECA han publicado datos nuevos o revisados
+# de las tablas del manifiesto. Si algo cambia, abre una incidencia
+# «Datos nuevos: tabla X» (o comenta la que ya esté abierta). No toca datos/.
+# En una pull request que cambie el vigilante se ejecuta sin abrir incidencias,
+# para probar desde GitHub qué servidores responden.
+
+on:
+  schedule:
+    - cron: '17 6 * * 1'   # lunes, 06:17 UTC
+  workflow_dispatch:
+    inputs:
+      incidencias:
+        description: 'Abrir incidencias si hay cambios'
+        type: boolean
+        default: true
+  pull_request:
+    paths:
+      - 'herramientas/vigila_fuentes.py'
+      - 'herramientas/vigilancia/**'
+      - '.github/workflows/vigila-fuentes.yml'
+
+permissions:
+  contents: read
+  issues: write
+  actions: write   # lanza actualiza-datos.yml cuando hay cambios
+
+concurrency:
+  group: vigila-fuentes
+  cancel-in-progress: false
+
+jobs:
+  vigilancia:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Comprobar las fuentes
+        id: vigila
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ABRIR: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.incidencias) }}
+        run: |
+          set +e
+          if [ "$ABRIR" = "true" ]; then extra=--incidencias; else extra=; fi
+          python3 herramientas/vigila_fuentes.py $extra
+          codigo=$?
+          echo "codigo=$codigo" >> "$GITHUB_OUTPUT"
+          # 0 sin cambios, 1 cambios (incidencia abierta), 2 algún servidor sin respuesta, 3 error
+          if [ "$codigo" -ge 3 ]; then exit "$codigo"; fi
+          exit 0
+      - name: Informe
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vigilancia
+          path: |
+            vigilancia.json
+            vigilancia.md
+          if-no-files-found: ignore
+      - name: Lanza la actualización de datos si hay cambios
+        if: steps.vigila.outputs.codigo == '1' && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run actualiza-datos.yml --ref main
+      - name: Aviso si algún servidor no respondió
+        if: steps.vigila.outputs.codigo == '2'
+        run: echo "::warning::Algún servidor no respondió; ver el informe vigilancia.md"
