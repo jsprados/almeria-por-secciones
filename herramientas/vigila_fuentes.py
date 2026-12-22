@@ -20,13 +20,15 @@ revisados de las tablas que usa la página:
 - IECA, índices de consultas de EPABRA y de SIMA: años nuevos (cada año es una
   consulta con otro número) y tablas por sección que no estaban.
 - IECA, consultas BADEA que usa la página (EPABRA, SIMA, DEGURBA): repite las
-  peticiones de la referencia y compara la huella SHA-256 de la respuesta.
+  peticiones de la referencia y compara la huella SHA-256 de la respuesta. El
+  último año, cada semana; los anteriores, por turnos de cuatro semanas.
 - Directorio de empresas del IECA, que se descarga como fichero: si hace un año
   o más de la última consulta, avisa de que toca mirarlo a mano.
 
 Uso:
   python3 herramientas/vigila_fuentes.py               # comprueba e informa
   python3 herramientas/vigila_fuentes.py --incidencias # además abre incidencias en GitHub
+  python3 herramientas/vigila_fuentes.py --completa    # repite todas las consultas del IECA: unas dos horas
   python3 herramientas/vigila_fuentes.py referencia         # regenera la del INE y la de SERPAVI
   python3 herramientas/vigila_fuentes.py referencia-cadena  # pone al día solo la de las tablas de la cadena
   python3 herramientas/vigila_fuentes.py referencia-ieca --crudos DIR  # y la de los años del IECA que ha descargado
@@ -56,7 +58,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from email.utils import parsedate_to_datetime
 from pathlib import Path
 
@@ -86,6 +88,7 @@ AGENTE = "Mozilla/5.0 (compatible; {})".format(
     os.environ.get("ATLAS_AGENTE") or "almeria-por-secciones-vigilancia/1.0; +https://github.com/jsprados/almeria-por-secciones")
 INE_SECCIONADO = "https://www.ine.es/prodyser/cartografia/seccionado_{anio}.zip"
 INE_CALLEJERO = "https://www.ine.es/prodyser/callejero/caj_esp/caj_esp_01{anio}.zip"
+TURNOS_IECA = 4  # semanas en las que se reparten las consultas del IECA de años anteriores
 # Fuentes que se descargan como fichero y no anuncian su año nuevo.
 REVISION_ANUAL = {"est": ("Directorio de empresas y establecimientos (IECA)", ieca.WEB + "dega/")}
 
@@ -549,9 +552,20 @@ def _filas_ieca(cuerpo: bytes) -> int | None:
     return len(d.get("data") or []) if isinstance(d, dict) else None
 
 
-def comprueba_ieca(red, m, ref, cambios, avisos):
+def turno_ieca(consultas: dict, dia: date) -> dict:
+    """Consultas que toca repetir esa semana: el último año de EPABRA y de SIMA, siempre; las demás, la cuarta parte, sin partir
+    ningún año. El servidor del IECA atiende las peticiones de una en una y todas juntas rondan las dos horas."""
+    grupos = {}
+    for cid, r in consultas.items():
+        grupos.setdefault((",".join(r.get("fuentes") or []), r.get("anio") or 0), []).append(cid)
+    ultimos = {max(g for g in grupos if g[0] == f) for f in ieca.NODO if any(g[0] == f for g in grupos)}
+    toca = ultimos | set(sorted(set(grupos) - ultimos)[dia.toordinal() // 7 % TURNOS_IECA::TURNOS_IECA])
+    return {cid: consultas[cid] for g in toca for cid in grupos[g]}
+
+
+def comprueba_ieca(red, m, consultas, cambios, avisos):
     filas, revisados = [], {}  # revisados: {título de la incidencia: [(fila, huellas distintas)]}
-    for cid, r in sorted((ref.get("ieca") or {}).items(), key=lambda x: int(x[0])):
+    for cid, r in sorted(consultas.items(), key=lambda x: int(x[0])):
         pet = r.get("peticiones") or []
         fila = {"consulta": cid, "fuentes": r.get("fuentes"), "anio": r.get("anio"), "titulo": r.get("titulo"),
                 "peticiones": len(pet), "iguales": 0, "distintas": 0, "sin_respuesta": 0, "filas": 0}
@@ -710,7 +724,8 @@ def informe_md(res: dict) -> str:
               "|---|---:|---:|---|---:|---:|---|"]
         L += [f"| {ieca.NOMBRE[k]} | {v['publicado']} | {v['cargado']} | {', '.join(map(str, v['pendientes'])) or 'ninguno'} | {v['tablas']} | "
               f"{v['nuevas']} | {v['estado']} |" for k, v in res["indices"].items()]
-    L += ["", "## IECA, consultas BADEA", "",
+    n = res["consultas_ieca"]
+    L += ["", "## IECA, consultas BADEA", "", f"Repetidas {n['hoy']} de {n['todas']}: el último año, cada semana; los anteriores, en turnos de {TURNOS_IECA} semanas.", "",
           "| Consulta | Fuente | Año | Peticiones | Iguales | Distintas | Sin respuesta | Filas | Estado |",
           "|---:|---|---:|---:|---:|---:|---:|---:|---|"]
     for f in res["ieca"]:
@@ -784,7 +799,9 @@ def comprueba(args) -> int:
     res["vt"] = comprueba_vt(red, m, ref, cambios, avisos) if "vt" in args.fuentes else {}
     res["serpavi"] = comprueba_serpavi(red, m, ref, cambios, avisos) if "serpavi" in args.fuentes else {}
     res["indices"] = comprueba_indices(red, m, ref, cambios, avisos) if "indices" in args.fuentes else {}
-    res["ieca"] = comprueba_ieca(red, m, ref, cambios, avisos) if "ieca" in args.fuentes else []
+    todas = ref.get("ieca") or {} if "ieca" in args.fuentes else {}
+    toca = todas if args.completa else turno_ieca(todas, datetime.now(timezone.utc).date())
+    res["ieca"], res["consultas_ieca"] = comprueba_ieca(red, m, toca, cambios, avisos), {"hoy": len(toca), "todas": len(todas)}
     # tablas con cambios que la cadena sabe rehacer: el flujo solo la lanza si hay alguna, con los años del IECA que tocan
     res["tablas_cadena"] = [c["tabla"] for c in cambios if c.get("cadena")]
     res["anios_ieca"] = sorted({c["anio"] for c in cambios if c.get("cadena") and c.get("anio")})
@@ -810,7 +827,8 @@ def comprueba(args) -> int:
         print(f"   {h}: {s['correctas']}/{s['peticiones']} correctas")
     if os.environ.get("GITHUB_ACTIONS"):  # nota en la página de la ejecución
         print(f"::notice title=Vigilancia de datos nuevos::Cambios: {len(cambios)}. Avisos: {len(avisos)}. Peticiones correctas: "
-              + "; ".join(f"{h}, {s['correctas']} de {s['peticiones']}" for h, s in sorted(red.servidores.items())))
+              + "; ".join(f"{h}, {s['correctas']} de {s['peticiones']}" for h, s in sorted(red.servidores.items()))
+              + f". Consultas del IECA repetidas: {len(toca)} de {len(todas)}")
     if cambios:
         return 1
     return 2 if any(s["correctas"] < s["peticiones"] for s in red.servidores.values()) else 0
@@ -823,6 +841,7 @@ def main(argv=None) -> int:
     ap.add_argument("--fuentes", default="ine,catalogo,anuales,revision,vt,serpavi,indices,ieca", type=lambda s: set(s.split(",")))
     ap.add_argument("--destino", type=Path, default=REFERENCIA, help="con las órdenes de la referencia: fichero de salida")
     ap.add_argument("--crudos", type=Path, default=Path("crudos"), help="con referencia-ieca: carpeta de descargas de la cadena")
+    ap.add_argument("--completa", action="store_true", help="repite todas las consultas del IECA, no solo las de esta semana")
     ap.add_argument("--incidencias", action="store_true", help="abre o comenta incidencias en GitHub si hay cambios")
     ap.add_argument("--json", default="vigilancia.json")
     ap.add_argument("--md", default="vigilancia.md")

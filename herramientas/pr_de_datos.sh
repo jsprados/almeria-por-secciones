@@ -13,10 +13,14 @@
 # - Nada cambia: no hace nada.
 # Una sola pull request de cada clase abierta a la vez. Si ya hay una con los mismos valores no se repite; si trae
 # otros, se comenta en ella con el informe nuevo.
+# El nombre de la rama lleva la huella de los cambios. Si GitHub no deja abrir la pull request, la rama queda en una
+# incidencia, una sola vez, y la siguiente ejecución con permiso la abre desde esa rama. Si se cerró sin fusionar, los mismos
+# cambios no se vuelven a proponer mientras exista su rama.
 set -euo pipefail
 
 REFERENCIA=herramientas/vigilancia/referencia.json
 API="repos/${GITHUB_REPOSITORY}"
+SIN_PR="Datos: actualización lista en una rama, sin pull request"
 resumen() { echo "$*" | tee -a "${GITHUB_STEP_SUMMARY:-/dev/null}"; }
 # GitHub no admite más de 65.536 caracteres en el cuerpo de una pull request
 recorta() {
@@ -54,11 +58,21 @@ if [ -n "$previa" ]; then
   exit 0
 fi
 
-# incidencias de la vigilancia que esta pull request resuelve: las de lo que ha rehecho la cadena
+# los mismos cambios, ya en una rama
+rama=$(git ls-remote --heads origin "$clase-*-${huella:0:8}" | sed -n '1s#^.*refs/heads/##p')
+if [ -n "$rama" ]; then
+  cerrada=$(gh api "$API/pulls?state=closed&head=${GITHUB_REPOSITORY%%/*}:$rama" --jq '.[0].number // empty')
+  if [ -n "$cerrada" ]; then
+    resumen "Estos mismos cambios se propusieron en #$cerrada, que está cerrada: no se repiten. Para proponerlos otra vez, borra la rama $rama y lanza el flujo."
+    exit 0
+  fi
+fi
+
+# incidencias que esta pull request resuelve: las de la vigilancia sobre lo que ha rehecho la cadena y la de la rama sin pull request
 tablas=$(python3 -c "import json,sys; print('|'.join(json.load(open(sys.argv[1]))['ine']))" "$REFERENCIA")
 ieca=$(python3 -c "import json,sys; print(''.join(f'|{f.upper()} {a}' for f, x in json.load(open(sys.argv[1]))['consultas_ieca'].items() for a in x))" "$S/informe_diferencias.json")
 cierra=$(gh api "$API/issues?state=open&per_page=100" \
-  --jq ".[] | select(.pull_request == null) | select(.title | test(\"^Datos nuevos: (tabla ($tablas|5 de viviendas turísticas)|base SERPAVI del alquiler$ieca)\$\")) | \"Closes #\\(.number)\"")
+  --jq ".[] | select(.pull_request == null) | select(.title | test(\"^(Datos nuevos: (tabla ($tablas|5 de viviendas turísticas)|base SERPAVI del alquiler$ieca)|$SIN_PR)\$\")) | \"Closes #\\(.number)\"")
 
 {
   if [ "$clase" = datos/actualizacion ]; then
@@ -83,20 +97,31 @@ cierra=$(gh api "$API/issues?state=open&per_page=100" \
   echo "<!-- aviso:$huella -->"
 } > cuerpo_pr.md
 
-rama="$clase-$(date -u +%Y%m%d-%H%M)"
-git config user.name "github-actions[bot]"
-git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-git checkout -q -b "$rama"
-git add datos "$REFERENCIA"
-git commit -q -m "$titulo" -m "Ejecución: $EJECUCION"
-git push -q origin "$rama"
+nueva=
+if [ -z "$rama" ]; then
+  nueva=1
+  rama="$clase-$(date -u +%Y%m%d)-${huella:0:8}"
+  git config user.name "github-actions[bot]"
+  git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+  git checkout -q -b "$rama"
+  git add datos "$REFERENCIA"
+  git commit -q -m "$titulo" -m "Ejecución: $EJECUCION"
+  git push -q origin "$rama"
+fi
 
 if url=$(gh api "$API/pulls" -f title="$titulo" -f head="$rama" -f base=main -F draft=true -F body=@cuerpo_pr.md --jq .html_url); then
   resumen "Pull request en borrador: $url"
 else
-  printf '%s\n' "La rama **$rama** está lista, pero el flujo no ha podido abrir la pull request. ¿Falta permitir en Settings → Actions → General que Actions cree pull requests?" > aviso_rama.md
-  python3 herramientas/incidencia.py --insiste --titulo "Datos: actualización lista en una rama, sin pull request" --cuerpo aviso_rama.md --pie "Ejecución: $EJECUCION"
+  {
+    echo "Los cambios están en la rama **$rama**, pero GitHub no ha dejado que el flujo abra la pull request. Se puede abrir a mano [desde aquí](${GITHUB_SERVER_URL:-https://github.com}/$GITHUB_REPOSITORY/compare/main...$rama?expand=1)."
+    echo
+    echo "Para que la abra el flujo: activar en Settings → Actions → General → Workflow permissions la opción «Allow GitHub Actions to create and approve pull requests» y lanzar otra vez «Actualización de datos»."
+    if [ "$clase" = datos/actualizacion ]; then echo; recorta "$S/informe_actualizacion.md"; fi
+  } > aviso_rama.md
+  python3 herramientas/incidencia.py --marca "$huella" --titulo "$SIN_PR" --cuerpo aviso_rama.md --pie "Ejecución: $EJECUCION"
 fi
-for flujo in comprobaciones.yml navegador.yml cadena.yml; do
-  gh workflow run "$flujo" --ref "$rama" || echo "::warning::No se ha podido lanzar $flujo sobre $rama"
-done
+if [ -n "$nueva" ]; then
+  for flujo in comprobaciones.yml navegador.yml cadena.yml; do
+    gh workflow run "$flujo" --ref "$rama" || echo "::warning::No se ha podido lanzar $flujo sobre $rama"
+  done
+fi

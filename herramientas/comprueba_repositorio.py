@@ -237,7 +237,7 @@ def main():
         if not r_.startswith('datos/') or not isinstance(D, dict):
             continue
         # en los ficheros de indicador basta la procedencia (el resto son valores); los auxiliares se miran enteros
-        if 'valores' in D or 'indicadores' in D or r_ == 'datos/perfil.json':
+        if 'valores' in D or 'indicadores' in D or r_ in ('datos/perfil.json', 'datos/perfil_padron.json'):
             D = [D.get('procedencia')] + [X.get('procedencia') for X in (D.get('indicadores') or {}).values() if isinstance(X, dict)]
         for m in set(pat.findall(json.dumps(D, ensure_ascii=False))):
             if os.path.basename(m) not in en_repo:

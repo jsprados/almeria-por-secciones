@@ -36,7 +36,7 @@ Resultado del 22-12-2026 (versión 1.5.0): 407 series, 1.479.780 celdas comparad
 
 `actualiza.py` conserva la procedencia publicada (método, casado, notas) y cambia solo años, niveles, fechas, huellas, valores y cobertura. Después rehace lo que depende de los datos: el manifiesto, los controles que enseña Método (`datos/comprobaciones.json`), los ámbitos propios de las fuentes que no se vuelven a descargar y los compendios `ficha.json` y `extremos.json`.
 
-El flujo `.github/workflows/actualiza-datos.yml` hace las dos órdenes con ficheros recién descargados, pasa el comprobador y, si algo cambia, abre una pull request en borrador desde una rama `datos/actualizacion-<fecha>` con el informe y lanza sobre ella Comprobaciones, Navegador y Cadena. Una sola a la vez. Lo lanza la vigilancia semanal (`vigila-fuentes.yml`) cuando detecta cambios, a mano o el día 3 de cada mes. Ni el flujo ni la fusión republican la página de claude.ai. `.github/workflows/cadena.yml` ejecuta `todo.py` en cada cambio de `construir/`, `datos/` o `geo/`, con los ficheros de origen en caché.
+El flujo `.github/workflows/actualiza-datos.yml` hace las dos órdenes con ficheros recién descargados, pasa el comprobador y, si algo cambia, abre una pull request en borrador desde una rama `datos/actualizacion-<fecha>-<huella>` con el informe y lanza sobre ella Comprobaciones, Navegador y Cadena. Una sola a la vez. Lo lanza la vigilancia semanal (`vigila-fuentes.yml`) cuando detecta cambios, a mano o el día 3 de cada mes. Ni el flujo ni la fusión republican la página de claude.ai. `.github/workflows/cadena.yml` ejecuta `todo.py` en cada cambio de `construir/`, `datos/` o `geo/`, con los ficheros de origen en caché.
 
 ## Ficheros de origen
 
@@ -80,7 +80,7 @@ El flujo `.github/workflows/actualiza-datos.yml` hace las dos órdenes con fiche
 | `densidad.py` | den, cden y pdden, con la superficie de cada seccionado |
 | `trayectoria.py` | Índice propio de nivel y trayectoria |
 | `ipva.py`, `serpavi.py`, `turisticas.py`, `ieca.py` | Las fuentes que van aparte. `ieca.py --fuente epabra --anios 2016-2025 --descargar --crudos <carpeta>` comprueba además que años ya cargados se rehacen sin diferencias |
-| `ambitos.py` | Ámbitos propios de las fuentes que se cargaron una sola vez, a partir de los recuentos por sección de `datos/` |
+| `ambitos.py` | Ámbitos propios de las fuentes que se cargaron una sola vez, a partir de los recuentos por sección de `datos/`: nacionalidad por país y pirámide de población del Padrón, establecimientos, vivienda de 2021 y elecciones |
 | `controles.py`, `compendios.py` | Controles que enseña Método; `ficha.json` y `extremos.json` |
 | `manifiesto.py` | Entradas del manifiesto de las fuentes de la cadena |
 | `escritura.py`, `compara.py` | Procedencia y paquetes; comparación con `datos/` e informe |

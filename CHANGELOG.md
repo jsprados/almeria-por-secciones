@@ -9,7 +9,7 @@ Página pública: versión del artefacto que publica esta entrada (su número va
 - Zonas ERACIS en la Ficha: el porcentaje de población bajo el 60 % de la mediana (`r60`) salía «sin dato» en las siete zonas que lo tienen en 2024.
 - Zonas ERACIS en los mapas: cinco indicadores (`rrh`, `cidn`, `cida`, `cidmn`, `cidam`) tenían 137 valores calculados que la página no ofrecía.
 - Extremos garantizados por cota: `datos/extremos.json` registraba 381 combinaciones de indicador, nivel y año de las 587 que hay.
-- Viviendas turísticas: provincia y municipios llevan el dato que publica el INE (tablas 39363 y 39366), porcentaje incluido, en vez de la suma de sus secciones. Los recuentos coinciden en los 103 municipios; el porcentaje difería como mucho en 0,05 puntos. La densidad deja de darse en barrios y zonas de la capital, donde la superficie no describe la unidad.
+- Viviendas turísticas: provincia y municipios llevan el dato que publica el INE (tablas 39363 y 39366) en vez de la suma de sus secciones, y con él el porcentaje sobre el total de viviendas, que la página decía que no se publicaba. Los recuentos coinciden en los 103 municipios. La densidad deja de darse en barrios y zonas de la capital, donde la superficie no describe la unidad.
 - Alquiler: la página decía que la fuente eran depósitos de fianzas e IRPF; son el IRPF y el Catastro.
 - Evolución: con un paso de 2,5 o de 0,25 el eje redondeaba sus marcas, y 22,5 % se leía 23 %.
 - Informes de barrio y de sección: el cambio de la población, de los extranjeros y de los mayores de 65 años se medía desde 2025, aunque el Censo tiene dato desde 2021. Ahora parte del primer año con dato de la misma fuente.
@@ -17,6 +17,7 @@ Página pública: versión del artefacto que publica esta entrada (su número va
 
 ### Datos
 - Padrón continuo del INE por secciones censales, de 2011 a 2022 (fuente nueva): 29 indicadores que la página ya tenía con el Atlas o el Censo (población y densidad, edades, nacionalidad, país y lugar de nacimiento y segregación) ganan esa serie en todos los niveles, barrios y zonas ERACIS incluidos: 224.474 valores, 118.242 de ellos en secciones. Cada año se casa con su seccionado: todas las secciones hasta 2021 y 458 de 459 en 2022. Los 22 recuentos de los que salen, sumados por municipios, son los que publica el INE en sus tablas municipales (27.346 de 27.346). No se encadena con el Censo: Método da la distancia entre las dos fuentes en 2021, el año que comparten con las mismas secciones (0,19 % de la población de la provincia; 1,1 % de mediana por sección).
+- Pirámide de población y nacionalidades extranjeras de 2011 a 2020 en el bloque Población, con el Padrón, para secciones, barrios, zonas ERACIS y los demás ámbitos (antes, solo desde 2021: con un año anterior la página enseñaba la pirámide de 2026). Los 77.625 recuentos por edad, sexo y nacionalidad de los municipios y la provincia son los que publica el INE.
 - Seccionados de 2012 a 2015 en `geo/`, para dibujar esos años con sus propios contornos.
 - Alquiler de vivienda de 2011 a 2024 (antes, de 2022 a 2024), de la base de datos SERPAVI del Ministerio de Vivienda; municipios y provincia, con todos los años (antes, solo 2024). El número de inmuebles alquilados se suma a barrios, zonas ERACIS y los demás ámbitos. Los 17.184 valores que ya se publicaban no cambian.
 - Viviendas turísticas: 13 ediciones, de agosto de 2020 a mayo de 2026 (antes, 6), dibujadas con su seccionado, y porcentaje sobre las viviendas en los barrios y zonas en que se puede calcular.
@@ -30,6 +31,8 @@ Página pública: versión del artefacto que publica esta entrada (su número va
 - `construir/` regenera con una orden 407 series de 374 de los 440 indicadores (antes, 183 series de 180): se añaden los demás bloques del Censo Anual, el índice de precios del alquiler, las densidades, el índice de trayectoria, los alquileres, las viviendas turísticas, el Padrón y los datos del IECA. Resultado sobre esta versión: 1.479.780 de 1.479.780 valores iguales.
 - Entran en la cadena el empleo y las pensiones (EPABRA) y la nacionalidad por país (SIMA) del IECA, 119 indicadores que había que actualizar a mano: cada año llega como una consulta con otro número, que ahora se busca en el índice de la actividad. Rehechos desde las consultas originales todos los años publicados, no cambia ningún valor; solo las notas de algunos topes pierden un residuo decimal («65.5059999999999» por 65.506). Los 104 ficheros de nacionalidad por país pasan de 29,6 a 10,8 MB, porque ya no repiten la dirección de cada petición.
 - Un año o una edición nuevos entran solos si los traen todas sus tablas y sus códigos casan uno a uno con el mapa. Si no, se quedan fuera y una incidencia dice qué falta. Nada se borra sin intervención.
+- Si GitHub no deja que el flujo abra la *pull request*, los cambios quedan en una rama y en una incidencia, una sola vez, y la siguiente ejecución con permiso la abre desde esa rama. Los cambios de una propuesta que se cerró sin fusionar no se repiten.
+- Las consultas del IECA de años anteriores se repasan por turnos de cuatro semanas, porque su servidor las atiende de una en una y todas juntas rondan las dos horas.
 - La vigilancia semanal busca también tablas por sección que el INE o el IECA añadan a su catálogo, los años nuevos del IECA, el seccionado y el callejero del año siguiente, la base de alquileres del Ministerio y las fuentes que llevan un año sin revisar.
 - `actualiza-datos.yml` rehace además los ámbitos propios de las fuentes que se cargaron una sola vez, `ficha.json`, `extremos.json` y el manifiesto.
 
@@ -40,10 +43,10 @@ Página pública: versión del artefacto que publica esta entrada (su número va
 - La superficie se escribe con coma decimal.
 
 ### Repositorio y pruebas
-- Prueba nueva `pruebas/navegador/niveles.mjs`: cada indicador se ofrece en todos los niveles para los que hay valores. El banco de regresión pasa de 73 a 91 vistas y la pasada de accesibilidad incluye el informe de una zona ERACIS.
+- Prueba nueva `pruebas/navegador/niveles.mjs`: cada indicador se ofrece en todos los niveles para los que hay valores. El banco de regresión pasa de 73 a 94 vistas, comprueba el año y la fuente de la pirámide de población, y la pasada de accesibilidad incluye el informe de una zona ERACIS.
 - Comprobador: E14 a E16 (sumas de secciones, compendios y ámbitos propios al día) y aviso A06 (ficheros que ya no salen de su script).
 - `scripts/atlas-p14/glosario_fuente.py` vuelve a escribir el glosario publicado: le faltaban tres correcciones y el término del índice de precios del alquiler.
-- La cadena se ejecuta una vez por envío en las ramas con pull request (antes, dos a la vez, que se estorbaban al descargar), con una hora de límite. Las acciones de GitHub pasan a sus versiones sobre Node 24.
+- La cadena se ejecuta una vez por envío en las ramas con pull request (antes, dos a la vez, que se estorbaban al descargar). Las acciones de GitHub pasan a sus versiones sobre Node 24.
 - README, `construir/LEEME.md`, `scripts/LEEME.md` y `herramientas/vigilancia/SERVIDORES.md`, al día; créditos del INE según su aviso legal.
 - Versión 1.5.0 en `CITATION.cff`, `.zenodo.json` y el JSON-LD de `index.html`.
 

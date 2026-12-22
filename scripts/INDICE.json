@@ -446,6 +446,18 @@
    "nombra_geo": []
   },
   {
+   "ruta": "scripts/atlas-auditoria5/carga_piramide.py",
+   "sha256": "991e8d030fb7155184f242691775794762125bffbe77c260c21b705cf7ce8867",
+   "lineas": 138,
+   "descripcion": "Pirámide de población y nacionalidades del Padrón continuo (INE), de 2011 a 2020: datos/perfil_padron.json.",
+   "nombra_datos": [
+    "manifiesto",
+    "padron_poblacion",
+    "perfil_padron"
+   ],
+   "nombra_geo": []
+  },
+  {
    "ruta": "scripts/atlas-auditoria5/comprobaciones_territorio.py",
    "sha256": "6e0e066f4f349bd7f23edca609874dead0384daf568859d5b3a22f24a35762a9",
    "lineas": 32,

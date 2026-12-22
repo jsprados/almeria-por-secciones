@@ -6,6 +6,8 @@ name: Vigilancia de datos nuevos
 # pueden descargar el seccionado y el callejero del año siguiente. Si algo cambia,
 # abre una incidencia (o comenta la que ya esté abierta; no repite avisos). No toca
 # datos/. Si lo que cambia lo rehace la cadena, lanza «Actualización de datos».
+# Las consultas del IECA de años anteriores se repasan por turnos de cuatro semanas:
+# su servidor las atiende de una en una y todas juntas rondan las dos horas.
 # En una pull request que cambie el vigilante se ejecuta sin abrir incidencias,
 # para probar desde GitHub qué servidores responden.
 
@@ -18,6 +20,10 @@ on:
         description: 'Abrir incidencias si hay cambios'
         type: boolean
         default: true
+      completa:
+        description: 'Repetir todas las consultas del IECA (unas dos horas)'
+        type: boolean
+        default: false
   pull_request:
     paths:
       - 'construir/ieca.py'
@@ -51,9 +57,12 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ABRIR: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.incidencias) }}
+          COMPLETA: ${{ github.event_name == 'workflow_dispatch' && inputs.completa }}
         run: |
           set +e
-          if [ "$ABRIR" = "true" ]; then extra=--incidencias; else extra=; fi
+          extra=
+          if [ "$ABRIR" = "true" ]; then extra="$extra --incidencias"; fi
+          if [ "$COMPLETA" = "true" ]; then extra="$extra --completa"; fi
           python3 herramientas/vigila_fuentes.py $extra
           codigo=$?
           echo "codigo=$codigo" >> "$GITHUB_OUTPUT"

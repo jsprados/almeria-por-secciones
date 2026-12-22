@@ -9,11 +9,11 @@ Qué servidores consulta `herramientas/vigila_fuentes.py`, cuáles respondieron 
 | 18-12-2026, entorno de trabajo de Claude (con proxy de salida) | 37 de 37 peticiones correctas | no se consultaba | 361 de 361, todas con la huella SHA-256 de la procedencia; 47 min | 0 |
 | 18-12-2026, GitHub Actions (`ubuntu-latest`) | 37 de 37 | no se consultaba | 361 de 361; 43 min | 0 |
 | 22-12-2026, entorno de trabajo de Claude, versión 1.5.0 | 220 de 220: 51 de tablas y viviendas turísticas y 169 del catálogo, el seccionado y el callejero | 2 de 2 | 338 de 338, todas con su huella | 0 |
-| 22-12-2026, GitHub Actions, versión 1.5.0 (`9ccd4da`) | Todas respondieron | Todas respondieron | Todas respondieron; 49 min en total | No consta en la ejecución |
+| 22-12-2026, GitHub Actions, versión 1.5.0 (`9ccd4da` y `108e829`) | Todas respondieron | Todas respondieron | Todas respondieron; 49 y 80 min en total | No consta en la ejecución |
 
 Las 51 peticiones al INE son 4 a `TABLAS_OPERACION`, 33 a `DATOS_TABLA/<tabla>?nult=1` y 14 a la tabla 5 de viviendas turísticas (la página de descarga y las cabeceras de sus 13 libros). El último año publicado y la fecha de última modificación de las 33 tablas cuadran con `datos/`: ninguna se modificó después de su consulta. El catálogo, el seccionado y el callejero del año siguiente se comprueban aparte, en la misma ejecución.
 
-El IECA tarda entre 1 y 10 segundos por petición: de ahí la duración. Las respuestas de BADEA a una misma petición son idénticas byte a byte de un día a otro, lo que permite comparar huellas. Las 23 consultas del alquiler que se hacían al IECA ya no se repiten: desde la versión 1.5.0 el alquiler sale de la base del Ministerio.
+El IECA atiende las peticiones de una en una. Medido el 22 de diciembre: entre 4 y 20 minutos por año de EPABRA, que pide todas las secciones andaluzas para reconocer los topes; minuto y medio por año de SIMA, y entre 2 y 6 minutos por año del Padrón por país. Repetirlo todo rondaría las dos horas, cerca del límite de la ejecución. Por eso la vigilancia repite cada semana el último año y reparte los anteriores en turnos de cuatro semanas; con `--completa`, o marcando esa casilla al lanzar el flujo a mano, los repite todos. Las respuestas de BADEA a una misma petición son idénticas byte a byte de un día a otro, lo que permite comparar huellas. Las 23 consultas del alquiler que se hacían al IECA ya no se repiten: desde la versión 1.5.0 el alquiler sale de la base del Ministerio.
 
 ## Servidores
 
@@ -24,7 +24,7 @@ El IECA tarda entre 1 y 10 segundos por petición: de ahí la duración. Las res
 | `www.ine.es/experimental/viv_turistica/` | Página de descarga y libros de la tabla 5 | Sí | Sí |
 | `www.ine.es/prodyser/` | Seccionado (`cartografia/seccionado_<año>.zip`) y callejero (`callejero/caj_esp/`) del año siguiente: solo la cabecera | Sí | Sí |
 | `www.mivau.gob.es`, `cdn.mivau.gob.es` | Página y fichero de la base SERPAVI. La página responde 404 a los agentes que no llevan la forma habitual de los robots (`Mozilla/5.0 (compatible; …)`) | Sí | Sí |
-| `www.juntadeandalucia.es/institutodeestadisticaycartografia/intranet/admin/rest/v1.0/` | BADEA: `consulta/metainfo/<id>`, `jerarquia/<id>` y `consulta/<id>?<filtros>`. Tarda unos 9 s por petición, pida las secciones que pida, y rechaza las direcciones de más de 8 KB | Sí | Sí |
+| `www.juntadeandalucia.es/institutodeestadisticaycartografia/intranet/admin/rest/v1.0/` | BADEA: `consulta/metainfo/<id>`, `jerarquia/<id>` y `consulta/<id>?<filtros>`. Atiende las peticiones de una en una y rechaza las direcciones de más de 8 KB | Sí | Sí |
 | `www.juntadeandalucia.es/institutodeestadisticaycartografia/badea/informe/anual/json` | Índice de consultas de una actividad: `node=51386`, EPABRA por secciones; `node=43761`, SIMA por secciones censales. De él salen el número de consulta de cada año y las tablas nuevas | Sí | Sin probar |
 | `servicios.ine.es` | Tempus en su dirección habitual | No: el proxy del entorno lo rechaza (403). No hace falta: `www.ine.es/wstempus` sirve lo mismo | No probado |
 | `www.cert.fnmt.es` | Intermedio FNMT «AC Componentes Informáticos», solo si la verificación TLS de www.ine.es falla por la cadena incompleta | No: bloqueado | No ha hecho falta |

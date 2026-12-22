@@ -125,7 +125,7 @@ python3 -m http.server 8000
 python3 herramientas/comprueba_repositorio.py
 ```
 
-Las pruebas de [`pruebas/navegador/`](pruebas/navegador/LEEME.md) abren la página en Chromium en cada cambio (`.github/workflows/navegador.yml`): 91 vistas fijas cuya leyenda tiene que sumar las unidades dibujadas, accesibilidad (axe-core, WCAG 2.2 AA), ayuda, tablas, versión en inglés, recorridos guiados, buscador de calles y que cada indicador se ofrece en todos los niveles para los que hay datos.
+Las pruebas de [`pruebas/navegador/`](pruebas/navegador/LEEME.md) abren la página en Chromium en cada cambio (`.github/workflows/navegador.yml`): 94 vistas fijas cuya leyenda tiene que sumar las unidades dibujadas, accesibilidad (axe-core, WCAG 2.2 AA), ayuda, tablas, versión en inglés, recorridos guiados, buscador de calles y que cada indicador se ofrece en todos los niveles para los que hay datos.
 
 ## Actualización de los datos
 
@@ -136,6 +136,8 @@ La cadena de [`construir/`](construir/LEEME.md) descarga las tablas de origen y 
 
 Nada se publica sin revisión: la fusión la hace una persona, y la versión de Claude se republica aparte.
 
+Para abrir la *pull request*, el segundo flujo necesita que esté activada, en *Settings → Actions → General → Workflow permissions*, la opción *Allow GitHub Actions to create and approve pull requests* ([documentación](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-github-actions-settings-for-a-repository)). Si no lo está, deja la rama preparada y abre una incidencia que lo dice.
+
 La vigilancia (`herramientas/vigila_fuentes.py`, Python 3 sin dependencias) mira:
 
 - **INE, tablas del Atlas de renta, el Censo Anual, el índice de precios del alquiler y las viviendas turísticas** (33): último año publicado, fecha de modificación y huella SHA-256 del último año.
@@ -144,7 +146,7 @@ La vigilancia (`herramientas/vigila_fuentes.py`, Python 3 sin dependencias) mira
 - **INE, viviendas turísticas por sección (tabla 5)**: ediciones de la página de descarga y fecha y tamaño de cada fichero.
 - **Ministerio de Vivienda, base SERPAVI**: enlace, fecha y tamaño del fichero.
 - **IECA, índices de consultas** de EPABRA (empleo y pensiones) y de SIMA (nacionalidad por país): cada año es una consulta con otro número; si aparece uno nuevo, lanza la actualización. También avisa de las tablas por sección que no estaban.
-- **IECA, consultas BADEA** que usa la página: repite las peticiones con las que se hicieron los datos y compara sus huellas.
+- **IECA, consultas BADEA** que usa la página: repite las peticiones con las que se hicieron los datos y compara sus huellas. Las del último año, cada semana; las de años anteriores, repartidas en turnos de cuatro semanas, porque su servidor las atiende de una en una.
 - **Directorio de establecimientos del IECA**, que se descarga como fichero: avisa cuando hace un año de la última carga.
 
 El Padrón continuo no se vigila: el INE dejó de publicarlo con los datos de 2022 y sus recuentos por sección están en el repositorio ([`construir/insumos/padron.json`](construir/insumos/)).

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Ámbitos de los datos que se publican por secciones: nacionalidades por país (IECA, Censo Anual desde 2021 y Padrón
-hasta 2020), establecimientos (IECA, 2024), vivienda (INE, Censo 2021) y elecciones. Fase 4 de la cadena.
+hasta 2020), establecimientos (IECA, 2024), vivienda (INE, Censo 2021), elecciones y perfil del Padrón (INE, hasta 2020).
+Fase 4 de la cadena.
 
 Se parte de los recuentos por sección que están en datos/ (los de vivienda, en insumos/vivienda_2021.json) para rehacer
 los niveles que reúnen secciones, con la misma pertenencia que el resto de la cadena (agregados.Territorio): si cambia la
@@ -15,6 +16,7 @@ scripts/.
 - est, e10p, emil y los establecimientos por actividad: recuentos sumados; las tasas, después de sumar.
 - vnp, vprop, valq, votr: solo los ámbitos propios; sección, distrito, municipio y provincia llevan la consulta del INE.
 - datos/elec/: arciprestazgo, zona de servicios sociales, zona de la capital, barrio y zona ERACIS.
+- perfil_padron: pirámide y nacionalidades del Padrón (INE, 2011 a 2020), suma de los recuentos de las secciones.
 
 Los centros de servicios sociales de la capital (SZ01-SZ04) reparten secciones por superficie: aquí no se calculan.
 
@@ -329,6 +331,29 @@ def controles_electorales(D, T):
             'arciprestazgo=provincia': igual(suma('arciprestazgo', T.unidades('arciprestazgo')), V['provincia']['04'])}
 
 
+# ---------- pirámide y nacionalidades del Padrón
+
+def perfil_padron(T, pdpob, doc):
+    """{unidad: {año: perfil}} de datos/perfil_padron.json en los catorce niveles, desde los perfiles de sus secciones. pdpob:
+    población del Padrón (padron.py); la unidad que no la tiene en un año tampoco lleva perfil."""
+    A, u = Asignacion(T, pdpob), {}
+    de_seccion = {c: doc['u'][c] for c in pdpob['valores']['seccion'] if c in doc['u']}
+    for y in doc['anios']:
+        ss = {s: pp[str(y)] for s, pp in de_seccion.items() if str(y) in pp}
+        for nv in NIVELES:
+            for c, (mm, _) in A.enteras(nv, y, ss).items():
+                if mm:
+                    xx = [ss[s] for s, _ in mm]
+                    u.setdefault(c, {})[str(y)] = {'p': [_por_columnas(x['p'][i] for x in xx) for i in (0, 1)],
+                                                   'n': _por_columnas(x['n'] for x in xx),
+                                                   't': sum(x['t'] for x in xx), 'e': sum(x['e'] for x in xx)}
+    return u
+
+
+def _por_columnas(filas):
+    return [sum(v) for v in zip(*filas)]
+
+
 # ---------- procedencia
 
 def procedencia(k, doc, valores):
@@ -383,6 +408,9 @@ def documentos(raiz):
     out['censo_viv21.json'] = paquete
     for n in sorted(os.listdir(os.path.join(datos, 'elec'))):
         out['elec/' + n] = elecciones(_lee(os.path.join(datos, 'elec', n)), raiz)
+    perfil = D('perfil_padron')
+    pdpob = D('padron_poblacion')['indicadores']['pdpob']
+    out['perfil_padron.json'] = {**perfil, 'u': perfil_padron(ag.Territorio(raiz, ins, altas.casados(man, 'padron')), pdpob, perfil)}
     return out
 
 
