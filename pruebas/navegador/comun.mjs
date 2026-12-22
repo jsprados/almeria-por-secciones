@@ -4,7 +4,7 @@ import { chromium } from 'playwright';
 import fs from 'fs';
 import path from 'path';
 
-export const VISTAS = { d: { width: 1280, height: 900 }, m: { width: 390, height: 844 } };
+export const VISTAS = { d: { width: 1280, height: 900 }, t: { width: 960, height: 900 }, m: { width: 390, height: 844 } };
 const TIPOS = { '.html': 'text/html', '.json': 'application/json', '.js': 'text/javascript', '.css': 'text/css',
   '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.txt': 'text/plain' };
 
@@ -56,6 +56,8 @@ export const foto = () => {
     comparador: [...document.querySelectorAll('#cmpt tbody tr')].map(tr => [tr.querySelector('th'), ...tr.querySelectorAll('td')].map(e => e.innerText.replace(/\?$/, '').replace(/\s+/g, ' ').trim())),
     // tablas con texto (Ficha, comparador, informes y zonas ERACIS): ancho que ocupan y ancho de su hueco
     tablas: [...document.querySelectorAll('.ftab,#inf,#ertab')].filter(t => t.offsetParent && t.closest('.scroll')).map(t => [t.id || 'ficha', t.closest('.scroll').scrollWidth, t.closest('.scroll').clientWidth]),
+    // píxeles que la página se sale por la derecha
+    desborde: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     // pirámide del bloque Población: año del título, barras dibujadas y texto (la fuente, o el motivo si la unidad no la tiene)
     piramide: q('#pyb h2') ? { titulo: t(q('#pyb h2')), barras: document.querySelectorAll('#pyb .pyr i').length, texto: t(q('#pyc > .meta')) } : null,
     extra: { estado: t(q('#status')), mapa_estado: t(q('#mapst')), vista: t(q('#view')), mapa: cuenta, hash: location.hash, tema: getComputedStyle(document.body).backgroundColor }
@@ -91,6 +93,8 @@ export function fallos(r) {
   if (pir && !pir.barras && !/^(Sin pirámide|Sin dato)/.test(pir.texto || '')) f.push('pirámide: ni barras ni motivo');
   // en escritorio esas tablas caben enteras: una celda larga sin bajar de línea esconde las columnas de la derecha
   if (r.ancho >= VISTAS.d.width) for (const [id, ancho, hueco] of r.tablas || []) if (ancho > hueco + 1) f.push(`tabla ${id}: ocupa ${ancho} px y su hueco mide ${hueco}`);
+  // nada se sale de la página: a media pantalla (960 px) se escondía así la columna del valor del ranking
+  if (r.desborde > 1) f.push(`la página se sale ${r.desborde} px por la derecha`);
   // P15: el comparador solo resta valores publicados y, en los recuentos, da el peso y no la diferencia
   for (const x of r.comparador || []) {
     if (x.length < 6) continue;

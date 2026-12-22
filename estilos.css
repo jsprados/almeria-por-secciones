@@ -215,6 +215,8 @@ footer{padding-top:8px;padding-bottom:16px}footer p{margin:0;max-width:110ch;fon
 @media(max-width:899px){nav.tabs,.head,.kpis{scrollbar-width:thin}nav.tabs::-webkit-scrollbar,.head::-webkit-scrollbar,.kpis::-webkit-scrollbar{display:block;height:4px}nav.tabs::-webkit-scrollbar-thumb,.head::-webkit-scrollbar-thumb,.kpis::-webkit-scrollbar-thumb{background:var(--line);border-radius:2px}}
 /* T03c: en móvil, el nombre del ranking ocupa dos líneas en lugar de cortarse */
 @media(max-width:600px){.rk .n{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.25}}
+/* T03d: entre 861 y 1023 px, mapa y ranking a partes iguales y el nombre en dos líneas; con menos sitio, la columna del valor se salía de la página */
+@media(min-width:861px) and (max-width:1023px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.rk li button,.rk li.hd{grid-template-columns:4.2em minmax(0,1fr) 5.6em 6.6em}.rk .t{display:none}.rk .n{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.25}}
 /* T04d: controles del panel de tramos con 44 px, como el resto */
 .tramos summary,.trf select,.trf input,.trf button{min-height:44px}
 /* T07a: cifras proporcionales en cabecera, tarjetas y leyenda, para que el punto de millares y la coma no se separen */

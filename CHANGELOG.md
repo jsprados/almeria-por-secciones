@@ -16,6 +16,10 @@ Página pública: versión del artefacto que publica esta entrada (su número va
 - El atlas pasa a `https://atlasalmeria.es/`. La dirección cambia en los metadatos de la página, en `README.md`, `CITATION.cff` y `.zenodo.json`, y en los enlaces que la página da cuando se abre dentro de Claude («Imprimir o descargar» y «Copiar enlace»). `CNAME` la declara para GitHub Pages.
 - Las zonas a medida y las unidades recientes se guardan en el navegador de cada visitante para cada dirección: las de la dirección anterior no pasan a la nueva.
 
+### En la misma publicación que la dirección nueva
+- Ranking: en ventanas de entre 861 y 1.004 píxeles de ancho (media pantalla de un monitor de 1.920, por ejemplo), la columna del valor se salía de la página hasta 50 píxeles y el nombre de las secciones se cortaba antes del número. Ya pasaba en la 1.4.0. Ahora mapa y ranking se reparten el ancho a partes iguales y el nombre baja a una segunda línea.
+- El banco de regresión pasa a 104 vistas, dos de ellas a 960 píxeles, y comprueba que ninguna se sale de la página.
+
 ### Correcciones
 - Superficie y densidad de 2024 y 2026: se calculaban sobre contornos ya simplificados, con un error de hasta el 8,6 % en una sección (04003 01 001) y de más del 1 % en 96 de las 469. Ahora salen de los polígonos del INE sin simplificar. Cambian 2.719 densidades (`den`, `cden`) y, con ellas, la densidad de viviendas turísticas.
 - Zonas ERACIS en la Ficha: el porcentaje de población bajo el 60 % de la mediana (`r60`) salía «sin dato» en las siete zonas que lo tienen en 2024.
