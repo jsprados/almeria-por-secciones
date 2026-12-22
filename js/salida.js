@@ -13,12 +13,12 @@ try {
  let hojaLista = false;
  const hoja = DOC.createElement('link'); hoja.rel = 'stylesheet'; hoja.href = 'salida.css';
  // ---------- fila de herramientas, junto al título (solo en pantallas de 900 px o más: clase solo-d de estilos.css)
- // dentro del visor, la misma vista en la copia de GitHub Pages (rama main, idéntica a la página publicada), donde el navegador
+ // dentro del visor, la misma vista en atlasalmeria.es (GitHub Pages, rama main, idéntica a la página publicada), donde el navegador
  // sí deja imprimir y descargar: un enlace normal, que el visor abre fuera, y «Copiar enlace» con esa dirección
- const PAGES = 'https://jsprados.github.io/almeria-por-secciones/';
+ const PAGES = 'https://atlasalmeria.es/';
  const urlVista = () => ENMARCO ? PAGES + (location.hash || '') : location.href;
  const fila = DOC.createElement('p'); fila.className = ENMARCO ? 'herr' : 'herr solo-d'; fila.id = 'herr'; fila.hidden = true;
- fila.innerHTML = ENMARCO ? `<a class="ch" id="hpag" href="${PAGES}" target="_blank" rel="noopener">Imprimir o descargar (abre la copia en GitHub Pages)</a><button type="button" class="ch" id="hlnk">Copiar enlace</button><span class="meta" id="hmsg" aria-live="polite"></span>`
+ fila.innerHTML = ENMARCO ? `<a class="ch" id="hpag" href="${PAGES}" target="_blank" rel="noopener">Imprimir o descargar (abre atlasalmeria.es)</a><button type="button" class="ch" id="hlnk">Copiar enlace</button><span class="meta" id="hmsg" aria-live="polite"></span>`
   : '<button type="button" class="ch" id="hlnk">Copiar enlace</button><button type="button" class="ch" id="himp">Imprimir</button><span class="meta" id="hmsg" aria-live="polite"></span>';
  const ponPag = () => { const a = $('hpag'); if (a) a.href = urlVista() };
  if (ENMARCO) addEventListener('hashchange', ponPag);
@@ -28,7 +28,7 @@ try {
  let relojAviso = 0;
  const aviso = (t, ms) => { const m = $('hmsg'); if (!m) return; clearTimeout(relojAviso); m.textContent = t; if (t && ms) relojAviso = setTimeout(() => { m.textContent = '' }, ms) };
  if ($('hlnk')) $('hlnk').onclick = async () => { const u = urlVista();
-  try { await navigator.clipboard.writeText(u); aviso(ENMARCO ? 'Enlace de esta vista en GitHub Pages copiado.' : 'Enlace de esta vista copiado.', 6000) } catch (e) { aviso('El navegador no permitió copiar. Dirección de esta vista: ' + u) } };
+  try { await navigator.clipboard.writeText(u); aviso(ENMARCO ? 'Enlace de esta vista en atlasalmeria.es copiado.' : 'Enlace de esta vista copiado.', 6000) } catch (e) { aviso('El navegador no permitió copiar. Dirección de esta vista: ' + u) } };
 
  // ---------- impresión
  // prep guarda lo que se ha cambiado para deshacerlo al terminar: detalles abiertos, gráficos con viewBox y tema.
@@ -78,7 +78,7 @@ try {
  // falta y marca BOM, para que una hoja de cálculo en español lo abra sin asistente y con las tildes bien
  const aCSV = t => '\uFEFF' + t.split('\n').map(l => l.split('\t').map(c => /[";\r\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c).join(';')).join('\r\n') + '\r\n';
  // nombre del fichero: el estado de la dirección (bloque-indicador-ámbito-unidad-periodo), sin los sufijos de ajustes
- const nombre = suf => 'almeria-por-secciones_' + (location.hash.slice(1).split('~')[0].replace(/[^A-Za-z0-9_-]+/g, '_') || 'vista') + suf + '.csv';
+ const nombre = suf => 'atlas-almeria_' + (location.hash.slice(1).split('~')[0].replace(/[^A-Za-z0-9_-]+/g, '_') || 'vista') + suf + '.csv';
  const baja = (texto, fichero) => { const u = URL.createObjectURL(new Blob([texto], {type: 'text/csv;charset=utf-8'})), a = DOC.createElement('a');
   a.href = u; a.download = fichero; a.style.display = 'none'; DOC.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 15000) };
  const NOBAJA = 'El navegador no permitió descargar el fichero; usa «Copiar».';

@@ -85,7 +85,7 @@ PAUSA = 0.3
 CODIGO_FINO, NOMBRE_FINO = re.compile(r"SECC|DIST"), re.compile(r"\bsecci[oó]n(es)?\b|\bdistritos?\b", re.I)
 # Forma habitual de los robots: la página del Ministerio de Vivienda responde 404 a los agentes que no la llevan.
 AGENTE = "Mozilla/5.0 (compatible; {})".format(
-    os.environ.get("ATLAS_AGENTE") or "almeria-por-secciones-vigilancia/1.0; +https://github.com/jsprados/almeria-por-secciones")
+    os.environ.get("ATLAS_AGENTE") or "atlas-almeria-vigilancia/1.0; +https://github.com/jsprados/atlasalmeria.es")
 INE_SECCIONADO = "https://www.ine.es/prodyser/cartografia/seccionado_{anio}.zip"
 INE_CALLEJERO = "https://www.ine.es/prodyser/callejero/caj_esp/caj_esp_01{anio}.zip"
 TURNOS_IECA = 4  # semanas en las que se reparten las consultas del IECA de años anteriores

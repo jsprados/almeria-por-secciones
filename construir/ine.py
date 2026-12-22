@@ -14,7 +14,7 @@ import urllib.request
 
 URL = 'https://www.ine.es/jaxiT3/files/t/es/json/{id}.json'
 # Con el que se identifica la descarga: nombre/versión y dirección del proyecto.
-AGENTE = os.environ.get('ATLAS_AGENTE') or 'almeria-por-secciones/1.0; +https://github.com/jsprados/almeria-por-secciones'
+AGENTE = os.environ.get('ATLAS_AGENTE') or 'atlas-almeria/1.0; +https://github.com/jsprados/atlasalmeria.es'
 NIVELES_INE = {'Municipios': 'municipio', 'Distritos': 'distrito', 'Secciones': 'seccion', 'Provincias': 'provincia'}
 
 

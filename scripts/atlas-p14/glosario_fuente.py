@@ -11,7 +11,7 @@ import json, os, sys
 
 FUENTES = {
     'pagina': {'cita': 'Textos de método y fórmulas de los indicadores que la propia página publica (js/datos.js y js/metodo.js), versión del 18 de diciembre de 2026',
-               'url': 'https://github.com/jsprados/almeria-por-secciones'},
+               'url': 'https://github.com/jsprados/atlasalmeria.es'},
     'adrh': {'cita': 'INE, Atlas de distribución de renta de los hogares (ADRH), metodología: población objeto de estudio y periodo de referencia (apartados 2.1 y 2.3), variables de estudio y anexo I, cuadro de rentas',
              'url': 'https://www.ine.es/metodologia/metodologia_adrh.pdf', 'consulta': '2026-12-19'},
     'censo21': {'cita': 'INE, Censos de Población y Viviendas 2021, glosario de la consulta de tablas a medida, y Censo de Población Anual, metodología (variables de la operación)',

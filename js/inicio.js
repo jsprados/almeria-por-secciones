@@ -92,7 +92,7 @@ async function inicio(){
   <li><button type="button" class="lnk" data-m="m-fuentes">Fuentes y niveles</button>: qué tablas del INE, del IECA y de los resultados electorales usa la página, y con qué seccionado se casa cada año.</li>
   <li><button type="button" class="lnk" data-m="m-tabla">Tabla de fuentes</button>: de dónde sale cada indicador y cómo se agrega.</li>
   <li><button type="button" class="lnk" data-m="m-secreto">Secreto estadístico</button> y <button type="button" class="lnk" data-m="m-agregados">agregados propios</button>: qué valores no se publican y cómo se calculan comarca y provincia.</li>
-  <li>Descarga: ${ext('https://github.com/jsprados/almeria-por-secciones/tree/main/datos','los ficheros de datos en el repositorio')}; cada uno declara su tabla de origen, sus años y su fecha de consulta.</li>
+  <li>Descarga: ${ext('https://github.com/jsprados/atlasalmeria.es/tree/main/datos','los ficheros de datos en el repositorio')}; cada uno declara su tabla de origen, sus años y su fecha de consulta.</li>
   <li>Cita:<p class="cita">${esc(ci.txt)}</p>Datos y textos con licencia CC BY-SA 4.0; código con licencia MIT.</li>
  </ul></section>
  <section class="box" aria-labelledby="ini-ens"><h3 id="ini-ens">Enseñar</h3><p class="meta">Actividades y vistas enlazadas. La dirección de cada vista guarda el bloque, el indicador, la unidad y el año: compartida, abre lo mismo en cualquier equipo.</p><ul>
