@@ -5,7 +5,8 @@
 // 3. Una dirección con vista, con o sin idioma, abre sin portada y sin pedir su imagen.
 // 4. Inglés: ?lang=en, el selector ES/EN y el cambio de idioma dentro del atlas llegan a la portada, y el enlace lo conserva.
 // 5. El año, el número de secciones, los cortes y las secciones con valor oculto que dice la portada, en los dos idiomas, son los
-//    de la leyenda del atlas. Si falla, los datos han cambiado: node herramientas/compartir/genera_imagen.mjs
+//    de la leyenda del atlas, y el mapa se hizo con los valores que hay en datos/. Si falla, los datos han cambiado y hay que
+//    ejecutar node herramientas/compartir/genera_imagen.mjs
 // 6. Se puede entrar antes de que terminen de cargar los datos.
 // 7. En escritorio, tableta y móvil no se sale por la derecha y el botón queda en la primera pantalla (en 320 × 480, el tamaño de
 //    un zoom del 400 %, solo lo primero); el mapa es el del tema.
@@ -15,7 +16,7 @@
 import fs from 'fs';
 import path from 'path';
 import { createRequire } from 'module';
-import { lanza, sirve, escucha, estable, arg, resumen } from './comun.mjs';
+import { lanza, sirve, escucha, estable, huellaMapa, arg, resumen } from './comun.mjs';
 
 const require = createRequire(import.meta.url);
 const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
@@ -66,7 +67,8 @@ await Promise.all([
     const v = r.atras = await lee(p); mal(v.portada && !v.atlas.length && v.url === '/index.html' && v.foco === 'entrar', `Atrás no devuelve la portada: ${JSON.stringify([v.url, v.atlas, v.foco])}`);
     await p.emulateMedia({ colorScheme: 'dark' }); await p.goForward(); await p.goForward(); const oscuro = (await estable(p)).foto;
     mal(oscuro.extra.hash === claro.extra.hash && oscuro.leyenda.suma === claro.leyenda.suma && oscuro.leyenda.dibujadas === claro.leyenda.dibujadas && oscuro.leyenda.html !== claro.leyenda.html, 'Adelante no devuelve la vista pintada con el tema elegido en la portada');
-    // cifras de la portada frente a la leyenda del atlas
+    // cifras de la portada frente a la leyenda del atlas, y mapa frente a los valores de datos/
+    const antes = fallos.length;
     const f = claro.leyenda.filas, n = s => +s.replace(/\D/g, ''), cortes = f.map(x => /^([\d.]+) € a /.exec(x)?.[1]).filter(Boolean), oc = f.find(x => /^Oculto/.test(x));
     r.cifras = { ua, dibujadas: claro.leyenda.dibujadas, suma: claro.leyenda.suma, cortes, ocultas: oc ? n(oc.split('\n').pop()) : 0 };
     const t = a.texto.replace(/\s+/g, ' ');
@@ -78,6 +80,8 @@ await Promise.all([
     const [en, altEn] = await p.evaluate(() => [[...document.querySelectorAll('#portada .ten')].map(x => x.textContent).join(' ').replace(/\s+/g, ' '), document.getElementById('portada-mapa').dataset.en]);
     const cen = cortes.map(c => c.replace(/\./g, ',')); cen[3] = '€' + cen[3];
     mal(en.includes(`in ${ua}, ${claro.leyenda.dibujadas} census tracts`) && en.includes(cen.join(' ')) && altEn.includes(` in ${ua},`), 'las cifras de la portada inglesa no son las de la leyenda');
+    r.cifras.valores = huellaMapa(DIR, ua); mal(await p.getAttribute('#portada-mapa', 'data-valores') === r.cifras.valores, 'el mapa de la portada no se hizo con los valores que hay ahora en datos/rnp.json');
+    if (fallos.length > antes) fallos.push('la portada se rehace con: node herramientas/compartir/genera_imagen.mjs');
   }),
   // 3
   con('enlaces directos', async (p, pedidos) => {

@@ -30,7 +30,7 @@ Página pública: versión del artefacto que publica esta entrada (su número va
 - Las direcciones que ya llevan su vista entran directamente en ella, como hasta ahora. Una dirección que no se puede leer (una unidad que ya no existe, por ejemplo) abre la Ficha de la provincia; antes, la del municipio de Almería.
 - El mapa y las cifras de la portada salen de la propia página: los escribe `herramientas/compartir/genera_imagen.mjs`, el mismo programa que hace `compartir.png`, que no cambia.
 - Con la provincia elegida, la cabecera repetía «Provincia de Almería» debajo del nombre. Y el aviso de un indicador sin dato provincial decía «los 469 secciones censales»: ahora, «las».
-- `pruebas/navegador/portada.mjs`, nueva: a dónde llevan el botón y la imagen, el botón Atrás, los enlaces directos, el idioma, el tema, trece tamaños de ventana, la accesibilidad (axe) y que las cifras de la portada son las de la leyenda.
+- `pruebas/navegador/portada.mjs`, nueva: a dónde llevan el botón y la imagen, el botón Atrás, los enlaces directos, el idioma, el tema, trece tamaños de ventana, la accesibilidad (axe) y que las cifras y el mapa de la portada son los de los datos publicados.
 
 ### Correcciones
 - Superficie y densidad de 2024 y 2026: se calculaban sobre contornos ya simplificados, con un error de hasta el 8,6 % en una sección (04003 01 001) y de más del 1 % en 96 de las 469. Ahora salen de los polígonos del INE sin simplificar. Cambian 2.719 densidades (`den`, `cden`) y, con ellas, la densidad de viviendas turísticas.

@@ -8,7 +8,7 @@
 // Necesita las dependencias de pruebas/navegador (npm ci). Sirve el sitio desde la carpeta, sin red.
 // Vista: Renta, renta neta media por persona (rnp, INE ADRH tabla 30842), sección, último año del Atlas, quintiles del año.
 import fs from 'fs'; import path from 'path'; import os from 'os';
-import { lanza, sirve, escucha } from '../../pruebas/navegador/comun.mjs';
+import { lanza, sirve, escucha, huellaMapa } from '../../pruebas/navegador/comun.mjs';
 const DIR = path.resolve(process.argv[2] || '.'), INDEX = path.join(DIR, 'index.html');
 const ANIO = Math.max(...JSON.parse(fs.readFileSync(path.join(DIR, 'datos/manifiesto.json'), 'utf8')).fuentes.adrh.anios);
 const VISTA = `renta-rnp-seccion-0401306021-${ANIO}`;
@@ -50,6 +50,7 @@ async function mapa(tema, escala, transparente) {
 }
 const [og, claro, oscuro] = await Promise.all([mapa('light', 2), mapa('light', 3, true), mapa('dark', 3, true)]);
 const { ley } = og, cortes = ley.tramos.slice(1).map(t => t.texto.match(/^([\d.]+) €/)[1]);
+if (ley.ocultas !== 1) throw new Error(`la portada dice «una sección con el valor oculto» y la leyenda cuenta ${ley.ocultas}: revisar la frase en index.html`);
 
 // ---------- compartir.png
 const fmapa = path.join(tmp, 'mapa.png'); fs.writeFileSync(fmapa, og.png);
@@ -84,7 +85,6 @@ for (const [m, f] of [[claro, 'portada.webp'], [oscuro, 'portada-oscura.webp']])
 await b.close();
 
 // ---------- cifras de la portada en index.html (y el año del texto alternativo de og:image)
-if (ley.ocultas !== 1) throw new Error(`la portada dice «una sección con el valor oculto» y la leyenda cuenta ${ley.ocultas}: revisar la frase en index.html`);
 const viejo = fs.readFileSync(INDEX, 'utf8'); let ix = viejo;
 const pon = (re, por, n) => { const k = (ix.match(re) || []).length; if (k !== n) throw new Error(`index.html: ${k} sitios para ${re}, se esperaban ${n}`); ix = ix.replace(re, por); };
 pon(/((?:renta neta media por persona(?:<\/span>\))?|mean net income per person) (?:en|in)(?: |&nbsp;))\d{4}/gi, `$1${ANIO}`, 5);
@@ -93,6 +93,7 @@ pon(/(id="entrar" href="#inicio-rnp-provincia-04-)\d{4}/g, `$1${ANIO}`, 1);
 const lista = (c, en) => c.map((x, i) => { const n = en ? x.replace(/\./g, ',') : x, u = i === c.length - 1; return `<b>${u && en ? '€' : ''}${n}${u && !en ? ' €' : ''}</b>`; }).join(' ');
 pon(/(<p class="pcor tes">.*?<\/span> ).*?(<\/p>)/g, `$1${lista(cortes)}$2`, 1);
 pon(/(<p class="pcor ten" lang="en">.*?<\/span> ).*?(<\/p>)/g, `$1${lista(cortes, true)}$2`, 1);
+pon(/( data-valores=")[^"]*/g, `$1${huellaMapa(DIR, ANIO)}`, 1);
 if (ix !== viejo) fs.writeFileSync(INDEX, ix);
 if (errores.length) { console.error('errores:', errores); process.exit(1); }
 console.log(`compartir.png, portada.webp y portada-oscura.webp escritas; ${ANIO}, tramos ${cortes.join(' · ')}, unidades dibujadas ${ley.dib}; index.html ${ix === viejo ? 'ya tenía estas cifras' : 'actualizado'}`);
