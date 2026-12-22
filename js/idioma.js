@@ -54,7 +54,7 @@ function inicioEN(q,act,gr,ext,rec=''){const ci=citaEN();
   <li><button type="button" class="lnk" data-m="m-en">Method summary in English</button>: sources, territorial levels, statistical confidentiality and aggregation rules.</li>
   <li><button type="button" class="lnk" data-m="m-fuentes">Fuentes y niveles</button> (sources and levels, in Spanish): which tables of the INE, the IECA and the official election results the page uses, and which census tract map each year is matched with.</li>
   <li><button type="button" class="lnk" data-m="m-tabla">Tabla de fuentes</button> (table of sources, in Spanish): where each indicator comes from and how it is aggregated.</li>
-  <li>Download: ${ext('https://github.com/jsprados/almeria-por-secciones/tree/main/datos','the data files in the repository')}; each one states its source table, years and access date.</li>
+  <li>Download: ${ext('https://github.com/jsprados/atlasalmeria.es/tree/main/datos','the data files in the repository')}; each one states its source table, years and access date.</li>
   <li>Cite as:<p class="cita">${esc(ci.txt)}</p>Data and texts under a CC BY-SA 4.0 licence; code under the MIT licence.</li>
  </ul></section>
  <section class="box" aria-labelledby="ini-ens"><h3 id="ini-ens">Teach</h3><p class="meta">Activities and linked views. The address of each view stores the block, the indicator, the unit and the year: when shared, it opens the same view on any device.</p><ul>

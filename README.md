@@ -88,7 +88,7 @@ El detalle completo de cada indicador (tabla de origen, años, fecha de consulta
 ## Estructura del repositorio
 
 ```
-almeria-por-secciones/
+atlasalmeria.es/
 ├── index.html        # la página
 ├── estilos.css       # estilos
 ├── salida.css        # herramientas de salida y hoja de impresión
@@ -112,8 +112,8 @@ La página solo usa las ocho primeras entradas. Sin dependencias que instalar ni
 La página lee sus datos con `fetch`, así que hay que servirla desde un servidor web y no abrir `index.html` directamente:
 
 ```bash
-git clone https://github.com/jsprados/almeria-por-secciones.git
-cd almeria-por-secciones
+git clone https://github.com/jsprados/atlasalmeria.es.git
+cd atlasalmeria.es
 python3 -m http.server 8000
 # abre http://localhost:8000
 ```
@@ -167,7 +167,7 @@ Los scripts con los que se construyó cada fichero la primera vez están archiva
 
 > Fernández-Prados, J. S. (2026). *ATLAS ALMERÍA: Estadísticas interactivas por sección censal* [Aplicación web]. Zenodo. https://doi.org/10.5281/zenodo.25206360
 
-El DOI anterior apunta siempre a la última versión; cada versión tiene además su propio DOI en [Zenodo](https://doi.org/10.5281/zenodo.25206360). Hasta la versión 1.4.0 el atlas se llamó *Almería por secciones*: las citas de esas versiones conservan ese título, y el repositorio, su nombre. Antes de tener dominio propio, la página estuvo en `jsprados.github.io/almeria-por-secciones`. GitHub ofrece la cita en APA y BibTeX en el botón *Cite this repository*.
+El DOI anterior apunta siempre a la última versión; cada versión tiene además su propio DOI en [Zenodo](https://doi.org/10.5281/zenodo.25206360). Hasta la versión 1.4.0 el atlas se llamó *Almería por secciones*: las citas de esas versiones conservan ese título. El repositorio se llamaba `almeria-por-secciones` y la página estaba en `jsprados.github.io/almeria-por-secciones`: los enlaces antiguos llevan a los nuevos. GitHub ofrece la cita en APA y BibTeX en el botón *Cite this repository*.
 
 ## Créditos y licencias de los datos
 

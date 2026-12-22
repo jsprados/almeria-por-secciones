@@ -16,6 +16,10 @@ Página pública: versión del artefacto que publica esta entrada (su número va
 - El atlas pasa a `https://atlasalmeria.es/`. La dirección cambia en los metadatos de la página, en `README.md`, `CITATION.cff` y `.zenodo.json`, y en los enlaces que la página da cuando se abre dentro de Claude («Imprimir o descargar» y «Copiar enlace»). `CNAME` la declara para GitHub Pages.
 - Las zonas a medida y las unidades recientes se guardan en el navegador de cada visitante para cada dirección: las de la dirección anterior no pasan a la nueva.
 
+### Nombre del repositorio: atlasalmeria.es
+- El repositorio pasa de `jsprados/almeria-por-secciones` a `jsprados/atlasalmeria.es`. GitHub lleva los enlaces antiguos del repositorio al nombre nuevo.
+- La dirección antigua de la página, `jsprados.github.io/almeria-por-secciones`, no entra en esa redirección de GitHub. Como la citan las versiones anteriores en Zenodo, la mantiene el repositorio `jsprados/jsprados.github.io`, que lleva a la misma vista en `atlasalmeria.es`.
+
 ### En la misma publicación que la dirección nueva
 - Los ficheros que se descargan (tablas en CSV y mapa en JPG) empiezan por `atlas-almeria_`, con el nombre nuevo.
 - Ranking: en ventanas de entre 861 y 1.004 píxeles de ancho (media pantalla de un monitor de 1.920, por ejemplo), la columna del valor se salía de la página hasta 50 píxeles y el nombre de las secciones se cortaba antes del número. Ya pasaba en la 1.4.0. Ahora mapa y ranking se reparten el ancho a partes iguales y el nombre baja a una segunda línea.
