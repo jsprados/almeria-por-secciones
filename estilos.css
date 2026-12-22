@@ -168,6 +168,12 @@ button.lnk:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;font-size:14px;width:100%}td.r{font-variant-numeric:tabular-nums}
 th,td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap;vertical-align:top}
+/* las celdas de texto bajan de línea: en una sola ensanchaban la tabla y había que desplazarla para leerla entera (Ficha, sus informes y zonas de la ERACIS) */
+.ftab td.r small.ap{white-space:normal;max-width:24em;margin-left:auto}
+@media(min-width:601px) and (max-width:1180px){.ftab td:nth-child(4),.ftab td.fu{white-space:normal}.ftab td,.ftab th{padding-inline:5px}}
+#inf th,#inf td:nth-last-child(3),#ertab th,#ertab td:nth-child(3),#ertab td:nth-child(6),#ertab td:nth-child(7){white-space:normal}
+#inf td:nth-last-child(3),#ertab td:nth-child(6),#ertab td:nth-child(7){min-width:13em}#ertab td:nth-child(3){min-width:10em}
+#ertab td:nth-child(6)::first-letter,#ertab td:nth-child(7)::first-letter{text-transform:uppercase}
 td.r,th.r{text-align:right}
 th button{all:unset;cursor:pointer;font-weight:600;min-height:44px;display:inline-flex;align-items:center}
 th button:focus-visible{outline:3px solid var(--acc)}

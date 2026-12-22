@@ -126,7 +126,7 @@ python3 -m http.server 8000
 python3 herramientas/comprueba_repositorio.py
 ```
 
-Las pruebas de [`pruebas/navegador/`](pruebas/navegador/LEEME.md) abren la página en Chromium en cada cambio (`.github/workflows/navegador.yml`): 100 vistas fijas cuya leyenda tiene que sumar las unidades dibujadas, accesibilidad (axe-core, WCAG 2.2 AA), ayuda, tablas, versión en inglés, recorridos guiados, buscador de calles y que cada indicador se ofrece en todos los niveles para los que hay datos.
+Las pruebas de [`pruebas/navegador/`](pruebas/navegador/LEEME.md) abren la página en Chromium en cada cambio (`.github/workflows/navegador.yml`): 102 vistas fijas cuya leyenda tiene que sumar las unidades dibujadas, accesibilidad (axe-core, WCAG 2.2 AA), ayuda, tablas, versión en inglés, recorridos guiados, buscador de calles y que cada indicador se ofrece en todos los niveles para los que hay datos.
 
 ## Actualización de los datos
 

@@ -33,13 +33,14 @@ for e in E['lista']:
         if n['id'] == 'seccion' and 'eracis' not in n['contenido_en']: n['contenido_en'].insert(n['contenido_en'].index('barrio') + 1, 'eracis')
 for k in [k for k, u in U.items() if u['l'] == 'eracis']: del U[k]
 for u in U.values(): u.pop('zd', None)
+mil = lambda n: f'{int(n):,}'.replace(',', '.')  # solo el número: la frase lleva sus propias comas
 def ctl_txt(z):
     c = z['control']
     if not c: return None
     if c.get('cap') is not None:
-        return f"{c['fuente']}: {c['valor']:,} personas; sus secciones suman {int(c['cap']):,} en el Censo Anual a 1 de enero de {c['anio_cap']} ({c['ratio_pct']} %).".replace(',', '.')
+        return f"{c['fuente']}: {mil(c['valor'])} personas; sus secciones suman {mil(c['cap'])} en el Censo Anual a 1 de enero de {c['anio_cap']} ({str(c['ratio_pct']).replace('.', ',')} %)."
     if c.get('cubierta_por_mayoria'):
-        return f"{c['fuente']}: {c['valor']:,} personas en la zona, {c['cubierta_por_mayoria']:,} en las secciones donde es mayoría.".replace(',', '.')
+        return f"{c['fuente']}: {mil(c['valor'])} personas en la zona, {mil(c['cubierta_por_mayoria'])} en las secciones donde es mayoría."
 for cod, z in Z.items():
     mm = sorted(z['secciones']); g = unary_union([G26[s] for s in mm])
     for s, x in z['secciones'].items():

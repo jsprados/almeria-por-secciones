@@ -1,5 +1,5 @@
 {
-"nota": "Banco de regresión P05. Cada caso: dirección (hash b-i-l-c-y), ancho (d = 1280 px, m = 390 px), tema (claro u oscuro) y qué cubre. Los casos con «fixture» no usan solo la versión publicada: el banco sustituye un valor por no_procede al servirlo, porque ningún fichero publicado tiene ese estado. Los casos 61 a 67 (P15, 19-12-2026) abren el comparador de dos unidades de la Ficha (~v=código). Los casos 72 a 98 (22-12-2026) cubren los datos y niveles añadidos en la versión 1.5.0; del 85 al 92, el Padrón continuo, y desde el 93, las consultas a medida del Censo de 2021.",
+"nota": "Banco de regresión P05. Cada caso: dirección (hash b-i-l-c-y), ancho (d = 1280 px, m = 390 px), tema (claro u oscuro) y qué cubre. Los casos con «fixture» no usan solo la versión publicada: el banco sustituye un valor por no_procede al servirlo, porque ningún fichero publicado tiene ese estado. Los casos 61 a 67 (P15, 19-12-2026) abren el comparador de dos unidades de la Ficha (~v=código). Los casos 72 a 98 (22-12-2026) cubren los datos y niveles añadidos en la versión 1.5.0; del 85 al 92, el Padrón continuo, y del 93 al 98, las consultas a medida del Censo de 2021. El 99 y el 100 cubren tablas con textos largos.",
 "casos": [
 {
 "id": "01",
@@ -686,6 +686,20 @@
 "v": "d",
 "t": "claro",
 "cubre": "Año de construcción en comarcas, agregado propio con cobertura"
+},
+{
+"id": "99",
+"h": "ficha-rnp-eracis-ZD040131-2024",
+"v": "d",
+"t": "claro",
+"cubre": "Ficha de una zona ERACIS con dos agregados sin cobertura suficiente: la explicación baja de línea y la tabla cabe en su hueco"
+},
+{
+"id": "100",
+"h": "vulner-cdep-eracis-ZD040131-2026",
+"v": "d",
+"t": "claro",
+"cubre": "Tabla de las zonas ERACIS en escritorio, con sus textos largos"
 }
 ],
 "fixtures": [

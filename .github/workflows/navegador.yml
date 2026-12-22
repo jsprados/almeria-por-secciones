@@ -1,7 +1,7 @@
 name: Navegador
 
 # Prueba la página en Chromium sin cabeza en cada cambio (fase P05 del plan de mejora):
-# banco de regresión de 86 direcciones y pasada de axe-core (WCAG 2.2 AA) por todas las pestañas.
+# banco de regresión de pruebas/navegador/direcciones.json y pasada de axe-core (WCAG 2.2 AA) por todas las pestañas.
 # Falla si hay un error de consola, si alguna leyenda no suma las unidades dibujadas,
 # si una vista no se estabiliza, si axe encuentra un fallo o si la página no ofrece un
 # indicador en un nivel para el que hay valores.
