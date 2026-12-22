@@ -120,7 +120,7 @@ td small.ap{display:block;font-size:12px;color:var(--mute);font-weight:400}
 .leg li{display:grid;grid-template-columns:18px 1fr auto;gap:8px;align-items:center;padding:1px 0}
 .sw{width:18px;height:13px;border-radius:2px;border:1px solid var(--line)}
 .leg li.sub{color:var(--mute);font-size:13px}
-svg.sw{display:block}
+svg.sw{display:block}svg.sw.tz{border:0}
 .prog{min-height:1.2em;margin:0 0 4px}
 /* ranking: filas de 32 px con puntero fino y de 44 px con puntero grueso (excepción declarada a la regla de 44 px) */
 .rk{list-style:none;margin:0;padding:0;font-size:14px}.rk .v,.rk .p{font-variant-numeric:tabular-nums}

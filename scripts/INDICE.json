@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-14",
+ "generado": "2026-12-22",
  "nota": "«nombra» = el script contiene el nombre del fichero como literal: puede escribirlo o solo leerlo. No es una prueba de que lo genere.",
  "scripts": [
   {
@@ -258,6 +258,334 @@
    "nombra_geo": []
   },
   {
+   "ruta": "scripts/atlas-auditoria4/elec_ambitos.py",
+   "origen": "auditoría 4, fase 2 (21-12-2026)",
+   "sha256": "bbdbe9eb453a6da393f1e3fc1c66540cc19da72c76bfbf99ea85114d71d6aff1",
+   "lineas": 101,
+   "descripcion": "Convocatorias electorales a arciprestazgo, zonas de servicios sociales, zonas de la capital, barrios y ERACIS.",
+   "nombra_datos": [
+    "cambios_seccionado",
+    "unidades"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-auditoria4/genera_ipva.py",
+   "origen": "auditoría 4, fase 2 (21-12-2026)",
+   "sha256": "0a7feffe18fd14273623e0d41c504aac4c548cdd48c2fb64fc125733ac1b039a",
+   "lineas": 53,
+   "descripcion": "Índice de Precios de Vivienda en Alquiler del INE (59058, 59060, 59061).",
+   "nombra_datos": [
+    "cambios_seccionado",
+    "ipva",
+    "ipvav"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-auditoria4/regenera/build_llegada.py",
+   "origen": "auditoría 4, fase 2 (21-12-2026)",
+   "sha256": "f9a3da1d39f296cd24cf62b7f4a44dbeaeefd8feff5f8468e17731dfb28b365e",
+   "lineas": 115,
+   "descripcion": "Copia parcheada de atlas-llegada: salta Sexo Total.",
+   "nombra_datos": [
+    "cl0110",
+    "cl1120",
+    "cla01",
+    "clr",
+    "clsv",
+    "cpob",
+    "unidades"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-auditoria4/regenera/build_oda.py",
+   "origen": "auditoría 4, fase 2 (21-12-2026)",
+   "sha256": "ebfc92456243e531149a8fe454f4cb4e2ee695e03e32150d63061f4bd54cad3c",
+   "lineas": 202,
+   "descripcion": "Copia parcheada de atlas-oda: busca indicadores en paquetes cruce_*.",
+   "nombra_datos": [
+    "bpn",
+    "bps",
+    "cida",
+    "cidam",
+    "cidmn",
+    "cidn",
+    "cmnx",
+    "cnaf",
+    "cnam",
+    "cnas",
+    "cneu",
+    "cnoe",
+    "cpob",
+    "manifiesto",
+    "n60e",
+    "n60x",
+    "rnh",
+    "rrh",
+    "unidades"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-auditoria4/regenera/build_viv21.py",
+   "origen": "auditoría 4, fase 2 (21-12-2026)",
+   "sha256": "d7e883bb48c8e44b1305ac1857ad538ef2e8962552873acb4220d08c5674dca2",
+   "lineas": 146,
+   "descripcion": "Copia parcheada de atlas-p08-vivienda: sin control 59525.",
+   "nombra_datos": [
+    "censo_viv21",
+    "cpob",
+    "pob",
+    "unidades"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-auditoria4/regenera/c75.py",
+   "origen": "auditoría 4, fase 2 (21-12-2026)",
+   "sha256": "492a1b2d747067b876fdc9ab5b7bcdd5fff2fa060ef5c34d065e77fb1fd6441b",
+   "lineas": 26,
+   "descripcion": "cmar y cafr para ERACIS (66475).",
+   "nombra_datos": [
+    "cafr",
+    "cmar",
+    "edad"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-auditoria4/segreg_eracis.py",
+   "origen": "auditoría 4, fase 2 (21-12-2026)",
+   "sha256": "0782d685358addb8ff7c94efbd32064908064e4a57e3d3a63b3cd0589046b4f2",
+   "lineas": 49,
+   "descripcion": "Índices de segregación (66475) en zona ERACIS.",
+   "nombra_datos": [
+    "cidm",
+    "cidx",
+    "cism",
+    "cpob",
+    "edad",
+    "ext",
+    "unidades"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-auditoria4/transplanta_eracis.py",
+   "origen": "auditoría 4, fase 2 (21-12-2026)",
+   "sha256": "4135f2cbc7cd7c8fdc52a45874225cf88b3a72d76bf639bed2b6849de7cfea2b",
+   "lineas": 85,
+   "descripcion": "Añade el nivel zona ERACIS a los indicadores que llegan a barrio, con control del nivel barrio.",
+   "nombra_datos": [
+    "cpob",
+    "den",
+    "pob",
+    "vtd"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-auditoria5/baja_censo_medida.py",
+   "sha256": "317506c984a34e5cb858f985fe5eee5416718d0851c8a564d0bbbbfa82f91d4b",
+   "lineas": 143,
+   "descripcion": "Baja del INE las consultas a medida del Censo de Población y Viviendas 2021 que carga carga_censo_medida.py, en PC-Axis",
+   "nombra_datos": [],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-auditoria5/cambios_desde_2011.py",
+   "sha256": "b87ae5c30db05173c6e56ff7d693f91e312b862a8cd5236f4e85bfe29ad05d36",
+   "lineas": 67,
+   "descripcion": "Añade a datos/cambios_seccionado.json los cambios de contorno de los seccionados de 2012 a 2014, cada uno respecto al del",
+   "nombra_datos": [
+    "cambios_seccionado"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-auditoria5/carga_alquiler.py",
+   "sha256": "76391c554277fa967474a03d3acf484ad71127f4768d0c7804c9713b3a1e27a4",
+   "lineas": 85,
+   "descripcion": "Primera carga del alquiler de vivienda (SERPAVI) desde la base de datos del Ministerio, 2011 en adelante.",
+   "nombra_datos": [
+    "alqc_n",
+    "comprobaciones",
+    "manifiesto"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-auditoria5/carga_censo_medida.py",
+   "sha256": "7ec8f678c60f373eaf6ae3fb394a5e7b0fd71e635ba766668cabd98d393b9f9a",
+   "lineas": 397,
+   "descripcion": "Hogares, estado civil, residencia anterior, empleo y características de las viviendas del Censo de 2021 (INE, consultas a",
+   "nombra_datos": [
+    "comprobaciones",
+    "cpob",
+    "manifiesto"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-auditoria5/carga_ieca.py",
+   "sha256": "27c0bc0ff1b5d73284941c70b8cc4c78ce7c02a84bb9c70d6474ddd9a95e8f7b",
+   "lineas": 119,
+   "descripcion": "Pasa a la cadena los indicadores del IECA ya publicados: los 15 de EPABRA y los 104 de nacionalidad por país (SIMA).",
+   "nombra_datos": [
+    "comprobaciones",
+    "cpob",
+    "manifiesto",
+    "perfil"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-auditoria5/carga_nacionalidad_padron.py",
+   "sha256": "c8d7055d0ed15c47ae5adb39f7971c23a5a0270978a3cc8c9b7b00c45e679ca4",
+   "lineas": 156,
+   "descripcion": "Nacionalidad por país del Padrón por secciones censales (IECA, SIMA): de 2016-2020 a 2011-2020.",
+   "nombra_datos": [
+    "comprobaciones",
+    "manifiesto",
+    "ppob"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-auditoria5/carga_padron.py",
+   "sha256": "b974175bfde537bef9328e3c6b2e4f91f5bb60e52cb2dbb6cd5fb0f02da1d123",
+   "lineas": 76,
+   "descripcion": "Primera carga del Padrón continuo (INE) por secciones censales, 2011 a 2022: 29 indicadores en diez paquetes.",
+   "nombra_datos": [
+    "comprobaciones",
+    "manifiesto",
+    "padron_poblacion"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-auditoria5/carga_piramide.py",
+   "sha256": "991e8d030fb7155184f242691775794762125bffbe77c260c21b705cf7ce8867",
+   "lineas": 138,
+   "descripcion": "Pirámide de población y nacionalidades del Padrón continuo (INE), de 2011 a 2020: datos/perfil_padron.json.",
+   "nombra_datos": [
+    "manifiesto",
+    "padron_poblacion",
+    "perfil_padron"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-auditoria5/comprobaciones_territorio.py",
+   "sha256": "6e0e066f4f349bd7f23edca609874dead0384daf568859d5b3a22f24a35762a9",
+   "lineas": 32,
+   "descripcion": "Cambia en datos/comprobaciones.json los recuentos de la regla de pertenencia anterior por los de la vigente.",
+   "nombra_datos": [
+    "comprobaciones",
+    "unidades"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-auditoria5/contorno_2016_2026.py",
+   "sha256": "c0de228209cf59fdfaf43257eaa54da39479dea142497ca5b84b61067ca91bc6",
+   "lineas": 23,
+   "descripcion": "Superficie común (intersección entre unión) de cada sección de 2026 con la del mismo código en 2016, con las",
+   "nombra_datos": [],
+   "nombra_geo": [
+    "seccion_2026",
+    "seccion_anual"
+   ]
+  },
+  {
+   "ruta": "scripts/atlas-auditoria5/entidades_secciones.py",
+   "sha256": "99a69dffbeecca21254ebe886c097b6531e5127fcd3408ad975971a1a679e2bb",
+   "lineas": 113,
+   "descripcion": "Nombre de lugar de las secciones censales: su entidad singular con más tramos de calle.",
+   "nombra_datos": [
+    "callejero",
+    "comprobaciones",
+    "unidades"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-auditoria5/geometria_anual.py",
+   "sha256": "53f3323bb3a6c69463369ee060b6ee11d2fda18bfeef5b95e330e31990006964",
+   "lineas": 109,
+   "descripcion": "Añade el seccionado de un año a los almacenes de geometría de la página (geo/seccion_anual.json y geo/distrito_anual.json),",
+   "nombra_datos": [
+    "manifiesto"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-auditoria5/padron_recuentos.py",
+   "sha256": "e21975e80e322d2dbf89c1107692e1999a36866effd5c1b1f626c7fff71b6cb3",
+   "lineas": 271,
+   "descripcion": "Recuentos por sección censal del Padrón continuo del INE, de 2011 a 2022, para construir/padron.py.",
+   "nombra_datos": [],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-auditoria5/procedencias_territorio.py",
+   "sha256": "76976027e86fe48c04dc48fcb78cb44d327336883fc2a5038583a6ec4c0fb3e8",
+   "lineas": 71,
+   "descripcion": "Pone en las procedencias publicadas la regla de pertenencia vigente.",
+   "nombra_datos": [],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-auditoria5/seccionado_ine.py",
+   "sha256": "71d1dbe1225f523807cb2f83881274ac4424c55045301e78a223f6568a4b4e37",
+   "lineas": 49,
+   "descripcion": "Lectura de los seccionados censales anuales del INE (https://www.ine.es/prodyser/cartografia/seccionado_<año>.zip).",
+   "nombra_datos": [],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-auditoria5/superficies.py",
+   "sha256": "a36a8a82e1a76f76fa7b2daf0c98b1106b27112190ba5d1de9f8bc45d8a1495d",
+   "lineas": 50,
+   "descripcion": "Superficie de cada sección y cada distrito de Almería en los seccionados del INE, para las densidades de la cadena",
+   "nombra_datos": [],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-auditoria5/superficies_unidades.py",
+   "sha256": "dcf38877489438c0457beb0566af1644f8b180c71aa0a00697eb5082df988867",
+   "lineas": 101,
+   "descripcion": "Superficie de cada unidad (datos/unidades.json, km2) desde las secciones de 2026 sin simplificar.",
+   "nombra_datos": [
+    "cden",
+    "comprobaciones",
+    "den",
+    "manifiesto",
+    "unidades"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-auditoria5/territorio_anual.py",
+   "sha256": "bcfe93f5f52880cba95f13c7d232a8e7d6b3dfd3c9ea73327a3669ce1dc164d8",
+   "lineas": 127,
+   "descripcion": "Secciones de cada seccionado anual que componen los ámbitos propios que parten un municipio: barrio, zona de la",
+   "nombra_datos": [
+    "unidades"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-auditoria5/vivienda_2021.py",
+   "sha256": "194e0ff883c2183974c32d5fd86f51bcd92ae3fac1b69ed19ce5bee993aca22c",
+   "lineas": 29,
+   "descripcion": "Recuentos por sección de la consulta a medida de viviendas del Censo 2021 que publica el atlas (la primera de las cinco",
+   "nombra_datos": [],
+   "nombra_geo": []
+  },
+  {
    "ruta": "scripts/atlas-barrios/scripts/asigna.py",
    "origen": "/mnt/project-files/atlas-barrios/scripts/asigna.py",
    "sha256": "6c1db9b43e5917bf9c55e06bff7c27453e33c11ca93c7fbaec82e90369ea3384",
@@ -468,6 +796,28 @@
    "nombra_geo": []
   },
   {
+   "ruta": "scripts/atlas-callejero/genera_callejero.py",
+   "sha256": "db9cf2a450515593bed87d9bd36cd0f02cedc0c8301e8e5912c293e5c71fb5b6",
+   "lineas": 119,
+   "descripcion": "Callejero del Censo Electoral (INE) de la provincia de Almería -> datos/callejero.json.",
+   "nombra_datos": [
+    "callejero"
+   ],
+   "nombra_geo": [
+    "seccion_2026"
+   ]
+  },
+  {
+   "ruta": "scripts/atlas-cambios/scripts/cambios_seccionado.py",
+   "sha256": "87009948a600ef4d73c7c146bf8fe54f7ac8239ff39534a7413b2ff35040facd",
+   "lineas": 61,
+   "descripcion": "Cambios de contorno de secciones y distritos entre seccionados consecutivos (datos/cambios_seccionado.json).",
+   "nombra_datos": [
+    "cambios_seccionado"
+   ],
+   "nombra_geo": []
+  },
+  {
    "ruta": "scripts/atlas-censo1412/scripts/build_lugar_69108.py",
    "origen": "/mnt/project-files/atlas-censo1412/scripts/build_lugar_69108.py",
    "sha256": "b8cc3afd82ca5f72af723bbb6db0d4bfc18c24298686833ed770175cae925ad9",
@@ -530,6 +880,18 @@
    "descripcion": "Prueba en navegador local (Playwright, Leaflet en copia local): leyendas, Método y Buscar.",
    "nombra_datos": [
     "rnp"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-desfase-censo/control_poblacion_atlas_censo.py",
+   "origen": "/mnt/project-files/atlas-desfase-censo/scripts/compara_pob.py",
+   "sha256": "b255c4344d99bcc0912a52651ab3ea9bee9a0676d5d714ae2319b5244523a34f",
+   "lineas": 19,
+   "descripcion": "Control: población del Atlas (30850) del año t frente al Censo Anual (69106) a 1 de enero de t y de t+1, por nivel.",
+   "nombra_datos": [
+    "cpob",
+    "pob"
    ],
    "nombra_geo": []
   },
@@ -708,9 +1070,9 @@
   {
    "ruta": "scripts/atlas-ieca/scripts/p2/build_p2.py",
    "origen": "/mnt/project-files/atlas-ieca/scripts/p2/build_p2.py",
-   "sha256": "0ed88ec184f280b8edb15fe1f988b4352ef2aef2fd5ac696e00aefaa8d613edb",
-   "lineas": 155,
-   "descripcion": "Prompt 2: ficheros datos/{i*}.json de EPABRA (IECA) por sección, 2016-2024, con topes, estados y casado.",
+   "sha256": "1d6859344e06c2eb52303f75240a9aa27bbc51fee4c6db302452e335df7d60f9",
+   "lineas": 157,
+   "descripcion": "Prompt 2: ficheros datos/{i*}.json de EPABRA (IECA) por sección, 2016-2025 (2025 añadido el 16-12-2026), con topes, estados y casado.",
    "nombra_datos": [
     "iact",
     "ianc",
@@ -729,6 +1091,7 @@
     "ipso"
    ],
    "nombra_geo": [
+    "seccion_2026",
     "seccion_anual"
    ]
   },
@@ -742,10 +1105,38 @@
    "nombra_geo": []
   },
   {
+   "ruta": "scripts/atlas-ieca/scripts/p2/integra_2025.py",
+   "sha256": "044d4ce94fe9151052cf591b1d45831af74ce3ae8259d5160cee09de2be79f12",
+   "lineas": 63,
+   "descripcion": "EPABRA 2025 (16-12-2026): lleva al sitio los i*.json regenerados por build_p2.py (2016-2025, regla de topes corregida)",
+   "nombra_datos": [
+    "comprobaciones",
+    "iact",
+    "ianc",
+    "ides",
+    "idld",
+    "idnh",
+    "iemd",
+    "iemp",
+    "iesu",
+    "ifes",
+    "ip60",
+    "ipaf",
+    "ipco",
+    "ipld",
+    "ipme",
+    "ipso",
+    "manifiesto"
+   ],
+   "nombra_geo": [
+    "seccion_2026"
+   ]
+  },
+  {
    "ruta": "scripts/atlas-ieca/scripts/p2/topes.py",
    "origen": "/mnt/project-files/atlas-ieca/scripts/p2/topes.py",
-   "sha256": "8e806f1d21a5fbe52f49562c132bb8dabd43b86eb78143c59abaeb205ae3901a",
-   "lineas": 30,
+   "sha256": "3476cebc397f327c31bb643ab691d98a7c15e2c8e80ddefca0650f8b38daa6fe",
+   "lineas": 40,
    "descripcion": "Prompt 2, paso 4: mínimo y máximo válidos de Andalucía por indicador y año (shapefile EPABRA) y cuántas secciones los comparten.",
    "nombra_datos": [
     "iact",
@@ -1386,6 +1777,77 @@
    ]
   },
   {
+   "ruta": "scripts/atlas-p08/scripts/p08_asignacion.py",
+   "origen": "/mnt/project-files/atlas-p08/scripts/p08_asignacion.py",
+   "sha256": "5432c9a5c6a41995a1e07f52e8ba28d59d073c9cf7309406205dfa45f4fa9a85",
+   "lineas": 81,
+   "descripcion": "P08 · Asignación municipio -> partido judicial (Almería) y contraste de fuentes.",
+   "nombra_datos": [
+    "unidades"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-p08/scripts/p08_construye.py",
+   "origen": "/mnt/project-files/atlas-p08/scripts/p08_construye.py",
+   "sha256": "3c77b7a2a38c2eb9c1c6a2ae5fd743d1ce45b2fc7daaf81d7e0934031dff0053",
+   "lineas": 168,
+   "descripcion": "P08 · Esquema «Partidos judiciales»: agregados, geometría disuelta, registro (P02), manifiesto y comprobaciones.",
+   "nombra_datos": [
+    "comprobaciones",
+    "den",
+    "edad",
+    "ext",
+    "m18",
+    "m65a",
+    "manifiesto",
+    "perfil",
+    "pob",
+    "rbh",
+    "rbp",
+    "rnh",
+    "rnp",
+    "thog",
+    "u10",
+    "u5",
+    "u75",
+    "unidades",
+    "unip"
+   ],
+   "nombra_geo": [
+    "pjud_2026"
+   ]
+  },
+  {
+   "ruta": "scripts/atlas-p08/scripts/p08_monta.sh",
+   "origen": "/mnt/project-files/atlas-p08/scripts/p08_monta.sh",
+   "sha256": "3dcc9ccb94d7f6f47629f1fdaa9f3046df283f7236259b6a820b2c413066eee0",
+   "lineas": 19,
+   "descripcion": "!/bin/bash",
+   "nombra_datos": [],
+   "nombra_geo": [
+    "pjud_2026"
+   ]
+  },
+  {
+   "ruta": "scripts/atlas-p08/scripts/valida_datos.py",
+   "origen": "/mnt/project-files/atlas-p08/scripts/valida_datos.py",
+   "sha256": "0359d54bd48cd4b42c981a729491ee41849a20156dbc406a6c05e8d777cde5ca",
+   "lineas": 359,
+   "descripcion": "Valida el contrato de datos de «Almería por secciones» (P05).",
+   "nombra_datos": [
+    "comprobaciones",
+    "extremos",
+    "manifiesto",
+    "perfil",
+    "unidades"
+   ],
+   "nombra_geo": [
+    "distrito_2026",
+    "seccion_2026"
+   ]
+  },
+  {
    "ruta": "scripts/atlas-p08-salud/scripts/p08_agregados.py",
    "origen": "/mnt/project-files/atlas-p08-salud/scripts/p08_agregados.py",
    "sha256": "5843a242096fc747b688512548bcb8d31a2780062b3fefa9cfe71111c854f8b0",
@@ -1501,75 +1963,30 @@
    ]
   },
   {
-   "ruta": "scripts/atlas-p08/scripts/p08_asignacion.py",
-   "origen": "/mnt/project-files/atlas-p08/scripts/p08_asignacion.py",
-   "sha256": "5432c9a5c6a41995a1e07f52e8ba28d59d073c9cf7309406205dfa45f4fa9a85",
-   "lineas": 81,
-   "descripcion": "P08 · Asignación municipio -> partido judicial (Almería) y contraste de fuentes.",
+   "ruta": "scripts/atlas-p08-vivienda/scripts/build_viv21.py",
+   "origen": "/mnt/project-files/atlas-p08-vivienda/scripts/build_viv21.py",
+   "sha256": "62f10b37f1bcbdc4c5bf5f27d3be7733f93f05ac99150fb3be042ec6e69f75bc",
+   "lineas": 153,
+   "descripcion": "P08 (18-12): viviendas familiares convencionales por uso y régimen de tenencia, Censo 2021 (consulta a medida archivada), en todos los ámbitos",
    "nombra_datos": [
-    "unidades"
+    "censo_viv21",
+    "cpob"
    ],
    "nombra_geo": []
   },
   {
-   "ruta": "scripts/atlas-p08/scripts/p08_construye.py",
-   "origen": "/mnt/project-files/atlas-p08/scripts/p08_construye.py",
-   "sha256": "3c77b7a2a38c2eb9c1c6a2ae5fd743d1ce45b2fc7daaf81d7e0934031dff0053",
-   "lineas": 168,
-   "descripcion": "P08 · Esquema «Partidos judiciales»: agregados, geometría disuelta, registro (P02), manifiesto y comprobaciones.",
+   "ruta": "scripts/atlas-p08-vivienda/scripts/integra_viv21.py",
+   "origen": "/mnt/project-files/atlas-p08-vivienda/scripts/integra_viv21.py",
+   "sha256": "5872d830314755bd75e6b6e81b11f904d73b1de8de4275532d459849134c2e3e",
+   "lineas": 78,
+   "descripcion": "P08 (18-12): integra censo_viv21.json en manifiesto, comprobaciones, datos.js (bloque Vivienda) y metodo.js",
    "nombra_datos": [
+    "censo_viv21",
     "comprobaciones",
-    "den",
-    "edad",
-    "ext",
-    "m18",
-    "m65a",
-    "manifiesto",
-    "perfil",
-    "pob",
-    "rbh",
-    "rbp",
-    "rnh",
-    "rnp",
-    "thog",
-    "u10",
-    "u5",
-    "u75",
-    "unidades",
-    "unip"
+    "cpob",
+    "manifiesto"
    ],
-   "nombra_geo": [
-    "pjud_2026"
-   ]
-  },
-  {
-   "ruta": "scripts/atlas-p08/scripts/p08_monta.sh",
-   "origen": "/mnt/project-files/atlas-p08/scripts/p08_monta.sh",
-   "sha256": "3dcc9ccb94d7f6f47629f1fdaa9f3046df283f7236259b6a820b2c413066eee0",
-   "lineas": 19,
-   "descripcion": "!/bin/bash",
-   "nombra_datos": [],
-   "nombra_geo": [
-    "pjud_2026"
-   ]
-  },
-  {
-   "ruta": "scripts/atlas-p08/scripts/valida_datos.py",
-   "origen": "/mnt/project-files/atlas-p08/scripts/valida_datos.py",
-   "sha256": "0359d54bd48cd4b42c981a729491ee41849a20156dbc406a6c05e8d777cde5ca",
-   "lineas": 359,
-   "descripcion": "Valida el contrato de datos de «Almería por secciones» (P05).",
-   "nombra_datos": [
-    "comprobaciones",
-    "extremos",
-    "manifiesto",
-    "perfil",
-    "unidades"
-   ],
-   "nombra_geo": [
-    "distrito_2026",
-    "seccion_2026"
-   ]
+   "nombra_geo": []
   },
   {
    "ruta": "scripts/atlas-p09/pipeline_herencia/atlas-p06_scripts_p06_agregados.py",
@@ -1903,6 +2320,17 @@
    ]
   },
   {
+   "ruta": "scripts/atlas-p09-vulnerabilidad/scripts/build_bbvv2011.py",
+   "origen": "/mnt/project-files/atlas-p09-vulnerabilidad/scripts/build_bbvv2011.py",
+   "sha256": "bd5a72fc68a201fe523b5fdaed9bbf27c8df2a53b411f2eca9b76f58a5268ae6",
+   "lineas": 122,
+   "descripcion": "P09 (18-12): capa histórica del Catálogo de Barrios Vulnerables 2011 y Barrios de Inmigración 2011 (MIVAU, OVU) como unión de secciones del Censo 2011",
+   "nombra_datos": [],
+   "nombra_geo": [
+    "bbvv_2011"
+   ]
+  },
+  {
    "ruta": "scripts/atlas-p10/scripts/e10_interior.py",
    "origen": "/mnt/project-files/atlas-p10/scripts/e10_interior.py",
    "sha256": "58ea7191f17e1468520b8ce075c30061d380c898a31f04279b387cd5fe5847c2",
@@ -1971,6 +2399,110 @@
     "unidades"
    ],
    "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-p10-eracis/build_eracis.py",
+   "origen": "/mnt/project-files/atlas-p10-eracis/scripts/build_eracis.py",
+   "sha256": "765c4e9fbe84a80675dce2c4bd58f235a7b14abedb625d550cabc06ce86b4843",
+   "lineas": 56,
+   "descripcion": "P10 (18-12): registro de agrupaciones desactivadas con su motivo; zonas desfavorecidas ERACIS de Almería (BOJA 2018 y 2023, planes locales)",
+   "nombra_datos": [
+    "agrupaciones_desactivadas"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-p10-eracis/nivel/e_agregados.py",
+   "origen": "/mnt/project-files/atlas-p10-eracis/nivel/scripts/e_agregados.py",
+   "sha256": "1356facb44497890de160c4b7d4c8ded5109569a64d90ef72d26304035d3b0ce",
+   "lineas": 180,
+   "descripcion": "P10b (19-12): agregados por zona ERACIS con las reglas del Atlas (suma, ponderación, cobertura >= 95 %, validez por seccionado)",
+   "nombra_datos": [
+    "cambios_seccionado",
+    "cden",
+    "cdep",
+    "cenv",
+    "cext",
+    "cm15",
+    "cm65",
+    "cmasc",
+    "cnx",
+    "cpob",
+    "den",
+    "edad",
+    "ext",
+    "m18",
+    "m65a",
+    "manifiesto",
+    "perfil",
+    "pob",
+    "rbh",
+    "rbp",
+    "rnh",
+    "rnp",
+    "thog",
+    "u10",
+    "u5",
+    "u75",
+    "unidades",
+    "unip"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-p10-eracis/nivel/e_asignacion.py",
+   "origen": "/mnt/project-files/atlas-p10-eracis/nivel/scripts/e_asignacion.py",
+   "sha256": "6a111f6787340e8461c2104473b158bd5868da0753652a0e69fa968812c356e7",
+   "lineas": 98,
+   "descripcion": "P10b (19-12): asignación sección-zona de las 11 zonas ERACIS con fuente, regla, partes fuera y cifra de control (callejero INE 31-12-2025, planes locales)",
+   "nombra_datos": [
+    "cpob",
+    "pob",
+    "unidades"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-p10-eracis/nivel/e_ficha.py",
+   "origen": "/mnt/project-files/atlas-p10-eracis/nivel/scripts/e_ficha.py",
+   "sha256": "cacdcec35d78249c434332ec97be68c13b212e9ff3d1813f81a5d3396c7ab4d0",
+   "lineas": 22,
+   "descripcion": "P10b (19-12): regenera datos/ficha.json con el nivel eracis (copia de build_ficha.py con ruta por argumento)",
+   "nombra_datos": [
+    "ficha"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-p10-eracis/nivel/e_registro.py",
+   "origen": "/mnt/project-files/atlas-p10-eracis/nivel/scripts/e_registro.py",
+   "sha256": "1ea0bfaeb780ccf34d03a2759e351d32e6a9b551d22e6b4ff4f7a81cf3443a8a",
+   "lineas": 109,
+   "descripcion": "P10b (19-12): registra el nivel eracis en unidades, manifiesto, comprobaciones y agrupaciones_desactivadas; escribe geo/eracis_2026",
+   "nombra_datos": [
+    "agrupaciones_desactivadas",
+    "comprobaciones",
+    "elec",
+    "manifiesto",
+    "unidades"
+   ],
+   "nombra_geo": [
+    "eracis_2026",
+    "seccion_2026"
+   ]
+  },
+  {
+   "ruta": "scripts/atlas-p10-eracis/roquetas_eracis.py",
+   "origen": "/mnt/project-files/atlas-p10-eracis/scripts/roquetas_eracis.py",
+   "sha256": "98e0797d7d5815391a01ee0aad3295014719d88a4099fc59659ae6e78fc9349d",
+   "lineas": 29,
+   "descripcion": "P10 (18-12): casado de las 15 secciones del plan local ERACIS de Roquetas de Mar (2018) con el seccionado 2018 y cuota por mayoría de población",
+   "nombra_datos": [],
+   "nombra_geo": [
+    "seccion_2018",
+    "seccion_2024",
+    "seccion_2026"
+   ]
   },
   {
    "ruta": "scripts/atlas-p11/scripts/e2_interior.py",
@@ -2060,6 +2592,22 @@
    "nombra_geo": []
   },
   {
+   "ruta": "scripts/atlas-p14/glosario_fuente.py",
+   "origen": "repositorio (fase P14)",
+   "sha256": "6544d7b784305561e8079d1ebc0540fd5cd13eed8a2777392ee9ff6f1128e070",
+   "lineas": 158,
+   "descripcion": "Almería por secciones · fase P14 (plan de mejora del 18-12-2026)",
+   "nombra_datos": [
+    "est",
+    "gini",
+    "glosario",
+    "ipva",
+    "p8020",
+    "unidades"
+   ],
+   "nombra_geo": []
+  },
+  {
    "ruta": "scripts/atlas-p22-selector/banco/compara.py",
    "origen": "/mnt/project-files/atlas-p22-selector/banco/compara.py",
    "sha256": "1a0e8b2b615b95341c0f2555eafbb75259a0b61da80dc2647477494141e5fa63",
@@ -2076,6 +2624,67 @@
    "descripcion": "D2. Comprobación de extremos de las cotas del INE (excepción D2 a la regla 5).",
    "nombra_datos": [
     "extremos"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-provincia/scripts/derivados_provincia.py",
+   "sha256": "789ce0a3ba72a21959a80eeb767294aff56814b93ad67d365a199ff7dfd9c289",
+   "lineas": 66,
+   "descripcion": "Provincia de Almería en dos indicadores derivados del Atlas, a partir de la tabla 53776 del INE.",
+   "nombra_datos": [
+    "den",
+    "ext",
+    "manifiesto",
+    "unidades"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-provincia/scripts/integra_provincia.py",
+   "sha256": "b0538ec29d861d147cfdd1259bb573558a17c4e96262b8ceaec869847fb95ed0",
+   "lineas": 251,
+   "descripcion": "Provincia publicada por el INE en el Atlas de distribución de renta de los hogares (ADRH).",
+   "nombra_datos": [
+    "edad",
+    "ficha",
+    "gini",
+    "m18",
+    "m65a",
+    "manifiesto",
+    "mduc",
+    "p8020",
+    "pob",
+    "rbh",
+    "rbp",
+    "rnh",
+    "rnp",
+    "ruc",
+    "thog",
+    "u10",
+    "u5",
+    "u75",
+    "unip"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-series-robustas/scripts/descarga_seccionados.py",
+   "origen": "/mnt/project-files/atlas-series-robustas/scripts/descarga_seccionados.py",
+   "sha256": "484550a1b6a4580a8916cb51f6e6c03d83cadaaf8e2bfb8fb65814498d1e1128",
+   "lineas": 48,
+   "descripcion": "P07 (18-12): descarga los seccionados del INE de 2014 a 2026 para Almería, sin simplificar, con SHA-256 de cada página",
+   "nombra_datos": [],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-series-robustas/scripts/series_robustas.py",
+   "origen": "/mnt/project-files/atlas-series-robustas/scripts/series_robustas.py",
+   "sha256": "1c36c470982431979b6036febe3f3e76474dcb94ffae2a1a37968ccd3d8a9d9a",
+   "lineas": 175,
+   "descripcion": "P07 (18-12): clase de cada sección y distrito por seccionado (igual, cambio, nueva, suprimida), series robustas y equivalencias",
+   "nombra_datos": [
+    "cambios_seccionado"
    ],
    "nombra_geo": []
   },
@@ -2261,6 +2870,40 @@
    "nombra_geo": []
   },
   {
+   "ruta": "scripts/atlas-trayectoria/scripts/trayectoria.py",
+   "sha256": "4a90fc36c38fb06ef46446a20899e2a10fc2d63aad9ade1cd7b2a12f3e3f8d16",
+   "lineas": 197,
+   "descripcion": "Índice de nivel y trayectoria por sección censal (Almería por secciones): escribe datos/itniv.json, itdif.json e ittipo.json.",
+   "nombra_datos": [
+    "ides",
+    "itdif",
+    "itniv",
+    "ittipo",
+    "manifiesto",
+    "pob",
+    "r60",
+    "rnp",
+    "unidades"
+   ],
+   "nombra_geo": [
+    "seccion_2026",
+    "seccion_anual"
+   ]
+  },
+  {
+   "ruta": "scripts/atlas-umbrales-sexo/scripts/umbrales_sexo.py",
+   "sha256": "31fb71777dedd9d28a4ca321b911bf27f3fbbc46ae8ea13b9d381a1ad0c86471",
+   "lineas": 126,
+   "descripcion": "Umbrales fijos por sexo del Atlas (INE, tabla 30844; provincia, tabla 53690).",
+   "nombra_datos": [
+    "manifiesto",
+    "u10",
+    "u5",
+    "u75"
+   ],
+   "nombra_geo": []
+  },
+  {
    "ruta": "scripts/atlas-vivtur/scripts/build_vt.py",
    "origen": "/mnt/project-files/atlas-vivtur/scripts/build_vt.py",
    "sha256": "880d4aa958a0e58dec8121c7fdd9511f521e65d0e22dfd9bfb63794021e47fbc",
@@ -2323,319 +2966,7 @@
    "descripcion": "",
    "nombra_datos": [],
    "nombra_geo": []
-  },
-  {
-   "ruta": "scripts/atlas-series-robustas/scripts/descarga_seccionados.py",
-   "origen": "/mnt/project-files/atlas-series-robustas/scripts/descarga_seccionados.py",
-   "sha256": "484550a1b6a4580a8916cb51f6e6c03d83cadaaf8e2bfb8fb65814498d1e1128",
-   "lineas": 48,
-   "descripcion": "P07 (18-12): descarga los seccionados del INE de 2014 a 2026 para Almería, sin simplificar, con SHA-256 de cada página",
-   "nombra_datos": [],
-   "nombra_geo": []
-  },
-  {
-   "ruta": "scripts/atlas-series-robustas/scripts/series_robustas.py",
-   "origen": "/mnt/project-files/atlas-series-robustas/scripts/series_robustas.py",
-   "sha256": "1c36c470982431979b6036febe3f3e76474dcb94ffae2a1a37968ccd3d8a9d9a",
-   "lineas": 175,
-   "descripcion": "P07 (18-12): clase de cada sección y distrito por seccionado (igual, cambio, nueva, suprimida), series robustas y equivalencias",
-   "nombra_datos": [
-    "cambios_seccionado"
-   ],
-   "nombra_geo": []
-  },
-  {
-   "ruta": "scripts/atlas-p08-vivienda/scripts/build_viv21.py",
-   "origen": "/mnt/project-files/atlas-p08-vivienda/scripts/build_viv21.py",
-   "sha256": "62f10b37f1bcbdc4c5bf5f27d3be7733f93f05ac99150fb3be042ec6e69f75bc",
-   "lineas": 153,
-   "descripcion": "P08 (18-12): viviendas familiares convencionales por uso y régimen de tenencia, Censo 2021 (consulta a medida archivada), en todos los ámbitos",
-   "nombra_datos": [
-    "censo_viv21",
-    "cpob"
-   ],
-   "nombra_geo": []
-  },
-  {
-   "ruta": "scripts/atlas-p08-vivienda/scripts/integra_viv21.py",
-   "origen": "/mnt/project-files/atlas-p08-vivienda/scripts/integra_viv21.py",
-   "sha256": "5872d830314755bd75e6b6e81b11f904d73b1de8de4275532d459849134c2e3e",
-   "lineas": 78,
-   "descripcion": "P08 (18-12): integra censo_viv21.json en manifiesto, comprobaciones, datos.js (bloque Vivienda) y metodo.js",
-   "nombra_datos": [
-    "censo_viv21",
-    "comprobaciones",
-    "cpob",
-    "manifiesto"
-   ],
-   "nombra_geo": []
-  },
-  {
-   "ruta": "scripts/atlas-p09-vulnerabilidad/scripts/build_bbvv2011.py",
-   "origen": "/mnt/project-files/atlas-p09-vulnerabilidad/scripts/build_bbvv2011.py",
-   "sha256": "bd5a72fc68a201fe523b5fdaed9bbf27c8df2a53b411f2eca9b76f58a5268ae6",
-   "lineas": 122,
-   "descripcion": "P09 (18-12): capa histórica del Catálogo de Barrios Vulnerables 2011 y Barrios de Inmigración 2011 (MIVAU, OVU) como unión de secciones del Censo 2011",
-   "nombra_datos": [],
-   "nombra_geo": [
-    "bbvv_2011"
-   ]
-  },
-  {
-   "ruta": "scripts/atlas-p10-eracis/build_eracis.py",
-   "origen": "/mnt/project-files/atlas-p10-eracis/scripts/build_eracis.py",
-   "sha256": "765c4e9fbe84a80675dce2c4bd58f235a7b14abedb625d550cabc06ce86b4843",
-   "lineas": 56,
-   "descripcion": "P10 (18-12): registro de agrupaciones desactivadas con su motivo; zonas desfavorecidas ERACIS de Almería (BOJA 2018 y 2023, planes locales)",
-   "nombra_datos": [
-    "agrupaciones_desactivadas"
-   ],
-   "nombra_geo": []
-  },
-  {
-   "ruta": "scripts/atlas-p10-eracis/roquetas_eracis.py",
-   "origen": "/mnt/project-files/atlas-p10-eracis/scripts/roquetas_eracis.py",
-   "sha256": "98e0797d7d5815391a01ee0aad3295014719d88a4099fc59659ae6e78fc9349d",
-   "lineas": 29,
-   "descripcion": "P10 (18-12): casado de las 15 secciones del plan local ERACIS de Roquetas de Mar (2018) con el seccionado 2018 y cuota por mayoría de población",
-   "nombra_datos": [],
-   "nombra_geo": [
-    "seccion_2018",
-    "seccion_2024",
-    "seccion_2026"
-   ]
-  },
-  {
-   "ruta": "scripts/atlas-p14/glosario_fuente.py",
-   "origen": "repositorio (fase P14)",
-   "sha256": "30b0532a073dd31cc03f187a28887ec506e29dc1aee843c37502e3465b6ea857",
-   "lineas": 139,
-   "descripcion": "P14 (19-12): escribe datos/glosario.json, el glosario único de la página (términos, reglas indicador-término y sellos de fuente)",
-   "nombra_datos": [
-    "glosario"
-   ],
-   "nombra_geo": []
-  },
-  {
-   "ruta": "scripts/atlas-desfase-censo/control_poblacion_atlas_censo.py",
-   "origen": "/mnt/project-files/atlas-desfase-censo/scripts/compara_pob.py",
-   "sha256": "b255c4344d99bcc0912a52651ab3ea9bee9a0676d5d714ae2319b5244523a34f",
-   "lineas": 19,
-   "descripcion": "Control: población del Atlas (30850) del año t frente al Censo Anual (69106) a 1 de enero de t y de t+1, por nivel.",
-   "nombra_datos": [
-    "cpob",
-    "pob"
-   ],
-   "nombra_geo": []
-  },
-  {
-   "ruta": "scripts/atlas-p10-eracis/nivel/e_asignacion.py",
-   "origen": "/mnt/project-files/atlas-p10-eracis/nivel/scripts/e_asignacion.py",
-   "sha256": "6a111f6787340e8461c2104473b158bd5868da0753652a0e69fa968812c356e7",
-   "lineas": 98,
-   "descripcion": "P10b (19-12): asignación sección-zona de las 11 zonas ERACIS con fuente, regla, partes fuera y cifra de control (callejero INE 31-12-2025, planes locales)",
-   "nombra_datos": [
-    "cpob",
-    "pob",
-    "unidades"
-   ],
-   "nombra_geo": []
-  },
-  {
-   "ruta": "scripts/atlas-p10-eracis/nivel/e_agregados.py",
-   "origen": "/mnt/project-files/atlas-p10-eracis/nivel/scripts/e_agregados.py",
-   "sha256": "1356facb44497890de160c4b7d4c8ded5109569a64d90ef72d26304035d3b0ce",
-   "lineas": 180,
-   "descripcion": "P10b (19-12): agregados por zona ERACIS con las reglas del Atlas (suma, ponderación, cobertura >= 95 %, validez por seccionado)",
-   "nombra_datos": [
-    "cambios_seccionado",
-    "cden",
-    "cdep",
-    "cenv",
-    "cext",
-    "cm15",
-    "cm65",
-    "cmasc",
-    "cnx",
-    "cpob",
-    "den",
-    "edad",
-    "ext",
-    "m18",
-    "m65a",
-    "manifiesto",
-    "perfil",
-    "pob",
-    "rbh",
-    "rbp",
-    "rnh",
-    "rnp",
-    "thog",
-    "u10",
-    "u5",
-    "u75",
-    "unidades",
-    "unip"
-   ],
-   "nombra_geo": []
-  },
-  {
-   "ruta": "scripts/atlas-p10-eracis/nivel/e_registro.py",
-   "origen": "/mnt/project-files/atlas-p10-eracis/nivel/scripts/e_registro.py",
-   "sha256": "1ea0bfaeb780ccf34d03a2759e351d32e6a9b551d22e6b4ff4f7a81cf3443a8a",
-   "lineas": 109,
-   "descripcion": "P10b (19-12): registra el nivel eracis en unidades, manifiesto, comprobaciones y agrupaciones_desactivadas; escribe geo/eracis_2026",
-   "nombra_datos": [
-    "agrupaciones_desactivadas",
-    "comprobaciones",
-    "elec",
-    "manifiesto",
-    "unidades"
-   ],
-   "nombra_geo": [
-    "eracis_2026",
-    "seccion_2026"
-   ]
-  },
-  {
-   "ruta": "scripts/atlas-p10-eracis/nivel/e_ficha.py",
-   "origen": "/mnt/project-files/atlas-p10-eracis/nivel/scripts/e_ficha.py",
-   "sha256": "cacdcec35d78249c434332ec97be68c13b212e9ff3d1813f81a5d3396c7ab4d0",
-   "lineas": 22,
-   "descripcion": "P10b (19-12): regenera datos/ficha.json con el nivel eracis (copia de build_ficha.py con ruta por argumento)",
-   "nombra_datos": [
-    "ficha"
-   ],
-   "nombra_geo": []
-  },
-  {
-   "ruta": "scripts/atlas-auditoria4/transplanta_eracis.py",
-   "origen": "auditoría 4, fase 2 (21-12-2026)",
-   "sha256": "4135f2cbc7cd7c8fdc52a45874225cf88b3a72d76bf639bed2b6849de7cfea2b",
-   "lineas": 85,
-   "descripcion": "Añade el nivel zona ERACIS a los indicadores que llegan a barrio, con control del nivel barrio.",
-   "nombra_datos": [
-    "cpob",
-    "den",
-    "pob",
-    "vtd"
-   ],
-   "nombra_geo": []
-  },
-  {
-   "ruta": "scripts/atlas-auditoria4/segreg_eracis.py",
-   "origen": "auditoría 4, fase 2 (21-12-2026)",
-   "sha256": "0782d685358addb8ff7c94efbd32064908064e4a57e3d3a63b3cd0589046b4f2",
-   "lineas": 49,
-   "descripcion": "Índices de segregación (66475) en zona ERACIS.",
-   "nombra_datos": [
-    "cidm",
-    "cidx",
-    "cism",
-    "cpob",
-    "edad",
-    "ext",
-    "unidades"
-   ],
-   "nombra_geo": []
-  },
-  {
-   "ruta": "scripts/atlas-auditoria4/elec_ambitos.py",
-   "origen": "auditoría 4, fase 2 (21-12-2026)",
-   "sha256": "bbdbe9eb453a6da393f1e3fc1c66540cc19da72c76bfbf99ea85114d71d6aff1",
-   "lineas": 101,
-   "descripcion": "Convocatorias electorales a arciprestazgo, zonas de servicios sociales, zonas de la capital, barrios y ERACIS.",
-   "nombra_datos": [
-    "cambios_seccionado",
-    "unidades"
-   ],
-   "nombra_geo": []
-  },
-  {
-   "ruta": "scripts/atlas-auditoria4/genera_ipva.py",
-   "origen": "auditoría 4, fase 2 (21-12-2026)",
-   "sha256": "0a7feffe18fd14273623e0d41c504aac4c548cdd48c2fb64fc125733ac1b039a",
-   "lineas": 53,
-   "descripcion": "Índice de Precios de Vivienda en Alquiler del INE (59058, 59060, 59061).",
-   "nombra_datos": [
-    "cambios_seccionado",
-    "ipva",
-    "ipvav"
-   ],
-   "nombra_geo": []
-  },
-  {
-   "ruta": "scripts/atlas-auditoria4/regenera/build_oda.py",
-   "origen": "auditoría 4, fase 2 (21-12-2026)",
-   "sha256": "ebfc92456243e531149a8fe454f4cb4e2ee695e03e32150d63061f4bd54cad3c",
-   "lineas": 202,
-   "descripcion": "Copia parcheada de atlas-oda: busca indicadores en paquetes cruce_*.",
-   "nombra_datos": [
-    "bpn",
-    "bps",
-    "cida",
-    "cidam",
-    "cidmn",
-    "cidn",
-    "cmnx",
-    "cnaf",
-    "cnam",
-    "cnas",
-    "cneu",
-    "cnoe",
-    "cpob",
-    "manifiesto",
-    "n60e",
-    "n60x",
-    "rnh",
-    "rrh",
-    "unidades"
-   ],
-   "nombra_geo": []
-  },
-  {
-   "ruta": "scripts/atlas-auditoria4/regenera/build_llegada.py",
-   "origen": "auditoría 4, fase 2 (21-12-2026)",
-   "sha256": "f9a3da1d39f296cd24cf62b7f4a44dbeaeefd8feff5f8468e17731dfb28b365e",
-   "lineas": 115,
-   "descripcion": "Copia parcheada de atlas-llegada: salta Sexo Total.",
-   "nombra_datos": [
-    "cl0110",
-    "cl1120",
-    "cla01",
-    "clr",
-    "clsv",
-    "cpob",
-    "unidades"
-   ],
-   "nombra_geo": []
-  },
-  {
-   "ruta": "scripts/atlas-auditoria4/regenera/build_viv21.py",
-   "origen": "auditoría 4, fase 2 (21-12-2026)",
-   "sha256": "d7e883bb48c8e44b1305ac1857ad538ef2e8962552873acb4220d08c5674dca2",
-   "lineas": 146,
-   "descripcion": "Copia parcheada de atlas-p08-vivienda: sin control 59525.",
-   "nombra_datos": [
-    "censo_viv21",
-    "cpob",
-    "pob",
-    "unidades"
-   ],
-   "nombra_geo": []
-  },
-  {
-   "ruta": "scripts/atlas-auditoria4/regenera/c75.py",
-   "origen": "auditoría 4, fase 2 (21-12-2026)",
-   "sha256": "492a1b2d747067b876fdc9ab5b7bcdd5fff2fa060ef5c34d065e77fb1fd6441b",
-   "lineas": 26,
-   "descripcion": "cmar y cafr para ERACIS (66475).",
-   "nombra_datos": [
-    "cafr",
-    "cmar",
-    "edad"
-   ],
-   "nombra_geo": []
   }
- ]
+ ],
+ "generado_por": "herramientas/indice_scripts.py"
 }

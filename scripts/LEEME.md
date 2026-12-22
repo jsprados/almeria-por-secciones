@@ -1,8 +1,10 @@
 # Scripts de construcción
 
-Esta carpeta reúne los scripts con los que se construyeron `datos/` y `geo/` entre el 5 y el 14 de diciembre de 2026. La página no los usa.
+Esta carpeta reúne los scripts con los que se construyeron `datos/` y `geo/` desde el 5 de diciembre de 2026, por fases. La página no los usa.
 
-**Estado: archivo.** La cadena reproducible está empezando en `construir/` (fase 1: el ADRH del INE; ver `construir/LEEME.md`), que reescribe sin rutas absolutas lo que estos scripts hacían con esas tablas. Cada script está tal como se ejecutó en su fase de trabajo, en una carpeta con el nombre de esa fase (`atlas-sid`, `atlas-p06`…). Muchos escriben sobre una copia del sitio de la fase anterior. 38 de ellos llevan rutas absolutas del entorno en que se ejecutaron (`/mnt/project-files/…`, `/home/user/…`). Para el ADRH hay ya una orden única (`python3 construir/todo.py --crudos <carpeta>`); para el resto de fuentes, todavía no. `INDICE.json` da, para cada script, su huella sha256, su primera línea de descripción y los ficheros de `datos/` y `geo/` que nombra. Que un script nombre un fichero no prueba que lo genere: puede solo leerlo.
+**Estado: archivo.** Los datos que se actualizan (Atlas de renta, Censo Anual, Padrón, densidades, trayectoria, índice de precios del alquiler, alquileres, viviendas turísticas, empleo y pensiones, y nacionalidad por país: 374 de los 461 indicadores) los regenera con una orden la cadena de [`construir/`](../construir/LEEME.md), que reescribe sin rutas absolutas lo que estos scripts hacían. Lo demás se cargó una vez con el script de su fase. Cada script está tal como se ejecutó, en una carpeta con el nombre de su fase (`atlas-sid`, `atlas-p06`…); muchos escriben sobre una copia del sitio de la fase anterior y 53 de los 193 llevan rutas absolutas del entorno en que se ejecutaron. Los que se siguen usando son los de `atlas-auditoria5` (territorio y superficies, al cargar un seccionado nuevo), `atlas-series-robustas`, `atlas-callejero` y `atlas-p14`.
+
+`INDICE.json` da, para cada script, su huella sha256, su primera línea de descripción y los ficheros de `datos/` y `geo/` que nombra. Que un script nombre un fichero no prueba que lo genere: puede solo leerlo. Se rehace con `python3 herramientas/indice_scripts.py --escribe`, y el comprobador avisa (regla A06) cuando no está al día.
 
 Las tablas originales del INE, del IECA, del Ministerio del Interior y del SIEL no están en el repositorio por su tamaño. Los scripts las leen con el nombre con que se aportaron, por ejemplo `30842.json` (tabla 30842 del INE, descarga `DATOS_TABLA/30842?tip=AM`). La procedencia de cada fichero de `datos/` da la tabla, la fecha de consulta y, si existe, la huella de los crudos (`sha256_crudos`).
 
@@ -37,10 +39,18 @@ Las tablas originales del INE, del IECA, del Ministerio del Interior y del SIEL 
 | `atlas-p09-vulnerabilidad` | Capa histórica del Catálogo de Barrios Vulnerables 2011 y de Barrios de Inmigración 2011 (Ministerio de Vivienda y Agenda Urbana, OVU) en `geo/bbvv_2011.json`: secciones de cada área extraídas de los PDF de Andalucía y unidas sobre el seccionado del Censo 2011. Los PDF no están en el repositorio; su enlace y su sha256 van en la procedencia |
 | `atlas-p10-eracis` | Zonas desfavorecidas de la ERACIS (Junta de Andalucía): `build_eracis.py` genera `datos/agrupaciones_desactivadas.json` (11 zonas, planes locales y motivo de que el nivel esté desactivado); `roquetas_eracis.py` casa las 15 secciones del plan de Roquetas de Mar con el seccionado 2018. `INFORME_P10_ERACIS.md` resume la búsqueda |
 
+| `atlas-p10-eracis/nivel` | Nivel zona ERACIS: secciones de cada una de las 11 zonas con el callejero del INE (`e_asignacion.py`), agregados, registro y ficha |
+| `atlas-p14` | Glosario único `datos/glosario.json`: los términos y sus definiciones se escriben en `glosario_fuente.py` |
+| `atlas-series-robustas` | Cambios de contorno de cada sección y distrito con los seccionados sin simplificar (`cambios_seccionado.json`) y tablas de `datos-abiertos/`; sustituye a `atlas-cambios` |
+| `atlas-desfase-censo` | Control, sin datos: población del Atlas del año t frente al Censo a 1 de enero de t+1 |
+| `atlas-auditoria4` | Zona ERACIS en todos los indicadores que llegan a barrio, elecciones en los ámbitos propios que parten municipios e índice de precios del alquiler (IPVA) |
+| `atlas-callejero` | Callejero del Censo Electoral del INE para «Buscar la sección de una calle» (`callejero.json`) |
+| `atlas-auditoria5` | Seccionados completos de 2011 a 2026: contornos, superficies sin simplificar y pertenencia anual a barrio, zona de la capital, zona ERACIS y arciprestazgo; alquiler desde 2011; Padrón continuo de 2011 a 2022; empleo, pensiones y nacionalidad por país del IECA dentro de la cadena; nombres de lugar. Lo que hace cada script, en su [`LEEME.md`](atlas-auditoria5/LEEME.md) |
+
 ## Lo que falta
 
 - Grado de urbanización por sección, clasificación propia (`ideg1`, `ideg2`, `idgau`, `idgcu`, `idgru`): no hay script en el proyecto. El municipal oficial sí (`atlas-github`).
-- `scripts/manifiesto.py`, que el manifiesto declara como generador (`generado_por`): no se conservó. `construir/manifiesto.py` lo reconstruye para las entradas de la fuente adrh; las demás fuentes, pendientes.
+- `scripts/manifiesto.py`, con el que se hizo el primer manifiesto: no se conservó. `construir/manifiesto.py` rehace las entradas de los indicadores de la cadena; las de las demás fuentes se escribieron en su fase y no cambian solas.
 - Las 67 láminas de `fondo/` y su `indice.json`: no hay script.
 - `d4_no_calculable.py`: reconstruido en `construir/d4_no_calculable.py` (comprobado con la tabla 69109 en cm15, cm65, cdep y cenv; cmasc, cext y cnx necesitan 69106 y 69107).
 - `comprobar_clases.cjs`, citado en fases anteriores: no está.

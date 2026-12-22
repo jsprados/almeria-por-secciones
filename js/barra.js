@@ -111,7 +111,7 @@ function head(){
   dl=a=>`<dl class="par">${a.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`,
   // P13 (plan 18-12): para que la tira quepa en una fila, las pertenencias y las notas de la unidad van plegadas tras un
   // resumen que dice cuántas hay; abiertas, se ven todas, como antes. Al imprimir se abren (js/salida.js).
-  notas=(u.nota?`<small class="nota">${esc(u.nota)}</small>`:'')+(u.e?`<small>Entre paréntesis, la entidad singular principal según el callejero del INE</small>`:''),
+  notas=(u.nota?`<small class="nota">${esc(u.nota)}</small>`:'')+(u.e?`<small>Entre paréntesis, la entidad singular con más tramos de calle en la sección, según el callejero del INE</small>`:''),
   res=[pp.length?`Pertenece a ${pp.length===1?'1 unidad':pp.length+' unidades'}`:'',notas?(pp.length?'notas':'Notas de la unidad'):''].filter(Boolean).join(' y '),
   par=res?`<details class="parx"><summary>${esc(res)}</summary>${pp.length?dl(pp):''}${notas}</details>`:'';
  const cells=[`<small>${esc(LVN[u.l])} · ${esc(S.c)}</small><span class="big">${esc(nm(S.c))}</span>${pp.length?'':`<small class="par">Provincia de Almería</small>`}${par}`,
@@ -127,7 +127,7 @@ function head(){
 // Una pestaña que no esté en ningún grupo (por ejemplo, un bloque nuevo) va a Herramientas, para que nunca quede oculta.
 const GRUPOS=[
  {g:'inicio',t:'Inicio',b:['inicio','ficha']},
- {g:'pob',t:'Población y hogares',b:['poblacion','estudios','nacion','segreg']},
+ {g:'pob',t:'Población y hogares',b:['poblacion','hogares','estudios','nacion','segreg']},
  {g:'renta',t:'Renta y desigualdad',b:['renta','desig','umbrales','trayect','vulner']},
  {g:'trab',t:'Trabajo y economía',b:['empleo','activ']},
  {g:'viv',t:'Vivienda y territorio',b:['vivienda','vtur','alquiler','urban']},
@@ -169,11 +169,12 @@ const ndMot=(s,lv,c,y)=>{if(!s)return '';if(s.g==='adrh'&&PROP.includes(lv)&&!s.
 // P6 (auditoría 2): la ficha lee datos/ficha.json, extracto literal de las celdas que muestra, en vez de los ficheros completos.
 // Si falta alguna celda en el extracto, carga los ficheros completos (nunca muestra un «sin dato» por falta de extracto).
 let FXP=null;
-async function fichaDatos(lv,pv){const need=[];for(const k of FICHA){const I=IND[k];if(!okLev(I,lv))continue;const ys=yearsFor(I,lv),y=ys[ys.length-1];if(y==null)continue;const s=srcFor(I,lv,y);if(s)need.push([s.f,String(y)]);
-  if(!pv&&okLev(I,RAIZ)){const sp=srcFor(I,RAIZ,y);if(sp)need.push([sp.f,String(y)])}}
+async function fichaDatos(lv,pv){const need=[];for(const k of FICHA){const I=IND[k];if(!okLev(I,lv))continue;const ys=yearsFor(I,lv),y=ys[ys.length-1];if(y==null)continue;const s=srcFor(I,lv,y);if(s)need.push([s.f,String(y),lv]);
+  if(!pv&&okLev(I,RAIZ)){const sp=srcFor(I,RAIZ,y);if(sp)need.push([sp.f,String(y),RAIZ])}}
  const falta=need.filter(([f])=>!cache['d:'+f]);if(!falta.length)return [];
  try{FXP=FXP||await get('datos/ficha.json')}catch(e){FXP={ficheros:{}}}
- if(falta.some(([f,y])=>!FXP.ficheros[f]?.ids.includes(y))){await Promise.all(FICHA.map(loadInd));return []}
+ // falta el año o falta el nivel: un nivel ausente del extracto no es un «sin dato» (pasó con r60 en las zonas ERACIS en la versión 1.4.0)
+ if(falta.some(([f,y,l])=>!FXP.ficheros[f]?.ids.includes(y)||!FXP.ficheros[f].valores?.[l])){await Promise.all(FICHA.map(loadInd));return []}
  return [...new Set(falta.map(([f])=>f))]}
 async function ficha(){
  const g=GEN,lv=S.l,c=S.c,pv=c===RC;const tmp=await fichaDatos(lv,pv);if(g!==GEN)return;
@@ -186,7 +187,7 @@ async function ficha(){
   let pc='',dc='',pAg=false;if(pv)pc='Es la provincia';else if(!okLev(I,RAIZ))pc='No se agrega';else{const sp=srcFor(I,RAIZ,y),rp=sp?recF(sp.f,RAIZ,RC,y):null;pc=fmt(I,rp);pAg=!!sp&&orig(sp,RAIZ)==='propio'&&['ok','ci','cs'].includes(st(rp)); // E7
    if(sp&&s&&sp.f===s.f&&st(r)==='ok'&&st(rp)==='ok'&&typeof r[0]==='number'&&typeof rp[0]==='number'){const d=difer(k,r,rp);dc=d.parte?`${d.t} de la provincia`:d.t}else if(st(r)!=='ok'||st(rp)!=='ok')dc=''}
   const uAg=s&&orig(s,lv)==='propio'&&['ok','ci','cs'].includes(st(r)),nd=st(r)==='nd'?ndMot(s,lv,c,y):'';
-  return `<tr role="row"><th scope="row" role="rowheader">${ab}</th><td class="r" role="cell" data-l="Unidad">${esc(fmt(I,r))}${uAg?'<small class="ap">agregado propio</small>':''}${nd?`<small class="ap">${esc(nd)}</small>`:''}</td><td class="r" role="cell" data-l="Provincia">${esc(pc)}${pAg?'<small class="ap">agregado propio</small>':''}</td><td class="r" role="cell" data-l="Diferencia">${esc(dc)}</td><td class="r" role="cell" data-l="${fT}">${esc(perC(y))}</td><td class="fu" role="cell" data-l="Fuente">${s?(s.g===`adrh`?`Atlas`:`Censo`)+', '+esc(tablaL(s,lv))+AY('f:'+s.g,s.fu||(s.g===`adrh`?`Atlas`:`Censo`)):''}</td></tr>`};
+  return `<tr role="row"><th scope="row" role="rowheader">${ab}</th><td class="r" role="cell" data-l="Unidad">${esc(fmt(I,r))}${uAg?'<small class="ap">agregado propio</small>':''}${nd?`<small class="ap">${esc(nd)}</small>`:''}</td><td class="r" role="cell" data-l="Provincia">${esc(pc)}${pAg?'<small class="ap">agregado propio</small>':''}</td><td class="r" role="cell" data-l="Diferencia">${esc(dc)}</td><td class="r" role="cell" data-l="${fT}">${esc(perC(y))}</td><td class="fu" role="cell" data-l="Fuente">${s?fuC(s)+', '+esc(tablaL(s,lv))+AY('f:'+selloF(s),s.fu||fuC(s)):''}</td></tr>`};
  for(const f of tmp)cache['d:'+f]=FXP.ficheros[f];let filas;try{filas=FICHA.map(k=>fila(k)).join('')}finally{for(const f of tmp)if(cache['d:'+f]===FXP.ficheros[f])delete cache['d:'+f]}
  $('view').innerHTML=`<div class="grid"><div class="box"><h2>${esc(nm(c))}: datos titulares</h2>${U[c]&&U[c].tfm?`<p class="meta" style="margin:-4px 0 8px">Zona local: ${esc(U[c].tfm)} (rótulo según un trabajo fin de máster de 2024; ver Método, «Zonas locales de La Mojonera»).</p>`:''}
  <div class="scroll"><table class="ftab" role="table"><caption class="meta" style="text-align:left;padding:0 0 6px">${esc(kpiT(lv,c,nm(c)))}. Último ${fA?'año':'periodo'} disponible de cada indicador en este ámbito. Diferencia con la provincia: para porcentajes, en puntos; para la población, la parte de la provincia; para el resto, en porcentaje; solo entre valores publicados de la misma fuente.</caption><thead><tr role="row"><th scope="col" role="columnheader">Indicador</th><th scope="col" role="columnheader" class="r">Unidad</th><th scope="col" role="columnheader" class="r">Provincia</th><th scope="col" role="columnheader" class="r">Diferencia</th><th scope="col" role="columnheader" class="r">${fT}</th><th scope="col" role="columnheader">Fuente</th></tr></thead><tbody>${filas}</tbody></table></div>

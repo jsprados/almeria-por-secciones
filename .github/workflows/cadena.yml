@@ -1,14 +1,23 @@
 name: Cadena de datos
 
-# Regenera desde las tablas de origen los ficheros del Atlas de distribución de
-# renta de los hogares y del bloque de población del Censo Anual (INE) y los
-# compara con datos/ valor a valor y estado a estado. No toca datos/: escribe en
-# salida_construir/ y sube el informe. Las diferencias ya presentadas al
-# responsable están en construir/diferencias_presentadas.json; otra cualquiera
-# hace fallar el trabajo.
+# Regenera desde el origen los ficheros del Atlas de distribución de renta de los
+# hogares, del Censo Anual de Población, del índice de precios del alquiler y de
+# las viviendas turísticas (INE), los alquileres de la base SERPAVI (Ministerio de
+# Vivienda), los indicadores de EPABRA y SIMA (IECA), las densidades y el índice de
+# nivel y trayectoria, y los compara con datos/ valor a valor y estado a estado. No
+# toca datos/: escribe en salida_construir/ y sube el informe. Las diferencias ya
+# presentadas al responsable están en construir/diferencias_presentadas.json; otra
+# cualquiera hace fallar el trabajo.
+#
+# Las tablas se guardan en caché con la referencia de la vigilancia como clave:
+# cuando se renueva porque alguna ha cambiado, se vuelven a descargar. Descargarlas
+# lleva de 25 a 35 minutos, casi todos del servidor del INE: en una rama con pull
+# request se ejecuta una sola vez por envío (no por el envío y por la propuesta), y
+# las ejecuciones de una misma rama esperan a la anterior, que les deja la caché.
 
 on:
   push:
+    branches: [main]
     paths: ['construir/**', 'datos/**', 'geo/**', '.github/workflows/cadena.yml']
   pull_request:
     paths: ['construir/**', 'datos/**', 'geo/**', '.github/workflows/cadena.yml']
@@ -17,20 +26,24 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: cadena-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   cadena:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 75
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-      - name: Tablas del INE en caché
-        uses: actions/cache@v4
+      - name: Tablas de origen en caché
+        uses: actions/cache@v5
         with:
           path: crudos
-          key: crudos-v2
+          key: crudos-${{ hashFiles('herramientas/vigilancia/referencia.json') }}
       - name: Construye y compara con datos/
         run: python3 construir/todo.py --crudos crudos --descargar --salida salida_construir --esperadas construir/diferencias_presentadas.json
       - name: Registro de los crudos (fecha y sha256)
@@ -38,7 +51,7 @@ jobs:
         run: cp crudos/registro.json salida_construir/ 2>/dev/null || true
       - name: Informe
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: cadena
           path: |

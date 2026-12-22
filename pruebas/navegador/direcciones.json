@@ -1,5 +1,5 @@
 {
-"nota": "Banco de regresión P05. Cada caso: dirección (hash b-i-l-c-y), ancho (d = 1280 px, m = 390 px), tema (claro u oscuro) y qué cubre. Los casos con «fixture» no usan solo la versión publicada: el banco sustituye un valor por no_procede al servirlo, porque ningún fichero publicado tiene ese estado. Los casos 61 a 67 (P15, 19-12-2026) abren el comparador de dos unidades de la Ficha (~v=código).",
+"nota": "Banco de regresión P05. Cada caso: dirección (hash b-i-l-c-y), ancho (d = 1280 px, m = 390 px), tema (claro u oscuro) y qué cubre. Los casos con «fixture» no usan solo la versión publicada: el banco sustituye un valor por no_procede al servirlo, porque ningún fichero publicado tiene ese estado. Los casos 61 a 67 (P15, 19-12-2026) abren el comparador de dos unidades de la Ficha (~v=código). Los casos 72 a 98 (22-12-2026) cubren los datos y niveles añadidos en la versión 1.5.0; del 85 al 92, el Padrón continuo, y desde el 93, las consultas a medida del Censo de 2021.",
 "casos": [
 {
 "id": "01",
@@ -497,6 +497,195 @@
 "v": "d",
 "t": "claro",
 "cubre": "P10 ERACIS: año cuyo seccionado no conserva las secciones de la zona (no procede)"
+},
+{
+"id": "72",
+"h": "vtur-vtp-eracis-ZD040134-vt202605",
+"v": "d",
+"t": "claro",
+"cubre": "Vivienda turística: porcentaje propio de una zona ERACIS con las viviendas del Censo de 2021"
+},
+{
+"id": "73",
+"h": "vtur-vtp-barrio-BA25-vt202605",
+"v": "m",
+"t": "oscuro",
+"cubre": "Vivienda turística en un barrio, 390 px, tema oscuro"
+},
+{
+"id": "74",
+"h": "vtur-vtd-seccion-0406401002-vt202308",
+"v": "d",
+"t": "claro",
+"cubre": "Edición de viviendas turísticas dibujada con el seccionado de 2011"
+},
+{
+"id": "75",
+"h": "alquiler-alqc_m2-seccion-0401301001-2011",
+"v": "d",
+"t": "claro",
+"cubre": "Alquiler por sección en 2011, base SERPAVI"
+},
+{
+"id": "76",
+"h": "alquiler-alqc_n-barrio-BA07-2024",
+"v": "d",
+"t": "claro",
+"cubre": "Viviendas en alquiler sumadas a un barrio"
+},
+{
+"id": "77",
+"h": "alquiler-ipva-municipio-04013-2024",
+"v": "d",
+"t": "oscuro",
+"cubre": "Índice de precios del alquiler, municipio, tema oscuro"
+},
+{
+"id": "78",
+"h": "nacion-np128-eracis-ZD040791-2024",
+"v": "d",
+"t": "claro",
+"cubre": "Nacionalidad del Padrón en una zona ERACIS"
+},
+{
+"id": "79",
+"h": "nacion-nd128-barrio-BA16-2024",
+"v": "d",
+"t": "claro",
+"cubre": "Segregación por país en un barrio"
+},
+{
+"id": "80",
+"h": "elec-epar-barrio-BA07-g20230723",
+"v": "d",
+"t": "claro",
+"cubre": "Participación electoral en un barrio"
+},
+{
+"id": "81",
+"h": "activ-est-barrio-BA07-2024",
+"v": "d",
+"t": "claro",
+"cubre": "Establecimientos en un barrio"
+},
+{
+"id": "82",
+"h": "renta-rnp-barrio-BA16-2015",
+"v": "d",
+"t": "claro",
+"cubre": "Barrio en un año cuyo seccionado tiene otros códigos y el mismo contorno"
+},
+{
+"id": "83",
+"h": "segreg-cidn-eracis-ZD040134-2024",
+"v": "d",
+"t": "claro",
+"cubre": "Índice de segregación en una zona ERACIS"
+},
+{
+"id": "84",
+"h": "ficha-rnp-eracis-ZD040661-2024",
+"v": "d",
+"t": "claro",
+"cubre": "Ficha de una zona ERACIS con umbrales relativos"
+},
+{
+"id": "85",
+"h": "poblacion-cnx-seccion-0401301001-2015",
+"v": "d",
+"t": "claro",
+"cubre": "Padrón continuo por sección, con el seccionado de 2015"
+},
+{
+"id": "86",
+"h": "poblacion-pob-municipio-04013-2012",
+"v": "m",
+"t": "claro",
+"cubre": "Población del Padrón en un año sin Atlas ni Censo, 390 px"
+},
+{
+"id": "87",
+"h": "poblacion-ext-barrio-BA10-2013",
+"v": "d",
+"t": "claro",
+"cubre": "Padrón en un barrio, con las secciones de 2013 que lo componen"
+},
+{
+"id": "88",
+"h": "segreg-cidn-eracis-ZD040131-2016",
+"v": "d",
+"t": "oscuro",
+"cubre": "Índice de disimilitud del Padrón en una zona ERACIS, tema oscuro"
+},
+{
+"id": "89",
+"h": "poblacion-cm65-distrito-0401301-2011",
+"v": "d",
+"t": "claro",
+"cubre": "Padrón por distrito, primer año de la serie"
+},
+{
+"id": "90",
+"h": "poblacion-pob-eracis-ZD040134-2016",
+"v": "d",
+"t": "claro",
+"cubre": "Pirámide del Padrón en una zona ERACIS"
+},
+{
+"id": "91",
+"h": "poblacion-cm65-barrio-BA07-2012",
+"v": "m",
+"t": "oscuro",
+"cubre": "Pirámide del Padrón en un barrio, 390 px, tema oscuro"
+},
+{
+"id": "92",
+"h": "poblacion-pob-municipio-04029-2013",
+"v": "d",
+"t": "claro",
+"cubre": "Municipio sin pirámide del Padrón: Berja antes de la segregación de Balanegra"
+},
+{
+"id": "93",
+"h": "hogares-ecsol-seccion-0401301001-2021",
+"v": "d",
+"t": "claro",
+"cubre": "Estado civil por sección, consulta a medida del Censo de 2021"
+},
+{
+"id": "94",
+"h": "hogares-hgmon-seccion-0490201001-2021",
+"v": "d",
+"t": "oscuro",
+"cubre": "Tipo de hogar con secciones suprimidas por el INE, tema oscuro"
+},
+{
+"id": "95",
+"h": "hogares-rdesp-municipio-04904-2021",
+"v": "m",
+"t": "claro",
+"cubre": "Residencia anterior en Balanegra: no procede, 390 px"
+},
+{
+"id": "96",
+"h": "hogares-ecviu-barrio-BA10-2021",
+"v": "m",
+"t": "oscuro",
+"cubre": "Estado civil en un barrio, 390 px, tema oscuro"
+},
+{
+"id": "97",
+"h": "estudios-octem-eracis-ZD040131-2021",
+"v": "d",
+"t": "claro",
+"cubre": "Empleo temporal en zonas ERACIS, con secciones suprimidas"
+},
+{
+"id": "98",
+"h": "vivienda-va80-comarca-C06-2021",
+"v": "d",
+"t": "claro",
+"cubre": "Año de construcción en comarcas, agregado propio con cobertura"
 }
 ],
 "fixtures": [

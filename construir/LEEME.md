@@ -1,80 +1,125 @@
 # Cadena reproducible de `datos/`
 
-Regenera los ficheros de `datos/` desde las tablas de origen con una sola orden y los compara con los publicados valor a valor y estado a estado. **Fase 1: el Atlas de distribución de renta de los hogares (ADRH) del INE. Fase 2: el bloque de población del Censo Anual de Población (tablas 69106, 69107 y 69109).** `todo.py` no toca `datos/` ni la página: escribe en una carpeta de salida. `actualiza.py` lleva a `datos/` lo que cambia, y el flujo *Actualización de datos* lo hace en una rama con su pull request.
+Con una sola orden descarga las tablas de origen, regenera con ellas los ficheros de `datos/` que cubre y los compara con los publicados, valor a valor y estado a estado. Cubre 374 de los 461 indicadores de la página, con todas sus fuentes (407 series): los del Atlas de distribución de renta de los hogares (ADRH), los del Censo Anual de Población y los del Padrón continuo, las densidades, el índice de nivel y trayectoria, el índice de precios del alquiler (IPVA), los alquileres de la base SERPAVI, las viviendas turísticas y, del IECA, el empleo y las pensiones (EPABRA) y la nacionalidad por país (SIMA). Lo demás se cargó una sola vez (ver «Lo que no cubre»).
+
+`todo.py` no toca `datos/` ni la página: escribe en una carpeta de salida. `actualiza.py` lleva a `datos/` lo que cambia, y el flujo *Actualización de datos* lo hace en una rama con su pull request. Todo funciona con la biblioteca estándar de Python 3; solo los scripts que calculan con polígonos, en `scripts/atlas-auditoria5/`, necesitan shapely, pyproj y pyshp.
 
 ```
-python3 construir/todo.py --crudos <carpeta> [--descargar] [--salida <carpeta>] [--esperadas <informe.json>]
+python3 construir/todo.py --crudos <carpeta> [--descargar [--forzar]] [--salida <carpeta>] [--esperadas <informe.json>] [--ieca <años>]
+python3 construir/actualiza.py --salida <carpeta> [--escribe] [--informe <ruta sin extensión>]
 ```
 
-- `--crudos`: tablas del INE en JSON, con su número como nombre (`30842.json`…). Con `--descargar`, la orden baja las que falten de `https://www.ine.es/jaxiT3/files/t/es/json/<id>.json`. En esa carpeta queda `registro.json` con la URL, la fecha, los bytes y la huella sha256 de cada tabla. Ni las tablas ni el registro van al repositorio.
-- `--salida` (por omisión `salida_construir/`): `datos/` generados (175 indicadores en 67 ficheros, con los cruces en sus 27 paquetes `cruce_*`), `informe_diferencias.md` e `informe_diferencias.json`.
+- `--crudos`: las tablas del INE en JSON, con su número como nombre (`30842.json`…), la base SERPAVI (`serpavi.xlsx`), un libro por edición de viviendas turísticas (`vt_MAY2026.xlsx`…) y, del IECA, un fichero por fuente y año con las respuestas de sus consultas (`ieca_epabra_2025.json`, `ieca_sima_2025.json`). Con `--descargar` baja lo que falte y, con `--forzar`, todo. En esa carpeta queda `registro.json` con la dirección, la fecha, los bytes y la huella sha256 de cada fichero. Ni los ficheros de origen ni el registro van al repositorio.
+- `--salida` (por omisión `salida_construir/`): los `datos/` generados, `informe_diferencias.md` e `informe_diferencias.json` y, si hacen falta, `pendientes.md` y `fallo.txt`.
 - `--esperadas`: informe con diferencias ya presentadas al responsable; la orden termina con error solo si aparece otra. Sin el argumento, cualquier diferencia es error. La CI usa `construir/diferencias_presentadas.json`.
-- Códigos de salida: 0 sin diferencias, 1 diferencias, 4 años nuevos en las tablas de origen que la cadena no conoce (hay que casarlos antes con su seccionado; la cadena no los añade sola).
+- `--ieca`: años anteriores de EPABRA y SIMA que hay que rehacer, separados por comas. Sin él, la cadena rehace el último y los que falten: el servidor tarda de dos a seis minutos por año si no atiende nada más, y bastante más si hay otra descarga a la vez. Los pasa la vigilancia cuando detecta una revisión.
 
-Resultado del 21-12-2026, fase 2 de la auditoría 4: 183 indicadores, 455.246 celdas comparadas, 455.246 iguales. Las 176 diferencias de la fase 1 (zona ERACIS de `u5`, `u75` y `u10`, que la fase P10 dejó solo con valor en 2024) se corrigieron en `datos/` con la regla de barrio; `diferencias_presentadas.json` queda vacío.
+| Código de salida de `todo.py` | Qué significa | Qué hace el flujo de GitHub |
+|---:|---|---|
+| 0 | Nada cambia | Nada, o renueva la referencia de la vigilancia |
+| 1 | Hay diferencias con `datos/` | `actualiza.py`, comprobador y pull request en borrador |
+| 3 | No ha podido terminar: falta una tabla, el INE ha cambiado una etiqueta o una estructura. El motivo, en `fallo.txt` | Incidencia y ejecución en rojo |
+| 4 | Nada cambia, pero hay datos nuevos que no entran solos. Qué falta, en `pendientes.md` | Incidencia |
 
-## Actualizar `datos/`
+Resultado del 22-12-2026 (versión 1.5.0): 407 series, 1.479.780 celdas comparadas, 1.479.780 iguales.
 
-```
-python3 construir/todo.py --crudos <carpeta> --descargar --forzar --salida salida_construir
-python3 construir/actualiza.py --salida salida_construir [--escribe]
-```
+## Qué entra solo y qué no
 
-`actualiza.py` conserva la procedencia publicada (textos de método, casado, notas) y cambia solo años, niveles, fecha de consulta, fichero de origen y huellas, los valores y la cobertura; en el manifiesto, años, último año y consulta. No escribe nada si lo generado borraría un nivel o una unidad publicada, o si trae un indicador que `datos/` no tiene (eso entra a mano, con su método).
+- **Una revisión** de valores ya publicados entra sola.
+- **Un año nuevo** del ADRH o del Censo entra solo si lo traen todas las tablas que cubren la serie, el seccionado que le corresponde ya está en `geo/` y los códigos con dato casan uno a uno con los dibujados en sección, distrito y municipio (`altas.py`). Si falla una condición, se queda fuera con su motivo y sus recuentos.
+- **Una edición nueva** de viviendas turísticas entra sola si sus códigos casan con un solo seccionado, sus secciones suman lo que el INE publica por distrito, municipio y provincia y el porcentaje municipal sigue saliendo de las viviendas del Censo de 2021 (`turisticas.py`).
+- **Un año nuevo de SERPAVI** entra solo si sus códigos y sus sumas cuadran (`serpavi.py`).
+- **Un año nuevo del IECA** llega como una consulta con otro número, que la cadena busca en el índice de cada actividad (`ieca.py`). El de EPABRA entra solo si trae todos los indicadores y sus secciones casan una a una con el seccionado de ese año, que tiene que estar cargado; sus topes se reconocen con las secciones de toda Andalucía. El de SIMA, si los países suman el total en cada sección y la población y la nacionalidad española son las del Censo Anual del INE, que tiene que haber entrado antes. Si un país que la página no da pasa de 1.000 residentes, el año entra igual y se avisa.
+- **El Padrón continuo** no trae años nuevos: el INE dejó de publicarlo con los datos a 1 de enero de 2022. Sus recuentos por sección están en `insumos/padron.json` y la cadena no los vuelve a descargar; se rehacen los indicadores, porque la composición de un barrio o de una zona sí puede cambiar.
+- El IPVA, SERPAVI, las viviendas turísticas, EPABRA y SIMA van aparte: si una de estas fuentes falla, sus ficheros se quedan como están, se dice en `pendientes.md` y el resto sigue.
+- **Nada se borra.** `actualiza.py` se para sin escribir si lo generado no trae un nivel, una unidad o un año que está publicado, o si trae un indicador que `datos/` no tiene: uno nuevo entra a mano, con su método.
 
-El flujo `.github/workflows/actualiza-datos.yml` hace las dos órdenes con tablas recién descargadas, pasa el comprobador y, si algo cambia, abre una pull request en borrador desde una rama `datos/actualizacion-<fecha>` con el informe, y lanza sobre ella Comprobaciones y Navegador. Una sola PR de datos abierta a la vez. Lo lanza la vigilancia semanal (`vigila-fuentes.yml`) cuando detecta cambios, a mano o el día 3 de cada mes. Con un año nuevo o una salvaguarda, abre una incidencia y no escribe. Ni el flujo ni la fusión republican la página de claude.ai.
+`actualiza.py` conserva la procedencia publicada (método, casado, notas) y cambia solo años, niveles, fechas, huellas, valores y cobertura. Después rehace lo que depende de los datos: el manifiesto, los controles que enseña Método (`datos/comprobaciones.json`), los ámbitos propios de las fuentes que no se vuelven a descargar y los compendios `ficha.json` y `extremos.json`.
 
-La CI (`.github/workflows/cadena-adrh.yml`) ejecuta la orden con las tablas en caché o descargadas y sube el informe y el registro como artefacto.
+El flujo `.github/workflows/actualiza-datos.yml` hace las dos órdenes con ficheros recién descargados, pasa el comprobador y, si algo cambia, abre una pull request en borrador desde una rama `datos/actualizacion-<fecha>-<huella>` con el informe y lanza sobre ella Comprobaciones, Navegador y Cadena. Una sola a la vez. Lo lanza la vigilancia semanal (`vigila-fuentes.yml`) cuando detecta cambios, a mano o el día 3 de cada mes. Ni el flujo ni la fusión republican la página de claude.ai. `.github/workflows/cadena.yml` ejecuta `todo.py` en cada cambio de `construir/`, `datos/` o `geo/`, con los ficheros de origen en caché.
 
-## Tablas
+## Ficheros de origen
 
-| Tabla | Contenido | Ficheros |
+| Origen | Contenido | Ficheros de `datos/` |
 |---|---|---|
-| 30842 | Renta media y mediana | rnp, rnh, rbp, rbh, ruc, mduc; derivado rrh |
-| 30843 | Fuentes de ingreso | fsal, fpen, fdes, fopr, fotr |
-| 30844 | Umbrales fijos por sexo | u5, u75, u10 y sus versiones H y M |
-| 30845, 30846 | Umbrales fijos por sexo y edad; por sexo y nacionalidad | cruces xu* (2024) |
-| 30847 | Umbrales relativos | r40, r50, r60, r140, r160, r200 |
-| 30848, 30849 | Umbrales relativos por sexo y edad; por sexo y nacionalidad | cruces xr* (2024), n60e, n60x; derivados bpn, bps |
-| 30850 | Indicadores demográficos | pob, edad, m18, m65a, thog, unip, ext (100 menos el % de población española) |
-| 37680 | Índice de Gini y P80/P20 | gini, p8020 |
-| 69106 | Censo Anual: población por sexo y nacionalidad | cpob, cext, cmasc |
-| 69107 | Censo Anual: población por sexo y país de nacimiento | cnx |
-| 69109 | Censo Anual: población por sexo y edad | cm15, cm65, cenv, cdep |
-| 53688, 53689, 53690, 53776 | Resultados nacionales, por comunidades y provincias | valor de la provincia de Almería, cuando el INE lo publica |
+| 30842 | ADRH: renta media y mediana | rnp, rnh, rbp, rbh, ruc, mduc; derivado rrh |
+| 30843 | ADRH: fuentes de ingreso | fsal, fpen, fdes, fopr, fotr |
+| 30844 | ADRH: umbrales fijos por sexo | u5, u75, u10 y sus versiones H y M |
+| 30845, 30846 | ADRH: umbrales fijos por sexo y edad; por sexo y nacionalidad | cruces xu* |
+| 30847 | ADRH: umbrales relativos | r40, r50, r60, r140, r160, r200 |
+| 30848, 30849 | ADRH: umbrales relativos por sexo y edad; por sexo y nacionalidad | cruces xr*, n60e, n60x; derivados bpn, bps |
+| 30850 | ADRH: indicadores demográficos | pob, edad, m18, m65a, thog, unip, ext (100 menos el % de población española); derivado den |
+| 37680 | ADRH: índice de Gini y P80/P20 | gini, p8020 |
+| 53688, 53689, 53690, 53776 | ADRH: resultados nacionales, por comunidades y provincias | valor de la provincia, cuando el INE lo publica |
+| 69106, 69107, 69109 | Censo Anual: población por sexo y nacionalidad, país de nacimiento y edad | cpob, cext, cmasc, cnx, cm15, cm65, cenv, cdep; derivado cden; `perfil.json` |
+| 66474, 66475 | Censo Anual: país de nacimiento y de nacionalidad | grupos de nacionalidad, segregación y cocientes de localización |
+| 69108 | Censo Anual: lugar de nacimiento respecto a la residencia | ln* |
+| 70513 | Censo Anual: año de llegada a España | cl* |
+| 66637 a 66640 | Censo Anual: estudios y relación con la actividad | ced*, ca* |
+| 70022 a 70024 | Censo Anual: ocupación, rama y situación profesional | coprof, coelem, cr*, cspro |
+| Tablas PC-Axis 0401, 0402, 0403, 0405 y 0406 de cada año, de 2011 a 2022 (no se vuelven a descargar) | Padrón continuo por secciones: edad, nacionalidad, lugar y país de nacimiento | pd* (29 series en 10 paquetes `padron_*`) |
+| 59058, 59060, 59061 | IPVA | ipva, ipvav |
+| Base SERPAVI (xlsx) | Ministerio de Vivienda: alquiler de vivienda habitual | alqc_*, alqu_* |
+| 39363, 39366 y tabla 5 (un xlsx por edición) | Viviendas turísticas, estadística experimental del INE | vtn, vtpl, vtpv, vtp, vtd |
+| EPABRA (cuatro consultas BADEA por año) | IECA: empleo registrado, desempleo, pensiones y estudios por sección | ides, idld, iemp… (15) |
+| SIMA (una consulta BADEA por año) | IECA: Censo Anual por sección y país de nacionalidad | np*, nd*, ni*, nq* (104) |
 
 ## Módulos
 
-| Módulo | Qué hace | Sustituye a |
-|---|---|---|
-| `ine.py` | Descarga con reintentos y huella; lectura de series; cinco estados desde el campo Notas; códigos como texto | `load30850.py`, `estado()` de `build_adrh2.py` y `cruces_explore.py` |
-| `adrh.py` | Catálogo fichero → tabla y filtro; niveles que publica el INE (sección, distrito, municipio) y provincia de las tablas nacionales; aviso si la etiqueta de unidad del INE contradice la definición; retirada de Darrícal (04039), que el INE lista sin ningún dato | `atlas-sid/build_30850.py`, `build_adrh2.py`, `build_cruces.py`, `atlas-provincia/integra_provincia.py`, `derivados_provincia.py` (ext) |
-| `censo.py` | Bloque de población del Censo Anual: recuentos de sección, municipio y provincia del INE, distrito como suma de secciones, ámbitos propios sumando recuentos y cociente después; denominador 0 como `no_calculable` | `atlas-sid/build_censo.py` y las partes de población del Censo de las fases de agregados |
-| `actualiza.py` | Lleva a `datos/` lo regenerado que cambia, con salvaguardas | — |
-| `agregados.py` | Agregados propios con la regla 4 en los once ámbitos propios (zona ERACIS incluida, con la validez por seccionado de `datos/cambios_seccionado.json`); todos los indicadores agregables del ADRH llegan a ERACIS (un derivado, solo si llega a barrio); validez por seccionado de las unidades que parten Almería capital | `atlas-sid/build_adrh2_write.py`, `build_arc_adrh.py`, `atlas-p09/p09_regla4.py` y `pipeline_herencia/`, `atlas-agregados/motor.py` y `genera_adrh.py`, las partes ADRH de `atlas-p06`, `atlas-p07`, `atlas-p08` y `atlas-barrios` |
-| `derivados.py` | rrh, bpn, bps | `atlas-oda/build_oda.py`, `build_rrh.py` |
-| `escritura.py` | Procedencia, paquetes de cruces | `atlas-github/empaqueta_cruces.py` |
-| `compara.py` | Comparación con `datos/` e informe | — |
-| `manifiesto.py` | Entradas del manifiesto de la fuente adrh, comparadas con las de main | `scripts/manifiesto.py`, que no se conservó |
-| `d4_no_calculable.py` | Estado `no_calculable` en los cocientes del Censo con denominador 0 | `scripts/d4_no_calculable.py`, que no se conservó |
+| Módulo | Qué hace |
+|---|---|
+| `todo.py` | La orden completa: descarga, construcción, comparación e informe |
+| `actualiza.py` | Lleva a `datos/` lo que cambia, con salvaguardas |
+| `ine.py` | Descarga con reintentos y huella; lectura de series; los cinco estados desde el campo Notas; códigos como texto |
+| `libro.py` | Lectura de libros xlsx grandes sin cargarlos enteros |
+| `altas.py` | Años ya casados y años nuevos: condiciones para que entren solos |
+| `agregados.py` | Ámbitos propios: pertenencia de cada año, regla 4 (cotas y ocultos fuera, 95 % de cobertura) y ponderadores |
+| `adrh.py`, `derivados.py` | ADRH y sus derivados (rrh, bpn, bps) |
+| `censo.py`, `censo_seccion.py` | Censo Anual: población y los demás bloques; perfil demográfico |
+| `padron.py` | Padrón continuo, 2011-2022, con las fórmulas del Censo Anual, y su distancia con el Censo en 2021 |
+| `densidad.py` | den, cden y pdden, con la superficie de cada seccionado |
+| `trayectoria.py` | Índice propio de nivel y trayectoria |
+| `ipva.py`, `serpavi.py`, `turisticas.py`, `ieca.py` | Las fuentes que van aparte. `ieca.py --fuente epabra --anios 2016-2025 --descargar --crudos <carpeta>` comprueba además que años ya cargados se rehacen sin diferencias |
+| `censo_medida.py` | Consultas a medida del Censo de 2021: umbrales propios y suma de los ámbitos propios |
+| `ambitos.py` | Ámbitos propios de las fuentes que se cargaron una sola vez, a partir de los recuentos por sección de `datos/`: nacionalidad por país y pirámide de población del Padrón, establecimientos, consultas a medida del Censo de 2021 (hogares, residencia, empleo y vivienda) y elecciones |
+| `controles.py`, `compendios.py` | Controles que enseña Método; `ficha.json` y `extremos.json` |
+| `manifiesto.py` | Entradas del manifiesto de las fuentes de la cadena |
+| `escritura.py`, `compara.py` | Procedencia y paquetes; comparación con `datos/` e informe |
+| `d4_no_calculable.py` | Comprobación suelta del estado `no_calculable` en los cocientes del Censo |
 
-Los scripts de `scripts/atlas-sid` que no tratan el ADRH (`build_sid.py`, `build_censo.py`, `build_geo_hist.py`) son de fases posteriores de la cadena: unidades y superficies, Censo y seccionados.
+Los scripts con los que se construyó cada fichero la primera vez están archivados en [`scripts/`](../scripts/LEEME.md).
 
 ## Insumos territoriales
 
-No salen de las tablas del ADRH; la cadena los lee del repositorio:
+No salen de las tablas; la cadena los lee del repositorio.
 
-- `datos/unidades.json`: pertenencia de cada sección y municipio a los ámbitos propios (seccionado de 2026).
-- `datos/manifiesto.json`: casado de cada año del Atlas con su seccionado (el dato del año t con el seccionado t+1; 2021 y 2022 con el de 2023; 2024 con el de 2026).
-- `geo/seccion_anual.json` y `geo/seccion_2026.json`: códigos de sección de cada seccionado.
-- `construir/insumos/asignacion_p06.json`: zonas y áreas de servicios sociales (BOJA) y, por seccionado, las secciones de Almería capital que no conservan su contorno respecto a la tabla puente de 2025 (tolerancia 1 %). Copia de la salida de la fase P06.
-- `construir/insumos/asignacion_capital_p07.json`: secciones de los cuatro centros de servicios sociales de Almería capital, con sus pesos de prorrateo por superficie, y de las 40 zonas de la capital, con su validez por seccionado. Copia de la salida de la fase P07; fuente citada en el propio fichero (Ayuntamiento de Almería).
+| Fichero | Contenido | Lo escribe |
+|---|---|---|
+| `datos/unidades.json` | Pertenencia de cada sección y municipio a los ámbitos propios, con el seccionado de 2026, y superficie | Fases territoriales; superficies, `scripts/atlas-auditoria5/superficies_unidades.py` |
+| `datos/manifiesto.json` | Seccionado con el que casa cada año de cada fuente | La cadena, al dar de alta un año |
+| `geo/seccion_anual.json`, `geo/distrito_anual.json`, `geo/seccion_2026.json` | Códigos y contornos de cada seccionado cargado (2011 a 2024 y 2026) | `scripts/atlas-auditoria5/geometria_anual.py` |
+| `insumos/territorio_anual.json` | Por seccionado, las secciones que componen cada barrio, zona de la capital, zona ERACIS y arciprestazgo partido, o la que cruza su límite | `scripts/atlas-auditoria5/territorio_anual.py` |
+| `insumos/superficies.json` | Superficie de secciones y distritos en cada seccionado, sin simplificar | `scripts/atlas-auditoria5/superficies.py` |
+| `insumos/contorno_2016_2026.json` | Superficie común de cada sección de 2026 con la del mismo código en 2016 | `scripts/atlas-auditoria5/contorno_2016_2026.py` |
+| `insumos/asignacion_capital_p07.json` | Secciones de los cuatro centros de servicios sociales de la capital, con su peso de superficie, y su validez por seccionado (fuente: Ayuntamiento de Almería) | Fase P07 |
+| `insumos/padron.json` | Los 22 recuentos por sección y año del Padrón continuo, contrastados con las tablas municipales del INE | `scripts/atlas-auditoria5/padron_recuentos.py` |
+| `insumos/censo_medida_2021.json` | Recuentos por municipio y sección de las consultas a medida del Censo de 2021 (hogares, personas, ocupados y viviendas) | `scripts/atlas-auditoria5/carga_censo_medida.py` |
+| `insumos/vivienda_2021.json` | Viviendas familiares del Censo de 2021 por sección, de la consulta a medida del INE | `scripts/atlas-auditoria5/vivienda_2021.py` |
 
-## Fuera de esta fase
+## Un seccionado nuevo
 
-- Del Censo Anual: densidad (`cden`), país de nacimiento y de nacionalidad (66474, 66475), lugar de nacimiento (69108), año de llegada (70513), estudios y actividad (66637 a 66640), ocupados (70022 a 70024) y `perfil`.
-- IECA (EPABRA, SIMA, SERPAVI, Directorio), viviendas turísticas, elecciones y DEGURBA.
-- `den` (densidad): necesita la superficie de cada unidad en el seccionado de cada año, sin simplificar; `geo/` guarda polígonos simplificados.
-- `itniv`, `itdif`, `ittipo`: combinan el ADRH con EPABRA (IECA).
-- `perfil`, `ficha`, `extremos`, `comprobaciones`: compendios de varios ficheros.
-- La procedencia y la cobertura de los agregados se escriben, pero no entran en la comparación: en main tienen formas distintas según la fase que las escribió.
+El INE publica un seccionado cada año y la vigilancia avisa cuando está. Las secciones nuevas o partidas hay que mirarlas antes de que entre ningún dato que las use, así que este paso no es automático. Con los zip del seccionado nuevo y de los ya cargados en una carpeta (`https://www.ine.es/prodyser/cartografia/seccionado_<año>.zip`):
+
+1. `geometria_anual.py CARPETA . AÑO`: añade el año a `geo/` y al manifiesto.
+2. `superficies.py CARPETA construir/insumos/superficies.json AÑO`.
+3. `territorio_anual.py CARPETA . 2026 AÑO`: dice qué barrios y zonas se siguen componiendo con secciones enteras y cuáles no. Conserva los años ya calculados, salvo que haya cambiado una delimitación o el seccionado de referencia: entonces pide pasarlos todos.
+4. `python3 construir/todo.py …`: los años que esperaban ese seccionado entran con su propio casado.
+
+Los tres scripts están en `scripts/atlas-auditoria5/`. Si además el seccionado nuevo pasa a ser el de referencia del mapa, hay que rehacer `datos/unidades.json` (asignación de las secciones nuevas a barrio, zona de servicios sociales, zona ERACIS y arciprestazgo), los cambios de contorno (`scripts/atlas-series-robustas`) y el callejero (`scripts/atlas-callejero/genera_callejero.py`). Esa asignación es una decisión, no un cálculo.
+
+## Lo que no cubre
+
+- **Otras series del IECA**: la nacionalidad por país del Padrón (SIMA, 2011-2020) y el grado de urbanización, que están cerradas, y los establecimientos, que salen de situar cada empresa del Directorio en su sección (`scripts/atlas-ieca/`). La vigilancia repite las consultas de las dos primeras y avisa cuando el Directorio cumple un año sin revisar. `ambitos.py` sí rehace sus ámbitos propios.
+- **Consultas a medida del Censo de 2021** (vivienda, hogares, estado civil, residencia anterior, empleo temporal y lugar de trabajo; 25 indicadores): el INE redondea al azar cada ejecución, así que se publica una sola, archivada; no cambian. Los 21 últimos los bajan y cargan `baja_censo_medida.py` y `carga_censo_medida.py`, en `scripts/atlas-auditoria5/`; `censo_medida.py` forma sus ámbitos propios.
+- **Elecciones**: cada convocatoria se carga una vez (`scripts/atlas-p10` a `atlas-p12`; municipales de 2027, en preparación).
+- La procedencia se escribe, pero no entra en la comparación.

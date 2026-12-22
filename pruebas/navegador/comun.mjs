@@ -54,6 +54,8 @@ export const foto = () => {
     ranking_filas: document.querySelectorAll('#rk > li').length,
     // P15: filas del comparador de dos unidades de la Ficha (indicador, unidad A, unidad B, comparación)
     comparador: [...document.querySelectorAll('#cmpt tbody tr')].map(tr => [tr.querySelector('th'), ...tr.querySelectorAll('td')].map(e => e.innerText.replace(/\?$/, '').replace(/\s+/g, ' ').trim())),
+    // pirámide del bloque Población: año del título, barras dibujadas y texto (la fuente, o el motivo si la unidad no la tiene)
+    piramide: q('#pyb h2') ? { titulo: t(q('#pyb h2')), barras: document.querySelectorAll('#pyb .pyr i').length, texto: t(q('#pyc > .meta')) } : null,
     extra: { estado: t(q('#status')), mapa_estado: t(q('#mapst')), vista: t(q('#view')), mapa: cuenta, hash: location.hash, tema: getComputedStyle(document.body).backgroundColor }
   };
 };
@@ -80,6 +82,11 @@ export function fallos(r) {
   const l = r.leyenda;
   if (l && l.dibujadas !== null && l.suma !== l.dibujadas) f.push(`leyenda: las filas suman ${l.suma} y «Unidades dibujadas» dice ${l.dibujadas}`);
   if (!r.estable) f.push('la página no se estabilizó en 45 s');
+  // la pirámide es la del año de la dirección, con su fuente (Padrón hasta 2020, Censo desde 2021), o dice por qué no la hay
+  const anio = /-(20\d\d)(?:~|$)/.exec(r.extra?.hash || '')?.[1], pir = r.piramide;
+  if (pir && anio && pir.barras && (!pir.titulo.endsWith(anio) || !pir.texto.startsWith(anio < '2021' ? 'Padrón continuo' : 'Censo Anual')))
+    f.push(`pirámide: la dirección es de ${anio} y dice «${pir.titulo}. ${pir.texto.slice(0, 40)}…»`);
+  if (pir && !pir.barras && !/^(Sin pirámide|Sin dato)/.test(pir.texto || '')) f.push('pirámide: ni barras ni motivo');
   // P15: el comparador solo resta valores publicados y, en los recuentos, da el peso y no la diferencia
   for (const x of r.comparador || []) {
     if (x.length < 6) continue;

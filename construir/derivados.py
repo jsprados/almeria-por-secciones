@@ -2,8 +2,8 @@
 de Desigualdad de Andalucía; antes en scripts/atlas-oda/scripts/build_oda.py).
 
 - rrh: renta neta media por hogar de la unidad entre la de su municipio, por 100.
-- bpn: brecha de pobreza relativa por nacionalidad (n60x menos n60e), 2024.
-- bps: brecha de pobreza relativa por sexo, de 18 a 64 años (xr60Ma1864 menos xr60Ha1864), 2024.
+- bpn: brecha de pobreza relativa por nacionalidad (n60x menos n60e), desde 2024.
+- bps: brecha de pobreza relativa por sexo, de 18 a 64 años (xr60Ma1864 menos xr60Ha1864), desde 2024.
 """
 import collections
 
@@ -92,21 +92,16 @@ def brecha(a, b):
     return [v, sa if sa != 'dato' else GIRA[sb]]
 
 
-def brechas(A, B, niveles=('seccion', 'distrito', 'municipio')):
-    """A, B: {nivel: {código: fila de un año}}."""
-    return {nv: {c: [brecha(A[nv].get(c, [None])[0], B[nv].get(c, [None])[0])]
+def brechas(A, B, anios, niveles=('seccion', 'distrito', 'municipio')):
+    """A, B: {nivel: {código: fila}} con los mismos años."""
+    nada = [None] * len(anios)
+    return {nv: {c: [brecha(a, b) for a, b in zip(A[nv].get(c, nada), B[nv].get(c, nada))]
                  for c in set(A[nv]) | set(B[nv])} for nv in niveles}
 
 
-def brechas_propias(A, B, niveles):
+def brechas_propias(A, B, anios, niveles):
     """Ámbitos propios: diferencia de los dos agregados propios, solo si los dos tienen valor."""
-    out = {}
-    for nv in niveles:
-        out[nv] = {}
-        for c in sorted(set(A.get(nv, {})) | set(B.get(nv, {}))):
-            a, b = A[nv].get(c, [None])[0], B[nv].get(c, [None])[0]
-            if a and b and a[1] == 'dato' and b[1] == 'dato':
-                out[nv][c] = [[round(a[0] - b[0], 1), 'dato']]
-            else:
-                out[nv][c] = [[None, 'sin_dato']]
-    return out
+    nada = [None] * len(anios)
+    return {nv: {c: [[round(a[0] - b[0], 1), 'dato'] if a and b and a[1] == 'dato' and b[1] == 'dato' else [None, 'sin_dato']
+                     for a, b in zip(A[nv].get(c, nada), B[nv].get(c, nada))]
+                 for c in sorted(set(A.get(nv, {})) | set(B.get(nv, {})))} for nv in niveles}
