@@ -4,8 +4,8 @@
 - union_todas_las_tablas: por indicador, nivel y año, porcentaje de unidades dibujadas que tienen fila con registro.
 - cobertura: recuento de celdas por estado de los indicadores que ya la llevan, para los años posteriores al último.
 - control_secciones_atlas: población de las secciones de cada municipio frente a la que publica el INE para él.
-- territorio: barrios, zonas de la capital, zonas ERACIS y arciprestazgos que no se pueden componer con secciones enteras
-  de cada seccionado (agregados.Territorio).
+- territorio: barrios, zonas de la capital, zonas ERACIS y arciprestazgos que en cada seccionado no tienen ninguna sección y
+  los que se calculan con alguna que cruza su límite (agregados.Territorio).
 """
 import collections
 import os
@@ -40,14 +40,17 @@ def _secciones_atlas(pob):
 
 
 def territorio():
-    """{nivel: unidades, tolerancia y códigos que no se pueden componer con cada seccionado}."""
+    """{nivel: unidades, tolerancia y, por seccionado, códigos sin ninguna sección y número de los que tienen alguna que cruza su
+    límite}. Un arciprestazgo sin secciones reúne municipios enteros."""
     T = agregados.Territorio(RAIZ, os.path.join(RAIZ, 'construir', 'insumos'), {})
     out = {}
     for nivel in agregados.PARTEN:
         unidades = T.unidades(nivel)
+        anios = sorted(T.anual['seccionado'])
         out[nivel] = {'unidades': len(unidades), 'tolerancia': T.anual['tolerancia'][nivel],
-                      'sin_componer': {s: [c for c in unidades if T.secciones(nivel, c, int(s))[0] is None]
-                                       for s in sorted(T.anual['seccionado'])}}
+                      'sin_secciones': {s: [] if nivel == 'arciprestazgo' else [c for c in unidades if not T.secciones(nivel, c, int(s))]
+                                        for s in anios},
+                      'aproximadas': {s: sum(T.aproximada(nivel, c, int(s)) for c in unidades) for s in anios}}
     return out
 
 

@@ -12,6 +12,8 @@ insumos/censo_medida_2021.json (los escribe scripts/atlas-auditoria5/carga_censo
 - El INE suprime las unidades pequeñas para proteger el secreto estadístico: en Almería, y salvo en el estado civil, la
   superficie y el tamaño del hogar, las que no llegan a 500 personas, viviendas, hogares u ocupados. Quedan como ocultas, y un
   ámbito propio se calcula si las demás reúnen al menos el 95 % de su población (regla 4).
+- Los centros de servicios sociales de la capital reparten las secciones que comparten (agregados.Territorio): los recuentos, con
+  la cuota de cada centro, y el porcentaje, después de sumar.
 - Residencia anterior: solo se comparan municipios. La consulta separa también las mudanzas dentro del municipio, pero sus cifras
   no son verosímiles (una de cada cuatro personas en España en un solo año) y el INE no las distingue en sus tablas anuales.
 - Balanegra se segregó de Berja en 2015: el INE cuenta como llegados de otro municipio a quienes ya vivían allí en 2011.
@@ -20,7 +22,6 @@ import json
 import os
 
 import agregados as ag
-from censo_seccion import SIN_ASIGNAR
 
 ANIO, MINIMO, MAX_SIN_CLASIFICAR, COBERTURA = 2021, 100, 20, 95
 INSUMO = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'insumos', 'censo_medida_2021.json')
@@ -75,20 +76,18 @@ def ambitos(T, cpob, insumo):
     for nv in PROPIOS:
         for c in T.unidades(nv):
             mm, motivo = T.miembros(nv, c, ANIO)
-            sin_formar = ([None, 'no_procede', motivo] if motivo else
-                          [None, 'no_calculable', SIN_ASIGNAR] if any(w < 1 for *_, w in mm) else None)
-            total = sum(poblacion(ml, mc) for ml, mc, _ in mm or [])
+            total = sum(poblacion(ml, mc) * w for ml, mc, w in mm or [])
             for consulta, k in ((q, k) for q, kk in CONSULTAS.items() for k in kk):
-                if sin_formar:
-                    valores[k][nv][c] = [list(sin_formar)]
+                if motivo:
+                    valores[k][nv][c] = [[None, 'no_procede', motivo]]
                     continue
                 filas = insumo['consultas'][consulta]
-                con = [(ml, mc) for ml, mc, _ in mm if mc in filas[ml] and not segregado(k, mc)]
-                cubierta = round(100 * sum(poblacion(*m) for m in con) / total, 2) if total else 0.0
+                con = {(ml, mc): w for ml, mc, w in mm if mc in filas[ml] and not segregado(k, mc)}
+                cubierta = round(100 * sum(poblacion(*m) * w for m, w in con.items()) / total, 2) if total else 0.0
                 if cubierta < COBERTURA:
                     x = [None, 'sin_dato']
                 else:
-                    x = celdas(consulta, [sum(v) for v in zip(*(filas[ml][mc] for ml, mc in con))])[k]
+                    x = celdas(consulta, [sum(v) for v in zip(*([n * w for n in filas[ml][mc]] for (ml, mc), w in con.items()))])[k]
                 valores[k][nv][c] = [x]
                 cobertura[k][nv][c] = {str(ANIO): {
                     'miembros': len(mm), 'excluidos': [mc for ml, mc, _ in mm if (ml, mc) not in con],

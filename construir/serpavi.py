@@ -149,8 +149,7 @@ def agrega_inmuebles(T, valores, anios):
                 if motivo:
                     fila.append([None, 'no_procede', motivo])
                 else:
-                    n = round(sum(_inmuebles(valores[nv][u][i]) * peso for nv, u, peso in miembros), 9)
-                    fila.append([int(n) if n == int(n) else n, 'dato'])
+                    fila.append([int(round(sum(_inmuebles(valores[nv][u][i]) * peso for nv, u, peso in miembros))), 'dato'])
             out[nivel][c] = fila
     return out
 
@@ -174,7 +173,8 @@ def procedencia(k, anios, niveles, fecha):
          'otra_fuente': 'No se compara con el Atlas de renta ni con el Censo.', 'construido_por': 'construir/serpavi.py'}
     if m == 'n':
         p['uso'] = 'Base de los indicadores de alquiler: sustituye a los habitantes en el mínimo del ranking y en la marca de base pequeña.'
-        p['agregado'] = ('Agregado propio: suma de los inmuebles de los municipios (o de las secciones, en los ámbitos que parten un municipio). '
+        p['agregado'] = ('Agregado propio: suma de los inmuebles de los municipios (o de las secciones, en los ámbitos que parten un municipio; '
+                         'los centros de servicios sociales de la capital reparten las que comparten y se redondean). '
                          'Una celda en blanco cuenta como cero: así, en todos los años, las secciones suman su distrito, los distritos su '
                          'municipio y los municipios la provincia que publica el Ministerio; se comprueba en cada actualización.')
     else:

@@ -16,9 +16,10 @@ Pertenencia: datos/unidades.json, sobre el seccionado de referencia. Los ámbito
 (zonas de Almería capital, barrios, zonas ERACIS y arciprestazgos de municipios repartidos) se forman, en
 cada año, con las secciones que componen ese mismo territorio en el seccionado con el que casa el dato
 (insumos/territorio_anual.json, calculado con los polígonos del INE por
-scripts/atlas-auditoria5/territorio_anual.py). Si alguna sección cruza el límite, la unidad no se calcula ese
-año. Los centros de servicios sociales de la capital reparten secciones con pesos de superficie
-(insumos/asignacion_capital_p07.json), que solo valen si el seccionado conserva sus secciones.
+scripts/atlas-auditoria5/territorio_anual.py). Una sección que cruza el límite va entera a la unidad donde vive la
+mayoría de su población (<niveles> 5), y la unidad que un año no tiene ninguna no se calcula. Los centros de
+servicios sociales de la capital comparten secciones y las prorratean: los recuentos se reparten con las cuotas de
+cada sección y los cocientes se calculan después de sumar, así que sus valores son aproximados.
 """
 import json
 import os
@@ -29,10 +30,7 @@ CLAVE = {'comarca': 'k', 'pjud': 'pj', 'dsalud': 'ds', 'zbs': 'zb', 'areass': 's
 PROPIOS = ['comarca', 'provincia', 'arciprestazgo', 'areass', 'zonass', 'zonacap', 'pjud', 'dsalud', 'zbs', 'barrio', 'eracis']
 CAPITAL = ['SZ01', 'SZ02', 'SZ03', 'SZ04']
 PARTEN = ('arciprestazgo', 'zonacap', 'barrio', 'eracis')  # reúnen secciones de municipios que parten
-MOTIVO_PUENTE = ('el seccionado de {s} cambia {n} de sus secciones respecto al de la tabla puente (2025); '
-                 'la asignación de secciones no se traslada a otro seccionado')
-MOTIVO_SIN_PUENTE = 'la tabla puente de secciones y centros (2025) no se ha contrastado con el seccionado de {s}'
-MOTIVO_CRUZA = 'en el seccionado de {s}, {n} de la unidad y no se sabe qué parte del dato queda a cada lado'
+MOTIVO_SIN_SECCION = 'en el seccionado de {s} ninguna sección tiene dentro de la unidad la mayoría de su población'
 
 
 class Territorio:
@@ -40,7 +38,7 @@ class Territorio:
     def __init__(self, raiz, insumos, casado):
         L = lambda p: json.load(open(p, encoding='utf-8'))
         self.U = L(os.path.join(raiz, 'datos', 'unidades.json'))['unidades']
-        self.P07 = L(os.path.join(insumos, 'asignacion_capital_p07.json'))
+        self.cuotas = {c: x['pesos'] for c, x in L(os.path.join(insumos, 'asignacion_capital_p07.json'))['secciones'].items()}
         self.anual = L(os.path.join(insumos, 'territorio_anual.json'))
         self.casado = casado
         self.MUN = sorted(c for c, u in self.U.items() if u['l'] == 'municipio')
@@ -49,20 +47,38 @@ class Territorio:
     def unidades(self, nivel):
         return sorted(c for c, u in self.U.items() if u['l'] == nivel)
 
-    def secciones(self, nivel, c, seccionado):
-        """(secciones del seccionado que componen la unidad, None) o (None, motivo). En un arciprestazgo, solo las de los
-        municipios que reparte."""
-        if seccionado == self.anual['referencia']:
-            clave = CLAVE[nivel]
-            return [s for s in self.SEC if self.U[s].get(clave) == c and clave not in self.U[s[:5]]], None
-        x = self.anual['seccionado'].get(str(seccionado))
+    def _anual(self, bloque, seccionado):
+        x = self.anual[bloque].get(str(seccionado))
         if x is None:
             raise ValueError(f'falta el seccionado de {seccionado} en construir/insumos/territorio_anual.json: '
                              'scripts/atlas-auditoria5/territorio_anual.py lo calcula con el fichero del INE')
-        n = len(x[nivel]['cruzan'].get(c, ()))
-        if n:
-            return None, MOTIVO_CRUZA.format(s=seccionado, n='una sección cruza el límite' if n == 1 else f'{n} secciones cruzan el límite')
-        return x[nivel]['componen'].get(c, []), None
+        return x
+
+    def secciones(self, nivel, c, seccionado):
+        """Secciones del seccionado con las que se calcula la unidad. En un arciprestazgo, solo las de los municipios que
+        reparte."""
+        if seccionado == self.anual['referencia']:
+            clave = CLAVE[nivel]
+            return [s for s in self.SEC if self.U[s].get(clave) == c and clave not in self.U[s[:5]]]
+        return self._anual('seccionado', seccionado)[nivel]['componen'].get(c, [])
+
+    def aproximada(self, nivel, c, seccionado):
+        """La unidad se calcula con alguna sección que cruza su límite."""
+        return (nivel in PARTEN and seccionado != self.anual['referencia']
+                and c in self._anual('seccionado', seccionado)[nivel]['aproximan'])
+
+    def viviendas_de(self, nivel, c, seccionado):
+        """{sección del Censo de 2021: parte de ella} que ocupa el territorio con el que se calcula la unidad en otro
+        seccionado, para un cociente entre los dos; None si en el de 2021 no tiene ninguna sección."""
+        if nivel == 'zonass':
+            return self._centro(c, self.anual['censo_viviendas'])
+        base = self.secciones(nivel, c, self.anual['censo_viviendas'])
+        return base and (self._anual('viviendas', seccionado)[nivel].get(c) or dict.fromkeys(base, 1.0))
+
+    def _centro(self, c, seccionado):
+        """{sección: cuota} de un centro de servicios sociales de la capital."""
+        cuotas = self.cuotas if seccionado == self.anual['referencia'] else self._anual('seccionado', seccionado)['zonass']
+        return {s: w[c] for s, w in sorted(cuotas.items()) if c in w}
 
     def miembros(self, nivel, c, anio):
         """([(nivel, código, peso)], None) para el año, o (None, motivo por el que no procede)."""
@@ -70,21 +86,12 @@ class Territorio:
         if nivel == 'provincia':
             return [('municipio', m, 1.0) for m in self.MUN], None
         if nivel == 'zonass' and c in CAPITAL:
-            valido = self.P07['centros'][c]['seccionado'].get(str(sd))
-            if valido is None:
-                return None, MOTIVO_SIN_PUENTE.format(s=sd)
-            if not valido:
-                nv = self.P07['centros'][c].get('seccionado_no_validas', {}).get(str(sd), {})
-                n = sum(1 for t in nv.values() if t[0] == 'contorno')
-                return None, MOTIVO_PUENTE.format(s=sd, n=n)
-            return sorted(('seccion', s, x['pesos'][c]) for s, x in self.P07['secciones'].items() if c in x['pesos']), None
+            return [('seccion', s, w) for s, w in self._centro(c, sd).items()], None
         municipios = [('municipio', m, 1.0) for m in self.MUN if self.U[m].get(CLAVE[nivel]) == c]
         if nivel not in PARTEN:
             return municipios, None
-        ss, motivo = self.secciones(nivel, c, sd)
-        if motivo:
-            return None, motivo
-        return municipios + [('seccion', s, 1.0) for s in ss], None
+        mm = municipios + [('seccion', s, 1.0) for s in self.secciones(nivel, c, sd)]
+        return (mm, None) if mm else (None, MOTIVO_SIN_SECCION.format(s=sd))
 
 
 def _celda(V, nivel, c, i):
