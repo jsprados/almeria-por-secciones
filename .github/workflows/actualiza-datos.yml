@@ -104,7 +104,7 @@ jobs:
       - name: Rama, commit y pull request en borrador
         id: propuesta
         if: >-
-          steps.cadena.outputs.codigo == '0' ||
+          (steps.cadena.outcome == 'success' && steps.cadena.outputs.codigo == '0') ||
           (steps.comprobador.outcome == 'success' && steps.comprobador.outputs.codigo == '0')
         run: bash herramientas/pr_de_datos.sh
       - name: Incidencia si hay datos nuevos que no entran solos
@@ -120,10 +120,11 @@ jobs:
             --titulo "Datos: la cadena borraría unidades publicadas; no se ha escrito nada"
       - name: Incidencia y ejecución en rojo si algo ha fallado
         if: >-
-          failure() ||
-          !contains(fromJSON('["0", "1", "4"]'), steps.cadena.outputs.codigo) ||
-          (steps.actualiza.outcome == 'success' && !contains(fromJSON('["0", "2"]'), steps.actualiza.outputs.codigo)) ||
-          (steps.comprobador.outcome == 'success' && steps.comprobador.outputs.codigo != '0')
+          !cancelled() && (
+            failure() || steps.cadena.outcome != 'success' ||
+            !contains(fromJSON('["0", "1", "4"]'), steps.cadena.outputs.codigo) ||
+            (steps.actualiza.outcome == 'success' && !contains(fromJSON('["0", "2"]'), steps.actualiza.outputs.codigo)) ||
+            (steps.comprobador.outcome == 'success' && steps.comprobador.outputs.codigo != '0'))
         env:
           CADENA: ${{ steps.cadena.outcome }}
           ESCRITURA: ${{ steps.actualiza.outputs.codigo }}
