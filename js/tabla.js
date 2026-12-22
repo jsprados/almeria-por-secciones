@@ -1,4 +1,4 @@
-// Almería por secciones · js/tabla.js
+// ATLAS ALMERÍA · js/tabla.js
 // P16 (plan de mejora 18-12): «Ver como tabla», la alternativa textual del mapa (WCAG 1.1.1). Muestra las mismas unidades
 // que dibuja el mapa, con su valor, su estado y su tramo, en el orden que se elija, y debajo la leyenda en texto.
 // mapa.js deja las filas en MTAB al terminar cada mapa; aquí solo se presentan. Las cotas que superan la comprobación

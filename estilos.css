@@ -25,6 +25,9 @@ header.top{padding-top:10px;padding-bottom:8px}
 @media(min-width:900px){header.top h1{font-size:clamp(26px,2.4vw,32px)}}
 details.sub{margin-top:2px}details.sub>summary{cursor:pointer;color:var(--ink);font-size:14px;width:fit-content;text-decoration:underline;text-underline-offset:3px}details.sub>p{margin:4px 0 0;max-width:75em}
 @media(max-width:899px){header.top h1{font-size:22px}header.top{padding-top:8px;padding-bottom:6px}}
+/* el nombre lleva su subtítulo en el mismo h1, debajo, más pequeño y sin negrita: así el título no ensancha la fila y las herramientas siguen a su lado */
+#hsub{display:block;font-weight:400;font-size:.52em;line-height:1.2}
+@media(max-width:899px){#hsub{font-size:14px;margin:7px -94px 0 0}} /* por debajo del selector de idioma, a todo el ancho */
 .lbl{font-size:13px;color:var(--mute);display:block;margin-bottom:3px}
 .meta{color:var(--mute);font-size:13px}.meta p{margin:4px 0}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}

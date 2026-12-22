@@ -1,4 +1,4 @@
-// Almería por secciones · js/barra.js
+// ATLAS ALMERÍA · js/barra.js
 // Barra territorial, búsqueda de unidades, información básica, pestañas y ficha.
 // Script clásico: lo carga js/carga.js, en orden, cuando ya están M (manifiesto) y UJ (unidades).
 // ---------- barra territorial (E3)

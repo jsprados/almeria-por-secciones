@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Comprobaciones de integridad del repositorio «Almería por secciones».
+"""Comprobaciones de integridad del repositorio de «ATLAS ALMERÍA».
 
 Uso: python3 herramientas/comprueba_repositorio.py [raíz] [--json salida.json]
 

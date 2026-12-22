@@ -59,7 +59,7 @@ html,body{margin:0}body{width:1200px;height:630px;background:#f4f2ee;font-family
 .lg{display:flex;margin:0 0 8px}.lg span{display:block;width:72px;height:18px}.lb{display:flex;font-size:16px;color:#3a3631;margin-left:52px}.lb b{display:block;width:72px;font-weight:400}
 .f{position:absolute;left:60px;bottom:46px;font-size:17px;line-height:1.4;color:#3a3631;width:520px}.f strong{color:#141210;font-weight:600}
 img{position:absolute;right:28px;top:25px;width:565px;height:580px}</style></head><body>
-<div class="t"><h1>Almería por secciones</h1><p class="s">Atlas estadístico de la provincia de Almería por sección censal</p>
+<div class="t"><h1>ATLAS ALMERÍA</h1><p class="s">Estadísticas interactivas por sección censal</p>
 <p class="i">Renta neta media por persona en 2024,<br>${ley.dib} secciones censales</p><div class="lg">${sw}</div>
 <div class="lb">${cortes.map((c, i) => `<b>${c}${i === cortes.length - 1 ? ' €' : ''}</b>`).join('')}</div></div>
 <div class="f">Quintiles. INE, Atlas de distribución de renta de los hogares, tabla 30842.<br><strong>Seccionado cedido por el Instituto Nacional de Estadística.</strong></div>

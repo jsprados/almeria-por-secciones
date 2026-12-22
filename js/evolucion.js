@@ -1,4 +1,4 @@
-// Almería por secciones · js/evolucion.js
+// ATLAS ALMERÍA · js/evolucion.js
 // Evolución, pirámide y Buscar.
 // Script clásico: lo carga js/carga.js, en orden, cuando ya están M (manifiesto) y UJ (unidades).
 // ---------- evolución (E9): colores fijos por papel, provincia siempre, la unidad siempre en la leyenda

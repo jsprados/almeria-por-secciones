@@ -1,4 +1,4 @@
-// Almería por secciones · js/datos.js
+// ATLAS ALMERÍA · js/datos.js
 // Configuración que sale de datos/manifiesto.json y datos/unidades.json: periodos, esquemas territoriales, indicadores, bloques, caché de ficheros, unidades, fuentes, años y geometría.
 // Script clásico: lo carga js/carga.js, en orden, cuando ya están M (manifiesto) y UJ (unidades).
 // fuentes del IECA (P2-P6)

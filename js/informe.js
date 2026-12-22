@@ -1,4 +1,4 @@
-// Almería por secciones · js/informe.js
+// ATLAS ALMERÍA · js/informe.js
 // Informe de barrio, de zona ERACIS y de sección: en la Ficha de un barrio de la capital o de una zona ERACIS, una caja más con su posición
 // entre los demás, su cambio desde el primer año con dato y el tipo de trayectoria de sus secciones; en la de una sección, sus valores
 // frente al distrito, el municipio y la provincia. Solo lee datos ya publicados en la página; no calcula agregados nuevos. Lo carga js/carga.js antes de js/salida.js; si algo falla, la Ficha sigue como estaba.

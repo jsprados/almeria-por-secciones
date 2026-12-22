@@ -1,4 +1,4 @@
-// Almería por secciones · js/calle.js
+// ATLAS ALMERÍA · js/calle.js
 // «Buscar por calle»: de una dirección (municipio, vía y número) a su sección censal, con el Callejero del Censo
 // Electoral del INE de enero de 2026 (datos/callejero.json, que genera scripts/atlas-callejero/genera_callejero.py).
 // El fichero se carga solo al abrir la herramienta. No se geocodifica ni se envía la dirección a ningún sitio: la

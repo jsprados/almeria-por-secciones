@@ -1,4 +1,4 @@
-// Almería por secciones · js/salida.js
+// ATLAS ALMERÍA · js/salida.js
 // Herramientas de salida: imprimir, copiar el enlace de la vista y descargar en CSV las tablas que ya se podían copiar.
 // Script clásico: lo carga js/carga.js el último, con la página ya en marcha. No toca datos ni cálculos: la descarga
 // reutiliza, sin cambiar nada, la tabla que monta «Copiar» en cada vista (cabecera, filas, notas y fuente).
@@ -109,7 +109,11 @@ try {
  // ---------- mapa en JPG: el mapa tal como se ve (fondo, relleno, rótulos), con título, leyenda y fuente debajo. Se dibuja en un
  // lienzo con lo que ya hay en la página: las láminas de fondo (lienzos), el SVG del relleno y los rótulos; no pide nada fuera.
  const rgbDe = t => (String(t).match(/rgba?\([^)]*\)/) || ['#888'])[0];
- const lineas = (ctx, t, w) => { const ps = String(t).split(/\s+/), out = []; let l = ''; for (const x of ps) { const n = l ? l + ' ' + x : x; if (ctx.measureText(n).width > w && l) { out.push(l); l = x } else l = n } if (l) out.push(l); return out };
+ // parte un texto en líneas; lo que no cabe entero en una (la dirección de la vista, en pantallas estrechas) se corta y sigue en la siguiente
+ const lineas = (ctx, t, w) => { const cabe = x => ctx.measureText(x).width <= w, out = []; let l = '';
+  for (const x of String(t).split(/\s+/)) { if (l && !cabe(l + ' ' + x)) { out.push(l); l = '' } l = l ? l + ' ' + x : x;
+   while (l.length > 1 && !cabe(l)) { let k = l.length - 1; while (k > 1 && !cabe(l.slice(0, k))) k--; out.push(l.slice(0, k)); l = l.slice(k) } }
+  if (l) out.push(l); return out };
  const dibujaMapa = async () => {
   const m = $('map'); if (!m) return null; const R = m.getBoundingClientRect(), W = Math.round(R.width), Hm = Math.round(R.height), sc = 2;
   const box = m.closest('.box') || DOC, tit = (sinAy(box.querySelector('h2,h3')) || DOC.title).trim();
@@ -118,7 +122,7 @@ try {
    return { sw: !!sw, sub: li.classList.contains('sub'), bg: cs ? cs.backgroundImage : 'none', col: cs ? cs.backgroundColor : '', t: sp + (n ? ` (${n})` : '') } });
   const fam = getComputedStyle(DOC.body).fontFamily, c0 = DOC.createElement('canvas').getContext('2d'); c0.font = `600 17px ${fam}`;
   const tl = lineas(c0, tit, W - 24); c0.font = `13px ${fam}`;
-  const pie = [fu, fat, `Almería por secciones, ${urlVista()}`, 'Seccionado cedido por el Instituto Nacional de Estadística.'].filter(Boolean).flatMap(t => lineas(c0, t, W - 24));
+  const pie = [fu, fat, `ATLAS ALMERÍA: Estadísticas interactivas por sección censal, ${urlVista()}`, 'Seccionado cedido por el Instituto Nacional de Estadística.'].filter(Boolean).flatMap(t => lineas(c0, t, W - 24));
   const ll = leg.flatMap(x => lineas(c0, x.t, W - 60).map((t, i) => ({ ...x, t, primera: i === 0 })));
   const H0 = 16 + tl.length * 22 + 6, H = H0 + Hm + 12 + ll.length * 19 + 10 + pie.length * 17 + 12;
   const cv = DOC.createElement('canvas'); cv.width = W * sc; cv.height = H * sc; const ctx = cv.getContext('2d'); ctx.scale(sc, sc);
@@ -150,7 +154,7 @@ try {
  const dibujaSvg = async (sv, tit, nota) => { const R = sv.getBoundingClientRect(), W = Math.round(R.width), Hs = Math.round(R.height), sc = 2; if (!W || !Hs) return null;
   const fam = getComputedStyle(DOC.body).fontFamily, bg = (b => b && b !== 'rgba(0, 0, 0, 0)' ? b : getComputedStyle(DOC.body).backgroundColor || '#fff')(getComputedStyle(sv.closest('.box') || DOC.body).backgroundColor), ink = getComputedStyle(DOC.body).color || '#141210';
   const c0 = DOC.createElement('canvas').getContext('2d'); c0.font = `600 17px ${fam}`; const tl = lineas(c0, tit, W - 24); c0.font = `13px ${fam}`;
-  const pie = [nota, `Almería por secciones, ${urlVista()}`, 'Fuentes, tablas y fechas de consulta: pestaña Método.'].filter(Boolean).flatMap(t => lineas(c0, t, W - 24));
+  const pie = [nota, `ATLAS ALMERÍA: Estadísticas interactivas por sección censal, ${urlVista()}`, 'Fuentes, tablas y fechas de consulta: pestaña Método.'].filter(Boolean).flatMap(t => lineas(c0, t, W - 24));
   const H0 = 16 + tl.length * 22 + 6, H = H0 + Hs + 12 + pie.length * 17 + 12, cv = DOC.createElement('canvas'); cv.width = W * sc; cv.height = H * sc;
   const ctx = cv.getContext('2d'); ctx.scale(sc, sc); ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H); ctx.fillStyle = ink; ctx.textBaseline = 'top'; ctx.font = `600 17px ${fam}`; tl.forEach((t, i) => ctx.fillText(t, 12, 16 + i * 22));
   // el texto del SVG toma la letra de la página por CSS: se copia en línea para que la imagen la conserve

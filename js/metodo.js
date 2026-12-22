@@ -1,4 +1,4 @@
-// Almería por secciones · js/metodo.js
+// ATLAS ALMERÍA · js/metodo.js
 // Método: fuentes, comprobaciones y cautelas, calculadas desde los ficheros.
 // Script clásico: lo carga js/carga.js, en orden, cuando ya están M (manifiesto) y UJ (unidades).
 // ---------- método: toda cifra se calcula desde datos/unidades.json, datos/comprobaciones.json y los ficheros de indicador

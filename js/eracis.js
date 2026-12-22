@@ -1,4 +1,4 @@
-// Almería por secciones · js/eracis.js
+// ATLAS ALMERÍA · js/eracis.js
 // P10: zonas desfavorecidas de la ERACIS (Junta de Andalucía). Desde el 19-12-2026 son un nivel propio («eracis» en datos/unidades.json),
 // reconstruido por secciones desde los planes locales (scripts/atlas-p10-eracis/nivel/). Este módulo da, en el bloque Vulnerabilidad,
 // la tabla de las 11 zonas con su fuente, su regla de paso a secciones y su control de población, y la de los planes locales;
