@@ -5,7 +5,7 @@
 **Atlas estadístico interactivo de la provincia de Almería, de la sección censal a la provincia**
 
 Renta, desigualdad, población, empleo, alquiler, actividad económica y resultados electorales,<br>
-con datos oficiales del INE, el IECA, el Ministerio del Interior y la Junta de Andalucía.
+con datos oficiales del INE, el IECA, los ministerios del Interior y de Vivienda y la Junta de Andalucía.
 
 [![Abrir el atlas](https://img.shields.io/badge/▶_Abrir_el_atlas-GitHub_Pages-2ea44f?style=for-the-badge)](https://jsprados.github.io/almeria-por-secciones/)
 [![Versión en Claude](https://img.shields.io/badge/versión_en-Claude-D97757?style=for-the-badge)](https://claude.ai/artifact/NjNt88iHum4RrimKnrkp6g)
@@ -13,7 +13,7 @@ con datos oficiales del INE, el IECA, el Ministerio del Interior y la Junta de A
 ![Leaflet](https://img.shields.io/badge/Leaflet-1.9.4-199900?logo=leaflet&logoColor=white)
 ![HTML5](https://img.shields.io/badge/HTML5-sin_compilación-E34F26?logo=html5&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/JavaScript-vanilla-F7DF1E?logo=javascript&logoColor=black)
-![Datos](https://img.shields.io/badge/datos-INE_·_IECA_·_Interior_·_SIEL-1f6feb)
+![Datos](https://img.shields.io/badge/datos-INE_·_IECA_·_Interior_·_Vivienda_·_SIEL-1f6feb)
 [![Licencia de los datos](https://img.shields.io/badge/datos-CC_BY--SA_4.0-lightgrey)](LICENSE) [![Licencia del código](https://img.shields.io/badge/código-MIT-lightgrey)](LICENSE-CODIGO)
 [![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25206360-1682D4)](https://doi.org/10.5281/zenodo.25206360)
 
@@ -44,6 +44,8 @@ A minimal English version is available with the ES/EN selector in the header or 
 - **Municipio**, **comarca** y **provincia**.
 - Agrupaciones propias: **arciprestazgos**, **zonas de servicios sociales**, **partidos judiciales**, **distritos sanitarios y zonas básicas de salud**, **barrios de la capital** y **zonas desfavorecidas de la ERACIS** (11 zonas reconstruidas por secciones desde la Estrategia de 2018 y los planes locales, con la regla y el control de cada una). Los indicadores que llegan a barrio llegan también a zona ERACIS, y las elecciones llegan a todas las agrupaciones propias, cada convocatoria con su seccionado.
 
+Las agrupaciones que parten un municipio (barrios, zonas de servicios sociales de la capital, zonas ERACIS y algún arciprestazgo) se forman cada año con las secciones de su propio seccionado que componen el mismo territorio. El año en que una sección cruza el límite, la unidad figura como «no procede».
+
 ## Bloques temáticos y fuentes
 
 | Bloque | Fuente | Periodo |
@@ -55,8 +57,8 @@ A minimal English version is available with the ES/EN selector in the header or 
 | Trayectoria | Índice propio de nivel y trayectoria por sección (2015-2017 frente a 2022-2024) a partir de la renta por persona, la población bajo el 60 % de la mediana (ADRH) y la tasa de desempleo registrado (IECA, EPABRA) | 2015-2024 |
 | Vulnerabilidad | Selección de indicadores de los bloques anteriores (ADRH, Censo); capa histórica del Catálogo de Barrios Vulnerables 2011 y de Barrios de Inmigración 2011 del Ministerio de Vivienda y Agenda Urbana (Observatorio de la Vulnerabilidad Urbana), por áreas de secciones del Censo 2011 en Almería, Roquetas de Mar y El Ejido; zonas desfavorecidas de la ERACIS (Junta de Andalucía), con sus planes locales y como división territorial propia reconstruida por secciones | según indicador; catálogo, 2011 |
 | Vivienda | INE, Censos de Población y Viviendas 2021, consulta de tablas a medida (viviendas familiares convencionales por uso y régimen de tenencia) | 2021 |
-| Vivienda turística | INE, estadística experimental de viviendas turísticas, tabla 5 | 2021-2026 |
-| Alquiler de vivienda | Ministerio de Vivienda y Agenda Urbana, SERPAVI, vía IECA (SIMA); evolución del precio: INE, Índice de Precios de Vivienda en Alquiler (IPVA, base 2015), tablas 59058 (provincia), 59060 (municipios de más de 10.000 habitantes) y 59061 (distritos de Almería capital) | 2022-2024; índice, 2015-2024 |
+| Vivienda turística | INE, estadística experimental de viviendas turísticas: tabla 5 (distritos y secciones) y tablas 39363 y 39366 (provincia y municipios) | 2020-2026 |
+| Alquiler de vivienda | Ministerio de Vivienda y Agenda Urbana, base de datos del Sistema Estatal de Referencia del Precio del Alquiler de Vivienda (SERPAVI), con datos del IRPF y del Catastro; evolución del precio: INE, Índice de Precios de Vivienda en Alquiler (IPVA, base 2015), tablas 59058 (provincia), 59060 (municipios de más de 10.000 habitantes) y 59061 (distritos de Almería capital) | 2011-2024; índice, 2015-2024 |
 | Empleo y pensiones | IECA, Explotación estadística del Padrón y registros administrativos de Andalucía (EPABRA) | 2016-2025 |
 | Nacionalidad por país | IECA, SIMA: Censo Anual por secciones (2021-2025) y Padrón municipal por secciones (2016-2020), sin encadenar | 2016-2025 |
 | Grado de urbanización | Por sección, clasificación propia a partir de la malla DEGURBA de 250 m del IECA; por municipio y provincia, la clasificación oficial del IECA (consultas BADEA 6803, 83338, 19824 y 19825) | 2024 (municipio, también 2002) |
@@ -94,11 +96,15 @@ almeria-por-secciones/
 ├── geo/              # geometrías de cada escala territorial
 ├── fondo/            # índice y 67 teselas .webp de fondo cartográfico
 ├── vendor/           # Leaflet 1.9.4 y tipografía Schibsted Grotesk, alojados en el repositorio
-├── herramientas/     # comprobaciones de integridad (no las usa la página)
-└── scripts/          # scripts de construcción archivados por fase (no los usa la página)
+├── datos-abiertos/   # tablas CSV: series por sección y equivalencias entre seccionados
+├── construir/        # cadena que regenera los datos desde las fuentes con una orden
+├── herramientas/     # comprobador de integridad y vigilancia de las fuentes
+├── pruebas/          # pruebas de la página en el navegador
+├── scripts/          # scripts con los que se hizo cada fase, archivados con su huella
+└── .github/          # comprobaciones, vigilancia semanal y actualización de datos
 ```
 
-Sin dependencias que instalar ni paso de compilación. Leaflet 1.9.4 y la tipografía van en [`vendor/`](vendor/LEEME.md), así que la página no pide nada a otros sitios.
+La página solo usa las ocho primeras entradas. Sin dependencias que instalar ni paso de compilación. Leaflet 1.9.4 y la tipografía van en [`vendor/`](vendor/LEEME.md), así que la página no pide nada a otros sitios.
 
 ## Uso en local
 
@@ -113,25 +119,36 @@ python3 -m http.server 8000
 
 ## Comprobaciones
 
-`herramientas/comprueba_repositorio.py` (Python 3, sin dependencias) revisa que el repositorio es coherente consigo mismo: que todos los `.json` se leen, que cada fichero del manifiesto existe, que las geometrías, los módulos y las teselas a los que se remite están en su sitio, que cada indicador declara su procedencia, que cada valor lleva uno de los estados admitidos (`dato`, `cota_inferior`, `cota_superior`, `oculto`, `sin_dato`, `no_procede`, `no_calculable`) y que ningún agregado propio se publica con menos del 95 % de la población cubierta. Además avisa, sin dar error, de las tablas del manifiesto que este README no cita y de los scripts que `datos/` nombra y no están en el repositorio. Se ejecuta en cada envío y en cada *pull request* (`.github/workflows/comprobaciones.yml`); en local:
+`herramientas/comprueba_repositorio.py` (Python 3, sin dependencias) revisa que el repositorio es coherente consigo mismo: que todos los `.json` se leen, que cada fichero del manifiesto existe, que las geometrías, los módulos y las teselas a los que se remite están en su sitio, que cada indicador declara su procedencia, que cada valor lleva uno de los estados admitidos (`dato`, `cota_inferior`, `cota_superior`, `oculto`, `sin_dato`, `no_procede`, `no_calculable`), que ningún agregado propio se publica con menos del 95 % de la población cubierta, que los recuentos de personas de cada ámbito propio son la suma de sus secciones y que los ficheros que repiten o resumen datos están al día. Además avisa, sin dar error, de las tablas del manifiesto que este README no cita, de los scripts que `datos/` nombra y no están en el repositorio y del índice de `scripts/` desfasado. Se ejecuta en cada envío y en cada *pull request* (`.github/workflows/comprobaciones.yml`); en local:
 
 ```bash
 python3 herramientas/comprueba_repositorio.py
 ```
 
-### Vigilancia de datos nuevos
+Las pruebas de [`pruebas/navegador/`](pruebas/navegador/LEEME.md) abren la página en Chromium en cada cambio (`.github/workflows/navegador.yml`): 86 vistas fijas cuya leyenda tiene que sumar las unidades dibujadas, accesibilidad (axe-core, WCAG 2.2 AA), ayuda, tablas, versión en inglés, recorridos guiados, buscador de calles y que cada indicador se ofrece en todos los niveles para los que hay datos.
 
-Cada lunes, `herramientas/vigila_fuentes.py` (Python 3, sin dependencias; `.github/workflows/vigila-fuentes.yml`) comprueba si las fuentes han publicado datos nuevos o revisados de las tablas del manifiesto, sin tocar `datos/`:
+## Actualización de los datos
 
-- **INE, ADRH y Censo Anual** (28 tablas): último año publicado (servicio Tempus, `DATOS_TABLA/<tabla>?nult=1`) frente a los años de `datos/`; fecha de última modificación de la tabla (`TABLAS_OPERACION`) frente a la fecha de consulta de la procedencia; huella SHA-256 del último año frente a la referencia.
-- **INE, viviendas turísticas (tabla 5)**: ediciones de la página de descarga y fecha y tamaño de los ficheros de las ediciones cargadas.
-- **IECA, consultas BADEA** (EPABRA, SIMA, alquiler y grado de urbanización): repite cada petición con la que se construyó `datos/` y compara su huella SHA-256 con la de la procedencia.
+La cadena de [`construir/`](construir/LEEME.md) descarga las tablas de origen y regenera con una orden 259 de los 440 indicadores: los del Atlas de renta y el Censo Anual, las densidades, el índice de trayectoria, el índice de precios del alquiler, los alquileres y las viviendas turísticas. Dos flujos de GitHub la ejecutan sin intervención hasta el momento de revisar:
 
-Si algo cambia, abre una incidencia «Datos nuevos: tabla X» con el motivo, las fechas y los recuentos (o comenta la que ya esté abierta). Las huellas de referencia están en [`herramientas/vigilancia/referencia.json`](herramientas/vigilancia/referencia.json) y los servidores que responden, y sus límites, en [`herramientas/vigilancia/SERVIDORES.md`](herramientas/vigilancia/SERVIDORES.md). En local: `python3 herramientas/vigila_fuentes.py` (informe en `vigilancia.md`).
+1. **Vigilancia de datos nuevos** (cada lunes, `vigila-fuentes.yml`) compara las fuentes con la última referencia y, si algo cambia, abre una incidencia con el motivo, las fechas y los recuentos.
+2. **Actualización de datos** (`actualiza-datos.yml`; la lanza la vigilancia y, por si acaso, el día 3 de cada mes) regenera los ficheros, los comprueba y abre una *pull request* en borrador con el informe de lo que cambia. Un dato revisado o un año nuevo completo entran solos en esa propuesta. Un año incompleto, una etiqueta cambiada o un código que no casa con el mapa se quedan fuera, con una incidencia que dice por qué.
 
-Además comprueba que los recuentos de personas de cada ámbito propio son la suma de sus secciones (regla E14).
+Nada se publica sin revisión: la fusión la hace una persona, y la versión de Claude se republica aparte.
 
-Los scripts con los que se construyeron `datos/` y `geo/` están archivados en [`scripts/`](scripts/LEEME.md), por fases y con su huella. [`construir/`](construir/LEEME.md) es la cadena que los sustituye con una sola orden: hoy regenera el ADRH y el bloque de población del Censo Anual desde las tablas del INE. La vigilancia semanal (`vigila-fuentes.yml`) avisa de datos nuevos y lanza *Actualización de datos* (`actualiza-datos.yml`), que regenera, comprueba y abre una pull request en borrador con los cambios; nada se publica sin revisión.
+La vigilancia (`herramientas/vigila_fuentes.py`, Python 3 sin dependencias) mira:
+
+- **INE, tablas del Atlas de renta, el Censo Anual, el índice de precios del alquiler y las viviendas turísticas** (33): último año publicado, fecha de modificación y huella SHA-256 del último año.
+- **INE, catálogo de tablas**: si aparece alguna tabla por sección o distrito que nadie ha revisado.
+- **INE, seccionado y callejero** del año siguiente: si ya se pueden descargar.
+- **INE, viviendas turísticas por sección (tabla 5)**: ediciones de la página de descarga y fecha y tamaño de cada fichero.
+- **Ministerio de Vivienda, base SERPAVI**: enlace, fecha y tamaño del fichero.
+- **IECA, consultas BADEA** (empleo y pensiones, nacionalidad por país y grado de urbanización): repite las peticiones con las que se hicieron los datos y compara sus huellas.
+- **Fuentes que estrenan consulta cada año** (EPABRA, SIMA y el directorio de establecimientos): avisa cuando hace un año de la última carga.
+
+Las huellas de referencia están en [`herramientas/vigilancia/referencia.json`](herramientas/vigilancia/referencia.json) y los servidores que responden, con sus límites, en [`herramientas/vigilancia/SERVIDORES.md`](herramientas/vigilancia/SERVIDORES.md). En local: `python3 herramientas/vigila_fuentes.py` (informe en `vigilancia.md`).
+
+Los scripts con los que se construyó cada fichero la primera vez están archivados en [`scripts/`](scripts/LEEME.md), por fases y con su huella.
 
 ## Autoría
 
@@ -146,8 +163,9 @@ El DOI anterior apunta siempre a la última versión; cada versión tiene ademá
 
 ## Créditos y licencias de los datos
 
-- Seccionado censal, Callejero del Censo Electoral, ADRH, Censo Anual de Población y viviendas turísticas: **Instituto Nacional de Estadística (INE)**, cesión según la Ley 12/1989 de la Función Estadística Pública.
-- Datos del **Instituto de Estadística y Cartografía de Andalucía (IECA)**: licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.es).
+- Atlas de renta, Censo Anual de Población, Censo de 2021, índice de precios del alquiler, viviendas turísticas y Callejero del Censo Electoral: elaboración propia con datos extraídos del sitio web del INE: [www.ine.es](https://www.ine.es/), según las condiciones de su [aviso legal](https://www.ine.es/dyngs/AYU/index.htm?cid=125). Seccionado cedido por el **Instituto Nacional de Estadística (INE)**. La fecha de la última consulta de cada tabla está en [`datos/manifiesto.json`](datos/manifiesto.json). El INE no participa en este atlas ni lo patrocina o apoya.
+- Datos del **Instituto de Estadística y Cartografía de Andalucía (IECA)**, incluidos los nombres de las entidades de población (Datos Espaciales de Referencia de Andalucía, DERA): licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.es).
+- Alquileres (base SERPAVI) y Catálogo de Barrios Vulnerables: **Ministerio de Vivienda y Agenda Urbana**, según su [aviso legal](https://www.mivau.gob.es/ministerio/aviso-legal).
 - Resultados electorales: **Ministerio del Interior** (infoelectoral) y **Junta de Andalucía** (SIEL).
 - Delimitación de barrios de la capital: Miguillen, Wikimedia Commons, licencia [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/deed.es).
 - Imágenes de fondo del mapa (`fondo/`): ortofoto PNOA máxima actualidad cedida por © **Instituto Geográfico Nacional (IGN)** e imagen Sentinel-2 de verano de 2026 (contiene datos Copernicus Sentinel-2 modificados, © IGN), tomadas del WMS del IGN el 14 de diciembre de 2026.

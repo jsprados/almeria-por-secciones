@@ -1,5 +1,43 @@
 # Registro de cambios
 
+## 1.5.0, 22 de diciembre de 2026
+
+Página pública: versión del artefacto que publica esta entrada (su número va en el mensaje del commit). Recoge la auditoría 5: la cadena automática pasa de 183 a 259 indicadores, los barrios y las zonas ERACIS ganan años e indicadores y se corrigen los fallos que siguen. Entre todos los niveles hay 1.070.034 valores publicados donde había 958.439, sin contar elecciones: en barrios, de 21.965 a 35.811; en zonas ERACIS, de 6.512 a 9.697; en secciones, de 595.979 a 636.206.
+
+### Correcciones
+- Superficie y densidad de 2024 y 2026: se calculaban sobre contornos ya simplificados, con un error de hasta el 8,6 % en una sección (04003 01 001) y de más del 1 % en 96 de las 469. Ahora salen de los polígonos del INE sin simplificar. Cambian 2.719 densidades (`den`, `cden`) y, con ellas, la densidad de viviendas turísticas.
+- Zonas ERACIS en la Ficha: el porcentaje de población bajo el 60 % de la mediana (`r60`) salía «sin dato» en las siete zonas que lo tienen en 2024.
+- Zonas ERACIS en los mapas: cinco indicadores (`rrh`, `cidn`, `cida`, `cidmn`, `cidam`) tenían 137 valores calculados que la página no ofrecía.
+- Extremos garantizados por cota: `datos/extremos.json` registraba 381 combinaciones de indicador, nivel y año de las 587 que hay.
+- Viviendas turísticas: provincia y municipios llevan el dato que publica el INE (tablas 39363 y 39366), porcentaje incluido, en vez de la suma de sus secciones. Los recuentos coinciden en los 103 municipios; el porcentaje difería como mucho en 0,05 puntos. La densidad deja de darse en barrios y zonas de la capital, donde la superficie no describe la unidad.
+- Alquiler: la página decía que la fuente eran depósitos de fianzas e IRPF; son el IRPF y el Catastro.
+- Cobertura de los agregados propios: en 433 casos de diez indicadores de renta y demografía, la nota «sin …» no nombraba algún municipio que queda fuera porque su población es una cota. El porcentaje cubierto ya era correcto. La cadena compara ahora también la cobertura declarada.
+
+### Datos
+- Alquiler de vivienda de 2011 a 2024 (antes, de 2022 a 2024), de la base de datos SERPAVI del Ministerio de Vivienda; municipios y provincia, con todos los años (antes, solo 2024). El número de inmuebles alquilados se suma a barrios, zonas ERACIS y los demás ámbitos. Los 17.184 valores que ya se publicaban no cambian.
+- Viviendas turísticas: 13 ediciones, de agosto de 2020 a mayo de 2026 (antes, 6), dibujadas con su seccionado, y porcentaje sobre las viviendas en los barrios y zonas en que se puede calcular.
+- Ámbitos propios que parten un municipio: cada año se forman con las secciones de su seccionado que componen el mismo territorio, aunque hayan cambiado de código. Barrios que se pueden calcular: de 22 a 29 de 38 en 2016 y de 29 a 35 en 2022; cuando una sección cruza el límite, la unidad sigue como «no procede», con su motivo.
+- Llegan a barrio, zona de la capital, zona ERACIS y demás ámbitos propios las 26 nacionalidades del Padrón de 2016 a 2020 (las del Censo ya llegaban) y los índices de segregación por país; los cocientes de localización, a barrio, zona de la capital y zona ERACIS.
+- Elecciones: 141 resultados más en ámbitos propios, con el seccionado de cada convocatoria.
+- Nombre de lugar de 122 secciones de 23 municipios (antes, 26): la entidad singular con más tramos de calle en la sección, según el callejero del INE.
+
+### Automatización
+- `construir/` regenera con una orden 259 de los 440 indicadores (antes, 183): se añaden los demás bloques del Censo Anual, el índice de precios del alquiler, las densidades, el índice de trayectoria, los alquileres y las viviendas turísticas. Resultado sobre esta versión: 831.358 de 831.358 valores iguales.
+- Un año o una edición nuevos entran solos si los traen todas sus tablas y sus códigos casan uno a uno con el mapa. Si no, se quedan fuera y una incidencia dice qué falta. Nada se borra sin intervención.
+- La vigilancia semanal busca también tablas por sección que el INE añada a su catálogo, el seccionado y el callejero del año siguiente, la base de alquileres del Ministerio y las fuentes que llevan un año sin revisar.
+- `actualiza-datos.yml` rehace además los ámbitos propios de las fuentes que se cargaron una sola vez, `ficha.json`, `extremos.json` y el manifiesto.
+
+### Página
+- Método: apartados nuevos o rehechos sobre pertenencia anual, superficies, viviendas turísticas, alquiler y nombres de lugar; las fuentes citan IECA, SERPAVI e IPVA; un enlace interno abre el apartado al que lleva aunque esté plegado.
+- La superficie se escribe con coma decimal.
+
+### Repositorio y pruebas
+- Prueba nueva `pruebas/navegador/niveles.mjs`: cada indicador se ofrece en todos los niveles para los que hay valores. El banco de regresión pasa de 73 a 86 vistas.
+- Comprobador: E14 a E16 (sumas de secciones, compendios y ámbitos propios al día) y aviso A06 (ficheros que ya no salen de su script).
+- `scripts/atlas-p14/glosario_fuente.py` vuelve a escribir el glosario publicado: le faltaban tres correcciones y el término del índice de precios del alquiler.
+- README, `construir/LEEME.md`, `scripts/LEEME.md` y `herramientas/vigilancia/SERVIDORES.md`, al día; créditos del INE según su aviso legal.
+- Versión 1.5.0 en `CITATION.cff`, `.zenodo.json` y el JSON-LD de `index.html`.
+
 ## 1.4.0, 21 de diciembre de 2026
 
 Página pública: versión del artefacto que publica esta entrada (su número va en el mensaje del commit). Recoge las PR 37 y 38, publicadas después de la 1.3.0 (commit 40176c7), y la herramienta «Buscar la sección de una calle».
