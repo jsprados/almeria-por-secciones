@@ -314,7 +314,7 @@ def main():
         except (OSError, KeyError, ValueError) as e:
             E('E15', 'datos/', f'no se pueden rehacer los compendios: {type(e).__name__}: {e}')
 
-    # E16: nacionalidades, establecimientos, vivienda y elecciones se cargaron una vez; sus agregados se rehacen aquí
+    # E16: nacionalidades, establecimientos, Censo a medida y elecciones se cargaron una vez; sus agregados se rehacen aquí
     ambitos = lee_modulo('ambitos')
     if ambitos and os.path.isdir(os.path.join(R, 'datos', 'elec')):
         try:

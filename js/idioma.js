@@ -9,7 +9,7 @@
 // Script clásico: lo carga js/carga.js después de datos.js y antes de barra.js; usa $ y esc de carga.js.
 let LANG=(()=>{try{if(/(^|~)lang=en(~|$)/.test(location.hash.slice(1)))return 'en';return new URLSearchParams(location.search).get('lang')==='en'?'en':'es'}catch(e){return 'es'}})();
 const EN=()=>LANG==='en';
-const ENB={inicio:'Start here',ficha:'Profile',poblacion:'Population',estudios:'Education and activity',renta:'Income',desig:'Inequality',umbrales:'Income thresholds',
+const ENB={inicio:'Start here',ficha:'Profile',poblacion:'Population',hogares:'Households and residence',estudios:'Education and activity',renta:'Income',desig:'Inequality',umbrales:'Income thresholds',
  segreg:'Segregation',trayect:'Trajectory',vulner:'Vulnerability',vivienda:'Housing',vtur:'Tourist housing',alquiler:'Housing rentals',empleo:'Employment and pensions',
  nacion:'Nationality by country',urban:'Degree of urbanisation',activ:'Economic activity',elec:'Elections',buscar:'Search',zona:'Custom area',metodo:'Method'};
 const ENG={inicio:'Home',pob:'Population and households',renta:'Income and inequality',trab:'Work and economy',viv:'Housing and territory',elec:'Elections',herr:'Tools'};

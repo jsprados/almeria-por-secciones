@@ -1,5 +1,5 @@
 {
-"nota": "Banco de regresión P05. Cada caso: dirección (hash b-i-l-c-y), ancho (d = 1280 px, m = 390 px), tema (claro u oscuro) y qué cubre. Los casos con «fixture» no usan solo la versión publicada: el banco sustituye un valor por no_procede al servirlo, porque ningún fichero publicado tiene ese estado. Los casos 61 a 67 (P15, 19-12-2026) abren el comparador de dos unidades de la Ficha (~v=código). Los casos 72 a 92 (22-12-2026) cubren los datos y niveles añadidos en la versión 1.5.0; desde el 85, el Padrón continuo.",
+"nota": "Banco de regresión P05. Cada caso: dirección (hash b-i-l-c-y), ancho (d = 1280 px, m = 390 px), tema (claro u oscuro) y qué cubre. Los casos con «fixture» no usan solo la versión publicada: el banco sustituye un valor por no_procede al servirlo, porque ningún fichero publicado tiene ese estado. Los casos 61 a 67 (P15, 19-12-2026) abren el comparador de dos unidades de la Ficha (~v=código). Los casos 72 a 98 (22-12-2026) cubren los datos y niveles añadidos en la versión 1.5.0; del 85 al 92, el Padrón continuo, y desde el 93, las consultas a medida del Censo de 2021.",
 "casos": [
 {
 "id": "01",
@@ -644,6 +644,48 @@
 "v": "d",
 "t": "claro",
 "cubre": "Municipio sin pirámide del Padrón: Berja antes de la segregación de Balanegra"
+},
+{
+"id": "93",
+"h": "hogares-ecsol-seccion-0401301001-2021",
+"v": "d",
+"t": "claro",
+"cubre": "Estado civil por sección, consulta a medida del Censo de 2021"
+},
+{
+"id": "94",
+"h": "hogares-hgmon-seccion-0490201001-2021",
+"v": "d",
+"t": "oscuro",
+"cubre": "Tipo de hogar con secciones suprimidas por el INE, tema oscuro"
+},
+{
+"id": "95",
+"h": "hogares-rdesp-municipio-04904-2021",
+"v": "m",
+"t": "claro",
+"cubre": "Residencia anterior en Balanegra: no procede, 390 px"
+},
+{
+"id": "96",
+"h": "hogares-ecviu-barrio-BA10-2021",
+"v": "m",
+"t": "oscuro",
+"cubre": "Estado civil en un barrio, 390 px, tema oscuro"
+},
+{
+"id": "97",
+"h": "estudios-octem-eracis-ZD040131-2021",
+"v": "d",
+"t": "claro",
+"cubre": "Empleo temporal en zonas ERACIS, con secciones suprimidas"
+},
+{
+"id": "98",
+"h": "vivienda-va80-comarca-C06-2021",
+"v": "d",
+"t": "claro",
+"cubre": "Año de construcción en comarcas, agregado propio con cobertura"
 }
 ],
 "fixtures": [

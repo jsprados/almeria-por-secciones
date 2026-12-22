@@ -4,6 +4,7 @@
 # Los textos se escriben aquí a mano. Cada término declara de dónde sale su definición (campo f):
 #   pagina  -> textos de método y fórmulas que la página ya publicaba (js/datos.js, js/metodo.js) a 19-12-2026
 #   adrh    -> INE, metodología del Atlas de distribución de renta de los hogares (metodologia_adrh.pdf)
+#   censo21 -> INE, glosario de la consulta de tablas a medida del Censo de 2021 y metodología del Censo Anual
 # Uso: python3 scripts/atlas-p14/glosario_fuente.py   (desde la raíz del repositorio)
 # El glosario se cambia aquí, no en el JSON: el comprobador avisa (A06) si no coinciden.
 import json, os, sys
@@ -13,6 +14,8 @@ FUENTES = {
                'url': 'https://github.com/jsprados/almeria-por-secciones'},
     'adrh': {'cita': 'INE, Atlas de distribución de renta de los hogares (ADRH), metodología: población objeto de estudio y periodo de referencia (apartados 2.1 y 2.3), variables de estudio y anexo I, cuadro de rentas',
              'url': 'https://www.ine.es/metodologia/metodologia_adrh.pdf', 'consulta': '2026-12-19'},
+    'censo21': {'cita': 'INE, Censos de Población y Viviendas 2021, glosario de la consulta de tablas a medida, y Censo de Población Anual, metodología (variables de la operación)',
+                'url': 'https://www.ine.es/Censo2021/Glosario.do?reqCode=sacarGlosario', 'consulta': '2026-12-22'},
 }
 
 # id, término, definición corta (la del botón «?», dos líneas), definición larga (Método; si falta, la corta), fuente
@@ -64,7 +67,14 @@ T = [
  ('epabra', 'EPABRA (IECA)', 'Explotación estadística del Padrón y registros administrativos de Andalucía: indicadores por sección a 1 de enero, publicados sin numerador ni denominador. El empleo registrado cuenta afiliaciones, no personas.', None, 'pagina'),
  ('tope_ieca', 'Tope del IECA (≤ o ≥)', 'El IECA sustituye los valores extremos por los percentiles 0,5 y 99,5 de Andalucía: esas secciones llevan «≤» o «≥» y no entran en tramos ni medias.', None, 'pagina'),
  ('trayectoria', 'Índice de nivel y trayectoria', 'Posición de la sección, de 0 a 100, entre las de la provincia en renta neta por persona, población bajo el 60 % de la mediana y desempleo registrado; compara 2015-2017 con 2022-2024. Es una posición relativa.', None, 'pagina'),
- ('cpv21', 'Censo de Población y Viviendas 2021', 'Censo del INE a 1 de enero de 2021. Las viviendas por sección salen de una consulta a medida, y el INE redondea al azar cada celda a múltiplos de 3.', None, 'pagina'),
+ ('cpv21', 'Censo de Población y Viviendas 2021', 'Censo del INE a 1 de enero de 2021. Los hogares, el estado civil, la residencia y las viviendas por sección salen de consultas a medida, en las que el INE redondea al azar cada celda a múltiplos de 3.', None, 'pagina'),
+ ('hogar', 'Hogar', 'Conjunto de personas que residen en la misma vivienda familiar, según el Censo de 2021 (INE). Se clasifican por tamaño y por edad, sexo y parentesco de sus miembros.', None, 'censo21'),
+ ('estado_civil', 'Estado civil', 'Condición legal de la persona en relación con su situación matrimonial (INE). Quien convive con otra persona sin haberse casado cuenta con su estado legal. Población de 16 y más años.', None, 'censo21'),
+ ('residencia_anterior', 'Residencia anterior', 'Compara el municipio de residencia a 1 de enero de 2021 con el de diez años o un año antes. Las mudanzas dentro del mismo municipio no cuentan.', None, 'censo21'),
+ ('empleo_temporal', 'Empleo temporal (Censo de 2021)', 'Trabajadores por cuenta ajena con empleo temporal entre todos los trabajadores por cuenta ajena, fijos o temporales. No incluye a quienes trabajan por cuenta propia.', None, 'censo21'),
+ ('lugar_trabajo', 'Lugar de trabajo registrado', 'Lugar de trabajo que consta en los registros, en relación con el municipio de residencia (INE). Puede no ser aquel al que la persona acude cada día.', None, 'censo21'),
+ ('superficie_vivienda', 'Superficie de la vivienda', 'Superficie útil, medida dentro de los muros exteriores, sin sótanos, desvanes, trasteros ni terrazas abiertas (INE). Por ocupante: superficie útil entre los miembros del hogar.', None, 'censo21'),
+ ('edificio_vivienda', 'Tipo de edificio y año de construcción', 'Datos del edificio en que está cada vivienda familiar del Censo de 2021, principal o no. Unifamiliar: en un edificio residencial con una sola vivienda.', None, 'censo21'),
  ('vivienda_principal', 'Vivienda principal y no principal', 'Viviendas familiares convencionales del Censo de 2021. No principal: secundaria o vacía. Las principales se dividen por régimen de tenencia: propiedad, alquiler u otro régimen.', None, 'pagina'),
  ('vivienda_turistica', 'Viviendas turísticas (INE)', 'Estadística experimental del INE con las viviendas turísticas y sus plazas, de la sección a la provincia, en varias ediciones al año desde agosto de 2020. El porcentaje cambia de censo en agosto de 2023: el de antes no se compara con el de después.', None, 'pagina'),
  ('alquiler_serpavi', 'Renta del alquiler (SERPAVI)', 'Mediana de los alquileres de vivienda habitual de personas físicas (IRPF y Catastro), del Ministerio de Vivienda y Agenda Urbana. Con menos de 10 inmuebles no se publica.', None, 'pagina'),
@@ -95,7 +105,9 @@ IND = [
  (r'^cl(r|1120|0110|a01|sv)$', ['anio_llegada']), (r'^cid', ['disimilitud']), (r'^cism$', ['aislamiento']), (r'^clqm$', ['cociente_localizacion']),
  (r'^(cmar|cafr|cnoe)$', ['nacionalidad']), (r'^(cnx|cne[u]|cna[fms]|ln[a-z]+)$', ['lugar_nacimiento']),
  (r'^nd\d+$', ['disimilitud', 'nacionalidad_sima']), (r'^ni\d+$', ['aislamiento', 'nacionalidad_sima']), (r'^nq\d+$', ['cociente_localizacion', 'nacionalidad_sima']), (r'^(np|pp)\d+$', ['nacionalidad_sima']),
- (r'^it', ['trayectoria']), (r'^v(np|prop|alq|otr)$', ['vivienda_principal', 'cpv21']), (r'^vt', ['vivienda_turistica']), (r'^alq', ['alquiler_serpavi']),
+ (r'^it', ['trayectoria']), (r'^v(np|prop|alq|otr)$', ['vivienda_principal', 'cpv21']), (r'^hg', ['hogar', 'cpv21']), (r'^ec(sol|cas|viu|sep)$', ['estado_civil', 'cpv21']),
+ (r'^rd(esp|ext|ano)$', ['residencia_anterior', 'cpv21']), (r'^octem$', ['empleo_temporal', 'cpv21']), (r'^ocotr$', ['lugar_trabajo', 'cpv21']),
+ (r'^vs(60|120|ocu)$', ['superficie_vivienda', 'cpv21']), (r'^v(uni|a60|a80|a01)$', ['edificio_vivienda', 'cpv21']), (r'^vt', ['vivienda_turistica']), (r'^alq', ['alquiler_serpavi']),
  (r'^ipva', ['ipva']), (r'^(ideg|idg|dgm)', ['degurba']), (r'^i[a-z]+\d*$', ['epabra']), (r'^e(st|mil|10p|serv|com|con|agr|adm|hos|ind|tra|ban|inf)$', ['establecimientos']),
  (r'^e(par|abs)$', ['participacion']), (r'^e(blc|nul)$', ['voto_valido']), (r'^efue$', ['fuerza_votada']), (r'^ecen$', ['censo_electoral']), (r'^ep[a-z]+$', ['voto_valido']),
 ]

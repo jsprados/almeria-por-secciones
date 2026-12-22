@@ -190,7 +190,7 @@ function valoresMapa(f,lv,ys){const D=cache['d:'+f],v=[];for(const y of ys){cons
 async function thematic(k){
  const g=GEN,I=IND[k],lv=effLv();await loadInd(k);await LEAF;if(g!==GEN)return;const s=srcFor(I,lv,S.y);
  const E=escala(s),sy=srcYears(s,lv),fixed=E!=='categorica'&&CL==='fija'&&sy.length>1,bys=fixed?sy:[S.y];
- $('mapt').innerHTML=esc(`${I.t} por ${LVN[lv].toLowerCase()}${S.fb?` de ${nm(S.c)}`:''}, ${perC(S.y)}`)+AY('i:'+k,I.t);
+ $('mapt').innerHTML=esc(`${I.t} por ${min(LVN[lv])}${S.fb?` de ${nm(S.c)}`:''}, ${perC(S.y)}`)+AY('i:'+k,I.t);
  const gjA=await getG(geoFile(I,lv,S.y));if(g!==GEN)return;
  // P07: un polígono con sin:true no es una unidad (secciones que la fuente deja fuera del nivel): se dibuja aparte y no cuenta en la leyenda
  const sinF=gjA.features.filter(f=>f.properties.sin),gj0=sinF.length?{...gjA,features:gjA.features.filter(f=>!f.properties.sin)}:gjA;
@@ -267,10 +267,10 @@ async function thematic(k){
  const escT=E==='divergente'?`Escala divergente: ocre para los valores negativos y azul para los positivos, con un gris neutro en 0; cuanto mayor la diferencia, más contraste con el fondo, en tema claro y oscuro.`
   :E==='categorica'?'Cada categoría lleva color y trama propios, así que se distinguen también en gris; todas contrastan al menos 3:1 con el fondo, en tema claro y oscuro.'
   :'Escala de un solo tono: cuanto más alto el valor, más contraste con el fondo, en tema claro y oscuro.';
- if($('calc-m'))$('calc-m').innerHTML=`<p><b>Mapa.</b> ${esc(I.t)} (${esc(I.u)}), ${esc(LVN[lv].toLowerCase())}, ${esc(perC(S.y))}. Fuente: ${esc(s.fu+tabT(s))}${gy?`, seccionado de ${gy}${s.g===`censo`&&String(gy)!==S.y&&M.fuentes.censo.casado[lv]?.[S.y]?.codigos_identicos?` (códigos idénticos a los de ${esc(perC(S.y))})`:''}`:''}. Cobertura: ${den?`${ok} de ${den} con valor (${nf(100*ok/den,1)} %)`:`ninguna unidad con valor`}${npT}${S.fb?`, ${esc(PL[lv])} de ${esc(nm(S.c))}`:''}. Clasificación: ${clasT}. ${may([n.t[0]||n.t[U1]?`las cotas del ${ORG()} que superan la comprobación de extremos van en su clase extrema, con trama; `:'',n.ci||n.cs?`las cotas del ${ORG()} que no superan esa comprobación, `:'',`los ocultos, los no calculables y los que no tienen dato van aparte, en gris con trama de guiones`].join(''))}${n.np?`; lo que no procede, aparte y con aspas, porque no es un valor ni un 0`:''}. ${escT} <span id="fnota">${fNota()}</span></p>`;
+ if($('calc-m'))$('calc-m').innerHTML=`<p><b>Mapa.</b> ${esc(I.t)} (${esc(I.u)}), ${esc(min(LVN[lv]))}, ${esc(perC(S.y))}. Fuente: ${esc(s.fu+tabT(s))}${gy?`, seccionado de ${gy}${s.g===`censo`&&String(gy)!==S.y&&M.fuentes.censo.casado[lv]?.[S.y]?.codigos_identicos?` (códigos idénticos a los de ${esc(perC(S.y))})`:''}`:''}. Cobertura: ${den?`${ok} de ${den} con valor (${nf(100*ok/den,1)} %)`:`ninguna unidad con valor`}${npT}${S.fb?`, ${esc(PL[lv])} de ${esc(nm(S.c))}`:''}. Clasificación: ${clasT}. ${may([n.t[0]||n.t[U1]?`las cotas del ${ORG()} que superan la comprobación de extremos van en su clase extrema, con trama; `:'',n.ci||n.cs?`las cotas del ${ORG()} que no superan esa comprobación, `:'',`los ocultos, los no calculables y los que no tienen dato van aparte, en gris con trama de guiones`].join(''))}${n.np?`; lo que no procede, aparte y con aspas, porque no es un valor ni un 0`:''}. ${escT} <span id="fnota">${fNota()}</span></p>`;
  // P16: filas de «Ver como tabla» (verTabla, js/tabla.js), las mismas unidades, estados y tramos que el mapa y la leyenda
  const QN={ot:'Otras categorías',em:'Empate'},QO=q=>q==='ot'?9:q==='em'?10:q;
- MTAB={t:`${I.t} por ${LVN[lv].toLowerCase()}${S.fb?` de ${nm(S.c)}`:''}, ${perC(S.y)}`,u:I.u,fu:s.fu+tabT(s)+(gy?`, seccionado de ${gy}`:''),clas:clasT,cat:E==='categorica',lv,
+ MTAB={t:`${I.t} por ${min(LVN[lv])}${S.fb?` de ${nm(S.c)}`:''}, ${perC(S.y)}`,u:I.u,fu:s.fu+tabT(s)+(gy?`, seccionado de ${gy}`:''),clas:clasT,cat:E==='categorica',lv,
   sel:S.c,filas:codes.map(c=>{const r=R(c),x=st(r),e=xc(r),b=x==='nd'&&!!bajaCob(s.f,lv,c,S.y);let t,o,sw,v=null;
   if(E==='categorica'){if(x==='ok'){const q=ran(r[0]);t=q==='ot'||q==='em'?QN[q]:CAT[q-1].nombre;o=QO(q);sw=swP('pk'+q);v=POS[r[0]]??99}}
   else if(x==='ok'){const i=cls(r[0]);t=lab(i);o=i;sw=`<span class="sw" style="background:${TON[i]}"></span>`;v=r[0]}

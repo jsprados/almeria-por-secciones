@@ -10,6 +10,11 @@
     "cita": "INE, Atlas de distribución de renta de los hogares (ADRH), metodología: población objeto de estudio y periodo de referencia (apartados 2.1 y 2.3), variables de estudio y anexo I, cuadro de rentas",
     "url": "https://www.ine.es/metodologia/metodologia_adrh.pdf",
     "consulta": "2026-12-19"
+   },
+   "censo21": {
+    "cita": "INE, Censos de Población y Viviendas 2021, glosario de la consulta de tablas a medida, y Censo de Población Anual, metodología (variables de la operación)",
+    "url": "https://www.ine.es/Censo2021/Glosario.do?reqCode=sacarGlosario",
+    "consulta": "2026-12-22"
    }
   },
   "campos": {
@@ -280,8 +285,50 @@
   {
    "id": "cpv21",
    "t": "Censo de Población y Viviendas 2021",
-   "c": "Censo del INE a 1 de enero de 2021. Las viviendas por sección salen de una consulta a medida, y el INE redondea al azar cada celda a múltiplos de 3.",
+   "c": "Censo del INE a 1 de enero de 2021. Los hogares, el estado civil, la residencia y las viviendas por sección salen de consultas a medida, en las que el INE redondea al azar cada celda a múltiplos de 3.",
    "f": "pagina"
+  },
+  {
+   "id": "hogar",
+   "t": "Hogar",
+   "c": "Conjunto de personas que residen en la misma vivienda familiar, según el Censo de 2021 (INE). Se clasifican por tamaño y por edad, sexo y parentesco de sus miembros.",
+   "f": "censo21"
+  },
+  {
+   "id": "estado_civil",
+   "t": "Estado civil",
+   "c": "Condición legal de la persona en relación con su situación matrimonial (INE). Quien convive con otra persona sin haberse casado cuenta con su estado legal. Población de 16 y más años.",
+   "f": "censo21"
+  },
+  {
+   "id": "residencia_anterior",
+   "t": "Residencia anterior",
+   "c": "Compara el municipio de residencia a 1 de enero de 2021 con el de diez años o un año antes. Las mudanzas dentro del mismo municipio no cuentan.",
+   "f": "censo21"
+  },
+  {
+   "id": "empleo_temporal",
+   "t": "Empleo temporal (Censo de 2021)",
+   "c": "Trabajadores por cuenta ajena con empleo temporal entre todos los trabajadores por cuenta ajena, fijos o temporales. No incluye a quienes trabajan por cuenta propia.",
+   "f": "censo21"
+  },
+  {
+   "id": "lugar_trabajo",
+   "t": "Lugar de trabajo registrado",
+   "c": "Lugar de trabajo que consta en los registros, en relación con el municipio de residencia (INE). Puede no ser aquel al que la persona acude cada día.",
+   "f": "censo21"
+  },
+  {
+   "id": "superficie_vivienda",
+   "t": "Superficie de la vivienda",
+   "c": "Superficie útil, medida dentro de los muros exteriores, sin sótanos, desvanes, trasteros ni terrazas abiertas (INE). Por ocupante: superficie útil entre los miembros del hogar.",
+   "f": "censo21"
+  },
+  {
+   "id": "edificio_vivienda",
+   "t": "Tipo de edificio y año de construcción",
+   "c": "Datos del edificio en que está cada vivienda familiar del Censo de 2021, principal o no. Unifamiliar: en un edificio residencial con una sola vivienda.",
+   "f": "censo21"
   },
   {
    "id": "vivienda_principal",
@@ -604,6 +651,55 @@
    "re": "^v(np|prop|alq|otr)$",
    "g": [
     "vivienda_principal",
+    "cpv21"
+   ]
+  },
+  {
+   "re": "^hg",
+   "g": [
+    "hogar",
+    "cpv21"
+   ]
+  },
+  {
+   "re": "^ec(sol|cas|viu|sep)$",
+   "g": [
+    "estado_civil",
+    "cpv21"
+   ]
+  },
+  {
+   "re": "^rd(esp|ext|ano)$",
+   "g": [
+    "residencia_anterior",
+    "cpv21"
+   ]
+  },
+  {
+   "re": "^octem$",
+   "g": [
+    "empleo_temporal",
+    "cpv21"
+   ]
+  },
+  {
+   "re": "^ocotr$",
+   "g": [
+    "lugar_trabajo",
+    "cpv21"
+   ]
+  },
+  {
+   "re": "^vs(60|120|ocu)$",
+   "g": [
+    "superficie_vivienda",
+    "cpv21"
+   ]
+  },
+  {
+   "re": "^v(uni|a60|a80|a01)$",
+   "g": [
+    "edificio_vivienda",
     "cpv21"
    ]
   },

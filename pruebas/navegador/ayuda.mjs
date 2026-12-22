@@ -17,7 +17,7 @@ await p.goto('http://atlas.test/index.html#renta-rnp-seccion-0401301001-2024'); 
 
 const cob = await p.evaluate(async () => {
   await cargaG(); const sinT = [], sinF = new Set(), largos = [];
-  for (const k of Object.keys(IND)) { const g = gInd(k); if (!g.length || !GLO.por[g[0]]) sinT.push(k); for (const s of IND[k].src || []) if (!GLO.sellos[s.g]) sinF.add(s.g) }
+  for (const k of Object.keys(IND)) { const g = gInd(k); if (!g.length || !GLO.por[g[0]]) sinT.push(k); for (const s of IND[k].src || []) if (!GLO.sellos[selloF(s)]) sinF.add(selloF(s)) }
   for (const t of GLO.terminos.filter(t => !t.niveles)) { const x = gTerm(t.id); if (!x || !x.t || !x.c) largos.push(t.id + ': sin texto'); else if (x.c.length > 260) largos.push(`${t.id}: ${x.c.length} caracteres`) }
   return { indicadores: Object.keys(IND).length, sinT, sinF: [...sinF], terminos: GLO.terminos.length, largos };
 });

@@ -387,6 +387,14 @@
    "nombra_geo": []
   },
   {
+   "ruta": "scripts/atlas-auditoria5/baja_censo_medida.py",
+   "sha256": "317506c984a34e5cb858f985fe5eee5416718d0851c8a564d0bbbbfa82f91d4b",
+   "lineas": 143,
+   "descripcion": "Baja del INE las consultas a medida del Censo de Población y Viviendas 2021 que carga carga_censo_medida.py, en PC-Axis",
+   "nombra_datos": [],
+   "nombra_geo": []
+  },
+  {
    "ruta": "scripts/atlas-auditoria5/cambios_desde_2011.py",
    "sha256": "b87ae5c30db05173c6e56ff7d693f91e312b862a8cd5236f4e85bfe29ad05d36",
    "lineas": 67,
@@ -404,6 +412,18 @@
    "nombra_datos": [
     "alqc_n",
     "comprobaciones",
+    "manifiesto"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-auditoria5/carga_censo_medida.py",
+   "sha256": "7ec8f678c60f373eaf6ae3fb394a5e7b0fd71e635ba766668cabd98d393b9f9a",
+   "lineas": 397,
+   "descripcion": "Hogares, estado civil, residencia anterior, empleo y características de las viviendas del Censo de 2021 (INE, consultas a",
+   "nombra_datos": [
+    "comprobaciones",
+    "cpob",
     "manifiesto"
    ],
    "nombra_geo": []
@@ -2574,8 +2594,8 @@
   {
    "ruta": "scripts/atlas-p14/glosario_fuente.py",
    "origen": "repositorio (fase P14)",
-   "sha256": "1c4cc9bcc665eb2cd1a6fdd661571197cf730171d835c6ebe406e1fef01e5ca2",
-   "lineas": 146,
+   "sha256": "6544d7b784305561e8079d1ebc0540fd5cd13eed8a2777392ee9ff6f1128e070",
+   "lineas": 158,
    "descripcion": "Almería por secciones · fase P14 (plan de mejora del 18-12-2026)",
    "nombra_datos": [
     "est",

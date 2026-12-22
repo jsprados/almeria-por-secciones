@@ -1,20 +1,21 @@
 #!/usr/bin/env python3
 """Ámbitos de los datos que se publican por secciones: nacionalidades por país (IECA, Censo Anual desde 2021 y Padrón
-hasta 2020), establecimientos (IECA, 2024), vivienda (INE, Censo 2021), elecciones y perfil del Padrón (INE, hasta 2020).
+hasta 2020), establecimientos (IECA, 2024), Censo de 2021 a medida (INE), elecciones y perfil del Padrón (INE, hasta 2020).
 Fase 4 de la cadena.
 
-Se parte de los recuentos por sección que están en datos/ (los de vivienda, en insumos/vivienda_2021.json) para rehacer
-los niveles que reúnen secciones, con la misma pertenencia que el resto de la cadena (agregados.Territorio): si cambia la
-composición de un barrio o de una zona, todos los indicadores cambian a la vez. Los recuentos de nacionalidad del Censo
-Anual los descarga ieca.py, que usa estas mismas fórmulas; los demás los cargaron una sola vez los programas archivados en
-scripts/.
+Se parte de los recuentos por sección que están en datos/ (los del Censo a medida, en insumos/vivienda_2021.json y en
+insumos/censo_medida_2021.json) para rehacer los niveles que reúnen secciones, con la misma pertenencia que el resto de la
+cadena (agregados.Territorio): si cambia la composición de un barrio o de una zona, todos los indicadores cambian a la vez.
+Los recuentos de nacionalidad del Censo Anual los descarga ieca.py, que usa estas mismas fórmulas; los demás los cargaron
+una sola vez los programas archivados en scripts/.
 
 - np<país>, pp<país>, ppob: recuentos sumados y porcentaje después de sumar, en los catorce niveles.
 - nd<país>, ni<país>: disimilitud y aislamiento, en los niveles que reúnen secciones, con los mínimos de censo_seccion.
 - nq<país>: cociente de localización de la sección, el distrito, el barrio, la zona de la capital y la zona ERACIS
   respecto a su municipio.
 - est, e10p, emil y los establecimientos por actividad: recuentos sumados; las tasas, después de sumar.
-- vnp, vprop, valq, votr: solo los ámbitos propios; sección, distrito, municipio y provincia llevan la consulta del INE.
+- vnp, vprop, valq, votr y los 23 indicadores de censo_medida.py: solo los ámbitos propios; sección, distrito, municipio y
+  provincia llevan la consulta del INE.
 - datos/elec/: arciprestazgo, zona de servicios sociales, zona de la capital, barrio y zona ERACIS.
 - perfil_padron: pirámide y nacionalidades del Padrón (INE, 2011 a 2020), suma de los recuentos de las secciones.
 
@@ -36,6 +37,7 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, AQUI)
 import agregados as ag  # noqa: E402
 import altas  # noqa: E402
+import censo_medida  # noqa: E402
 import manifiesto  # noqa: E402
 from censo_seccion import (DISTRITO_UNICO, MIN_PERSONAS, MIN_SECCIONES, PARTES, SECCION_UNICA, SIN_ASIGNAR,  # noqa: E402
                            Asignacion)
@@ -406,6 +408,12 @@ def documentos(raiz):
         doc['valores'].update(V)
         doc['procedencia'] = procedencia(k, doc, doc['valores'])
     out['censo_viv21.json'] = paquete
+    paquete = _lee(os.path.join(datos, censo_medida.PAQUETE + '.json'))
+    valores, cobertura = censo_medida.ambitos(T_censo, D('cpob'), censo_medida.lee_insumo())
+    for k, V in valores.items():
+        paquete['indicadores'][k]['valores'].update(V)
+        paquete['indicadores'][k]['cobertura_agregado'] = cobertura[k]
+    out[censo_medida.PAQUETE + '.json'] = paquete
     for n in sorted(os.listdir(os.path.join(datos, 'elec'))):
         out['elec/' + n] = elecciones(_lee(os.path.join(datos, 'elec', n)), raiz)
     perfil = D('perfil_padron')
@@ -418,7 +426,8 @@ def registra(raiz, docs):
     """El manifiesto con los años que tienen algún ámbito propio con dato y los que no tienen ningún valor."""
     man = _lee(os.path.join(raiz, 'datos', 'manifiesto.json'))
     sueltos = {n[:-5]: d for n, d in docs.items() if 'valores' in d and '/' not in n}
-    sueltos.update(docs['censo_viv21.json']['indicadores'])
+    for paquete in ('censo_viv21', censo_medida.PAQUETE):
+        sueltos.update(docs[paquete + '.json']['indicadores'])
     fuentes = collections.defaultdict(set)
     for k, d in sueltos.items():
         e = man['ficheros'][k]

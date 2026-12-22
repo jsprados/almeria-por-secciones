@@ -1,6 +1,6 @@
 # Cadena reproducible de `datos/`
 
-Con una sola orden descarga las tablas de origen, regenera con ellas los ficheros de `datos/` que cubre y los compara con los publicados, valor a valor y estado a estado. Cubre 374 de los 440 indicadores de la página, con todas sus fuentes (407 series): los del Atlas de distribución de renta de los hogares (ADRH), los del Censo Anual de Población y los del Padrón continuo, las densidades, el índice de nivel y trayectoria, el índice de precios del alquiler (IPVA), los alquileres de la base SERPAVI, las viviendas turísticas y, del IECA, el empleo y las pensiones (EPABRA) y la nacionalidad por país (SIMA). Lo demás se cargó una sola vez (ver «Lo que no cubre»).
+Con una sola orden descarga las tablas de origen, regenera con ellas los ficheros de `datos/` que cubre y los compara con los publicados, valor a valor y estado a estado. Cubre 374 de los 461 indicadores de la página, con todas sus fuentes (407 series): los del Atlas de distribución de renta de los hogares (ADRH), los del Censo Anual de Población y los del Padrón continuo, las densidades, el índice de nivel y trayectoria, el índice de precios del alquiler (IPVA), los alquileres de la base SERPAVI, las viviendas turísticas y, del IECA, el empleo y las pensiones (EPABRA) y la nacionalidad por país (SIMA). Lo demás se cargó una sola vez (ver «Lo que no cubre»).
 
 `todo.py` no toca `datos/` ni la página: escribe en una carpeta de salida. `actualiza.py` lleva a `datos/` lo que cambia, y el flujo *Actualización de datos* lo hace en una rama con su pull request. Todo funciona con la biblioteca estándar de Python 3; solo los scripts que calculan con polígonos, en `scripts/atlas-auditoria5/`, necesitan shapely, pyproj y pyshp.
 
@@ -80,7 +80,8 @@ El flujo `.github/workflows/actualiza-datos.yml` hace las dos órdenes con fiche
 | `densidad.py` | den, cden y pdden, con la superficie de cada seccionado |
 | `trayectoria.py` | Índice propio de nivel y trayectoria |
 | `ipva.py`, `serpavi.py`, `turisticas.py`, `ieca.py` | Las fuentes que van aparte. `ieca.py --fuente epabra --anios 2016-2025 --descargar --crudos <carpeta>` comprueba además que años ya cargados se rehacen sin diferencias |
-| `ambitos.py` | Ámbitos propios de las fuentes que se cargaron una sola vez, a partir de los recuentos por sección de `datos/`: nacionalidad por país y pirámide de población del Padrón, establecimientos, vivienda de 2021 y elecciones |
+| `censo_medida.py` | Consultas a medida del Censo de 2021: umbrales propios y suma de los ámbitos propios |
+| `ambitos.py` | Ámbitos propios de las fuentes que se cargaron una sola vez, a partir de los recuentos por sección de `datos/`: nacionalidad por país y pirámide de población del Padrón, establecimientos, consultas a medida del Censo de 2021 (hogares, residencia, empleo y vivienda) y elecciones |
 | `controles.py`, `compendios.py` | Controles que enseña Método; `ficha.json` y `extremos.json` |
 | `manifiesto.py` | Entradas del manifiesto de las fuentes de la cadena |
 | `escritura.py`, `compara.py` | Procedencia y paquetes; comparación con `datos/` e informe |
@@ -102,6 +103,7 @@ No salen de las tablas; la cadena los lee del repositorio.
 | `insumos/contorno_2016_2026.json` | Superficie común de cada sección de 2026 con la del mismo código en 2016 | `scripts/atlas-auditoria5/contorno_2016_2026.py` |
 | `insumos/asignacion_capital_p07.json` | Secciones de los cuatro centros de servicios sociales de la capital, con su peso de superficie, y su validez por seccionado (fuente: Ayuntamiento de Almería) | Fase P07 |
 | `insumos/padron.json` | Los 22 recuentos por sección y año del Padrón continuo, contrastados con las tablas municipales del INE | `scripts/atlas-auditoria5/padron_recuentos.py` |
+| `insumos/censo_medida_2021.json` | Recuentos por municipio y sección de las consultas a medida del Censo de 2021 (hogares, personas, ocupados y viviendas) | `scripts/atlas-auditoria5/carga_censo_medida.py` |
 | `insumos/vivienda_2021.json` | Viviendas familiares del Censo de 2021 por sección, de la consulta a medida del INE | `scripts/atlas-auditoria5/vivienda_2021.py` |
 
 ## Un seccionado nuevo
@@ -118,6 +120,6 @@ Los tres scripts están en `scripts/atlas-auditoria5/`. Si además el seccionado
 ## Lo que no cubre
 
 - **Otras series del IECA**: la nacionalidad por país del Padrón (SIMA, 2011-2020) y el grado de urbanización, que están cerradas, y los establecimientos, que salen de situar cada empresa del Directorio en su sección (`scripts/atlas-ieca/`). La vigilancia repite las consultas de las dos primeras y avisa cuando el Directorio cumple un año sin revisar. `ambitos.py` sí rehace sus ámbitos propios.
-- **Vivienda del Censo de 2021** (vnp, vprop, valq, votr): consulta a medida sin tabla descargable; no cambia.
+- **Consultas a medida del Censo de 2021** (vivienda, hogares, estado civil, residencia anterior, empleo temporal y lugar de trabajo; 25 indicadores): el INE redondea al azar cada ejecución, así que se publica una sola, archivada; no cambian. Los 21 últimos los bajan y cargan `baja_censo_medida.py` y `carga_censo_medida.py`, en `scripts/atlas-auditoria5/`; `censo_medida.py` forma sus ámbitos propios.
 - **Elecciones**: cada convocatoria se carga una vez (`scripts/atlas-p10` a `atlas-p12`; municipales de 2027, en preparación).
 - La procedencia se escribe, pero no entra en la comparación.
