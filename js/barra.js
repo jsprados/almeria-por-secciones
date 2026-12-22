@@ -114,7 +114,7 @@ function head(){
   notas=(u.nota?`<small class="nota">${esc(u.nota)}</small>`:'')+(u.e?`<small>Entre paréntesis, la entidad singular con más tramos de calle en la sección, según el callejero del INE</small>`:''),
   res=[pp.length?`Pertenece a ${pp.length===1?'1 unidad':pp.length+' unidades'}`:'',notas?(pp.length?'notas':'Notas de la unidad'):''].filter(Boolean).join(' y '),
   par=res?`<details class="parx"><summary>${esc(res)}</summary>${pp.length?dl(pp):''}${notas}</details>`:'';
- const cells=[`<small>${esc(LVN[u.l])} · ${esc(S.c)}</small><span class="big">${esc(nm(S.c))}</span>${pp.length?'':`<small class="par">Provincia de Almería</small>`}${par}`,
+ const cells=[`<small>${esc(LVN[u.l])} · ${esc(S.c)}</small><span class="big">${esc(nm(S.c))}</span>${pp.length||S.c===RC?'':`<small class="par">Provincia de Almería</small>`}${par}`,
   `<small>Población ${yP} <span class="srcg"><span class="src">Atlas</span>${AY('f:adrh','Atlas de renta (ADRH)')}</span></small><b>${esc(fmt(IND.pob,P))}</b>`,`<small>Población ${yC} <span class="srcg"><span class="src">Censo</span>${AY('f:censo','Censo Anual de Población')}</span></small><b>${esc(fmt(IND.pob,P26))}</b>`,
   (LV[u.l].superficie_no_procede?`<small>Superficie</small><b>no procede</b><small>${esc(LV[u.l].superficie_no_procede)}</small>`:`<small>Superficie</small><b>${esc(nf(u.km2,u.km2<10?2:0))} km²</b>`),`<small>Densidad ${yD}</small>${(t=>{const m=/^no procede: */.exec(t);return m?`<b>no procede</b><small>${esc(t.slice(m[0].length))}</small>`:`<b${t.length>24?' class="tx"':''}>${esc(t)}</b><small>hab./km²</small>`})(fmt(IND.den,Dn))}`];
  for(const n of NIV)if(n.recuento&&u[n.recuento])cells.push(`<small>${esc(may(n.plural))}</small><b>${esc(u[n.recuento])}</b>`);

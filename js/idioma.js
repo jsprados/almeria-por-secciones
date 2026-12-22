@@ -7,7 +7,7 @@
 // El documento sigue declarado en español (lang="es"): cada texto traducido lleva lang="en" en su elemento.
 // Los nombres de los indicadores conservan entre paréntesis su nombre oficial en la tabla de origen (INE o IECA).
 // Script clásico: lo carga js/carga.js después de datos.js y antes de barra.js; usa $ y esc de carga.js.
-let LANG=(()=>{try{if(/(^|~)lang=en(~|$)/.test(location.hash.slice(1)))return 'en';return new URLSearchParams(location.search).get('lang')==='en'?'en':'es'}catch(e){return 'es'}})();
+let LANG=/(^|~)lang=en(~|$)/.test(location.hash.slice(1))?'en':PORTADA.lang; // PORTADA.lang: el de ?lang o el elegido en la portada (js/portada.js)
 const EN=()=>LANG==='en';
 const ENB={inicio:'Start here',ficha:'Profile',poblacion:'Population',hogares:'Households and residence',estudios:'Education and activity',renta:'Income',desig:'Inequality',umbrales:'Income thresholds',
  segreg:'Segregation',trayect:'Trajectory',vulner:'Vulnerability',vivienda:'Housing',vtur:'Tourist housing',alquiler:'Housing rentals',empleo:'Employment and pensions',
@@ -21,7 +21,7 @@ const lG=G=>EN()&&ENG[G.g]?' lang="en"':'';
 const langSuf=()=>EN()?'~lang=en':'';
 function langLee(sufs){if(sufs.includes('lang=en'))LANG='en'}
 const ENAVISO='Minimal English version: group and block titles, the start page, a summary of the method and how to cite. Everything else, including indicator names, data, place names, profiles and the full method notes, is in Spanish.';
-// cabecera, pie y selector: lo que no repinta go()
+// cabecera, pie, selector y portada de entrada: lo que no repinta go()
 const ES0={sum:null,p:null,h:null};
 function idiomaFijo(){
  const d=$('subd'),s=d?.querySelector('summary'),p=d?.querySelector('p'),h=$('hsub');
@@ -33,9 +33,10 @@ function idiomaFijo(){
  let a=$('enav');if(EN()){if(!a){a=document.createElement('p');a.id='enav';a.className='enav';a.lang='en';$('subd')?.append(a)}a.textContent=ENAVISO}else a?.remove();
  let f=$('pie-en');if(EN()){if(!f){f=document.createElement('p');f.id='pie-en';f.lang='en';$('pie')?.after(f)}f.textContent='Census tract boundaries provided by the Spanish National Statistics Institute (Seccionado cedido por el Instituto Nacional de Estadística). Tables, years and access dates of every source are listed above, in Spanish.'}else f?.remove();
  for(const b of document.querySelectorAll('#idio button'))b.setAttribute('aria-pressed',String(b.dataset.lang===LANG));
+ PORTADA.idioma(LANG);
 }
-// la dirección: ?lang solo se toca si ya estaba (para que no contradiga al selector al recargar); el sufijo lo pone go()
-function ponLang(l){if(l===LANG)return;LANG=l;try{const u=new URL(location.href);if(u.searchParams.has('lang')){if(l==='en')u.searchParams.set('lang','en');else u.searchParams.delete('lang');history.replaceState(null,'',u.pathname+u.search+u.hash)}}catch(e){}
+// la dirección: ?lang lo lleva urlLang (js/portada.js); el sufijo lo pone go()
+function ponLang(l){if(l===LANG)return;LANG=l;urlLang(l);
  idiomaFijo();if(typeof go==='function'&&Object.keys(U).length)go()}
 {const g=document.createElement('div');g.id='idio';g.className='idio';g.setAttribute('role','group');g.setAttribute('aria-label','Idioma · Language');
  g.innerHTML='<button type="button" class="ch" data-lang="es" lang="es" aria-label="Español">ES</button><button type="button" class="ch" data-lang="en" lang="en" aria-label="English">EN</button>';

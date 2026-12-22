@@ -535,7 +535,7 @@ function prog(el,txt){if(!el)return null;return (n,t,fin)=>{const m=`${txt}: ${m
  fin)el.dataset.registro=[...(el.dataset.registro?el.dataset.registro.split(' | '):[]),m].slice(-6).join(' | ')}}
 // E14: Leaflet se carga después del primer texto; los mapas lo esperan
 const LEAF=new Promise((ok,ko)=>{const s=document.createElement('script');s.src=`vendor/leaflet/leaflet.min.js`;s.onload=ok;s.onerror=()=>ko(new Error(`no cargó la biblioteca de mapas Leaflet`));document.head.appendChild(s)});
-let U={},UP={},CMP=null,CMPV=null,CL='anio',RKALL=false,S={b:'inicio',i:'rnp',l:'municipio',c:'04013',y:UA,a:RAIZ,fb:null};
+let U={},UP={},CMP=null,CMPV=null,CL='anio',RKALL=false,S={b:'inicio',i:'rnp',l:RAIZ,c:RC,y:UA,a:RAIZ,fb:null};
 const ind=()=>IND[S.i];
 // ---------- unidades
 const levelOf=c=>ALL.find(l=>c.length===LV[l].codigo.longitud&&c.startsWith(LV[l].codigo.prefijo))||null;

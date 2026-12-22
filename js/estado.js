@@ -12,37 +12,39 @@ const rkSuf=()=>(S.a&&S.a!==RAIZ)||PMIN?`~r=${S.a||RAIZ}.${PMIN||0}`:'';
 const cvSuf=()=>CMPV&&U[CMPV]&&CMPV!==S.c?`~v=${CMPV}`:'';
 function cvLee(sufs){const v=sufs.find(x=>x.startsWith('v='));CMPV=v&&U[v.slice(2)]?v.slice(2):null}
 const H=()=>[S.b,S.i,S.l,S.c,S.y].join('-')+tmSuf()+rkSuf()+cvSuf()+langSuf();
-const marcaH=()=>{try{if(location.hash.slice(1)!==H())history.replaceState(null,'','#'+H())}catch(e){}};
+// con la portada a la vista (js/portada.js) la dirección se queda sin vista
+const marcaH=()=>{try{if(!enPortada()&&location.hash.slice(1)!==H())history.replaceState(null,'','#'+H())}catch(e){}};
 function rkLee(sufs){S.a=RAIZ;PMIN=0;const r=sufs.find(x=>x.startsWith('r='));if(!r)return;const m=/^r=([a-z]+)\.(\d+)$/.exec(r);if(!m)return;if(LV[m[1]])S.a=m[1];if([0,BASE,2*BASE,10*BASE,25,50,250].includes(+m[2]))PMIN=+m[2]}
 let GEN=0;
 // D1 c): el estado se normaliza antes de pintar; devuelve los avisos para #wl
 function norm(){
  const av=[];if(!BLK.some(b=>b.k===S.b))S.b='ficha';
- const B=BLK.find(b=>b.k===S.b);if(!U[S.c])S.c='04013';S.l=U[S.c].l;S.fb=null;
+ const B=BLK.find(b=>b.k===S.b);if(!U[S.c])S.c=RC;S.l=U[S.c].l;S.fb=null;
  if(B.ind){
   if(!B.ind.includes(S.i)){const o=IND[S.i];S.i=B.ind[0];if(o)av.push(`${o.t} no pertenece al bloque ${B.t}: se muestra ${IND[S.i].t}.`)}
   const I=ind();
-  if(levOff(I,S.l)){S.fb=sustituto(I,S.c);const pv=S.l===RAIZ;av.push(`${pv?nm(S.c):LVN[S.l]+' '+nm(S.c)}: sin dato ${deX(sujeto(S.i)[0])}. ${levOff(I,S.l)}`+(S.fb.lv?` El mapa y el ranking muestran ${S.fb.codes.length===1?`${pv?art(S.fb.lv):'su'} ${art(S.fb.lv)==='la'?'única':'único'} ${min(LV[S.fb.lv].nombre)}`:`${pv?'los':'sus'} ${S.fb.codes.length} ${PL[S.fb.lv]}`}${pv?` de ${art(RAIZ)} ${cto(RAIZ)}`:''}.`:` Ningún ámbito inferior tiene dato.`))}
+  if(levOff(I,S.l)){S.fb=sustituto(I,S.c);const pv=S.l===RAIZ;av.push(`${pv?nm(S.c):LVN[S.l]+' '+nm(S.c)}: sin dato ${deX(sujeto(S.i)[0])}. ${levOff(I,S.l)}`+(S.fb.lv?` El mapa y el ranking muestran ${S.fb.codes.length===1?`${pv?art(S.fb.lv):'su'} ${art(S.fb.lv)==='la'?'única':'único'} ${min(LV[S.fb.lv].nombre)}`:`${pv?(FEM.includes(S.fb.lv)?'las':'los'):'sus'} ${S.fb.codes.length} ${PL[S.fb.lv]}`}${pv?` de ${art(RAIZ)} ${cto(RAIZ)}`:''}.`:` Ningún ámbito inferior tiene dato.`))}
   const lv=effLv();if(lv){const ys=yearsFor(I,lv);if(ys.length&&!ys.includes(S.y)){const o=S.y;S.y=ys.includes(UA)?UA:ys[ys.length-1];av.push(`${I.t} no tiene dato de ${perC(o)} en este ámbito: se muestra ${perC(S.y)}.`)}}
  }
  return av}
 function fromHash(){const [h0,...sufs]=location.hash.slice(1).split('~'),p=h0.split('-');if(p.length!==5)return;tmLee(sufs.find(x=>x.startsWith('t=')),p[1]);rkLee(sufs);cvLee(sufs);langLee(sufs);const b=VIEJO[p[0]]||p[0];if(BLK.some(x=>x.k===b)&&IND[p[1]]&&U[p[3]]){S.b=b;S.i=p[
  1];S.l=U[p[3]].l;S.c=p[3];const n=+p[4];S.y=n?String(n):PER[p[4]]?p[4]:UA}}
 async function go(aviso){
+ if(GEN&&enPortada())return; // detrás de la portada se pinta una sola vez, al cargar; al entrar se repinta, ya con medidas
  const f=foco(),g=++GEN,av=norm();if(aviso)av.unshift(aviso);
  const B=BLK.find(b=>b.k===S.b);tabs();head();bar();$('wl').textContent=av.join(' ');$('status').textContent='';
- try{if(location.hash.slice(1)!==H())history.replaceState(null,'','#'+H())}catch(e){}
+ marcaH();
  reFoco(f);
  try{if(S.b==='inicio')await inicio();else if(S.b==='ficha')await ficha();else if(S.b==='buscar')await buscar();else if(S.b==='zona')await zona();else if(S.b==='metodo')await metodo();else await bloque(B)}
  catch(e){if(g===GEN)$('status').textContent='No se pudo cargar ('+e.message+').'}
  if(g===GEN)reFoco(f);
 }
-window.addEventListener('hashchange',()=>{if(location.hash.slice(1)!==H()){fromHash();go()}});
+window.addEventListener('hashchange',()=>{if(enPortada()||!Object.keys(U).length)return;if(location.hash.slice(1)!==H())fromHash();go()});
 // los colores que se calculan al pintar (mapa, tramas, gráficos) se vuelven a calcular si cambia el tema
 const reTema=()=>{if(Object.keys(U).length)go()};
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',reTema)}catch(e){}
 new MutationObserver(reTema).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
-// P12: sin dirección se abre «Empieza aquí»; con una dirección que no se puede leer (unidad que ya no existe), la Ficha, como antes
+// P12: sin dirección se ve la portada (js/portada.js), que lleva a «Empieza aquí» con la provincia y el último año; con una dirección que no se puede leer (unidad que ya no existe), la Ficha
 // T01: unidades.json ya lo leyó carga.js (UJ); comprobaciones.json solo lo usa Método y se pide al abrirlo
 Promise.all([loadF('pob'),loadF('den'),loadF('cpob')]).then(()=>{U=UJ.unidades;UP=UJ.procedencia||{};
- indexar();indexQ();if(location.hash.length>1)S.b='ficha';fromHash();go()}).catch(e=>{$(`status`).textContent=`No se pudo cargar (`+e.message+').'});
+ indexar();indexQ();PORTADA.vista([S.b,S.i,S.l,S.c,S.y].join('-'));if(location.hash.length>1)S.b='ficha';fromHash();go()}).catch(e=>{$(`status`).textContent=`No se pudo cargar (`+e.message+').'});

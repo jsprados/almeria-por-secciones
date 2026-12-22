@@ -1,4 +1,4 @@
-// P19 (plan de mejora 18-12): recorridos guiados de la portada.
+// P19 (plan de mejora 18-12): recorridos guiados de la portada (la pestaña «Empieza aquí»; la portada de entrada, en portada.mjs).
 // Abre la portada en español y en inglés y comprueba que los tres recorridos tienen todos sus pasos (ninguno se cae por
 // una vista que ya no existe) y el mismo número de pasos y enlaces en los dos idiomas. Después abre cada paso y comprueba
 // que la página conserva la dirección, no da aviso ni error de consola, la leyenda suma las unidades dibujadas y cada cifra
@@ -8,7 +8,7 @@
 // Uso: node recorridos.mjs --dir ../.. --out recorridos.json
 import fs from 'fs';
 import path from 'path';
-import { lanza, sirve, escucha, estable, foto, arg, resumen } from './comun.mjs';
+import { lanza, sirve, escucha, estable, entra, foto, arg, resumen } from './comun.mjs';
 
 const DIR = path.resolve(arg('--dir') || '../..'), OUT = arg('--out') || 'recorridos.json';
 const J = f => JSON.parse(fs.readFileSync(path.join(DIR, 'datos', f + '.json'), 'utf8'));
@@ -43,7 +43,7 @@ const log = []; await sirve(ctx, DIR, log);
 const page = await ctx.newPage(); const errores = []; escucha(page, errores);
 // 1. portada en los dos idiomas
 const lee = () => { document.querySelectorAll('.recg details').forEach(d => d.open = true); return [...document.querySelectorAll('.recg details')].map(d => ({ t: d.querySelector('summary').innerText.trim(), p: [...d.querySelectorAll('ol > li')].map(li => ({ h: li.querySelector('a').getAttribute('href'), f: li.innerText.replace(/\s+/g, ' ').trim() })) })); };
-await page.goto('http://atlas.test/index.html'); await estable(page);
+await entra(page);
 const es = await page.evaluate(lee), total = await page.evaluate(() => INI_REC.map(r => r.p.length));
 // en otro contexto, para que el idioma elegido no pase a las vistas de los pasos
 const ctxE = await br.newContext({ viewport: { width: 1280, height: 900 } }); await sirve(ctxE, DIR, log);
