@@ -63,6 +63,9 @@ jobs:
       - name: Niveles que ofrece la página y niveles con valor en datos/
         if: always() && steps.dependencias.outcome == 'success'
         run: node niveles.mjs --dir ../.. --out niveles.json
+      - name: Fuentes del pie y sus enlaces
+        if: always() && steps.dependencias.outcome == 'success'
+        run: node fuentes.mjs --dir ../.. --out fuentes.json
       - name: Comparación con la versión anterior (informativa)
         if: always() && steps.dependencias.outcome == 'success'
         env:
@@ -92,5 +95,6 @@ jobs:
             pruebas/navegador/recorridos.json
             pruebas/navegador/calle.json
             pruebas/navegador/niveles.json
+            pruebas/navegador/fuentes.json
             pruebas/navegador/comparacion.md
           if-no-files-found: ignore

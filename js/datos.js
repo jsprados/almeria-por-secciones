@@ -30,8 +30,6 @@ const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','
 function fechas(a){const d=[...new Set(a.filter(Boolean))].sort().map(s=>s.split('-').map(Number)),g=[];
  for(const [y,m,x] of d){const u=g[g.length-1];if(u&&u.y===y&&u.m===m)u.d.push(x);else g.push({y,m,d:[x]})}
  return lista(g.map((x,i)=>`${lista(x.d.map(String))} de ${MESES[x.m-1]}${g[i+1]&&g[i+1].y===x.y?'':' de '+x.y}`))}
-// números de tabla: tres o más seguidos, como tramo («primera a última»); el resto, uno a uno y en el orden dado
-function tablasTxt(a){const t=[];for(const x of a){const u=t[t.length-1];if(u&&+x===+u[u.length-1]+1)u.push(x);else t.push([x])}return lista(t.flatMap(r=>r.length>2?[`${r[0]} a ${r[r.length-1]}`]:r))}
 // P02: registro de esquemas territoriales (datos/unidades.json, sección «esquemas»): niveles, nombres, códigos, pertenencia, geometría, fuente y vigencia; aquí no se escribe ninguna lista de niveles
 const ESQ=UJ.esquemas;if(!ESQ||!Array.isArray(ESQ.lista))throw new Error('datos/unidades.json no trae el registro «esquemas»');
 const LV={};for(const e of ESQ.lista)for(const n of e.niveles)LV[n.id]={...n,esq:e};
@@ -54,10 +52,9 @@ const fuenteT=(l,t)=>t.replace(/\{(\w+)\}/g,(m,k)=>{const f=LV[l].fuente,v=k==='
 // plantillas de unidad: {n}, {n_min}, {sup:clave} (nombre de la unidad que la contiene) y {resto:clave} (su código sin el de esa unidad)
 const unidadT=(t,c)=>t.replace(/\{(n|n_min|sup|resto)(?::(\w+))?\}/g,(m,k,q)=>{const u=U[c],v=k==='n'?nm(c):k==='n_min'?min(nm(c)):!u[q]?null:k==='sup'?nm(u[q]):c.slice(
  u[q].length);if(v==null)throw new Error(`registro de esquemas: ${c} no da valor a ${m}`);return v});
-// pie: fuentes, tablas, años y fechas, del manifiesto
+// el pie, con las fuentes plegadas y sus enlaces, lo escribe js/fuentes.js
 // I02: la fecha de la versión es la más reciente entre la del manifiesto y las de consulta, aportación y decisión que declaran sus fuentes
 const FECHA_V=(()=>{const f=[String(M.pagina.fecha)],ve=(x,k)=>{if(Array.isArray(x))x.forEach(y=>ve(y,k));else if(x&&typeof x==='object')for(const[kk,v]of Object.entries(x))ve(v,kk);else if(['consulta','aportado','decision','fecha_version'].includes(k)&&/^\d{4}-\d{2}-\d{2}$/.test(String(x)))f.push(String(x))};ve(M.fuentes,'');ve(UJ.esquemas,'');return f.sort().pop()})();
-{const a=M.fuentes.adrh,c=M.fuentes.censo;$('pie').innerHTML=esc(`Seccionado cedido por el Instituto Nacional de Estadística. Datos: INE, Atlas de distribución de renta de los hogares (ADRH), tablas ${tablasTxt(a.tablas.map(t=>t.tabla))}, consulta del ${fechas(a.consulta)}; INE, Censo Anual de Población, tablas ${tablasTxt(c.tablas.map(t=>t.tabla))}, ${rango(c.anios)}, consulta del ${fechas(c.consulta)}${(c.aportado||[]).length?`, ficheros aportados el ${fechas(c.aportado)}`:''}.${M.fuentes.padron?' '+M.fuentes.padron.pie+'.':''}${M.fuentes.vt?' '+M.fuentes.vt.pie+'.':''}${M.fuentes.cpv21?' '+M.fuentes.cpv21.pie+'.':''}${IEG.filter(k=>M.fuentes[k]).map(k=>' '+M.fuentes[k].pie+'.').join('')}${M.fuentes.indice?' '+M.fuentes.indice.pie+'.':''}${M.fuentes.elec?' '+M.fuentes.elec.pie+'.':''}`)+' '+NIV.filter(n=>n.fuente.pie).map(n=>{const t=esc(`${may(n.plural_corto)}: ${fuenteT(n.id,n.fuente.pie)}`);return /^https:\/\//.test(n.fuente.url||'')?`<a href="${esc(n.fuente.url)}" target="_blank" rel="noopener">${t}</a>.`:t+'.'}).join(' ')+esc(` Versión del ${fechas([FECHA_V])}; la pestaña Método recoge fuentes, comprobaciones y cautelas.`)}
 // C8: umbral de «base pequeña» (habitantes de la unidad, misma fuente y año que el indicador), declarado en Método
 const BASE=500;
 // alquiler: la base son los inmuebles (P3); base pequeña, menos de 25

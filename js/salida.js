@@ -43,7 +43,7 @@ try {
  // gráfico un viewBox con su tamaño actual, para que en el papel se reduzca entero en vez de cortarse por la derecha.
  // Se puede repetir: si la vista se repinta con la impresión en marcha, se vuelve a aplicar a lo nuevo.
  const ajusta = () => { const p = prep || (prep = {abiertos: [], svgs: []}); p.ajustada = true; HT.classList.add('imprimiendo'); if (!p.preparada && oscuro()) HT.classList.add('oscura');
-  for (const d of DOC.querySelectorAll('header.top details:not([open]), #head details:not([open]), #view details:not([open]):not(.tramos)')) { d.open = true; p.abiertos.push(d) }
+  for (const d of DOC.querySelectorAll('header.top details:not([open]), #head details:not([open]), #view details:not([open]):not(.tramos), #fuentes:not([open])')) { d.open = true; p.abiertos.push(d) }
   for (const s of DOC.querySelectorAll('#view .fig > svg')) { const w = s.clientWidth, h = s.clientHeight;
    if (w && h && !s.hasAttribute('viewBox')) { s.setAttribute('viewBox', `0 0 ${w} ${h}`); s.setAttribute('preserveAspectRatio', 'xMinYMin meet'); s.parentElement.style.aspectRatio = `${w} / ${h}`; p.svgs.push(s) } } };
  const restaura = () => { const p = prep; if (!p) return; prep = null;
