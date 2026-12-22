@@ -15,8 +15,12 @@ name: Actualización de datos
 # fuente y sus códigos casan uno a uno con un seccionado ya cargado
 # (construir/altas.py). Si no, no se escriben y se abre una incidencia con lo que
 # falta. Tampoco se escribe si lo generado borraría unidades o años publicados. Si
-# la cadena no puede terminar (una tabla que falta, una etiqueta cambiada), la
-# ejecución queda en rojo y se abre una incidencia con el motivo.
+# la cadena no puede terminar (una tabla que falta, una etiqueta cambiada, un
+# servidor que no responde a tiempo) o no se puede abrir la propuesta, la ejecución
+# queda en rojo y se abre una incidencia con el motivo.
+#
+# En las condiciones, la salida de un paso se mira junto con su «outcome»: si el
+# paso se ha saltado, su salida está vacía, y para GitHub vacío == '0' es verdadero.
 #
 # Si una tabla se revisa y nada cambia para Almería, la PR solo pone al día
 # herramientas/vigilancia/referencia.json, para que la vigilancia no repita el aviso.
@@ -69,6 +73,8 @@ jobs:
             || { rm -f referencia_nueva.json; echo "::warning::No se ha podido leer el estado de las tablas: la referencia de la vigilancia no se renueva."; }
       - name: Cadena desde tablas recién descargadas
         id: cadena
+        # menos que el trabajo entero: si se pasa del tiempo, falla este paso y se abre la incidencia
+        timeout-minutes: 130
         env:
           IECA: ${{ inputs.ieca }}
         run: |
@@ -89,14 +95,17 @@ jobs:
           # 0 hecho, 2 salvaguardas (nada escrito); otro código, error
       - name: Comprobador del repositorio
         id: comprobador
-        if: steps.actualiza.outputs.codigo == '0'
+        if: steps.actualiza.outcome == 'success' && steps.actualiza.outputs.codigo == '0'
         run: |
           set +e
           python3 herramientas/comprueba_repositorio.py --json "$S/comprobaciones.json" 2>&1 | tee "$S/comprobador.log"
           echo "codigo=${PIPESTATUS[0]}" >> "$GITHUB_OUTPUT"
           exit 0
       - name: Rama, commit y pull request en borrador
-        if: steps.cadena.outputs.codigo == '0' || steps.comprobador.outputs.codigo == '0'
+        id: propuesta
+        if: >-
+          steps.cadena.outputs.codigo == '0' ||
+          (steps.comprobador.outcome == 'success' && steps.comprobador.outputs.codigo == '0')
         run: bash herramientas/pr_de_datos.sh
       - name: Incidencia si hay datos nuevos que no entran solos
         if: hashFiles('salida_construir/pendientes.md') != ''
@@ -111,18 +120,37 @@ jobs:
             --titulo "Datos: la cadena borraría unidades publicadas; no se ha escrito nada"
       - name: Incidencia y ejecución en rojo si algo ha fallado
         if: >-
+          failure() ||
           !contains(fromJSON('["0", "1", "4"]'), steps.cadena.outputs.codigo) ||
-          (steps.actualiza.outputs.codigo != '' && !contains(fromJSON('["0", "2"]'), steps.actualiza.outputs.codigo)) ||
-          (steps.comprobador.outputs.codigo != '' && steps.comprobador.outputs.codigo != '0')
+          (steps.actualiza.outcome == 'success' && !contains(fromJSON('["0", "2"]'), steps.actualiza.outputs.codigo)) ||
+          (steps.comprobador.outcome == 'success' && steps.comprobador.outputs.codigo != '0')
+        env:
+          CADENA: ${{ steps.cadena.outcome }}
+          ESCRITURA: ${{ steps.actualiza.outputs.codigo }}
+          REVISION: ${{ steps.comprobador.outputs.codigo }}
+          PROPUESTA: ${{ steps.propuesta.outcome }}
         run: |
+          mkdir -p "$S"
+          # el registro del paso que ha fallado, si es de los que dejan uno
+          registro=
+          if [ -s "$S/fallo.txt" ]; then registro=$(head -c 6000 "$S/fallo.txt")
+          elif [ "${REVISION:-0}" != 0 ]; then registro=$(tail -c 6000 "$S/comprobador.log")
+          elif [ "${ESCRITURA:-0}" != 0 ] && [ "$ESCRITURA" != 2 ]; then registro=$(tail -c 6000 "$S/actualiza.log")
+          fi
           {
             echo "La actualización automática no ha podido terminar. No se ha tocado nada publicado."
             echo
-            echo '```'
-            if [ -s "$S/fallo.txt" ]; then head -c 6000 "$S/fallo.txt"
-            elif [ -s "$S/comprobador.log" ]; then tail -c 6000 "$S/comprobador.log"
-            else tail -c 6000 "$S/actualiza.log"; fi
-            echo '```'
+            if [ -n "$registro" ]; then
+              echo '```'
+              echo "$registro"
+              echo '```'
+            elif [ "$CADENA" != success ]; then
+              echo "Se ha parado el paso que descarga las tablas y rehace los datos, casi siempre porque un servidor de origen no responde a tiempo (límite: 130 minutos)."
+            elif [ "$PROPUESTA" = failure ]; then
+              echo "La cadena ha terminado, pero ha fallado el paso que abre la pull request."
+            fi
+            echo
+            echo "El registro completo está en la ejecución."
           } > "$S/aviso_fallo.md"
           python3 herramientas/incidencia.py --insiste --cuerpo "$S/aviso_fallo.md" --pie "Ejecución: $EJECUCION" \
             --titulo "Datos: la actualización automática ha fallado"

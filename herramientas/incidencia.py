@@ -96,7 +96,7 @@ def main(argv=None) -> int:
     if not (token and repo):
         print("faltan GITHUB_TOKEN o GITHUB_REPOSITORY", file=sys.stderr)
         return 1
-    with open(a.cuerpo, encoding="utf-8") as f:
+    with open(a.cuerpo, encoding="utf-8", errors="replace") as f:  # un registro cortado puede partir una letra
         texto = f.read().strip()
     marca = f"<!-- aviso:{a.marca or huella(texto)} -->"
     if len(texto) > MAXIMO:
