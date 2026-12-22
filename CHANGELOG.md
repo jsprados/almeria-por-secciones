@@ -17,6 +17,7 @@ Página pública: versión del artefacto que publica esta entrada (su número va
 - Las zonas a medida y las unidades recientes se guardan en el navegador de cada visitante para cada dirección: las de la dirección anterior no pasan a la nueva.
 
 ### En la misma publicación que la dirección nueva
+- Los ficheros que se descargan (tablas en CSV y mapa en JPG) empiezan por `atlas-almeria_`, con el nombre nuevo.
 - Ranking: en ventanas de entre 861 y 1.004 píxeles de ancho (media pantalla de un monitor de 1.920, por ejemplo), la columna del valor se salía de la página hasta 50 píxeles y el nombre de las secciones se cortaba antes del número. Ya pasaba en la 1.4.0. Ahora mapa y ranking se reparten el ancho a partes iguales y el nombre baja a una segunda línea.
 - El banco de regresión pasa a 104 vistas, dos de ellas a 960 píxeles, y comprueba que ninguna se sale de la página.
 
