@@ -24,10 +24,10 @@ jobs:
       run:
         working-directory: pruebas/navegador
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: '22'
           cache: npm
@@ -75,7 +75,7 @@ jobs:
           { echo "### Comparación con $BASE"; echo; echo '```'; head -c 60000 comparacion.md; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - name: Informe
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: navegador
           path: |

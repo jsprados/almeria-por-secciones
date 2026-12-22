@@ -10,10 +10,14 @@ name: Cadena de datos
 # hace fallar el trabajo.
 #
 # Las tablas se guardan en caché con la referencia de la vigilancia como clave:
-# cuando se renueva porque alguna ha cambiado, se vuelven a descargar.
+# cuando se renueva porque alguna ha cambiado, se vuelven a descargar. Descargarlas
+# lleva de 20 a 30 minutos, casi todos del servidor del INE: en una rama con pull
+# request se ejecuta una sola vez por envío (no por el envío y por la propuesta), y
+# las ejecuciones de una misma rama esperan a la anterior, que les deja la caché.
 
 on:
   push:
+    branches: [main]
     paths: ['construir/**', 'datos/**', 'geo/**', '.github/workflows/cadena.yml']
   pull_request:
     paths: ['construir/**', 'datos/**', 'geo/**', '.github/workflows/cadena.yml']
@@ -22,17 +26,21 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: cadena-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   cadena:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - name: Tablas de origen en caché
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: crudos
           key: crudos-${{ hashFiles('herramientas/vigilancia/referencia.json') }}
@@ -43,7 +51,7 @@ jobs:
         run: cp crudos/registro.json salida_construir/ 2>/dev/null || true
       - name: Informe
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: cadena
           path: |
