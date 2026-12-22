@@ -20,6 +20,7 @@ FUENTES = {
 T = [
  ('atlas', 'Atlas (ADRH)', 'Atlas de distribución de renta de los hogares del INE: renta, indicadores demográficos y umbrales por sección censal, distrito y municipio. Renta del año t; población en viviendas familiares a 1 de enero de t+1, sin establecimientos colectivos.', None, 'adrh'),
  ('censo', 'Censo Anual de Población', 'Estadística del INE con la población residente a 1 de enero, por sexo, edad, nacionalidad y país de nacimiento.', None, 'pagina'),
+ ('padron', 'Padrón continuo', 'Estadística del INE con la población inscrita en los municipios a 1 de enero, por sexo, edad, nacionalidad y lugar de nacimiento. Terminó con los datos de 2022. Aquí da los años que no tienen ni el Atlas ni el Censo, y no se encadena con ellos.', None, 'pagina'),
  ('seccion', None, None, None, 'nivel'),
  ('distrito', None, None, None, 'nivel'),
  ('seccionado', 'Seccionado', 'El mapa de secciones de un año. El Atlas del año t casa con el seccionado del año t+1, porque su población es la de 1 de enero de t+1; el Censo a 1 de enero del año t, con el del año t.', None, 'pagina'),
@@ -50,8 +51,8 @@ T = [
  ('indice_envejecimiento', 'Índice de envejecimiento', 'Población de 65 y más años entre la de 0 a 14, por 100.', None, 'pagina'),
  ('tasa_dependencia', 'Tasa de dependencia', 'Población de 0 a 14 y de 65 y más años entre la de 15 a 64, por 100.', None, 'pagina'),
  ('razon_masculinidad', 'Razón de masculinidad', 'Hombres entre mujeres, por 100.', None, 'pagina'),
- ('nacionalidad', 'Nacionalidad', 'Nacionalidad de la persona en el Censo, española o extranjera, por país o continente. No es el lugar de nacimiento.', None, 'pagina'),
- ('lugar_nacimiento', 'Lugar de nacimiento', 'Municipio, provincia, comunidad, país o continente en que nació la persona, según el Censo. No es la nacionalidad.', None, 'pagina'),
+ ('nacionalidad', 'Nacionalidad', 'Nacionalidad de la persona en el Censo o en el Padrón, española o extranjera, por país o continente. No es el lugar de nacimiento.', None, 'pagina'),
+ ('lugar_nacimiento', 'Lugar de nacimiento', 'Municipio, provincia, comunidad, país o continente en que nació la persona, según el Censo o el Padrón. No es la nacionalidad.', None, 'pagina'),
  ('anio_llegada', 'Año de llegada a España', 'Cinco tramos del Censo que suman la población, según el año de llegada a España. El tramo «después de 2020» se ensancha cada año: no es una tasa anual de llegadas.', None, 'pagina'),
  ('nacionalidad_sima', 'Nacionalidad por país (IECA)', 'Personas con esa nacionalidad entre la población, por 100: Censo por secciones desde 2021 y Padrón de 2016 a 2020 (IECA, SIMA). Las dos fuentes no se encadenan.', None, 'pagina'),
  ('disimilitud', 'Índice de disimilitud', 'Parte de un grupo que tendría que cambiar de sección para repartirse como el otro, de 0 a 1 (Duncan y Duncan, 1955). Solo en unidades con 5 o más secciones y 100 o más personas del grupo.', None, 'pagina'),
@@ -100,7 +101,7 @@ IND = [
 ]
 
 # Sello de fuente (grupo de la fuente en js/datos.js) -> término
-FU = {'adrh': 'atlas', 'censo': 'censo', 'cpv21': 'cpv21', 'vt': 'vivienda_turistica', 'epabra': 'epabra', 'alq': 'alquiler_serpavi', 'sima': 'nacionalidad_sima',
+FU = {'adrh': 'atlas', 'censo': 'censo', 'padron': 'padron', 'cpv21': 'cpv21', 'vt': 'vivienda_turistica', 'epabra': 'epabra', 'alq': 'alquiler_serpavi', 'sima': 'nacionalidad_sima',
       'simap': 'nacionalidad_sima', 'est': 'establecimientos', 'degurba': 'degurba', 'degurbam': 'degurba', 'indice': 'trayectoria', 'elec': 'elecciones', 'ipva': 'ipva'}
 
 def texto():

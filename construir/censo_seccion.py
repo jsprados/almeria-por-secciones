@@ -289,7 +289,7 @@ class Asignacion:
 
 # ---------- índices de segregación
 
-def _indice(k, dd, prorrateada):
+def indice(k, dd, prorrateada):
     """Celda del índice k con los recuentos de las secciones dd de la unidad."""
     _, reparto, calculo, grupo, contraste, _ = INDICES[k]
     g = [grupo(d) for d in dd]
@@ -314,7 +314,7 @@ def _indice(k, dd, prorrateada):
     return [round(0.5 * sum(abs(a / G - b / R) for a, b in zip(g, r)), 3), 'dato']
 
 
-def _localizacion(d, dm, secciones, distritos):
+def localizacion(d, dm, secciones, distritos):
     """Cociente de localización de la nacionalidad marroquí: peso en la unidad entre peso en su municipio."""
     if secciones < 2:
         return [None, 'no_procede', SECCION_UNICA]
@@ -366,12 +366,12 @@ def construye(T, crudos, cpob):
                                 val[k][nv][c].append(x[2](d) if d is not None else celda)
                         for k, x in indices.items():
                             if x[1] == reparto and nv != 'seccion':
-                                val[k][nv][c].append(celda if mm is None else _indice(
+                                val[k][nv][c].append(celda if mm is None else indice(
                                     k, [R['seccion'][s][y] for s, _ in mm], any(w < 1 for _, w in mm)))
                         if tabla == '66475' and reparto == 'cuotas' and nv in PARTES:
                             m = mm[0][0][:5] if mm else c[:5]
                             ss = [s for s in presentes if s[:5] == m]
-                            val['clqm'][nv][c].append(celda if mm is None else _localizacion(
+                            val['clqm'][nv][c].append(celda if mm is None else localizacion(
                                 d, R['municipio'][m][y], len(ss), len({s[:7] for s in ss}) if nv == 'distrito' else None))
         for k, V in val.items():
             nombre = 'Cociente de localización de la población marroquí' if k == 'clqm' else {**propios, **indices}[k][-1]

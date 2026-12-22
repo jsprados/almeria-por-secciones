@@ -99,7 +99,7 @@ def recuentos(crudos):
     return R
 
 
-def _cociente(r, num, den, factor, dec, motivo):
+def cociente(r, num, den, factor, dec, motivo):
     if r is None:
         return [None, 'sin_dato']
     if den is None:
@@ -155,13 +155,13 @@ def construye(T, crudos, niveles_propios):
             out = {}
             if nivel in ('seccion', 'municipio', 'distrito'):
                 for c in codigos[nivel]:
-                    out[c] = [_cociente(pub[nivel].get(c, {}).get(y), num, den, fac, dec, mot) for y in anios]
+                    out[c] = [cociente(pub[nivel].get(c, {}).get(y), num, den, fac, dec, mot) for y in anios]
             else:
                 for c in (codigos['provincia'] if nivel == 'provincia' else T.unidades(nivel)):
                     fila = []
                     for y in anios:
                         acc, celda = recuento_unidad(nivel, c, y)
-                        fila.append(celda if celda else _cociente(acc, num, den, fac, dec, mot))
+                        fila.append(celda if celda else cociente(acc, num, den, fac, dec, mot))
                     out[c] = fila
             vals[nivel] = out
         docs[k] = {'procedencia': {'fuente': FUENTE, 'tabla': tab, 'indicador': ind, 'unidad': uni, 'niveles': list(vals),

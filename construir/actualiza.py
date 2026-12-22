@@ -186,10 +186,11 @@ def textos_con_anio(anios):
     return out
 
 
-def huella(cambiados, perfil_u):
+def huella(cambiados, perfil_u, controles_u):
     """Huella de los valores que cambian, sin fechas: dos ejecuciones con los mismos datos dan la misma."""
     valores = {k: [compara.periodos(d), d['valores'], d.get('cobertura_agregado')] for k, d in cambiados.items()}
-    return hashlib.sha256(json.dumps([valores, perfil_u], ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:16]
+    partes = [valores, perfil_u] + ([controles_u] if controles_u else [])
+    return hashlib.sha256(json.dumps(partes, ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:16]
 
 
 def informe_md(inf):
@@ -198,6 +199,7 @@ def informe_md(inf):
          f'- Indicadores que cambian: {inf["indicadores_cambiados"]}',
          f'- Celdas que cambian: {inf["celdas_cambiadas"]}',
          f'- Perfil demográfico: {inf["perfil_cambiado"]} unidades y años distintos',
+         f'- Controles que cambian en comprobaciones.json: {", ".join(inf["controles_cambiados"]) or "ninguno"}',
          f'- Escrito en datos/: {"sí" if inf["escrito"] else "no"}']
     if inf['rehechos']:
         L.append(f'- Ficheros derivados rehechos: {", ".join(inf["rehechos"])}')
@@ -263,14 +265,17 @@ def main():
         errores['perfil'] = ['unidades o años publicados y no generados']
 
     man = _carga(os.path.join(a.datos, 'manifiesto.json'))
+    comprobaciones = _carga(os.path.join(a.datos, 'comprobaciones.json'))
+    dif_controles = {b: x for b, x in cadena['comprobaciones'].items() if comprobaciones.get(b) != x}
     antes = {f: man['fuentes'][f]['ultimo'] for f in nuevas}
     inf = {'fecha': datetime.date.today().isoformat(), 'indicadores_generados': len(gen), 'indicadores_cambiados': len(cambiados),
            'celdas_cambiadas': sum(r['celdas'] for r in resumen.values()), 'perfil_cambiado': dif_perfil['distintas'],
+           'controles_cambiados': sorted(dif_controles),
            'cambios': resumen, 'errores': errores, 'altas': nuevas, 'pendientes': cadena['pendientes'], 'avisos': [], 'rehechos': [],
            'textos': textos_con_anio(sorted(set(antes.values()))) if antes else [], 'escrito': False,
-           'huella': huella(cambiados, perfil_g['u'] if dif_perfil['distintas'] else None)}
+           'huella': huella(cambiados, perfil_g['u'] if dif_perfil['distintas'] else None, dif_controles)}
 
-    if a.escribe and not errores and (cambiados or dif_perfil['distintas']):
+    if a.escribe and not errores and (cambiados or dif_perfil['distintas'] or dif_controles):
         # todo en memoria hasta tenerlo completo: un fallo a mitad no deja datos/ a medio escribir
         escrito, indicadores = {}, {**pub, **cambiados}
         for k, d in cambiados.items():
@@ -291,9 +296,8 @@ def main():
         sensibilidad = cadena['sensibilidad_trayectoria']
         if sensibilidad['generada'] != sensibilidad['main']:
             man['ficheros']['ittipo']['sensibilidad'] = sensibilidad['generada']
-        comprobaciones = _carga(os.path.join(a.datos, 'comprobaciones.json'))
         inf['avisos'] = controles.rehace(comprobaciones, indicadores, man, altas.dibujados(RAIZ), nuevas)
-        comprobaciones.update(cadena['comprobaciones'])
+        comprobaciones.update(dif_controles)
         escrito.update({'manifiesto.json': man, 'comprobaciones.json': comprobaciones})
         for f, d in escrito.items():
             _escribe(os.path.join(a.datos, f), d)
@@ -305,7 +309,7 @@ def main():
         json.dump(inf, f, ensure_ascii=False, indent=1)
     with open(a.informe + '.md', 'w', encoding='utf-8') as f:
         f.write(informe_md(inf) + '\n')
-    print(f'cambian {inf["indicadores_cambiados"]} indicadores, {inf["celdas_cambiadas"]} celdas; perfil {inf["perfil_cambiado"]}; '
+    print(f'cambian {inf["indicadores_cambiados"]} indicadores, {inf["celdas_cambiadas"]} celdas; perfil {inf["perfil_cambiado"]}; controles {len(dif_controles)}; '
           f'años nuevos {sum(len(x) for x in nuevas.values())}; salvaguardas {len(errores)}; escrito {inf["escrito"]}')
     return 2 if errores else 0
 

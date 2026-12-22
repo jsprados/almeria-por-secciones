@@ -4,7 +4,7 @@
 Fase 1: Atlas de distribución de renta de los hogares (ADRH) del INE. Fase 2: Censo Anual de Población, bloque de
 población. Fase 3: los demás bloques del Censo Anual por secciones, el perfil demográfico, las densidades, el
 Índice de Precios de Vivienda en Alquiler (IPVA), el índice propio de nivel y trayectoria, el alquiler de vivienda de
-la base de datos SERPAVI del Ministerio de Vivienda y Agenda Urbana y las viviendas turísticas del INE.
+la base de datos SERPAVI del Ministerio de Vivienda y Agenda Urbana, las viviendas turísticas del INE y el Padrón continuo.
 
 Uso:
   python3 construir/todo.py --crudos <carpeta> [--descargar] [--salida <carpeta>] [--esperadas <json>]
@@ -22,6 +22,7 @@ Uso:
 Insumos territoriales, leídos del repositorio y no de las tablas: datos/unidades.json,
 datos/manifiesto.json (casado año-seccionado), geo/seccion_anual.json, geo/distrito_anual.json, geo/seccion_2026.json,
 construir/insumos/ (asignaciones de P06 y P07, superficies por seccionado y secciones comparables con 2016).
+Los recuentos del Padrón continuo, una serie terminada en 2022, están en construir/insumos/padron.json y no se descargan.
 Del IECA, solo datos/ides.json (tasa de desempleo registrado), que entra en el índice de trayectoria.
 
 Años: los que ya están casados en el manifiesto y los que entran solos con las condiciones de altas.py. Las ediciones de
@@ -61,6 +62,7 @@ import escritura  # noqa: E402
 import ine  # noqa: E402
 import ipva  # noqa: E402
 import manifiesto  # noqa: E402
+import padron  # noqa: E402
 import serpavi  # noqa: E402
 import trayectoria  # noqa: E402
 import turisticas  # noqa: E402
@@ -239,6 +241,8 @@ def construye(crudos, registro, faltan, man):
     S = densidad.Superficies(RAIZ, ins)
     docs['den'] = densidad.construye(S, docs['pob'], TA.casado, 'adrh')
     docs['cden'] = densidad.construye(S, docs['cpob'], TC.casado, 'censo')
+    del_padron, controles['padron'] = padron.construye(RAIZ, ins, docs)
+    docs.update(del_padron)
     ides = json.load(open(os.path.join(RAIZ, 'datos', 'ides.json'), encoding='utf-8'))
     tray, sensibilidad = trayectoria.construye(ins, {'ides': ides, **{k: docs[k] for k in ('rnp', 'r60', 'pob')}}, TA.SEC)
     docs.update(tray)
@@ -257,14 +261,14 @@ def escribe_salida(carpeta, docs, perfil, man):
             os.remove(os.path.join(carpeta, f))
     cat, paquetes = adrh.catalogo(), {}
     for k, d in docs.items():
-        pq = cat.get(k, {}).get('paquete') or man['ficheros'].get(k, {}).get('paquete')
+        pq = cat.get(k, {}).get('paquete') or padron.PAQUETE.get(k) or man['ficheros'].get(k, {}).get('paquete')
         if pq:
             paquetes.setdefault(pq, {})[k] = d
         else:
             escritura.escribe(os.path.join(carpeta, f'{k}.json'), d)
     for pq, dd in paquetes.items():
         escritura.escribe(os.path.join(carpeta, f'{pq}.json'),
-                          escritura.paquete(pq, dd, sorted({d['procedencia']['tabla'] for d in dd.values()})))
+                          escritura.paquete(pq, dd, sorted({t for d in dd.values() for t in d['procedencia']['tabla'].split(', ')})))
     escritura.escribe(os.path.join(carpeta, 'perfil.json'), perfil)
 
 

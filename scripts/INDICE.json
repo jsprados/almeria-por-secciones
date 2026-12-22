@@ -409,6 +409,18 @@
    "nombra_geo": []
   },
   {
+   "ruta": "scripts/atlas-auditoria5/carga_padron.py",
+   "sha256": "b974175bfde537bef9328e3c6b2e4f91f5bb60e52cb2dbb6cd5fb0f02da1d123",
+   "lineas": 76,
+   "descripcion": "Primera carga del Padrón continuo (INE) por secciones censales, 2011 a 2022: 29 indicadores en diez paquetes.",
+   "nombra_datos": [
+    "comprobaciones",
+    "manifiesto",
+    "padron_poblacion"
+   ],
+   "nombra_geo": []
+  },
+  {
    "ruta": "scripts/atlas-auditoria5/comprobaciones_territorio.py",
    "sha256": "6e0e066f4f349bd7f23edca609874dead0384daf568859d5b3a22f24a35762a9",
    "lineas": 32,
@@ -444,12 +456,20 @@
   },
   {
    "ruta": "scripts/atlas-auditoria5/geometria_anual.py",
-   "sha256": "759993cd9ba0939f26266ac098db2bfc61988b6bc08e6ff68d9afc4aa94dd359",
-   "lineas": 110,
+   "sha256": "53f3323bb3a6c69463369ee060b6ee11d2fda18bfeef5b95e330e31990006964",
+   "lineas": 109,
    "descripcion": "Añade el seccionado de un año a los almacenes de geometría de la página (geo/seccion_anual.json y geo/distrito_anual.json),",
    "nombra_datos": [
     "manifiesto"
    ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-auditoria5/padron_recuentos.py",
+   "sha256": "e21975e80e322d2dbf89c1107692e1999a36866effd5c1b1f626c7fff71b6cb3",
+   "lineas": 271,
+   "descripcion": "Recuentos por sección censal del Padrón continuo del INE, de 2011 a 2022, para construir/padron.py.",
+   "nombra_datos": [],
    "nombra_geo": []
   },
   {
@@ -492,8 +512,8 @@
   },
   {
    "ruta": "scripts/atlas-auditoria5/territorio_anual.py",
-   "sha256": "c145cc852d072986824d980bd687c1df7c66456c54dce8d18b078b3a65403674",
-   "lineas": 107,
+   "sha256": "bcfe93f5f52880cba95f13c7d232a8e7d6b3dfd3c9ea73327a3669ce1dc164d8",
+   "lineas": 127,
    "descripcion": "Secciones de cada seccionado anual que componen los ámbitos propios que parten un municipio: barrio, zona de la",
    "nombra_datos": [
     "unidades"
@@ -2517,8 +2537,8 @@
   {
    "ruta": "scripts/atlas-p14/glosario_fuente.py",
    "origen": "repositorio (fase P14)",
-   "sha256": "65051b0695413d2cf8734101e7c200801afd8739ba545ba0bcec10c7d4e1ada7",
-   "lineas": 145,
+   "sha256": "e8d5831362c3853ae609a7e28bbbd6d9c6536de9d96efbedd32ea5b936f2f1ef",
+   "lineas": 146,
    "descripcion": "Almería por secciones · fase P14 (plan de mejora del 18-12-2026)",
    "nombra_datos": [
     "est",

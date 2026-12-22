@@ -2,7 +2,7 @@
 """Entradas del manifiesto (datos/manifiesto.json) de los ficheros que genera la cadena.
 
 Sustituye al scripts/manifiesto.py que generó el primer manifiesto y que no se conservó. Reconstruye las entradas
-de las fuentes «adrh», «censo», «ipva», «alq» y «vt»; el resto del manifiesto (geometría, periodos, otras fuentes) se copia del
+de las fuentes «adrh», «censo», «ipva», «alq», «vt» y «padron»; el resto del manifiesto (geometría, periodos, otras fuentes) se copia del
 manifiesto de partida.
 
 Reglas de cada entrada, comprobadas contra el manifiesto de main:
@@ -27,11 +27,13 @@ import compara  # noqa: E402
 
 PROPIOS = ['comarca', 'provincia', 'arciprestazgo', 'areass', 'zonass', 'zonacap', 'pjud', 'dsalud', 'zbs', 'barrio', 'eracis']
 # Niveles que publica cada fuente además de sección y municipio: no cuentan como agregado propio.
-PUBLICADOS = {'adrh': (), 'censo': ('provincia',), 'ipva': ('provincia',), 'alq': ('provincia',), 'vt': ('provincia',)}
+PUBLICADOS = {'adrh': (), 'censo': ('provincia',), 'ipva': ('provincia',), 'alq': ('provincia',), 'vt': ('provincia',),
+              'padron': ('provincia',)}
 FUENTES = (('INE, Atlas de distribución de renta', 'adrh'), ('INE, Censo Anual de Población', 'censo'),
            ('INE, Índice de Precios de Vivienda en Alquiler', 'ipva'),
            ('Ministerio de Vivienda y Agenda Urbana, Sistema Estatal de Referencia', 'alq'),
-           ('INE, estadística experimental «Medición del número de viviendas turísticas', 'vt'))
+           ('INE, estadística experimental «Medición del número de viviendas turísticas', 'vt'),
+           ('INE, Estadística del Padrón continuo', 'padron'))
 ESTRUCTURALES = ('tabla', 'agregado_propio', 'anios', 'ultimo', 'periodos', 'corte', 'tabla_provincia', 'paquete', 'periodos_sin_valor')
 
 

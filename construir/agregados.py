@@ -31,6 +31,7 @@ CAPITAL = ['SZ01', 'SZ02', 'SZ03', 'SZ04']
 PARTEN = ('arciprestazgo', 'zonacap', 'barrio', 'eracis')  # reúnen secciones de municipios que parten
 MOTIVO_PUENTE = ('el seccionado de {s} cambia {n} de sus secciones respecto al de la tabla puente (2025); '
                  'la asignación de secciones no se traslada a otro seccionado')
+MOTIVO_SIN_PUENTE = 'la tabla puente de secciones y centros (2025) no se ha contrastado con el seccionado de {s}'
 MOTIVO_CRUZA = 'en el seccionado de {s}, {n} de la unidad y no se sabe qué parte del dato queda a cada lado'
 
 
@@ -69,7 +70,10 @@ class Territorio:
         if nivel == 'provincia':
             return [('municipio', m, 1.0) for m in self.MUN], None
         if nivel == 'zonass' and c in CAPITAL:
-            if not self.P07['centros'][c]['seccionado'][str(sd)]:
+            valido = self.P07['centros'][c]['seccionado'].get(str(sd))
+            if valido is None:
+                return None, MOTIVO_SIN_PUENTE.format(s=sd)
+            if not valido:
                 nv = self.P07['centros'][c].get('seccionado_no_validas', {}).get(str(sd), {})
                 n = sum(1 for t in nv.values() if t[0] == 'contorno')
                 return None, MOTIVO_PUENTE.format(s=sd, n=n)

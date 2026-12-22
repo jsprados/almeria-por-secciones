@@ -38,6 +38,12 @@
    "f": "pagina"
   },
   {
+   "id": "padron",
+   "t": "Padrón continuo",
+   "c": "Estadística del INE con la población inscrita en los municipios a 1 de enero, por sexo, edad, nacionalidad y lugar de nacimiento. Terminó con los datos de 2022. Aquí da los años que no tienen ni el Atlas ni el Censo, y no se encadena con ellos.",
+   "f": "pagina"
+  },
+  {
    "id": "seccion",
    "nivel": "seccion",
    "f": "unidades"
@@ -196,13 +202,13 @@
   {
    "id": "nacionalidad",
    "t": "Nacionalidad",
-   "c": "Nacionalidad de la persona en el Censo, española o extranjera, por país o continente. No es el lugar de nacimiento.",
+   "c": "Nacionalidad de la persona en el Censo o en el Padrón, española o extranjera, por país o continente. No es el lugar de nacimiento.",
    "f": "pagina"
   },
   {
    "id": "lugar_nacimiento",
    "t": "Lugar de nacimiento",
-   "c": "Municipio, provincia, comunidad, país o continente en que nació la persona, según el Censo. No es la nacionalidad.",
+   "c": "Municipio, provincia, comunidad, país o continente en que nació la persona, según el Censo o el Padrón. No es la nacionalidad.",
    "f": "pagina"
   },
   {
@@ -671,6 +677,7 @@
  "sellos": {
   "adrh": "atlas",
   "censo": "censo",
+  "padron": "padron",
   "cpv21": "cpv21",
   "vt": "vivienda_turistica",
   "epabra": "epabra",

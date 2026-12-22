@@ -12,9 +12,11 @@ import { lanza, sirve, escucha, estable, foto, arg, resumen } from './comun.mjs'
 
 const DIR = path.resolve(arg('--dir') || '../..'), OUT = arg('--out') || 'recorridos.json';
 const J = f => JSON.parse(fs.readFileSync(path.join(DIR, 'datos', f + '.json'), 'utf8'));
-const UN = J('unidades').unidades;
+const UN = J('unidades').unidades, MAN = J('manifiesto').ficheros;
+// documento de un indicador: suelto o dentro del paquete que declara el manifiesto
+const doc = f => (MAN[f]?.paquete ? J(MAN[f].paquete).indicadores[f] : J(f));
 // valores publicados («dato») de un indicador, nivel y año (o periodo), con filtro opcional de unidades del seccionado vigente
-const pub = (f, lv, y, filt = () => true) => { const D = J(f), ys = (D.anios && D.anios.length ? D.anios : D.periodos.map(p => p.id)).map(String), i = ys.indexOf(String(y)), o = {};
+const pub = (f, lv, y, filt = () => true) => { const D = doc(f), ys = (D.anios && D.anios.length ? D.anios : D.periodos.map(p => p.id)).map(String), i = ys.indexOf(String(y)), o = {};
   for (const [c, v] of Object.entries(D.valores[lv] || {})) if ((lv === 'provincia' || UN[c]) && filt(c) && v[i] && v[i][1] === 'dato' && v[i][0] != null) o[c] = v[i][0]; return o; };
 const deCom = k => c => UN[c]?.k === k, deMun = m => c => UN[c]?.m === m, INTERIOR = ['C02', 'C03', 'C05', 'C07'];
 const fmt = (x, d) => x.toLocaleString('es-ES', { minimumFractionDigits: d, maximumFractionDigits: d });

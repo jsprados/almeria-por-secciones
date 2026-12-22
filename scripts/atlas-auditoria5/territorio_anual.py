@@ -13,9 +13,12 @@ La tolerancia es del 1 % de la sección en barrios, zonas de la capital y zonas 
 reúnen más de 45.000 habitantes: hasta el seccionado de 2024, una sección de El Ejido llega al 3,4 % de la superficie de otra.
 
 Uso: python3 territorio_anual.py CARPETA_DE_ZIPS REPO REFERENCIA AÑO [AÑO…]
-Escribe construir/insumos/territorio_anual.json, que lee construir/agregados.py (así la cadena no necesita shapely)."""
+Escribe construir/insumos/territorio_anual.json, que lee construir/agregados.py (así la cadena no necesita shapely). Los años que
+ya están en ese fichero se conservan; si ha cambiado una delimitación, la referencia o la tolerancia, ya no valen y hay que
+pasarlos todos."""
 import collections
 import datetime
+import hashlib
 import json
 import os
 import sys
@@ -83,9 +86,26 @@ def anio(carpeta, y, referencia, U):
     return y, out
 
 
+def delimitacion(U):
+    """Huella de la asignación de las secciones de referencia a los ámbitos que parten un municipio."""
+    asignadas = [[c, *(U[c].get(clave) for clave in CLAVE.values())] for c in sorted(U) if U[c]['l'] == 'seccion']
+    return hashlib.sha256(json.dumps(asignadas).encode()).hexdigest()
+
+
 def main():
     carpeta, repo, referencia, *anios = sys.argv[1:]
-    U = json.load(open(os.path.join(repo, 'datos', 'unidades.json'), encoding='utf-8'))['unidades']
+    with open(os.path.join(repo, 'datos', 'unidades.json'), encoding='utf-8') as f:
+        U = json.load(f)['unidades']
+    salida = os.path.join(repo, 'construir', 'insumos', 'territorio_anual.json')
+    base = {'referencia': int(referencia), 'tolerancia': TOLERANCIA, 'delimitacion': delimitacion(U)}
+    anteriores = {}
+    if os.path.exists(salida):
+        with open(salida, encoding='utf-8') as f:
+            doc = json.load(f)
+        anteriores = {y: x for y, x in doc['seccionado'].items() if y not in anios}
+        cambian = [k for k, v in base.items() if doc.get(k) != v]
+        if anteriores and cambian:
+            raise SystemExit(f'ha cambiado {" y ".join(cambian)}: los años ya calculados no valen. Pásalos también: {" ".join(sorted(anteriores))}')
     n = len(anios)
     with ProcessPoolExecutor(4) as ex:
         por_anio = dict(ex.map(anio, [carpeta] * n, map(int, anios), [int(referencia)] * n, [U] * n))
@@ -96,8 +116,8 @@ def main():
                            'regla': 'cada sección del año queda dentro o fuera de la unidad en al menos 1 - tolerancia de su superficie; si alguna cruza '
                                     'el límite, la unidad no se calcula con ese seccionado',
                            'script': 'scripts/atlas-auditoria5/territorio_anual.py', 'consulta': datetime.date.today().isoformat()},
-           'referencia': int(referencia), 'tolerancia': TOLERANCIA, 'seccionado': {str(y): por_anio[y] for y in sorted(por_anio)}}
-    with open(os.path.join(repo, 'construir', 'insumos', 'territorio_anual.json'), 'w', encoding='utf-8') as f:
+           **base, 'seccionado': dict(sorted({**anteriores, **{str(y): x for y, x in por_anio.items()}}.items()))}
+    with open(salida, 'w', encoding='utf-8') as f:
         json.dump(doc, f, ensure_ascii=False, separators=(',', ':'))
     for y in sorted(por_anio):
         print(y, {nv: f"{len(x['componen'])} componen, {len(x['cruzan'])} no" for nv, x in por_anio[y].items()})

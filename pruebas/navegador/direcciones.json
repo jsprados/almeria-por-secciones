@@ -1,5 +1,5 @@
 {
-"nota": "Banco de regresión P05. Cada caso: dirección (hash b-i-l-c-y), ancho (d = 1280 px, m = 390 px), tema (claro u oscuro) y qué cubre. Los casos con «fixture» no usan solo la versión publicada: el banco sustituye un valor por no_procede al servirlo, porque ningún fichero publicado tiene ese estado. Los casos 61 a 67 (P15, 19-12-2026) abren el comparador de dos unidades de la Ficha (~v=código). Los casos 72 a 84 (22-12-2026) cubren los datos y niveles añadidos en la versión 1.5.0.",
+"nota": "Banco de regresión P05. Cada caso: dirección (hash b-i-l-c-y), ancho (d = 1280 px, m = 390 px), tema (claro u oscuro) y qué cubre. Los casos con «fixture» no usan solo la versión publicada: el banco sustituye un valor por no_procede al servirlo, porque ningún fichero publicado tiene ese estado. Los casos 61 a 67 (P15, 19-12-2026) abren el comparador de dos unidades de la Ficha (~v=código). Los casos 72 a 89 (22-12-2026) cubren los datos y niveles añadidos en la versión 1.5.0; los cinco últimos, el Padrón continuo.",
 "casos": [
 {
 "id": "01",
@@ -588,6 +588,41 @@
 "v": "d",
 "t": "claro",
 "cubre": "Ficha de una zona ERACIS con umbrales relativos"
+},
+{
+"id": "85",
+"h": "poblacion-cnx-seccion-0401301001-2015",
+"v": "d",
+"t": "claro",
+"cubre": "Padrón continuo por sección, con el seccionado de 2015"
+},
+{
+"id": "86",
+"h": "poblacion-pob-municipio-04013-2012",
+"v": "m",
+"t": "claro",
+"cubre": "Población del Padrón en un año sin Atlas ni Censo, 390 px"
+},
+{
+"id": "87",
+"h": "poblacion-ext-barrio-BA10-2013",
+"v": "d",
+"t": "claro",
+"cubre": "Padrón en un barrio, con las secciones de 2013 que lo componen"
+},
+{
+"id": "88",
+"h": "segreg-cidn-eracis-ZD040131-2016",
+"v": "d",
+"t": "oscuro",
+"cubre": "Índice de disimilitud del Padrón en una zona ERACIS, tema oscuro"
+},
+{
+"id": "89",
+"h": "poblacion-cm65-distrito-0401301-2011",
+"v": "d",
+"t": "claro",
+"cubre": "Padrón por distrito, primer año de la serie"
 }
 ],
 "fixtures": [

@@ -1,4 +1,5 @@
-"""Densidad de población (habitantes por km²): den, con la población del Atlas, y cden, con la del Censo Anual.
+"""Densidad de población (habitantes por km²): den, con la población del Atlas; cden, con la del Censo Anual, y pdden, con la
+del Padrón continuo.
 
 - Sección y distrito: población entre la superficie de la unidad en el seccionado con el que casa el dato
   (construir/insumos/superficies.json, calculada sin simplificar sobre los seccionados del INE con
@@ -19,9 +20,9 @@ SIN_DENSIDAD = {
     'eracis': 'la superficie de la zona es la de sus secciones enteras, que pueden incluir suelo rústico o barrios fuera de '
               'la zona; la densidad no describe la zona',
 }
-# El Atlas de 2021 casa con el seccionado de 2023, en el que 0406603001 ya se había partido en dos: su población de
-# 2021 no corresponde a esa superficie (datos/manifiesto.json, notas_casado).
-SIN_SUPERFICIE = {('adrh', '0406603001', 2021)}
+# El Atlas de 2021 y el Padrón de 2022 casan con el seccionado de 2023, en el que 0406603001 ya se había partido en dos: su
+# población no corresponde a esa superficie (datos/manifiesto.json, notas_casado).
+SIN_SUPERFICIE = {('adrh', '0406603001', 2021), ('padron', '0406603001', 2022)}
 
 
 class Superficies:

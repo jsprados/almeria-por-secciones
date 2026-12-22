@@ -44,6 +44,7 @@ HOJAS = {'distrito': ('Distrit', 7), 'seccion': ('Secc', 10)}  # comienzo del no
 UNIDADES = {'UNIDAD1': 'Viviendas', 'UNIDAD2': 'Plazas', 'UNIDAD3': 'Plazas', 'UNIDAD4': 'Porcentaje'}
 CORTE = 'vt202308'    # primera edición con las viviendas del Censo de 2021 en el denominador
 CENSO = 2021
+PRIMER_SECCIONADO = 2011  # el del Censo con el que el INE calcula las primeras ediciones; los de 2012 y 2013 son iguales
 LIMITE = 0.1          # puntos entre el porcentaje propio de un municipio y el del INE a partir de los que no se da el propio
 BERJA, BALANEGRA = '04029', '04904'
 
@@ -351,7 +352,7 @@ def construye(raiz, insumos, crudos, conocidas, dibujados, cpob):
     eds, pendientes = [], []
     for p in ediciones(crudos, conocidas, False)[0]:
         try:
-            eds.append(Edicion(p, os.path.join(crudos, libro(p)), ofi, dibujados, viviendas, eds[-1].seccionado if eds else None))
+            eds.append(Edicion(p, os.path.join(crudos, libro(p)), ofi, dibujados, viviendas, eds[-1].seccionado if eds else PRIMER_SECCIONADO))
         except ValueError as e:
             if p in conocidas:
                 raise ValueError(f'viviendas turísticas, {nombres(p)["larga"]}: {e}') from e

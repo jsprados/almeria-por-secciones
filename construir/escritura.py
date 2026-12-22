@@ -61,8 +61,9 @@ def escribe(ruta, obj):
 
 
 def paquete(nombre, docs, tablas):
-    que = ('los cruces por edad y nacionalidad del Atlas de distribución de renta de los hogares (INE) para un umbral y un sexo'
-           if nombre.startswith('cruce_') else f'los indicadores derivados de la tabla {" y ".join(tablas)} del INE (Censo Anual de Población)')
+    que = {'cruce': 'los cruces por edad y nacionalidad del Atlas de distribución de renta de los hogares (INE) para un umbral y un sexo',
+           'padron': 'los indicadores del Padrón continuo (INE), resultados por secciones censales',
+           }.get(nombre.split('_')[0], f'los indicadores derivados de la tabla {" y ".join(tablas)} del INE (Censo Anual de Población)')
     return {'procedencia': {'contenido': f'Paquete de {que}. Cada indicador conserva su procedencia completa dentro de «indicadores».',
                             'tabla': ', '.join(tablas), 'indicadores': list(docs), 'construido_por': 'construir/todo.py'},
             'indicadores': docs}

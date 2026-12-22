@@ -8,7 +8,7 @@ Qué servidores consulta `herramientas/vigila_fuentes.py`, cuáles respondieron 
 |---|---|---|---|---:|
 | 18-12-2026, entorno de trabajo de Claude (con proxy de salida) | 37 de 37 peticiones correctas | no se consultaba | 361 de 361, todas con la huella SHA-256 de la procedencia; 47 min | 0 |
 | 18-12-2026, GitHub Actions (`ubuntu-latest`) | 37 de 37 | no se consultaba | 361 de 361; 43 min | 0 |
-| 22-12-2026, entorno de trabajo de Claude, versión 1.5.0 | 51 de 51 (tablas y viviendas turísticas) | 2 de 2 | 338 peticiones, sin terminar al escribir esta tabla | 0 |
+| 22-12-2026, entorno de trabajo de Claude, versión 1.5.0 | 220 de 220: 51 de tablas y viviendas turísticas y 169 del catálogo, el seccionado y el callejero | 2 de 2 | 338 de 338, todas con su huella | 0 |
 
 Las 51 peticiones al INE son 4 a `TABLAS_OPERACION`, 33 a `DATOS_TABLA/<tabla>?nult=1` y 14 a la tabla 5 de viviendas turísticas (la página de descarga y las cabeceras de sus 13 libros). El último año publicado y la fecha de última modificación de las 33 tablas cuadran con `datos/`: ninguna se modificó después de su consulta. El catálogo, el seccionado y el callejero del año siguiente se comprueban aparte, en la misma ejecución.
 

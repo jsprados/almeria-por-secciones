@@ -35,8 +35,8 @@ const INI_REC=[
    "El interior no es uniforme: dentro del Valle del Almanzora, en 2026, el porcentaje va del 16,6 % de Fines, por debajo del provincial, al 46,4 % de Bacares (tabla 69109)."],
   ["La edad media","poblacion-edad-municipio-04097-2024",
    "En 2024 la edad media más alta es la de Velefique, 59,7 años, seguida de Partaloa, 59,0; la de la provincia es 41,0 y la más baja, la de Vícar, 36,8 (ADRH, tabla 30850)."],
-  ["Dos fuentes, dos series","poblacion-cm65-municipio-04019-2024",
-   "Para 2024 la página tiene dos fuentes del porcentaje de 65 y más años: el Atlas de renta da a Bacares un 40,4 % (tabla 30850) y el Censo Anual, un 43,5 % (tabla 69109). La evolución las dibuja como líneas separadas: Atlas, del 35,5 % en 2015 al 40,4 % en 2024; Censo, del 39,8 % en 2021 al 46,4 % en 2026. Con unos 200 habitantes, cada persona mueve el porcentaje casi medio punto."]]},
+  ["Tres fuentes, tres series","poblacion-cm65-municipio-04019-2024",
+   "Para 2024 la página tiene dos fuentes del porcentaje de 65 y más años: el Atlas de renta da a Bacares un 40,4 % (tabla 30850) y el Censo Anual, un 43,5 % (tabla 69109). El Padrón continuo llega hasta 2022 (tabla 0401). La evolución las dibuja como líneas separadas: Padrón, del 29,8 % en 2011 al 43,8 % en 2022; Atlas, del 35,5 % en 2015 al 40,4 % en 2024; Censo, del 39,8 % en 2021 al 46,4 % en 2026. Con unos 200 habitantes, cada persona mueve el porcentaje casi medio punto."]]},
  {t:"Alquiler y vivienda turística en la costa",d:"Seis pasos que ponen juntos dos indicadores de fuentes distintas, primero por separado y luego en un mismo municipio.",p:[
   ["Densidad de viviendas turísticas","vtur-vtd-municipio-04100-vt202605",
    "En mayo de 2026 Vera tiene 20,18 viviendas turísticas por km², la densidad más alta de la provincia, seguida de Garrucha (18,11), Roquetas de Mar (17,36) y Mojácar (14,44); la provincia, 0,81. En la evolución, Vera pasa de 15,36 en agosto de 2020 a 21,70 en agosto de 2024 (INE, estadística experimental de viviendas turísticas, tabla 39363; la densidad es un derivado, viviendas entre superficie)."],

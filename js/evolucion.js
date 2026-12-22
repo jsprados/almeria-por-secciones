@@ -3,10 +3,15 @@
 // Script clásico: lo carga js/carga.js, en orden, cuando ya están M (manifiesto) y UJ (unidades).
 // ---------- evolución (E9): colores fijos por papel, provincia siempre, la unidad siempre en la leyenda
 // fuente abreviada de cada punto de la serie (antes, todo lo que no era Atlas ni elecciones se rotulaba «Censo»)
-const FTE_C={adrh:'Atlas',censo:'Censo',epabra:'IECA, EPABRA',alq:'SERPAVI',sima:'IECA, SIMA',simap:'IECA, SIMA',vt:'INE, viviendas turísticas',est:'IECA, Directorio',degurba:'IECA, DEGURBA',degurbam:'IECA, grado de urbanización'};
+const FTE_C={adrh:'Atlas',censo:'Censo',padron:'Padrón',epabra:'IECA, EPABRA',alq:'SERPAVI',sima:'IECA, SIMA',simap:'IECA, SIMA',vt:'INE, viviendas turísticas',est:'IECA, Directorio',degurba:'IECA, DEGURBA',degurbam:'IECA, grado de urbanización'};
+// con varias fuentes, el trazo es el de su orden en el indicador, y qué población mide cada una
+const TRAZOS=['','6 4','10 3 2 3'],TRAZON=['continua','discontinua','de raya y punto'],QUE_MIDE={adrh:'el Atlas, la población de las viviendas familiares',censo:'el Censo, la población residente a 1 de enero',padron:'el Padrón, la inscrita en los municipios a 1 de enero'};
+const muestraT=(col,d)=>`<svg class="sw tz" viewBox="0 0 18 13" aria-hidden="true" focusable="false"><path d="M0 6.5H18" stroke="${col}" stroke-width="2.6"${d?` stroke-dasharray="${d}"`:''}/></svg>`;
 const fteC=(s,p)=>s.g==='elec'?(s.tabla||(/^a/.test(String(p))?'SIEL':'Ministerio del Interior')):(FTE_C[s.g]||s.g);
 function marcas(lo,hi){const r=hi-lo||Math.abs(hi)||1,e=Math.pow(10,Math.floor(Math.log10(r/5))),m=r/5/e,p=(m<1.5?1:m<2.25?2:m<3.5?2.5:m<7.5?5:10)*e;const a=Math.floor(
  lo/p)*p,b=Math.ceil(hi/p)*p,t=[];for(let v=a;v<=b+p/2;v+=p)t.push(+v.toFixed(10));return {t,p}}
+// decimales que hacen falta para escribir las marcas sin redondearlas: con paso 2,5, la de 22,5 no puede leerse 23
+const decPaso=p=>{let d=0;while(d<4&&Math.abs(p*10**d-Math.round(p*10**d))>1e-6)d++;return d};
 const unidadEje=I=>I.f===eur?' €':I.f===pct||I.pp?' %':I.u==='años'?' años':I.u==='veces'?' veces':'';
 function resumenEstados(sts,ys){const g={};sts.forEach((x,i)=>{if(x==='ok')return;const k=x==='ci'||x==='cs'?'acotada':x==='oc'?'oculta':x==='nc'?`no calculable`:x==='np'?`no procede`:`sin dato`;(g[k]??=[]).push(ys[i])});return Object.entries(g).map(([k,a])=>{const t=todosAnios(a)?tramos(a.map(Number)):a.map(perC);return `${k} ${t.length===1&&t[
  0].includes(' a ')?'de '+t[0]:'en '+lista(t)}`}).join('; ')}
@@ -53,22 +58,24 @@ function evolucion(){
   const nombre=R0.nom;
   if(esc1&&R0.c!==S.c){const ul=mias.flatMap(x=>x.s.per.map((y,i)=>[y,x.v[i]])).filter(([y,v])=>v!=null).sort((a,b)=>cmpP(b[0],a[0]))[0];ley.push({...R0,txt:`${nombre}: otra escala, no se dibuja${ul?` (${nf(ul[1])} en ${perC(ul[0])})`:''}`});continue}
   if(!conV.length){const m=mias[0];ley.push({...R0,txt:`${nombre}: sin valores publicados${m?': '+resumenEstados(m.sts,m.s.per):''}`});continue}
-  for(const x of conV){ser.push(x);const nada=!x.v.some(v=>v!=null);ley.push({...R0,s:x.s,txt:`${nombre}${dos?` (${fteC(x.s,'')})`:''}${nada?`: sin valores publicados: ${resumenEstados(x.sts,x.s.per)}`:x.v.some(v=>v==null)?`; ${resumenEstados(x.sts,x.s.per)}`:''}`,dash:dos&&x.s.g===`censo`})}}
+  for(const x of conV){ser.push(x);const nada=!x.v.some(v=>v!=null);ley.push({...R0,s:x.s,txt:`${nombre}${dos?` (${fteC(x.s,'')})`:''}${nada?`: sin valores publicados: ${resumenEstados(x.sts,x.s.per)}`:x.v.some(v=>v==null)?`; ${resumenEstados(x.sts,x.s.per)}`:''}`,tz:dos?TRAZOS[I.src.indexOf(x.s)]:null})}}
  const pts=ser.flatMap(x=>[...x.v.filter(v=>v!=null),...x.cot.filter(Boolean).map(r=>r[0])]);
- const lg=`<ul class="leg">${ley.map(x=>`<li><span class="sw" style="background:${x.dash?'transparent':x.col};border:2px ${x.dash?'dashed':'solid'} ${x.col}"></span><span>${esc(x.txt)}</span><small></small></li>`).join('')}</ul>`+cmpCtl();
+ const lg=`<ul class="leg">${ley.map(x=>`<li>${x.tz!=null?muestraT(x.col,x.tz):`<span class="sw" style="background:${x.col};border:2px solid ${x.col}"></span>`}<span>${esc(x.txt)}</span><small></small></li>`).join('')}</ul>`+cmpCtl();
  if(XS.length<2||!pts.length){box.innerHTML=`<h2>Evolución</h2>${lg}<p class="meta">Sin serie de varios años para esta unidad e indicador: algunos indicadores solo se publican o se ofrecen para un año, y en algunos años un agregado propio no llega al 95 % de la población cubierta.</p>`;if($(`calc-e`))$(`calc-e`).innerHTML='';cmpEngancha();return}
  box.innerHTML=`<h2>Evolución, ${esc(perC(XS[0]))} a ${esc(perC(XS[XS.length-1]))}</h2>${lg}<div class="fig"><svg id="evs" role="img" aria-label="Evolución ${esc(deX(sujeto(S.i)[0]))}; los valores de cada línea están en la tabla de datos que sigue al gráfico"></svg></div><p class="meta">${I.elec?`Recuentos oficiales de cada convocatoria (${esc(ind().src[0].fu)}) y sumas propias a partir de ellos`:`Valores publicados por el INE o agregados propios a partir de ellos`}. Círculo hueco: cota (≤ o ≥), sin unir a la línea; en blanco, los años ocultos o sin dato.</p>${tablaEv(I,XS,ser,dos)}`;cmpEngancha();
- if($('calc-e'))$('calc-e').innerHTML=`<p><b>Evolución.</b> ${dos?`Atlas y Censo miden poblaciones distintas (el Atlas, la población de las viviendas familiares; el Censo, la población residente a 1 de enero), así que sus valores no se encadenan: cada fuente lleva su propia línea, discontinua la del Censo. `:''}Colores fijos por papel: la unidad elegida, en el color de acento; ${listaC([...new Set([...ALL].reverse().map(l=>LV[
+ if($('calc-e'))$('calc-e').innerHTML=`<p><b>Evolución.</b> ${dos?`${lista(I.src.map(x=>fteC(x,'')))} miden poblaciones distintas (${I.src.map(x=>QUE_MIDE[x.g]).join('; ')}), así que sus valores no se encadenan: cada fuente lleva su propia línea, ${lista(I.src.map((x,i)=>`${TRAZON[i]} la del ${fteC(x,'')}`))}. `:''}Colores fijos por papel: la unidad elegida, en el color de acento; ${listaC([...new Set([...ALL].reverse().map(l=>LV[
  l].intermedio).filter(Boolean))].map(l=>`${art(l)} ${cto(l)}`),'o')} que la contiene, en tinta; ${art(RAIZ)} ${cto(RAIZ)}, en azul${CMPV&&U[CMPV]?`; ${esc(nm(CMPV))}, la unidad comparada, en morado (no tiene por qué contener ni estar contenida en la elegida)`:''}. ${I.elec?`Recuentos oficiales de cada convocatoria (${esc(ind().src[0].fu)}) y sumas propias a partir de ellos`:`Valores publicados por el INE o agregados propios a partir de ellos`}; los años con cota se marcan con un círculo hueco y los ocultos o sin dato quedan en blanco. ${ANUAL.includes(u.l)?`La serie de ${listaC(ANUAL.map(l=>`${uno(l)} ${cto(l)}`),'o')} sigue a su código: su contorno ha podido cambiar entre años.`:''}</p>`;
  // serie que la fuente parte en un periodo (manifiesto: corte): la línea no une lo de antes con lo de después
  const CO=I.src.map(s=>MF(s.f).corte).find(Boolean);
  if(CO&&ser.some(x=>x.v.some((v,i)=>v!=null&&cmpP(x.s.per[i],CO.periodo)<0)&&x.v.some((v,i)=>v!=null&&cmpP(x.s.per[i],CO.periodo)>=0)))box.querySelector('.fig').insertAdjacentHTML('afterend',`<p class="meta" id="evcorte"><b>La serie se corta en ${esc(perL(CO.periodo))}.</b> ${esc(may(CO.motivo))}.</p>`);
- // P07: todas las líneas de la unidad (Atlas y Censo casan con seccionados distintos)
+ // P07: todas las líneas de la unidad (Atlas, Censo y Padrón casan con seccionados distintos)
  const sus=ser.filter(x=>x.rol==='Unidad'),su=sus[0],CAMB=ANUAL.includes(u.l)?[...new Map(sus.flatMap(x=>cambiosEv(S.c,u.l,x.s).map(c=>({...c,t:dos?`${c.t.replace(/^([^:]+):/,`$1 (${fteC(x.s,'')}):`)}`:c.t}))).map(c=>[c.t,c])).values()]:[];
  const RBs=ANUAL.includes(u.l)?sus.map(x=>robustaEv(S.c,u.l,x)).filter(Boolean):[],RB=RBs.length?{lo:Math.min(...RBs.map(r=>r.lo)),hi:Math.max(...RBs.map(r=>r.hi)),ok:RBs.every(r=>r.ok),glob:RBs[0].glob}:null;
  if(RB&&RB.ok)box.querySelector('.fig').insertAdjacentHTML('afterend',`<p class="meta" id="evcamb"><b>Serie robusta.</b> ${esc(nm(S.c))} tiene el mismo contorno ${RB.lo===RB.hi?`en el seccionado de ${RB.lo}, con el que casan`:`en los seccionados de ${RB.lo} a ${RB.hi}, con los que casan`} los años de esta serie${RB.glob?`, y en todos los de 2015 a 2026`:''}: sus valores se refieren al mismo territorio.</p>`);
  else if(CAMB.length)box.querySelector('.fig').insertAdjacentHTML('afterend',`<p class="meta" id="evcamb"><b>La serie cruza un cambio de contorno.</b> El tramo de la línea que lo cruza va en trazo discontinuo (de puntos, si la línea ya es discontinua) y una línea vertical de puntos marca el año: el valor de después no se refiere exactamente al mismo territorio que el de antes. ${esc(CAMB.map(x=>x.t).join('; '))}. No se reparten valores entre secciones: para una evolución sobre el mismo territorio, mejor ${u.l===ANUAL[0]?`el distrito o el municipio`:`el municipio`}.</p>`);
- const sv=$('evs'),fmtE=(v,p)=>nf(v,p<.1?2:p<1?1:0)+unidadEje(I),draw=()=>{const W=sv.clientWidth,H=sv.clientHeight;if(!W)return;
+ // a la derecha se rotulan las fuentes que se siguen publicando; la línea de una serie terminada se identifica por su trazo en la leyenda
+ const sinRotulo=x=>!!M.fuentes[x.s.g]?.cerrada&&ser.some(z=>z.c===x.c&&z.s!==x.s);
+ const sv=$('evs'),fmtE=(v,p)=>nf(v,decPaso(p))+unidadEje(I),draw=()=>{const W=sv.clientWidth,H=sv.clientHeight;if(!W)return;
   let lo=Math.min(...pts),hi=Math.max(...pts);if(lo===hi){lo-=1;hi+=1}const M=marcas(lo,hi);lo=M.t[0];hi=M.t[M.t.length-1];if(lo<0&&Math.min(...pts)>=0)lo=0;
   const ancho=W>=560,R0=ancho?150:12,L0=W<520?62:86,T0=PE(XS[0]).t,TN=PE(XS[XS.length-1]).t,X=y=>L0+(PE(y).t-T0)*(W-L0-R0)/(TN-T0),EJ=todosAnios(XS),BOT=EJ?40:72,TOP=unidadEje(I)?12:28,Yv=v=>
  TOP+(hi-v)*(H-BOT+12-TOP)/(hi-lo),mute=css(`--mute`),line=css(`--line`);let g='';
@@ -85,14 +92,14 @@ function evolucion(){
   if(CO&&XS.includes(CO.periodo)){const x=X(CO.periodo);g+=`<line x1="${x}" x2="${x}" y1="${TOP}" y2="${H-(EJ?26:58)}" stroke="${mute}" stroke-width="1.5" stroke-dasharray="1 4"><title>${esc(`${perL(CO.periodo)}: ${CO.motivo}`)}</title></line>`}
   const eti=[];
   const CC=ANUAL.includes(u.l)?CSG?.niveles?.[u.l]?.[S.c]||{}:{},cruza=(s,a,b)=>{const ga=realSec(s,u.l,a),gb=realSec(s,u.l,b);return ga!=null&&gb!=null&&Object.keys(CC).some(k=>+k>Math.min(ga,gb)&&+k<=Math.max(ga,gb))};
-  ser.forEach(x=>{const dash=x.s.g==='censo'&&dos?' stroke-dasharray="6 4"':'';let d='',dc='',pen=false,pv=null,pi=-1;x.v.forEach((v,i)=>{if(v==null||x.s.per[i]===CO?.periodo)pen=false;if(v==null)return;const P=X(x.s.per[i])+' '+Yv(v);
+  ser.forEach(x=>{const tz=dos?TRAZOS[I.src.indexOf(x.s)]:'',dash=tz?` stroke-dasharray="${tz}"`:'';let d='',dc='',pen=false,pv=null,pi=-1;x.v.forEach((v,i)=>{if(v==null||x.s.per[i]===CO?.periodo)pen=false;if(v==null)return;const P=X(x.s.per[i])+' '+Yv(v);
    // P07: el tramo de la unidad que cruza un cambio de contorno se dibuja aparte, discontinuo
    if(pen&&x.rol==='Unidad'&&cruza(x.s,x.s.per[pi],x.s.per[i])){dc+='M'+pv+' L'+P+' ';d+='M'+P+' '}else d+=(pen?'L':'M')+P+' ';pen=true;pv=P;pi=i});
    g+=`<path d="${d}" fill="none" stroke="${x.col}" stroke-width="${x.rol==='Unidad'?2.6:2}"${dash}/>`+(dc?`<path d="${dc}" fill="none" stroke="${x.col}" stroke-width="2" stroke-dasharray="${dash?'1 4':'5 4'}" stroke-linecap="round" opacity=".8"><title>Tramo que cruza un cambio de contorno</title></path>`:'')+x.v.map((v,i)=>v==null?'':`<circle cx="${X(x.s.per[i])}" cy="${Yv(v)}" r="${x.rol===`Unidad`?3.6:3}" fill="${x.col}"><title>${esc(nm(x.c))}, ${esc(perC(x.s.per[i]))} (${fteC(x.s,x.s.per[i])}): ${esc(I.f(v))}</title></circle>`).join('')
     +x.cot.map((r,i)=>!r?'':`<circle cx="${X(x.s.per[i])}" cy="${Yv(r[0])}" r="4.2" fill="${css('--pan')}" stroke="${x.col}" stroke-width="2"><title>${esc(nm(x.c))}, ${esc(perC(x.s.per[i]))}: ${esc(fmt(I,r))} (cota del ${ORG()})</title></circle>`).join('');
-   const li=x.v.map((v,i)=>[v,i]).filter(([v])=>v!=null).pop();if(li)eti.push({x:X(x.s.per[li[1]]),y:Yv(li[0]),t:x.nom+(dos?` (${fteC(x.s,'')})`:''),col:x.col})});
+   const li=x.v.map((v,i)=>[v,i]).filter(([v])=>v!=null).pop();if(li&&!sinRotulo(x))eti.push({x:X(x.s.per[li[1]]),y:Yv(li[0]),t:(f=>(x.nom.length+f.length>22?x.nom.slice(0,21-f.length).trimEnd()+'…':x.nom)+f)(dos?` (${fteC(x.s,'')})`:''),col:x.col})});
   eti.sort((a,b)=>a.y-b.y);for(let i=1;i<eti.length;i++)if(eti[i].y-eti[i-1].y<15)eti[i].y=eti[i-1].y+15;
-  for(const e of eti)g+=ancho?`<text x="${W-R0+8}" y="${e.y+4}" font-size="13" font-weight="600" fill="${e.col}">${esc(e.t.length>22?e.t.slice(0,21)+'…':e.t)}</text><line x1="${e.x+5}" x2="${W-R0+4}" y1="${e.y}" y2="${e.y}" stroke="${line}"/>`:'';
+  for(const e of eti)g+=ancho?`<text x="${W-R0+8}" y="${e.y+4}" font-size="13" font-weight="600" fill="${e.col}">${esc(e.t)}</text><line x1="${e.x+5}" x2="${W-R0+4}" y1="${e.y}" y2="${e.y}" stroke="${line}"/>`:'';
   sv.innerHTML=g};
  evolucion.ro?.disconnect();evolucion.ro=new ResizeObserver(draw);evolucion.ro.observe(sv);
 }

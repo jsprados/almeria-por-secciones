@@ -51,9 +51,9 @@ Las agrupaciones que parten un municipio (barrios, zonas de servicios sociales d
 | Bloque | Fuente | Periodo |
 |---|---|---|
 | Renta, Desigualdad y Umbrales | INE, Atlas de distribución de renta de los hogares (ADRH), tablas 30842 a 30850 y 37680; la provincia lleva el valor que publica el INE en sus tablas por provincias (53688, 53689 y 53690) en las rentas media y mediana, el índice de Gini, la razón P80/P20 y los umbrales fijos de ambos sexos | 2015-2024 |
-| Población | INE, ADRH (tabla 30850; la provincia, de la tabla 53776) y Censo Anual de Población (tablas 69106, 69107 y 69109) | 2015-2024 y 2021-2026 |
+| Población | INE, ADRH (tabla 30850; la provincia, de la tabla 53776), Censo Anual de Población (tablas 69106, 69107 y 69109) y Padrón continuo por secciones (tablas PC-Axis 0401, 0402, 0403, 0405 y 0406 de cada año), sin encadenar | 2015-2024, 2021-2026 y 2011-2022 |
 | Estudios y actividad | INE, Censo Anual de Población, tablas 66637 a 66640 y 70022 a 70024 (ocupados por ocupación, rama y situación profesional) | 2021-2024 |
-| Segregación | INE, Censo Anual de Población, tablas 66474, 66475 y 69108 (lugar de nacimiento respecto a la residencia) (2021-2026) y 70513 (2021-2025) | 2021-2026 |
+| Segregación | INE, Censo Anual de Población, tablas 66474, 66475 y 69108 (lugar de nacimiento respecto a la residencia) (2021-2026) y 70513 (2021-2025); Padrón continuo por secciones (2011-2022), sin encadenar | 2011-2026 |
 | Trayectoria | Índice propio de nivel y trayectoria por sección (2015-2017 frente a 2022-2024) a partir de la renta por persona, la población bajo el 60 % de la mediana (ADRH) y la tasa de desempleo registrado (IECA, EPABRA) | 2015-2024 |
 | Vulnerabilidad | Selección de indicadores de los bloques anteriores (ADRH, Censo); capa histórica del Catálogo de Barrios Vulnerables 2011 y de Barrios de Inmigración 2011 del Ministerio de Vivienda y Agenda Urbana (Observatorio de la Vulnerabilidad Urbana), por áreas de secciones del Censo 2011 en Almería, Roquetas de Mar y El Ejido; zonas desfavorecidas de la ERACIS (Junta de Andalucía), con sus planes locales y como división territorial propia reconstruida por secciones | según indicador; catálogo, 2011 |
 | Vivienda | INE, Censos de Población y Viviendas 2021, consulta de tablas a medida (viviendas familiares convencionales por uso y régimen de tenencia) | 2021 |
@@ -125,11 +125,11 @@ python3 -m http.server 8000
 python3 herramientas/comprueba_repositorio.py
 ```
 
-Las pruebas de [`pruebas/navegador/`](pruebas/navegador/LEEME.md) abren la página en Chromium en cada cambio (`.github/workflows/navegador.yml`): 86 vistas fijas cuya leyenda tiene que sumar las unidades dibujadas, accesibilidad (axe-core, WCAG 2.2 AA), ayuda, tablas, versión en inglés, recorridos guiados, buscador de calles y que cada indicador se ofrece en todos los niveles para los que hay datos.
+Las pruebas de [`pruebas/navegador/`](pruebas/navegador/LEEME.md) abren la página en Chromium en cada cambio (`.github/workflows/navegador.yml`): 91 vistas fijas cuya leyenda tiene que sumar las unidades dibujadas, accesibilidad (axe-core, WCAG 2.2 AA), ayuda, tablas, versión en inglés, recorridos guiados, buscador de calles y que cada indicador se ofrece en todos los niveles para los que hay datos.
 
 ## Actualización de los datos
 
-La cadena de [`construir/`](construir/LEEME.md) descarga las tablas de origen y regenera con una orden 259 de los 440 indicadores: los del Atlas de renta y el Censo Anual, las densidades, el índice de trayectoria, el índice de precios del alquiler, los alquileres y las viviendas turísticas. Dos flujos de GitHub la ejecutan sin intervención hasta el momento de revisar:
+La cadena de [`construir/`](construir/LEEME.md) descarga las tablas de origen y regenera con una orden 255 de los 440 indicadores: los del Atlas de renta y el Censo Anual, las densidades, el índice de trayectoria, el índice de precios del alquiler, los alquileres y las viviendas turísticas. Son 288 series, porque 29 indicadores tienen más de una fuente (Atlas, Censo o Padrón). Dos flujos de GitHub la ejecutan sin intervención hasta el momento de revisar:
 
 1. **Vigilancia de datos nuevos** (cada lunes, `vigila-fuentes.yml`) compara las fuentes con la última referencia y, si algo cambia, abre una incidencia con el motivo, las fechas y los recuentos.
 2. **Actualización de datos** (`actualiza-datos.yml`; la lanza la vigilancia y, por si acaso, el día 3 de cada mes) regenera los ficheros, los comprueba y abre una *pull request* en borrador con el informe de lo que cambia. Un dato revisado o un año nuevo completo entran solos en esa propuesta. Un año incompleto, una etiqueta cambiada o un código que no casa con el mapa se quedan fuera, con una incidencia que dice por qué.
@@ -145,6 +145,10 @@ La vigilancia (`herramientas/vigila_fuentes.py`, Python 3 sin dependencias) mira
 - **Ministerio de Vivienda, base SERPAVI**: enlace, fecha y tamaño del fichero.
 - **IECA, consultas BADEA** (empleo y pensiones, nacionalidad por país y grado de urbanización): repite las peticiones con las que se hicieron los datos y compara sus huellas.
 - **Fuentes que estrenan consulta cada año** (EPABRA, SIMA y el directorio de establecimientos): avisa cuando hace un año de la última carga.
+
+El Padrón continuo no se vigila: el INE dejó de publicarlo con los datos de 2022 y sus recuentos por sección están en el repositorio ([`construir/insumos/padron.json`](construir/insumos/)).
+
+GitHub desactiva las tareas programadas de un repositorio público cuando pasan 60 días sin actividad en él ([documentación](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows)). Si ocurre, se vuelven a activar con un botón en la pestaña *Actions* de cada flujo.
 
 Las huellas de referencia están en [`herramientas/vigilancia/referencia.json`](herramientas/vigilancia/referencia.json) y los servidores que responden, con sus límites, en [`herramientas/vigilancia/SERVIDORES.md`](herramientas/vigilancia/SERVIDORES.md). En local: `python3 herramientas/vigila_fuentes.py` (informe en `vigilancia.md`).
 
@@ -163,7 +167,7 @@ El DOI anterior apunta siempre a la última versión; cada versión tiene ademá
 
 ## Créditos y licencias de los datos
 
-- Atlas de renta, Censo Anual de Población, Censo de 2021, índice de precios del alquiler, viviendas turísticas y Callejero del Censo Electoral: elaboración propia con datos extraídos del sitio web del INE: [www.ine.es](https://www.ine.es/), según las condiciones de su [aviso legal](https://www.ine.es/dyngs/AYU/index.htm?cid=125). Seccionado cedido por el **Instituto Nacional de Estadística (INE)**. La fecha de la última consulta de cada tabla está en [`datos/manifiesto.json`](datos/manifiesto.json). El INE no participa en este atlas ni lo patrocina o apoya.
+- Atlas de renta, Censo Anual de Población, Padrón continuo, Censo de 2021, índice de precios del alquiler, viviendas turísticas y Callejero del Censo Electoral: elaboración propia con datos extraídos del sitio web del INE: [www.ine.es](https://www.ine.es/), según las condiciones de su [aviso legal](https://www.ine.es/dyngs/AYU/index.htm?cid=125). Seccionado cedido por el **Instituto Nacional de Estadística (INE)**. La fecha de la última consulta de cada tabla está en [`datos/manifiesto.json`](datos/manifiesto.json). El INE no participa en este atlas ni lo patrocina o apoya.
 - Datos del **Instituto de Estadística y Cartografía de Andalucía (IECA)**, incluidos los nombres de las entidades de población (Datos Espaciales de Referencia de Andalucía, DERA): licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.es).
 - Alquileres (base SERPAVI) y Catálogo de Barrios Vulnerables: **Ministerio de Vivienda y Agenda Urbana**, según su [aviso legal](https://www.mivau.gob.es/ministerio/aviso-legal).
 - Resultados electorales: **Ministerio del Interior** (infoelectoral) y **Junta de Andalucía** (SIEL).
