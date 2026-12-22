@@ -1,4 +1,4 @@
-// Almería por secciones · js/elec.js
+// ATLAS ALMERÍA · js/elec.js
 // P10: bloque «Elecciones». Lee las convocatorias de datos/elec/<id>.json (recuentos por unidad) y calcula al pintar los porcentajes,
 // la fuerza más votada y el censo electoral, con el mismo formato que los demás ficheros (valores[nivel][código] = [[valor, estado, nota], ...]),
 // para que frase, KPI, mapa, ranking y evolución se reutilicen sin cambios.

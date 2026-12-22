@@ -1,4 +1,4 @@
-// Almería por secciones · js/carga.js
+// ATLAS ALMERÍA · js/carga.js
 // Utilidades comunes y carga: lee datos/manifiesto.json y datos/unidades.json y después carga, en este orden, los demás
 // scripts (scripts clásicos: comparten el ámbito global, como antes compartían el bloque del script único).
 const $=id=>document.getElementById(id);

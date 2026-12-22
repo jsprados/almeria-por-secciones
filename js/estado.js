@@ -1,4 +1,4 @@
-// Almería por secciones · js/estado.js
+// ATLAS ALMERÍA · js/estado.js
 // Foco, estado de la dirección (enrutado), cambio de tema y arranque.
 // Script clásico: lo carga js/carga.js, en orden, cuando ya están M (manifiesto) y UJ (unidades).
 // ---------- foco (D5): tras cada repintado vuelve al control equivalente

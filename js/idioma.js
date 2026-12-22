@@ -1,4 +1,4 @@
-// Almería por secciones · js/idioma.js
+// ATLAS ALMERÍA · js/idioma.js
 // P17 (plan 18-12): versión mínima en inglés. Traduce los títulos de los grupos y de los bloques, la portada «Empieza aquí»,
 // un resumen de Método y la forma de citar; el resto de la página (indicadores, datos, nombres de lugar, fichas, leyendas,
 // notas de método) sigue en español, y así se avisa en la propia página.
@@ -22,9 +22,10 @@ const langSuf=()=>EN()?'~lang=en':'';
 function langLee(sufs){if(sufs.includes('lang=en'))LANG='en'}
 const ENAVISO='Minimal English version: group and block titles, the start page, a summary of the method and how to cite. Everything else, including indicator names, data, place names, profiles and the full method notes, is in Spanish.';
 // cabecera, pie y selector: lo que no repinta go()
-const ES0={sum:null,p:null};
+const ES0={sum:null,p:null,h:null};
 function idiomaFijo(){
- const d=$('subd'),s=d?.querySelector('summary'),p=d?.querySelector('p');
+ const d=$('subd'),s=d?.querySelector('summary'),p=d?.querySelector('p'),h=$('hsub');
+ if(h){ES0.h??=h.textContent;h.textContent=EN()?'Interactive statistics by census tract':ES0.h;EN()?h.setAttribute('lang','en'):h.removeAttribute('lang')}
  if(s&&ES0.sum===null){ES0.sum=s.textContent;ES0.p=p?p.textContent:''}
  if(s){s.textContent=EN()?'What it contains and its sources':ES0.sum;EN()?s.setAttribute('lang','en'):s.removeAttribute('lang')}
  if(p){p.textContent=EN()?'Income, population, employment, rentals, economic activity and election results by census tract, aggregated up to the province: the Household Income Distribution Atlas (Atlas de distribución de renta de los hogares) the Annual Population Census (Censo Anual de Población) and the municipal population register (Padrón continuo) of the Spanish National Statistics Institute (INE), the Ministry of the Interior, the Regional Government of Andalusia and its Institute of Statistics and Cartography (IECA), and the Ministry of Housing and Urban Agenda.':ES0.p;EN()?p.setAttribute('lang','en'):p.removeAttribute('lang')}
@@ -43,7 +44,7 @@ function ponLang(l){if(l===LANG)return;LANG=l;try{const u=new URL(location.href)
 // ---------- cita en inglés (APA 7: título original con su traducción entre corchetes), de los mismos metadatos JSON-LD
 function citaEN(){let d={};try{d=JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent)}catch(e){}
  const nmA=(d.creator?.name||'').trim().split(/\s+/),a=nmA.length>1?`${nmA[nmA.length-1]}, ${nmA.slice(0,-1).map(x=>x[0]+'.').join(' ')}`:nmA.join(''),v=d.version?` (Version ${d.version})`:'',y=(d.dateModified||'').slice(0,4),doi=d.identifier||'';
- return {txt:`${a}${y?` (${y})`:''}. ${d.name||'Almería por secciones'} [Almería by census tract: statistical atlas of the province of Almería by census tract]${v} [Data set and web application]. Zenodo.${doi?' '+doi:''}`,doi}}
+ return {txt:`${a}${y?` (${y})`:''}. ${d.name||'ATLAS ALMERÍA: Estadísticas interactivas por sección censal'} [ATLAS ALMERÍA: Interactive statistics by census tract]${v} [Data set and web application]. Zenodo.${doi?' '+doi:''}`,doi}}
 // ---------- portada en inglés (la llama inicio() de js/inicio.js con las mismas vistas que la española)
 function inicioEN(q,act,gr,ext,rec=''){const ci=citaEN();
  return `<div class="inicio" lang="en">

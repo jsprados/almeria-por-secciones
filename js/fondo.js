@@ -1,4 +1,4 @@
-// Almería por secciones · js/fondo.js
+// ATLAS ALMERÍA · js/fondo.js
 // Fondos de imagen bajo el mapa: satélite Sentinel-2 y ortofoto PNOA máxima actualidad, del Instituto Geográfico Nacional.
 // La página no puede pedir teselas a otros sitios, así que las imágenes van como ficheros propios: teselas de 256 px en
 // proyección web (EPSG:3857), tomadas del WMS del IGN el 14/12/2026 y recortadas a las que tocan la provincia, en láminas

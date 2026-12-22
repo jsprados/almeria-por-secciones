@@ -1,4 +1,4 @@
-// Almería por secciones · js/compara.js
+// ATLAS ALMERÍA · js/compara.js
 // P15 (plan 18-12): comparador de dos unidades cualesquiera en la Ficha. La unidad elegida en la barra (A) y otra de cualquier nivel (B),
 // en columnas paralelas, con los indicadores titulares de la Ficha. Para cada indicador se toma el último periodo que las dos tienen
 // en el mismo fichero (mismo indicador, mismo año y misma fuente). Solo se comparan valores publicados: si una de las dos tiene cota,

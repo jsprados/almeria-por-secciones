@@ -11,6 +11,7 @@ Scripts que generan insumos de la cadena (`construir/insumos/`) o cambian `datos
 | `cambios_desde_2011.py` | Cambios de contorno de los seccionados de 2012 a 2014 en `datos/cambios_seccionado.json` | No |
 | `contorno_2016_2026.py` | Superficie común de las secciones de 2016 y de 2026, para el índice de trayectoria | Si cambia el seccionado de referencia |
 | `superficies_unidades.py` | Corrige la superficie de las unidades en `datos/unidades.json`: hasta la 1.4.0 salía de contornos ya simplificados | Si cambia el seccionado de referencia |
+| `textos_eracis.py` | Comas y decimales del control de población de las zonas ERACIS en `datos/unidades.json`. No cambia ninguna cifra | No |
 | `vivienda_2021.py` | Recuentos de viviendas por sección de la consulta archivada del Censo de 2021 | No |
 | `carga_alquiler.py` | Primera carga del alquiler desde la base SERPAVI del Ministerio, contrastada celda a celda con lo que había del IECA | No |
 | `comprobaciones_territorio.py`, `procedencias_territorio.py` | Ponen al día los textos y recuentos que describían la regla de pertenencia anterior. No cambian ningún valor | No |

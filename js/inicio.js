@@ -1,4 +1,4 @@
-// Almería por secciones · js/inicio.js
+// ATLAS ALMERÍA · js/inicio.js
 // P12 (plan 18-12): portada «Empieza aquí», antes de la Ficha, con tres recorridos (investigar, enseñar y curiosear)
 // y el índice de los grupos de bloques. Cada pregunta y cada actividad es un enlace a una vista concreta (b-i-l-c-y):
 // el año es el último que la página tiene para ese indicador y ese ámbito, así que el enlace no se queda sin dato.
@@ -58,7 +58,7 @@ function iniVista(b,i,c){const u=U[c],I=IND[i];if(!u||!I||!BLK.some(x=>x.k===b&&
 // la cita sale de los metadatos de la propia página (JSON-LD de index.html), para que no haya dos versiones que mantener
 function iniCita(){let d={};try{d=JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent)}catch(e){}
  const nmA=(d.creator?.name||'').trim().split(/\s+/),a=nmA.length>1?`${nmA[nmA.length-1]}, ${nmA.slice(0,-1).map(x=>x[0]+'.').join(' ')}`:nmA.join(''),v=d.version?` (versión ${d.version})`:'',y=(d.dateModified||'').slice(0,4),doi=d.identifier||'';
- return {txt:`${a}${y?` (${y})`:''}. ${d.name||'Almería por secciones'}${v} [conjunto de datos y aplicación web]. Zenodo.${doi?' '+doi:''}`,doi}}
+ return {txt:`${a}${y?` (${y})`:''}. ${d.name||'ATLAS ALMERÍA: Estadísticas interactivas por sección censal'}${v} [conjunto de datos y aplicación web]. Zenodo.${doi?' '+doi:''}`,doi}}
 // P19: el enlace de un paso de recorrido; null si la vista ya no existe (bloque, indicador, unidad o año), y el paso no se ofrece
 function iniPaso(h){const p=h.split('~')[0].split('-');if(p.length!==5)return null;const [b,i,,c,y]=p,u=U[c],I=IND[i];
  if(!u||!I||!BLK.some(x=>x.k===b&&(!x.ind||x.ind.includes(i))))return null;return yearsFor(I,u.l).map(String).includes(y)?'#'+h:null}

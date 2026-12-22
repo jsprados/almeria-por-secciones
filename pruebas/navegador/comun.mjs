@@ -54,6 +54,8 @@ export const foto = () => {
     ranking_filas: document.querySelectorAll('#rk > li').length,
     // P15: filas del comparador de dos unidades de la Ficha (indicador, unidad A, unidad B, comparación)
     comparador: [...document.querySelectorAll('#cmpt tbody tr')].map(tr => [tr.querySelector('th'), ...tr.querySelectorAll('td')].map(e => e.innerText.replace(/\?$/, '').replace(/\s+/g, ' ').trim())),
+    // tablas con texto (Ficha, comparador, informes y zonas ERACIS): ancho que ocupan y ancho de su hueco
+    tablas: [...document.querySelectorAll('.ftab,#inf,#ertab')].filter(t => t.offsetParent && t.closest('.scroll')).map(t => [t.id || 'ficha', t.closest('.scroll').scrollWidth, t.closest('.scroll').clientWidth]),
     // pirámide del bloque Población: año del título, barras dibujadas y texto (la fuente, o el motivo si la unidad no la tiene)
     piramide: q('#pyb h2') ? { titulo: t(q('#pyb h2')), barras: document.querySelectorAll('#pyb .pyr i').length, texto: t(q('#pyc > .meta')) } : null,
     extra: { estado: t(q('#status')), mapa_estado: t(q('#mapst')), vista: t(q('#view')), mapa: cuenta, hash: location.hash, tema: getComputedStyle(document.body).backgroundColor }
@@ -87,6 +89,8 @@ export function fallos(r) {
   if (pir && anio && pir.barras && (!pir.titulo.endsWith(anio) || !pir.texto.startsWith(anio < '2021' ? 'Padrón continuo' : 'Censo Anual')))
     f.push(`pirámide: la dirección es de ${anio} y dice «${pir.titulo}. ${pir.texto.slice(0, 40)}…»`);
   if (pir && !pir.barras && !/^(Sin pirámide|Sin dato)/.test(pir.texto || '')) f.push('pirámide: ni barras ni motivo');
+  // en escritorio esas tablas caben enteras: una celda larga sin bajar de línea esconde las columnas de la derecha
+  if (r.ancho >= VISTAS.d.width) for (const [id, ancho, hueco] of r.tablas || []) if (ancho > hueco + 1) f.push(`tabla ${id}: ocupa ${ancho} px y su hueco mide ${hueco}`);
   // P15: el comparador solo resta valores publicados y, en los recuentos, da el peso y no la diferencia
   for (const x of r.comparador || []) {
     if (x.length < 6) continue;

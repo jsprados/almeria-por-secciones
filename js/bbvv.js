@@ -1,4 +1,4 @@
-// Almería por secciones · js/bbvv.js
+// ATLAS ALMERÍA · js/bbvv.js
 // P09: capa histórica del Catálogo de Barrios Vulnerables 2011 del Ministerio de Vivienda y Agenda Urbana (Observatorio de la
 // Vulnerabilidad Urbana; Instituto Juan de Herrera, UPM) en el bloque Vulnerabilidad. Lee geo/bbvv_2011.json, que genera
 // scripts/atlas-p09-vulnerabilidad/scripts/build_bbvv2011.py: cada área es la unión de sus secciones del seccionado del Censo 2011,

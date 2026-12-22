@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🗺️ Almería por secciones
+# 🗺️ ATLAS ALMERÍA: Estadísticas interactivas por sección censal
 
 **Atlas estadístico interactivo de la provincia de Almería, de la sección censal a la provincia**
 
@@ -23,7 +23,7 @@ con datos oficiales del INE, el IECA, los ministerios del Interior y de Vivienda
 
 ## Qué es
 
-*Almería por secciones* es un sistema web estático de datos territoriales, pensado como un anuario estadístico que se consulta sobre el mapa. Reúne en una sola página los indicadores que las estadísticas oficiales publican por **sección censal** y los agrega a escalas superiores, para que cualquier persona pueda comparar barrios, pueblos y comarcas de la provincia de Almería con la misma vara de medir.
+*ATLAS ALMERÍA* es un sistema web estático de datos territoriales, pensado como un anuario estadístico que se consulta sobre el mapa. Reúne en una sola página los indicadores que las estadísticas oficiales publican por **sección censal** y los agrega a escalas superiores, para que cualquier persona pueda comparar barrios, pueblos y comarcas de la provincia de Almería con la misma vara de medir.
 
 Se elige una **unidad territorial** y un **bloque temático**, y la página muestra:
 
@@ -36,7 +36,7 @@ Se elige una **unidad territorial** y un **bloque temático**, y la página mues
 
 ### In English
 
-A minimal English version is available with the ES/EN selector in the header or by adding `?lang=en` to the address ([open in English](https://jsprados.github.io/almeria-por-secciones/?lang=en)). It translates the group and block titles, the start page, a summary of the method and how to cite; indicator names, data, place names and the full method notes stay in Spanish, and indicator names keep their official name in the source table. *Almería por secciones* is a static web atlas of official statistics for the province of Almería (Spain) by census tract, aggregated to census district, municipality, comarca and province.
+A minimal English version is available with the ES/EN selector in the header or by adding `?lang=en` to the address ([open in English](https://jsprados.github.io/almeria-por-secciones/?lang=en)). It translates the group and block titles, the start page, a summary of the method and how to cite; indicator names, data, place names and the full method notes stay in Spanish, and indicator names keep their official name in the source table. *ATLAS ALMERÍA* is a static web atlas of official statistics for the province of Almería (Spain) by census tract, aggregated to census district, municipality, comarca and province.
 
 ## Escalas territoriales
 
@@ -126,7 +126,7 @@ python3 -m http.server 8000
 python3 herramientas/comprueba_repositorio.py
 ```
 
-Las pruebas de [`pruebas/navegador/`](pruebas/navegador/LEEME.md) abren la página en Chromium en cada cambio (`.github/workflows/navegador.yml`): 100 vistas fijas cuya leyenda tiene que sumar las unidades dibujadas, accesibilidad (axe-core, WCAG 2.2 AA), ayuda, tablas, versión en inglés, recorridos guiados, buscador de calles y que cada indicador se ofrece en todos los niveles para los que hay datos.
+Las pruebas de [`pruebas/navegador/`](pruebas/navegador/LEEME.md) abren la página en Chromium en cada cambio (`.github/workflows/navegador.yml`): 102 vistas fijas cuya leyenda tiene que sumar las unidades dibujadas, accesibilidad (axe-core, WCAG 2.2 AA), ayuda, tablas, versión en inglés, recorridos guiados, buscador de calles y que cada indicador se ofrece en todos los niveles para los que hay datos.
 
 ## Actualización de los datos
 
@@ -165,9 +165,9 @@ Los scripts con los que se construyó cada fichero la primera vez están archiva
 
 ### Cómo citar
 
-> Fernández-Prados, J. S. (2026). *Almería por secciones: atlas estadístico de la provincia de Almería por sección censal* [Aplicación web]. Zenodo. https://doi.org/10.5281/zenodo.25206360
+> Fernández-Prados, J. S. (2026). *ATLAS ALMERÍA: Estadísticas interactivas por sección censal* [Aplicación web]. Zenodo. https://doi.org/10.5281/zenodo.25206360
 
-El DOI anterior apunta siempre a la última versión; cada versión tiene además su propio DOI en [Zenodo](https://doi.org/10.5281/zenodo.25206360). GitHub ofrece la cita en APA y BibTeX en el botón *Cite this repository*.
+El DOI anterior apunta siempre a la última versión; cada versión tiene además su propio DOI en [Zenodo](https://doi.org/10.5281/zenodo.25206360). Hasta la versión 1.4.0 el atlas se llamó *Almería por secciones*: las citas de esas versiones conservan ese título, y el repositorio y su dirección, también. GitHub ofrece la cita en APA y BibTeX en el botón *Cite this repository*.
 
 ## Créditos y licencias de los datos
 

@@ -578,6 +578,17 @@
    "nombra_geo": []
   },
   {
+   "ruta": "scripts/atlas-auditoria5/textos_eracis.py",
+   "sha256": "6424fb79de1139a862aa19e9b6cf40e5d3109f588431a4aeb56bedabe3d0d1f4",
+   "lineas": 68,
+   "descripcion": "Control de población de las zonas ERACIS (datos/unidades.json): comas y decimales en su sitio.",
+   "nombra_datos": [
+    "comprobaciones",
+    "unidades"
+   ],
+   "nombra_geo": []
+  },
+  {
    "ruta": "scripts/atlas-auditoria5/vivienda_2021.py",
    "sha256": "194e0ff883c2183974c32d5fd86f51bcd92ae3fac1b69ed19ce5bee993aca22c",
    "lineas": 29,
@@ -2476,13 +2487,13 @@
   {
    "ruta": "scripts/atlas-p10-eracis/nivel/e_registro.py",
    "origen": "/mnt/project-files/atlas-p10-eracis/nivel/scripts/e_registro.py",
-   "sha256": "1ea0bfaeb780ccf34d03a2759e351d32e6a9b551d22e6b4ff4f7a81cf3443a8a",
-   "lineas": 109,
-   "descripcion": "P10b (19-12): registra el nivel eracis en unidades, manifiesto, comprobaciones y agrupaciones_desactivadas; escribe geo/eracis_2026",
+   "sha256": "2aa8bf32d2816e8e9d5b81bfd7752d6fd1fd61780e409038b61d9f1177e4dd5d",
+   "lineas": 110,
+   "descripcion": "ERACIS: registro del nivel (unidades.json), geometría (geo/eracis_2026.json), manifiesto, comprobaciones y registro de la Estrategia",
    "nombra_datos": [
     "agrupaciones_desactivadas",
+    "callejero",
     "comprobaciones",
-    "elec",
     "manifiesto",
     "unidades"
    ],

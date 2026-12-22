@@ -1,4 +1,4 @@
-// Almería por secciones · js/bloques.js
+// ATLAS ALMERÍA · js/bloques.js
 // Bloque de indicador: controles, «Cómo se calcula», frase, KPI y ranking.
 // Script clásico: lo carga js/carga.js, en orden, cuando ya están M (manifiesto) y UJ (unidades).
 // ---------- bloque (E4): selector, frase, KPI, mapa y ranking, evolución, gráficos del bloque, «Cómo se calcula»

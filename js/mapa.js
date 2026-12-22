@@ -1,4 +1,4 @@
-// Almería por secciones · js/mapa.js
+// ATLAS ALMERÍA · js/mapa.js
 // Mapa: contexto, tramas, colores, clasificación (marcas P04-clasificacion) y mapa temático.
 // Script clásico: lo carga js/carga.js, en orden, cuando ya están M (manifiesto) y UJ (unidades).
 // ---------- mapa (E7)

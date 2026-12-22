@@ -4,6 +4,14 @@
 
 Página pública: versión del artefacto que publica esta entrada (su número va en el mensaje del commit). Recoge la auditoría 5: la cadena automática cubre 374 de los 461 indicadores de la página (antes, 180 de 440), entran el Padrón continuo por secciones de 2011 a 2022 y 21 indicadores del Censo de 2021, los barrios y las zonas ERACIS ganan años e indicadores y se corrigen los fallos que siguen. Entre todos los niveles hay 1.417.373 valores publicados donde había 958.439, sin contar elecciones: en barrios, de 21.965 a 47.457; en zonas ERACIS, de 6.512 a 12.911; en secciones, de 595.979 a 821.342.
 
+### Segunda publicación, el mismo 22 de diciembre
+- Nombre nuevo: el atlas pasa a llamarse «ATLAS ALMERÍA: Estadísticas interactivas por sección censal». Cambia en la cabecera (en español y en inglés), en la pestaña del navegador, en la cita, en las imágenes que se exportan, en la imagen para compartir y en los metadatos de `CITATION.cff`, `.zenodo.json` y `index.html`, que guardan «Almería por secciones» como nombre alternativo. No cambian el repositorio, su dirección ni el DOI, y las versiones 1.0.0 a 1.4.0 conservan su título.
+- Tres tablas no cabían en su hueco porque un texto largo iba en una sola línea, y había que desplazarlas para leer las últimas columnas: la de la Ficha (en 17 de las 97 zonas ERACIS, barrios, zonas de la capital y arciprestazgos), la del informe de la sección y la de las zonas ERACIS en Vulnerabilidad. Ya pasaba en la 1.4.0. Ahora caben en escritorio, y la de la Ficha también en tableta. Ninguna cifra cambia.
+- Zonas ERACIS: el control de población de seis zonas llevaba puntos donde van comas («88.7 %», «padrón municipal. enero de 2024»). Las cifras eran correctas.
+- Imágenes exportadas: en pantallas estrechas, la dirección de la vista salía cortada por la derecha; ahora sigue en la línea siguiente.
+- El banco de regresión comprueba que esas tablas caben en su hueco y pasa a 102 vistas.
+- `actualiza-datos.yml`: si la cadena no terminaba, si quedaban datos pendientes o si iba a borrar lo publicado, el flujo seguía adelante y podía abrir una propuesta que decía que nada había cambiado; y si se pasaba de tiempo o fallaba al abrir la propuesta, no avisaba. No llegó a ocurrir: lo mostró la primera ejecución real, que terminó bien. Ahora solo propone cuando la cadena termina, y cualquier fallo abre una incidencia con su motivo.
+
 ### Correcciones
 - Superficie y densidad de 2024 y 2026: se calculaban sobre contornos ya simplificados, con un error de hasta el 8,6 % en una sección (04003 01 001) y de más del 1 % en 96 de las 469. Ahora salen de los polígonos del INE sin simplificar. Cambian 2.719 densidades (`den`, `cden`) y, con ellas, la densidad de viviendas turísticas.
 - Zonas ERACIS en la Ficha: el porcentaje de población bajo el 60 % de la mediana (`r60`) salía «sin dato» en las siete zonas que lo tienen en 2024.

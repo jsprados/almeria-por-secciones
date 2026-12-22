@@ -1,4 +1,4 @@
-// Almería por secciones · js/zona.js
+// ATLAS ALMERÍA · js/zona.js
 // P09: zona a medida. El visitante elige hasta 60 municipios o secciones y la página calcula sus agregados.
 // La zona se guarda solo en este navegador (localStorage, dentro de try y catch) y no viaja en la dirección.
 // Script clásico: lo carga js/carga.js después de metodo.js y antes de estado.js.

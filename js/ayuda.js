@@ -1,4 +1,4 @@
-// Almería por secciones · js/ayuda.js
+// ATLAS ALMERÍA · js/ayuda.js
 // P14: ayuda «?» donde aparece cada término. El glosario único está en datos/glosario.json; de él salen el apartado
 // «Glosario» de Método y el texto de cada botón «?» (junto al indicador del mapa y de la Ficha, a cada sello de fuente
 // y a cada estado de la leyenda). Los términos de nivel territorial toman nombre y definición de datos/unidades.json.
