@@ -7,7 +7,7 @@
 Renta, desigualdad, población, empleo, alquiler, actividad económica y resultados electorales,<br>
 con datos oficiales del INE, el IECA, los ministerios del Interior y de Vivienda y la Junta de Andalucía.
 
-[![Abrir el atlas](https://img.shields.io/badge/▶_Abrir_el_atlas-GitHub_Pages-2ea44f?style=for-the-badge)](https://jsprados.github.io/almeria-por-secciones/)
+[![Abrir el atlas](https://img.shields.io/badge/▶_Abrir_el_atlas-atlasalmeria.es-2ea44f?style=for-the-badge)](https://atlasalmeria.es/)
 [![Versión en Claude](https://img.shields.io/badge/versión_en-Claude-D97757?style=for-the-badge)](https://claude.ai/artifact/NjNt88iHum4RrimKnrkp6g)
 
 ![Leaflet](https://img.shields.io/badge/Leaflet-1.9.4-199900?logo=leaflet&logoColor=white)
@@ -36,7 +36,7 @@ Se elige una **unidad territorial** y un **bloque temático**, y la página mues
 
 ### In English
 
-A minimal English version is available with the ES/EN selector in the header or by adding `?lang=en` to the address ([open in English](https://jsprados.github.io/almeria-por-secciones/?lang=en)). It translates the group and block titles, the start page, a summary of the method and how to cite; indicator names, data, place names and the full method notes stay in Spanish, and indicator names keep their official name in the source table. *ATLAS ALMERÍA* is a static web atlas of official statistics for the province of Almería (Spain) by census tract, aggregated to census district, municipality, comarca and province.
+A minimal English version is available with the ES/EN selector in the header or by adding `?lang=en` to the address ([open in English](https://atlasalmeria.es/?lang=en)). It translates the group and block titles, the start page, a summary of the method and how to cite; indicator names, data, place names and the full method notes stay in Spanish, and indicator names keep their official name in the source table. *ATLAS ALMERÍA* is a static web atlas of official statistics for the province of Almería (Spain) by census tract, aggregated to census district, municipality, comarca and province.
 
 ## Escalas territoriales
 
@@ -167,7 +167,7 @@ Los scripts con los que se construyó cada fichero la primera vez están archiva
 
 > Fernández-Prados, J. S. (2026). *ATLAS ALMERÍA: Estadísticas interactivas por sección censal* [Aplicación web]. Zenodo. https://doi.org/10.5281/zenodo.25206360
 
-El DOI anterior apunta siempre a la última versión; cada versión tiene además su propio DOI en [Zenodo](https://doi.org/10.5281/zenodo.25206360). Hasta la versión 1.4.0 el atlas se llamó *Almería por secciones*: las citas de esas versiones conservan ese título, y el repositorio y su dirección, también. GitHub ofrece la cita en APA y BibTeX en el botón *Cite this repository*.
+El DOI anterior apunta siempre a la última versión; cada versión tiene además su propio DOI en [Zenodo](https://doi.org/10.5281/zenodo.25206360). Hasta la versión 1.4.0 el atlas se llamó *Almería por secciones*: las citas de esas versiones conservan ese título, y el repositorio, su nombre. Antes de tener dominio propio, la página estuvo en `jsprados.github.io/almeria-por-secciones`. GitHub ofrece la cita en APA y BibTeX en el botón *Cite this repository*.
 
 ## Créditos y licencias de los datos
 
