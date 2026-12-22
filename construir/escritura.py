@@ -2,6 +2,7 @@
 import json
 import os
 
+MESES = 'enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre'.split()
 FUENTE = 'INE, Atlas de distribución de renta de los hogares (ADRH)'
 UNIDAD = {'Euros': 'euros', 'Porcentaje': 'porcentaje', 'Personas': 'personas', 'Años': 'años', 'Número': 'número'}
 PONDERADOR = {
@@ -32,7 +33,8 @@ def procedencia(k, sp, niveles, anios, registro, agregado=None, provincia=None, 
         modo, dec = agregado
         if modo == 'suma':
             p['agregado'] = ('Agregado propio: suma de las unidades miembro del mismo año, solo si todas son dato '
-                             '(regla 4); las que parten un municipio, con sus secciones en los años cuyo seccionado las conserva.')
+                             '(regla 4); las que parten un municipio, con las secciones del seccionado de cada año que componen el '
+                             'mismo territorio.')
         else:
             p['agregado'] = (f'Agregado propio: media de los municipios (o de las secciones, en las unidades que parten un '
                              f'municipio) ponderada por {PONDERADOR[modo]}. Cotas y ocultos fuera (regla 4), con la cobertura '
@@ -46,6 +48,12 @@ def procedencia(k, sp, niveles, anios, registro, agregado=None, provincia=None, 
     return p
 
 
+def fecha(iso):
+    """«21 de diciembre de 2026», de AAAA-MM-DD."""
+    a, m, d = map(int, iso.split('-'))
+    return f'{d} de {MESES[m - 1]} de {a}'
+
+
 def escribe(ruta, obj):
     os.makedirs(os.path.dirname(ruta), exist_ok=True)
     with open(ruta, 'w', encoding='utf-8', newline='') as f:
@@ -53,8 +61,8 @@ def escribe(ruta, obj):
 
 
 def paquete(nombre, docs, tablas):
-    return {'procedencia': {'contenido': 'Paquete de los cruces por edad y nacionalidad del Atlas de distribución de '
-                                         'renta de los hogares (INE) para un umbral y un sexo. Cada indicador conserva '
-                                         'su procedencia completa dentro de «indicadores».',
+    que = ('los cruces por edad y nacionalidad del Atlas de distribución de renta de los hogares (INE) para un umbral y un sexo'
+           if nombre.startswith('cruce_') else f'los indicadores derivados de la tabla {" y ".join(tablas)} del INE (Censo Anual de Población)')
+    return {'procedencia': {'contenido': f'Paquete de {que}. Cada indicador conserva su procedencia completa dentro de «indicadores».',
                             'tabla': ', '.join(tablas), 'indicadores': list(docs), 'construido_por': 'construir/todo.py'},
             'indicadores': docs}

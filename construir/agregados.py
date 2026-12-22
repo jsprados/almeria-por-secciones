@@ -12,11 +12,13 @@ Reglas (instrucciones del proyecto, <niveles> 3 y 4):
   población); un porcentaje de un grupo, por la población del grupo;
 - una mediana, un índice de Gini o un P80/P20 no se agregan.
 
-Pertenencia: datos/unidades.json (seccionado de 2026). Unidades que parten un
-municipio (zonas de Almería capital, centros de servicios sociales, barrios y
-arciprestazgos de municipios repartidos) se forman con secciones, y solo en los
-años cuyo seccionado conserva sus secciones (insumos/asignacion_p06.json,
-insumos/asignacion_capital_p07.json; casado año-seccionado en datos/manifiesto.json).
+Pertenencia: datos/unidades.json, sobre el seccionado de referencia. Los ámbitos que parten un municipio
+(zonas de Almería capital, barrios, zonas ERACIS y arciprestazgos de municipios repartidos) se forman, en
+cada año, con las secciones que componen ese mismo territorio en el seccionado con el que casa el dato
+(insumos/territorio_anual.json, calculado con los polígonos del INE por
+scripts/atlas-auditoria5/territorio_anual.py). Si alguna sección cruza el límite, la unidad no se calcula ese
+año. Los centros de servicios sociales de la capital reparten secciones con pesos de superficie
+(insumos/asignacion_capital_p07.json), que solo valen si el seccionado conserva sus secciones.
 """
 import json
 import os
@@ -26,89 +28,59 @@ CLAVE = {'comarca': 'k', 'pjud': 'pj', 'dsalud': 'ds', 'zbs': 'zb', 'areass': 's
          'arciprestazgo': 'a', 'zonacap': 'zc', 'barrio': 'ba', 'eracis': 'zd'}
 PROPIOS = ['comarca', 'provincia', 'arciprestazgo', 'areass', 'zonass', 'zonacap', 'pjud', 'dsalud', 'zbs', 'barrio', 'eracis']
 CAPITAL = ['SZ01', 'SZ02', 'SZ03', 'SZ04']
+PARTEN = ('arciprestazgo', 'zonacap', 'barrio', 'eracis')  # reúnen secciones de municipios que parten
 MOTIVO_PUENTE = ('el seccionado de {s} cambia {n} de sus secciones respecto al de la tabla puente (2025); '
                  'la asignación de secciones no se traslada a otro seccionado')
-MOTIVO_BARRIO = ('el seccionado de {s} cambia {n} de sus secciones respecto al de 2025-2026 con el que se asignaron '
-                 'los barrios; la asignación no se traslada a otro seccionado')
-MOTIVO_ERACIS = ('el seccionado de {s} no conserva con el contorno de 2026 {n} de sus secciones; '
-                 'la zona se reconstruyó sobre el seccionado de 2026 y no se traslada a otro')
+MOTIVO_CRUZA = 'en el seccionado de {s}, {n} de la unidad y no se sabe qué parte del dato queda a cada lado'
 
 
 class Territorio:
-    def __init__(self, raiz, insumos):
+    """Miembros de cada ámbito propio en cada año. casado: {año: seccionado} de la fuente de los datos."""
+    def __init__(self, raiz, insumos, casado):
         L = lambda p: json.load(open(p, encoding='utf-8'))
         self.U = L(os.path.join(raiz, 'datos', 'unidades.json'))['unidades']
-        self.P06 = L(os.path.join(insumos, 'asignacion_p06.json'))
         self.P07 = L(os.path.join(insumos, 'asignacion_capital_p07.json'))
-        man = L(os.path.join(raiz, 'datos', 'manifiesto.json'))
-        self.casado = {int(y): v['seccionado'] for y, v in man['fuentes']['adrh']['casado']['seccion'].items()}
-        alm = L(os.path.join(raiz, 'geo', 'seccion_anual.json'))
-        self.codigos = {int(y): {alm['features'][i]['properties']['c'] for i in v['f']} for y, v in alm['anios'].items()}
-        self.codigos[2026] = {f['properties']['c'] for f in L(os.path.join(raiz, 'geo', 'seccion_2026.json'))['features']}
-        # Zonas ERACIS: validez por seccionado según datos/cambios_seccionado.json (fase P10, e_agregados.py):
-        # una sección rompe la zona en el seccionado g si después de g es nueva, suprimida o cambia con 1 - IoU > 1 %.
-        self.CB = L(os.path.join(raiz, 'datos', 'cambios_seccionado.json'))['niveles']['seccion']
+        self.anual = L(os.path.join(insumos, 'territorio_anual.json'))
+        self.casado = casado
         self.MUN = sorted(c for c, u in self.U.items() if u['l'] == 'municipio')
         self.SEC = sorted(c for c, u in self.U.items() if u['l'] == 'seccion')
 
     def unidades(self, nivel):
         return sorted(c for c, u in self.U.items() if u['l'] == nivel)
 
-    def _validez(self, secciones, seccionado, barrio=False):
-        """None si el seccionado conserva todas las secciones; si no, el motivo."""
-        x = self.P06['seccionado'][str(seccionado)]
-        malas = [s for s in secciones if s in x['no_validas'] or s not in self.codigos[seccionado]]
-        if not malas:
-            return None
-        return (MOTIVO_BARRIO if barrio else MOTIVO_PUENTE).format(s=seccionado, n=len(malas))
+    def secciones(self, nivel, c, seccionado):
+        """(secciones del seccionado que componen la unidad, None) o (None, motivo). En un arciprestazgo, solo las de los
+        municipios que reparte."""
+        if seccionado == self.anual['referencia']:
+            clave = CLAVE[nivel]
+            return [s for s in self.SEC if self.U[s].get(clave) == c and clave not in self.U[s[:5]]], None
+        x = self.anual['seccionado'].get(str(seccionado))
+        if x is None:
+            raise ValueError(f'falta el seccionado de {seccionado} en construir/insumos/territorio_anual.json: '
+                             'scripts/atlas-auditoria5/territorio_anual.py lo calcula con el fichero del INE')
+        n = len(x[nivel]['cruzan'].get(c, ()))
+        if n:
+            return None, MOTIVO_CRUZA.format(s=seccionado, n='una sección cruza el límite' if n == 1 else f'{n} secciones cruzan el límite')
+        return x[nivel]['componen'].get(c, []), None
 
-    def _rompe_eracis(self, s, seccionado):
-        for y, ev in self.CB.get(s, {}).items():
-            if int(y) > seccionado and (ev['tipo'] in ('nueva', 'suprimida') or (ev['tipo'] == 'cambio' and 1 - ev['iou'] > 0.01)):
-                return True
-        return False
-
-    def miembros(self, nivel, c, anio, secciones_con_fila):
-        """([(nivel, código, peso)], motivo_no_procede) para el año."""
-        U = self.U
+    def miembros(self, nivel, c, anio):
+        """([(nivel, código, peso)], None) para el año, o (None, motivo por el que no procede)."""
         sd = self.casado[anio]
         if nivel == 'provincia':
             return [('municipio', m, 1.0) for m in self.MUN], None
-        if nivel == 'zonacap':
-            z = self.P07['zonas'][c]
-            if not z['seccionado'][str(sd)]:
-                nv = self.P06['seccionado'][str(sd)]['no_validas']
-                n = sum(1 for s in z['secciones'] if nv.get(s, [None])[0] == 'contorno')
-                return None, MOTIVO_PUENTE.format(s=sd, n=n)
-            return [('seccion', s, 1.0) for s in z['secciones']], None
         if nivel == 'zonass' and c in CAPITAL:
-            ss = sorted((s, x['pesos'][c]) for s, x in self.P07['secciones'].items() if c in x['pesos'])
             if not self.P07['centros'][c]['seccionado'][str(sd)]:
                 nv = self.P07['centros'][c].get('seccionado_no_validas', {}).get(str(sd), {})
                 n = sum(1 for t in nv.values() if t[0] == 'contorno')
                 return None, MOTIVO_PUENTE.format(s=sd, n=n)
-            return [('seccion', s, w) for s, w in ss], None
-        if nivel == 'barrio':
-            ss = [s for s in self.SEC if U[s].get('ba') == c]
-            mot = self._validez(ss, sd, barrio=True)
-            if mot:
-                return None, mot
-            return [('seccion', s, 1.0) for s in ss], None
-        if nivel == 'eracis':
-            ss = [s for s in self.SEC if U[s].get('zd') == c]
-            malas = [s for s in ss if self._rompe_eracis(s, sd)]
-            if malas:
-                return None, MOTIVO_ERACIS.format(s=sd, n=len(malas))
-            return [('seccion', s, 1.0) for s in ss], None
-        if nivel == 'arciprestazgo':
-            mm = [('municipio', m, 1.0) for m in self.MUN if U[m].get('a') == c]
-            rep = [m for m in self.MUN if 'a' not in U[m]]
-            pres = [s for s in secciones_con_fila if s[:5] in rep]
-            sin = [s for s in pres if s not in U or 'a' not in U[s]]
-            if sin and c in {U[x]['a'] for x in U if U[x]['l'] == 'seccion' and x[:5] in {q[:5] for q in sin} and 'a' in U[x]}:
-                return [], None  # secciones sin asignar en el seccionado del año: sin dato
-            return mm + [('seccion', s, 1.0) for s in pres if s in U and U[s].get('a') == c], None
-        return [('municipio', m, 1.0) for m in self.MUN if U[m].get(CLAVE[nivel]) == c], None
+            return sorted(('seccion', s, x['pesos'][c]) for s, x in self.P07['secciones'].items() if c in x['pesos']), None
+        municipios = [('municipio', m, 1.0) for m in self.MUN if self.U[m].get(CLAVE[nivel]) == c]
+        if nivel not in PARTEN:
+            return municipios, None
+        ss, motivo = self.secciones(nivel, c, sd)
+        if motivo:
+            return None, motivo
+        return municipios + [('seccion', s, 1.0) for s in ss], None
 
 
 def _celda(V, nivel, c, i):
@@ -176,15 +148,9 @@ def agrega(T, V, anios, modo, decimales, ponderador, anios_pob, niveles=PROPIOS)
             fila, cc = [], {}
             for i, y in enumerate(anios):
                 ip = anios_pob.index(y)
-                con_fila = [s for s, r in ponderador.V['pob']['seccion'].items() if r[ip][1] != 'sin_dato']
-                mm, motivo = T.miembros(nivel, c, y, con_fila)
+                mm, motivo = T.miembros(nivel, c, y)
                 if motivo:
                     fila.append([None, 'no_procede', motivo])
-                    continue
-                if not mm:
-                    fila.append([None, 'sin_dato'])
-                    cc[str(y)] = {'miembros': None, 'excluidos': [], 'pob_cubierta_pct': None, 'estado': 'sin_dato',
-                                  'regla': REGLA, 'motivo': 'secciones sin asignar en el seccionado del año'}
                     continue
                 vals = [_celda(V, ml, mc, i) for ml, mc, _ in mm]
                 if modo == 'suma':
@@ -194,12 +160,15 @@ def agrega(T, V, anios, modo, decimales, ponderador, anios_pob, niveles=PROPIOS)
                     ww = [ponderador(modo, ml, mc, ip) for ml, mc, _ in mm]
                     v, cov = media4(vals, [(a or 0) * w for (a, _), (*_, w) in zip(ww, mm)], [ok for _, ok in ww])
                     exc = [mc for (ml, mc, _), (vv, s), (_, ok) in zip(mm, vals, ww) if vv is None or s != 'dato' or not ok]
+                    sin_peso = [mc for (_, mc, _), (a, _) in zip(mm, ww) if not a]
                 if v is None:
                     fila.append([None, 'sin_dato'])
                 else:
                     fila.append([round(v, decimales) if decimales else int(round(v)), 'dato'])
                 cc[str(y)] = {'miembros': len(mm), 'excluidos': exc, 'pob_cubierta_pct': cov,
                               'estado': fila[-1][1], 'regla': REGLA}
+                if modo != 'suma' and sin_peso:  # el porcentaje cubierto se calcula sin ellos: no se sabe cuánto pesan
+                    cc[str(y)]['sin_poblacion_conocida'] = sin_peso
             out[nivel][c] = fila
             cob[nivel][c] = cc
     return out, cob

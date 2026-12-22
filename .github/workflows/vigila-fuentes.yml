@@ -1,8 +1,11 @@
 name: Vigilancia de datos nuevos
 
-# Cada lunes comprueba si el INE y el IECA han publicado datos nuevos o revisados
-# de las tablas del manifiesto. Si algo cambia, abre una incidencia
-# «Datos nuevos: tabla X» (o comenta la que ya esté abierta). No toca datos/.
+# Cada lunes comprueba si el INE, el IECA y el Ministerio de Vivienda han publicado
+# datos nuevos o revisados de las fuentes del manifiesto, si el INE ha añadido a su
+# catálogo alguna tabla por sección o distrito que nadie ha revisado, y si ya se
+# pueden descargar el seccionado y el callejero del año siguiente. Si algo cambia,
+# abre una incidencia (o comenta la que ya esté abierta; no repite avisos). No toca
+# datos/. Si lo que cambia lo rehace la cadena, lanza «Actualización de datos».
 # En una pull request que cambie el vigilante se ejecuta sin abrir incidencias,
 # para probar desde GitHub qué servidores responden.
 
@@ -17,7 +20,10 @@ on:
         default: true
   pull_request:
     paths:
+      - 'construir/serpavi.py'
+      - 'construir/turisticas.py'
       - 'herramientas/vigila_fuentes.py'
+      - 'herramientas/incidencia.py'
       - 'herramientas/vigilancia/**'
       - '.github/workflows/vigila-fuentes.yml'
 
@@ -50,6 +56,8 @@ jobs:
           python3 herramientas/vigila_fuentes.py $extra
           codigo=$?
           echo "codigo=$codigo" >> "$GITHUB_OUTPUT"
+          # lo que ha cambiado y la cadena sabe rehacer
+          echo "cadena=$(python3 -c "import json; print(' '.join(json.load(open('vigilancia.json'))['tablas_cadena']))" 2>/dev/null)" >> "$GITHUB_OUTPUT"
           # 0 sin cambios, 1 cambios (incidencia abierta), 2 algún servidor sin respuesta, 3 error
           if [ "$codigo" -ge 3 ]; then exit "$codigo"; fi
           exit 0
@@ -62,8 +70,8 @@ jobs:
             vigilancia.json
             vigilancia.md
           if-no-files-found: ignore
-      - name: Lanza la actualización de datos si hay cambios
-        if: steps.vigila.outputs.codigo == '1' && github.event_name != 'pull_request'
+      - name: Lanza la actualización de datos si cambia algo que rehace la cadena
+        if: steps.vigila.outputs.cadena != '' && github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: gh workflow run actualiza-datos.yml --ref main

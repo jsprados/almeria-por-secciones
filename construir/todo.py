@@ -1,104 +1,156 @@
 #!/usr/bin/env python3
-"""Cadena reproducible de datos/ desde las tablas de origen. Fase 1: el Atlas de
-distribución de renta de los hogares (ADRH) del INE. Fase 2: Censo Anual de
-Población, bloque de población (tablas 69106, 69107 y 69109).
+"""Cadena reproducible de datos/ desde las tablas de origen.
+
+Fase 1: Atlas de distribución de renta de los hogares (ADRH) del INE. Fase 2: Censo Anual de Población, bloque de
+población. Fase 3: los demás bloques del Censo Anual por secciones, el perfil demográfico, las densidades, el
+Índice de Precios de Vivienda en Alquiler (IPVA), el índice propio de nivel y trayectoria, el alquiler de vivienda de
+la base de datos SERPAVI del Ministerio de Vivienda y Agenda Urbana y las viviendas turísticas del INE.
 
 Uso:
   python3 construir/todo.py --crudos <carpeta> [--descargar] [--salida <carpeta>] [--esperadas <json>]
 
-  --crudos      carpeta con las tablas del INE en JSON (<id>.json): 30842 a 30850 y 37680,
-                las provinciales 53688, 53689, 53690 y 53776, y las del Censo 69106, 69107 y 69109. Allí se guarda registro.json
-                con la URL, la fecha, los bytes y la huella sha256 de cada tabla (no va al repositorio).
-  --descargar   descarga de www.ine.es/jaxiT3/files/t/es/json/<id>.json las tablas que falten
-                (con --forzar, todas).
+  --crudos      carpeta con las tablas del INE en JSON (<id>.json), la base SERPAVI (serpavi.xlsx) y un libro por edición
+                de viviendas turísticas (vt_MAY2026.xlsx…); la lista está en piezas(). Allí se guarda registro.json con la
+                URL, la fecha, los bytes y la huella sha256 de cada fichero (no va al repositorio).
+  --descargar   descarga las que falten (con --forzar, todas): las tablas, de www.ine.es/jaxiT3/files/t/es/json/<id>.json;
+                la base SERPAVI, del enlace de la página del Ministerio; las ediciones de viviendas turísticas, las que
+                enlace la página del INE.
   --salida      carpeta donde se escriben datos/ generados y el informe (por omisión, ./salida_construir).
   --esperadas   informe de diferencias ya presentadas: la orden termina con error solo si
                 aparece una diferencia que no está en él. Sin este argumento, cualquier diferencia es error.
 
 Insumos territoriales, leídos del repositorio y no de las tablas: datos/unidades.json,
-datos/manifiesto.json (casado año-seccionado), geo/seccion_anual.json y geo/seccion_2026.json,
-construir/insumos/asignacion_p06.json y construir/insumos/asignacion_capital_p07.json.
+datos/manifiesto.json (casado año-seccionado), geo/seccion_anual.json, geo/distrito_anual.json, geo/seccion_2026.json,
+construir/insumos/ (asignaciones de P06 y P07, superficies por seccionado y secciones comparables con 2016).
+Del IECA, solo datos/ides.json (tasa de desempleo registrado), que entra en el índice de trayectoria.
+
+Años: los que ya están casados en el manifiesto y los que entran solos con las condiciones de altas.py. Las ediciones de
+viviendas turísticas, con las de turisticas.py.
+
+El índice de precios del alquiler, la base SERPAVI y las viviendas turísticas no dependen de las demás fuentes ni al
+revés: si una no se puede descargar o ha cambiado de estructura, sus ficheros se quedan como están, se dice en
+pendientes.md y el resto sigue.
 
 No toca datos/ del repositorio: escribe en --salida y compara con datos/ valor a valor y estado a estado.
+
+Códigos de salida: 0 sin diferencias; 1 con diferencias; 3 la cadena no ha podido terminar (falta una tabla, el INE ha
+cambiado una etiqueta o una estructura…), con el motivo en <salida>/fallo.txt; 4 sin diferencias, pero con algo pendiente:
+un año o una edición que no puede entrar solo, o una fuente que no se ha podido rehacer. Con cualquier código,
+<salida>/pendientes.md dice qué falta en cada caso. Con --esperadas, una fuente sin rehacer es un error (código 1): sus
+ficheros no se han comprobado.
 """
 import argparse
 import datetime
 import json
 import os
 import sys
+import traceback
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 RAIZ = os.path.dirname(AQUI)
 sys.path.insert(0, AQUI)
 import adrh  # noqa: E402
 import agregados as ag  # noqa: E402
+import altas  # noqa: E402
 import censo  # noqa: E402
+import censo_seccion  # noqa: E402
 import compara  # noqa: E402
+import densidad  # noqa: E402
 import derivados  # noqa: E402
 import escritura  # noqa: E402
 import ine  # noqa: E402
+import ipva  # noqa: E402
 import manifiesto  # noqa: E402
+import serpavi  # noqa: E402
+import trayectoria  # noqa: E402
+import turisticas  # noqa: E402
 
 # Zona ERACIS: todos los indicadores agregables del ADRH llegan a ella con las mismas reglas que el barrio
 # (fase 2 del plan del 21-12-2026, G1). Un derivado solo llega a ERACIS si llega a barrio.
 
+# Tablas que cubren la serie completa de cada fuente: un año nuevo solo entra si lo traen todas.
+SERIE = {'adrh': adrh.TABLAS + list(adrh.TABLAS_PROVINCIA.values()), 'censo': censo.TABLAS + ['66474', '66475', '69108']}
+# Tablas del INE de cada fuente. Si falla una fuente que no está en APARTE, la cadena se para.
+TABLAS = {'adrh': SERIE['adrh'], 'censo': censo.TABLAS + list(censo_seccion.TABLAS), 'ipva': [t for t, _ in ipva.TABLAS.values()],
+          'vt': turisticas.TABLAS}
+APARTE = ('ipva', 'alq', 'vt')
+
 FUERA = {
-    'den': 'densidad: necesita la superficie de cada unidad en el seccionado de cada año, sin simplificar (fase cartográfica)',
-    'itniv, itdif, ittipo': 'índice de nivel y trayectoria: combina el ADRH con EPABRA (IECA), fuera de esta fase',
-    'perfil, ficha, extremos, comprobaciones': 'compendios derivados de varios ficheros de datos/, para una fase posterior',
+    'vnp, vprop, valq, votr': 'Censo 2021 de viviendas: consulta a medida, sin tabla descargable; no cambia',
+    'ficha, extremos': 'compendios de datos/: los rehace construir/compendios.py, que actualiza.py ejecuta siempre',
 }
 
 
-def registro_de(crudos, tablas, descargar, forzar):
+class Fallo(Exception):
+    """La cadena no puede seguir por una causa conocida: el texto es para el responsable."""
+
+
+def _procedencia_publicada(k):
+    with open(os.path.join(RAIZ, 'datos', f'{k}.json'), encoding='utf-8') as f:
+        return json.load(f)['procedencia']
+
+
+def piezas(crudos, descargar):
+    """Ficheros de origen de la cadena y avisos: ({clave del registro: (fuente, fichero, enlace, nombre, descarga)}, [avisos])."""
+    P = {t: (fuente, f'{t}.json', ine.URL.format(id=t), f'la tabla {t} del INE', lambda t=t: ine.descargar(t, crudos))
+         for fuente, tt in TABLAS.items() for t in tt}
+    enlace = _procedencia_publicada('alqc_n').get('fichero_origen')
+    P['serpavi'] = ('alq', serpavi.LIBRO, serpavi.PAGINA, 'la base SERPAVI del Ministerio de Vivienda', lambda: serpavi.descargar(crudos, enlace))
+    ediciones, aviso = turisticas.ediciones(crudos, turisticas.publicadas(_procedencia_publicada('vtn')), descargar)
+    for p in ediciones:
+        P[p] = ('vt', turisticas.libro(p), turisticas.URL.format(turisticas.edicion(p)),
+                f'la edición de {turisticas.nombres(p)["larga"]} de viviendas turísticas del INE', lambda p=p: turisticas.descargar(p, crudos))
+    return P, [aviso] if aviso else []
+
+
+def registro_de(crudos, P, descargar, forzar):
+    """({clave: entrada del registro de la descarga}, {fuente de APARTE que no se ha podido completar: motivo})."""
     ruta = os.path.join(crudos, 'registro.json')
     reg = json.load(open(ruta, encoding='utf-8')) if os.path.exists(ruta) else {}
-    for t in tablas:
-        f = os.path.join(crudos, f'{t}.json')
+    faltan = {}
+    for t, (fuente, fichero, url, nombre, baja) in P.items():
+        f, motivo = os.path.join(crudos, fichero), None
         if descargar and (forzar or not os.path.exists(f)):
             print(f'descarga {t}', flush=True)
-            reg[t] = ine.descargar(t, crudos)
+            try:
+                reg[t] = baja()
+            except Exception as e:  # noqa: BLE001
+                motivo = f'no se pudo descargar {nombre} ({url}): {type(e).__name__}: {e}'
         elif not os.path.exists(f):
-            raise SystemExit(f'falta {f}: tabla {t} del INE ({ine.URL.format(id=t)}); use --descargar o apórtela')
+            motivo = f'falta {f}: {nombre} ({url}); use --descargar o apórtela'
+        if motivo and fuente not in APARTE:
+            raise Fallo(motivo)
+        if motivo:
+            faltan.setdefault(fuente, motivo)
+            continue
         h = ine.sha256(f)
         if t not in reg or reg[t].get('sha256') != h:
             mt = datetime.datetime.fromtimestamp(os.path.getmtime(f), datetime.timezone.utc)
-            reg[t] = {'tabla': t, 'url': ine.URL.format(id=t), 'fecha': mt.strftime('%Y-%m-%dT%H:%M:%SZ'),
+            reg[t] = {'tabla': t, 'url': url, 'fecha': mt.strftime('%Y-%m-%dT%H:%M:%SZ'),
                       'fecha_origen': 'fecha de modificación del fichero', 'bytes': os.path.getsize(f), 'sha256': h}
     with open(ruta, 'w', encoding='utf-8') as fo:
         json.dump(reg, fo, ensure_ascii=False, indent=1)
-    return reg
+    return reg, faltan
 
 
-def anios_nuevos(crudos):
-    """{tabla: [años]} publicados en los crudos y que la cadena no conoce todavía (adrh.ANIOS, censo.ANIOS).
-    Un año nuevo necesita casarse con su seccionado (instrucciones, <como_trabajar> 3): la cadena no lo añade sola."""
-    out = {}
-    for t, conocidos in [(t, adrh.ANIOS) for t in adrh.TABLAS] + [(t, censo.ANIOS) for t in censo.TABLAS]:
-        ys = {x['Anyo'] for s in json.load(open(os.path.join(crudos, f'{t}.json'), encoding='utf-8')) for x in s['Data']}
-        nuevos = sorted(y for y in ys if y not in conocidos)
-        if nuevos:
-            out[t] = nuevos
-    return out
-
-
-def construye(crudos, registro):
+def construye_adrh(T, crudos, registro):
+    """Documentos del ADRH: niveles del INE, agregados propios y derivados. Devuelve (documentos, avisos de unidad)."""
+    anios = sorted(T.casado)
     S = {t: ine.leer(os.path.join(crudos, f'{t}.json')) for t in adrh.TABLAS}
     S.update({t: ine.leer(os.path.join(crudos, f'{t}.json'), solo_provincia=adrh.PROVINCIA)
               for t in adrh.TABLAS_PROVINCIA.values()})
     G = lambda n: {f['properties']['c'] for f in json.load(open(os.path.join(RAIZ, 'geo', n), encoding='utf-8'))['features']}
     dib = {'seccion': G('seccion_2026.json'), 'distrito': G('distrito_2026.json'), 'municipio': G('municipio_lim2026.json')}
-    V, avisos = adrh.niveles_ine(S, dib)
-    T = ag.Territorio(RAIZ, os.path.join(AQUI, 'insumos'))
+    V, avisos = adrh.niveles_ine(S, anios, dib)
     P = ag.Ponderador(V)
-    cat = adrh.catalogo()
     docs, cobs = {}, {}
-    for k, sp in cat.items():
-        an = sp.get('anios', adrh.ANIOS)
+    for k, sp in adrh.catalogo(anios).items():
+        an = sp['anios']
         vals = dict(V[k])
         espec = adrh.especificacion_agregado(k)
         if espec:
             niv = [nv for nv in ag.PROPIOS if not (nv == 'provincia' and 'provincia' in vals)]
-            o, cob = ag.agrega(T, V[k], an, espec[0], espec[1], P, adrh.ANIOS, niv)
+            o, cob = ag.agrega(T, V[k], an, espec[0], espec[1], P, anios, niv)
             vals.update(o)
             cobs[k] = cob
         prov = adrh.TABLAS_PROVINCIA.get(sp['tabla']) if 'provincia' in V[k] else None
@@ -110,14 +162,15 @@ def construye(crudos, registro):
         docs[k] = d
     # derivados
     UJ = json.load(open(os.path.join(RAIZ, 'datos', 'unidades.json'), encoding='utf-8'))
+    ac = docs['n60x']['anios']
+    n60x, n60e = docs['n60x']['valores'], docs['n60e']['valores']
     der = {
-        'rrh': ('30842', derivados.rrh(docs['rnh']['valores'], adrh.ANIOS, UJ), adrh.ANIOS,
+        'rrh': ('30842', derivados.rrh(docs['rnh']['valores'], anios, UJ), anios,
                 'Renta neta media por hogar de la unidad entre la de su municipio, por 100.'),
-        'bpn': ('30849', {**derivados.brechas(docs['n60x']['valores'], docs['n60e']['valores']),
-                          **derivados.brechas_propias(docs['n60x']['valores'], docs['n60e']['valores'], ag.PROPIOS)}, [2024],
+        'bpn': ('30849', {**derivados.brechas(n60x, n60e, ac), **derivados.brechas_propias(n60x, n60e, ac, ag.PROPIOS)}, ac,
                 'Porcentaje bajo el 60 % de la mediana de n60x menos el de n60e, en puntos; en los ámbitos propios, '
                 'diferencia de los dos agregados propios, solo si los dos tienen valor.'),
-        'bps': ('30848', derivados.brechas(docs['xr60Ma1864']['valores'], docs['xr60Ha1864']['valores']), [2024],
+        'bps': ('30848', derivados.brechas(docs['xr60Ma1864']['valores'], docs['xr60Ha1864']['valores'], ac), ac,
                 'Porcentaje bajo el 60 % de la mediana de xr60Ma1864 menos el de xr60Ha1864, en puntos. No se agrega.'),
     }
     for k, (t, vals, an, txt) in der.items():
@@ -128,6 +181,147 @@ def construye(crudos, registro):
     return docs, avisos
 
 
+def anota_origen(d, registro, tablas=None):
+    """Consulta, fichero de origen y huellas de las tablas del documento, desde el registro de la descarga."""
+    ts = tablas or d['procedencia']['tabla'].split(', ')
+    d['procedencia'].update({'consulta': max((registro[t].get('fecha') or '')[:10] for t in ts) or None,
+                             'fichero_origen': registro[ts[0]]['url'] if len(ts) == 1 else [registro[t]['url'] for t in ts],
+                             'sha256_crudos': {t: registro[t]['sha256'] for t in ts}})
+    return d
+
+
+def construye_aparte(crudos, registro, faltan, cpob):
+    """Las fuentes de APARTE, cada una por su lado. faltan: las que no se han podido descargar, con su motivo.
+    Devuelve (documentos, controles para datos/comprobaciones.json, pendientes)."""
+    ins, controles, pendientes = os.path.join(AQUI, 'insumos'), {}, []
+
+    def de_ipva():
+        return {k: anota_origen(d, registro) for k, d in ipva.construye(RAIZ, crudos).items()}
+
+    def de_alq():
+        dd, controles['alquiler_serpavi'] = serpavi.construye(RAIZ, ins, crudos)
+        return {k: anota_origen(d, registro, ['serpavi']) for k, d in dd.items()}
+
+    def de_vt():
+        publicadas = turisticas.publicadas(_procedencia_publicada('vtn'))
+        dd, controles['viv_turistica'], nuevas = turisticas.construye(RAIZ, ins, crudos, publicadas, altas.dibujados(RAIZ), cpob)
+        pendientes.extend(nuevas)
+        for d in dd.values():
+            anota_origen(d, registro, [t for t in d['procedencia']['tabla'].split(', ') if t in turisticas.TABLAS] + compara.periodos(d))
+        return dd
+
+    docs = {}
+    for fuente, hace in (('ipva', de_ipva), ('alq', de_alq), ('vt', de_vt)):
+        motivo = faltan.get(fuente)
+        if not motivo:
+            try:
+                docs.update(hace())
+            except (ValueError, KeyError, OSError) as e:
+                motivo = f'sus ficheros de origen no son como se esperaba: {type(e).__name__}: {e}'
+        if motivo:
+            pendientes.append({'fuente': fuente, 'anio': None, 'motivo': motivo})
+    return docs, controles, pendientes
+
+
+def construye(crudos, registro, faltan, man):
+    """Todos los documentos de la cadena. man: manifiesto con las altas ya registradas.
+    Devuelve (documentos, perfil, sensibilidad del índice de trayectoria, avisos de unidad, controles, pendientes)."""
+    ins = os.path.join(AQUI, 'insumos')
+    TA = ag.Territorio(RAIZ, ins, altas.casados(man, 'adrh'))
+    TC = ag.Territorio(RAIZ, ins, altas.casados(man, 'censo'))
+    docs, avisos = construye_adrh(TA, crudos, registro)
+    propios = censo.construye(TC, crudos, ag.PROPIOS)
+    propios.update(censo_seccion.construye(TC, crudos, propios['cpob']))
+    for k, d in propios.items():
+        docs[k] = anota_origen(d, registro)
+    aparte, controles, pendientes = construye_aparte(crudos, registro, faltan, docs['cpob'])
+    docs.update(aparte)
+    S = densidad.Superficies(RAIZ, ins)
+    docs['den'] = densidad.construye(S, docs['pob'], TA.casado, 'adrh')
+    docs['cden'] = densidad.construye(S, docs['cpob'], TC.casado, 'censo')
+    ides = json.load(open(os.path.join(RAIZ, 'datos', 'ides.json'), encoding='utf-8'))
+    tray, sensibilidad = trayectoria.construye(ins, {'ides': ides, **{k: docs[k] for k in ('rnp', 'r60', 'pob')}}, TA.SEC)
+    docs.update(tray)
+    pub = json.load(open(os.path.join(RAIZ, 'datos', 'perfil.json'), encoding='utf-8'))
+    anios, u = censo_seccion.perfil(TC, crudos, pub['nacionalidades'])
+    perfil = {'procedencia': {'fuente': pub['procedencia']['fuente'], 'tabla': '69109, 66475', 'anios': anios},
+              'grupos': pub['grupos'], 'nacionalidades': pub['nacionalidades'], 'u': u}
+    return docs, anota_origen(perfil, registro), sensibilidad, avisos, controles, pendientes
+
+
+def escribe_salida(carpeta, docs, perfil, man):
+    """Escribe los documentos como en datos/: sueltos o en el paquete que declara el manifiesto."""
+    os.makedirs(carpeta, exist_ok=True)
+    for f in os.listdir(carpeta):  # la carpeta es solo de la cadena: se vacía de una ejecución anterior
+        if f.endswith('.json'):
+            os.remove(os.path.join(carpeta, f))
+    cat, paquetes = adrh.catalogo(), {}
+    for k, d in docs.items():
+        pq = cat.get(k, {}).get('paquete') or man['ficheros'].get(k, {}).get('paquete')
+        if pq:
+            paquetes.setdefault(pq, {})[k] = d
+        else:
+            escritura.escribe(os.path.join(carpeta, f'{k}.json'), d)
+    for pq, dd in paquetes.items():
+        escritura.escribe(os.path.join(carpeta, f'{pq}.json'),
+                          escritura.paquete(pq, dd, sorted({d['procedencia']['tabla'] for d in dd.values()})))
+    escritura.escribe(os.path.join(carpeta, 'perfil.json'), perfil)
+
+
+def ejecuta(a):
+    man = json.load(open(os.path.join(RAIZ, 'datos', 'manifiesto.json'), encoding='utf-8'))
+    os.makedirs(a.crudos, exist_ok=True)
+    P, avisos_descarga = piezas(a.crudos, a.descargar)
+    reg, faltan = registro_de(a.crudos, P, a.descargar, a.forzar)
+    nuevas, pendientes = altas.decide(RAIZ, a.crudos, man, SERIE)
+    base = json.loads(json.dumps(man))
+    altas.registra(man, nuevas)
+    docs, perfil, sensibilidad, avisos, controles, sin_entrar = construye(a.crudos, reg, faltan, man)
+    pendientes += sin_entrar
+    sal = os.path.join(a.salida, 'datos')
+    escribe_salida(sal, docs, perfil, man)
+    inf = compara.compara(compara.indicadores(sal), compara.indicadores(os.path.join(RAIZ, 'datos')))
+    inf['perfil'] = compara.compara_perfil(perfil, json.load(open(os.path.join(RAIZ, 'datos', 'perfil.json'), encoding='utf-8')))
+    ent = manifiesto.entradas(sal)
+    inf['manifiesto'] = {'entradas': len(ent), 'diferencias_estructurales': manifiesto.compara_con(ent, base)}
+    inf['sensibilidad_trayectoria'] = {'generada': sensibilidad, 'main': base['ficheros']['ittipo'].get('sensibilidad')}
+    inf['avisos_unidad'] = avisos
+    inf['avisos_descarga'] = avisos_descarga + [reg[t]['aviso'] for t in P if reg.get(t, {}).get('aviso')]
+    inf['crudos'] = {t: {c: reg[t][c] for c in ('url', 'fecha', 'bytes', 'sha256')} for t in P if t in reg}
+    inf['comprobaciones'] = controles
+    inf['fuera_de_esta_fase'] = FUERA
+    inf['altas'], inf['pendientes'] = nuevas, pendientes
+    escritura.escribe(os.path.join(a.salida, 'informe_diferencias.json'), inf)
+    with open(os.path.join(a.salida, 'informe_diferencias.md'), 'w', encoding='utf-8') as f:
+        f.write(compara.markdown(inf, FUERA))
+    if pendientes:
+        with open(os.path.join(a.salida, 'pendientes.md'), 'w', encoding='utf-8') as f:
+            f.write('\n'.join(['Hay datos de origen que la cadena no ha incorporado. Qué falta en cada caso:', '']
+                              + compara.lista_pendientes(pendientes)) + '\n')
+    print(f'indicadores {inf["indicadores_generados"]}, celdas {inf["celdas_comparadas"]}, iguales {inf["celdas_iguales"]}, '
+          f'diferencias {inf["diferencias"]}, perfil con diferencias {inf["perfil"]["distintas"]} de {inf["perfil"]["comparadas"]}, '
+          f'manifiesto con diferencias {len(inf["manifiesto"]["diferencias_estructurales"])}')
+    for fuente, por_anio in nuevas.items():
+        print(f'año nuevo que entra solo en {compara.NOMBRE[fuente]}:', ', '.join(map(str, por_anio)))
+    for x in inf['avisos_descarga']:
+        print('aviso:', x)
+    for p in pendientes:
+        print('pendiente:', compara.pendiente(p))
+    dif = inf['diferencias'] or inf['perfil']['distintas'] or inf['manifiesto']['diferencias_estructurales']
+    if a.esperadas:
+        esp = json.load(open(a.esperadas, encoding='utf-8'))
+        distintas = {t: v for t, v in inf['tipos'].items() if esp.get('tipos', {}).get(t) != v}
+        distintas_m = {k: v for k, v in inf['manifiesto']['diferencias_estructurales'].items()
+                    if esp.get('manifiesto', {}).get(k) != v}
+        sin_rehacer = [compara.NOMBRE[p['fuente']] for p in pendientes if not p['anio']]
+        if distintas or distintas_m or inf['perfil']['distintas'] or sin_rehacer:
+            print('diferencias no presentadas:', json.dumps({'datos': distintas, 'manifiesto': distintas_m, 'fuentes sin rehacer': sin_rehacer},
+                                                            ensure_ascii=False)[:4000])
+            return 1
+        return 0
+    return 1 if dif else (4 if pendientes else 0)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--crudos', required=True)
@@ -136,52 +330,19 @@ def main():
     ap.add_argument('--salida', default='salida_construir')
     ap.add_argument('--esperadas')
     a = ap.parse_args()
-    tablas = adrh.TABLAS + list(adrh.TABLAS_PROVINCIA.values()) + censo.TABLAS
-    reg = registro_de(a.crudos, tablas, a.descargar, a.forzar)
-    docs, avisos = construye(a.crudos, reg)
-    for k, d in censo.construye(RAIZ, os.path.join(AQUI, 'insumos'), a.crudos, ag.PROPIOS).items():
-        t = d['procedencia']['tabla']
-        d['procedencia'].update({'consulta': (reg[t].get('fecha') or '')[:10] or None,
-                                 'fichero_origen': reg[t]['url'], 'sha256_crudos': {t: reg[t]['sha256']}})
-        docs[k] = d
-    cat = adrh.catalogo()
-    sal = os.path.join(a.salida, 'datos')
-    paquetes = {}
-    for k, d in docs.items():
-        pq = cat.get(k, {}).get('paquete')
-        if pq:
-            paquetes.setdefault(pq, {})[k] = d
-        else:
-            escritura.escribe(os.path.join(sal, f'{k}.json'), d)
-    for pq, dd in paquetes.items():
-        escritura.escribe(os.path.join(sal, f'{pq}.json'), escritura.paquete(pq, dd, sorted({d['procedencia']['tabla'] for d in dd.values()})))
-    main_ind = compara.indicadores(os.path.join(RAIZ, 'datos'))
-    inf = compara.compara(compara.indicadores(sal), main_ind)
-    base = json.load(open(os.path.join(RAIZ, 'datos', 'manifiesto.json'), encoding='utf-8'))
-    ent = manifiesto.entradas(sal)
-    inf['manifiesto'] = {'entradas': len(ent), 'diferencias_estructurales': manifiesto.compara_con(ent, base)}
-    inf['avisos_unidad'] = avisos
-    inf['crudos'] = {t: {c: reg[t][c] for c in ('url', 'fecha', 'bytes', 'sha256')} for t in tablas}
-    inf['fuera_de_esta_fase'] = FUERA
-    inf['anios_nuevos'] = anios_nuevos(a.crudos)
-    escritura.escribe(os.path.join(a.salida, 'informe_diferencias.json'), inf)
-    with open(os.path.join(a.salida, 'informe_diferencias.md'), 'w', encoding='utf-8') as f:
-        f.write(compara.markdown(inf, FUERA))
-    print(f'indicadores {inf["indicadores_generados"]}, celdas {inf["celdas_comparadas"]}, iguales {inf["celdas_iguales"]}, '
-          f'diferencias {inf["diferencias"]}, manifiesto con diferencias {len(inf["manifiesto"]["diferencias_estructurales"])}')
-    if inf['anios_nuevos']:
-        print('años nuevos en las tablas de origen, sin casar con su seccionado:', json.dumps(inf['anios_nuevos']))
-        return 4
-    if a.esperadas:
-        esp = json.load(open(a.esperadas, encoding='utf-8'))
-        nuevas = {t: v for t, v in inf['tipos'].items() if esp.get('tipos', {}).get(t) != v}
-        nuevas_m = {k: v for k, v in inf['manifiesto']['diferencias_estructurales'].items()
-                    if esp.get('manifiesto', {}).get(k) != v}
-        if nuevas or nuevas_m:
-            print('diferencias no presentadas:', json.dumps({'datos': nuevas, 'manifiesto': nuevas_m}, ensure_ascii=False)[:4000])
-            return 1
-        return 0
-    return 1 if inf['diferencias'] or inf['manifiesto']['diferencias_estructurales'] else 0
+    os.makedirs(a.salida, exist_ok=True)
+    fallo = os.path.join(a.salida, 'fallo.txt')
+    for f in (fallo, os.path.join(a.salida, 'pendientes.md')):  # de una ejecución anterior
+        if os.path.exists(f):
+            os.remove(f)
+    try:
+        return ejecuta(a)
+    except Exception as e:  # noqa: BLE001  una causa imprevista también tiene que verse: nunca termina como «sin cambios»
+        texto = str(e) if isinstance(e, Fallo) else f'{type(e).__name__}: {e}\n\n{traceback.format_exc()}'
+        with open(fallo, 'w', encoding='utf-8') as f:
+            f.write(texto + '\n')
+        print('la cadena no ha terminado:', texto, file=sys.stderr)
+        return 3
 
 
 if __name__ == '__main__':

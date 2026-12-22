@@ -5,23 +5,24 @@
 #   pagina  -> textos de método y fórmulas que la página ya publicaba (js/datos.js, js/metodo.js) a 19-12-2026
 #   adrh    -> INE, metodología del Atlas de distribución de renta de los hogares (metodologia_adrh.pdf)
 # Uso: python3 scripts/atlas-p14/glosario_fuente.py   (desde la raíz del repositorio)
+# El glosario se cambia aquí, no en el JSON: el comprobador avisa (A06) si no coinciden.
 import json, os, sys
 
 FUENTES = {
     'pagina': {'cita': 'Textos de método y fórmulas de los indicadores que la propia página publica (js/datos.js y js/metodo.js), versión del 18 de diciembre de 2026',
                'url': 'https://github.com/jsprados/almeria-por-secciones'},
-    'adrh': {'cita': 'INE, Atlas de distribución de renta de los hogares (ADRH), metodología: variables de estudio y anexo I, cuadro de rentas',
+    'adrh': {'cita': 'INE, Atlas de distribución de renta de los hogares (ADRH), metodología: población objeto de estudio y periodo de referencia (apartados 2.1 y 2.3), variables de estudio y anexo I, cuadro de rentas',
              'url': 'https://www.ine.es/metodologia/metodologia_adrh.pdf', 'consulta': '2026-12-19'},
 }
 
 # id, término, definición corta (la del botón «?», dos líneas), definición larga (Método; si falta, la corta), fuente
 # Las diez primeras son, palabra por palabra, las que Método ya publicaba; {propios} y {base} los rellena la página.
 T = [
- ('atlas', 'Atlas (ADRH)', 'Atlas de distribución de renta de los hogares del INE: renta, indicadores demográficos y umbrales por sección censal, distrito y municipio.', None, 'pagina'),
+ ('atlas', 'Atlas (ADRH)', 'Atlas de distribución de renta de los hogares del INE: renta, indicadores demográficos y umbrales por sección censal, distrito y municipio. Renta del año t; población en viviendas familiares a 1 de enero de t+1, sin establecimientos colectivos.', None, 'adrh'),
  ('censo', 'Censo Anual de Población', 'Estadística del INE con la población residente a 1 de enero, por sexo, edad, nacionalidad y país de nacimiento.', None, 'pagina'),
  ('seccion', None, None, None, 'nivel'),
  ('distrito', None, None, None, 'nivel'),
- ('seccionado', 'Seccionado', 'El mapa de secciones de un año. El Atlas del año t casa con el seccionado del año t+1; el Censo a 1 de enero del año t, con el del año t.', None, 'pagina'),
+ ('seccionado', 'Seccionado', 'El mapa de secciones de un año. El Atlas del año t casa con el seccionado del año t+1, porque su población es la de 1 de enero de t+1; el Censo a 1 de enero del año t, con el del año t.', None, 'pagina'),
  ('niveles', None, None, None, 'niveles'),
  ('agregado_propio', 'Agregado propio', 'Valor que la página calcula a partir de los publicados por la fuente, con la regla de la tabla de fuentes; no lo publica la fuente.',
   'Valor de {propios} que calcula la página a partir de los publicados, con la regla de la tabla de fuentes.', 'pagina'),
@@ -52,7 +53,7 @@ T = [
  ('nacionalidad', 'Nacionalidad', 'Nacionalidad de la persona en el Censo, española o extranjera, por país o continente. No es el lugar de nacimiento.', None, 'pagina'),
  ('lugar_nacimiento', 'Lugar de nacimiento', 'Municipio, provincia, comunidad, país o continente en que nació la persona, según el Censo. No es la nacionalidad.', None, 'pagina'),
  ('anio_llegada', 'Año de llegada a España', 'Cinco tramos del Censo que suman la población, según el año de llegada a España. El tramo «después de 2020» se ensancha cada año: no es una tasa anual de llegadas.', None, 'pagina'),
- ('nacionalidad_sima', 'Nacionalidad por país (IECA)', 'Personas con esa nacionalidad entre la población, por 100: Censo por secciones de 2021 a 2025 y Padrón de 2016 a 2020 (IECA, SIMA). Las dos fuentes no se encadenan.', None, 'pagina'),
+ ('nacionalidad_sima', 'Nacionalidad por país (IECA)', 'Personas con esa nacionalidad entre la población, por 100: Censo por secciones desde 2021 y Padrón de 2016 a 2020 (IECA, SIMA). Las dos fuentes no se encadenan.', None, 'pagina'),
  ('disimilitud', 'Índice de disimilitud', 'Parte de un grupo que tendría que cambiar de sección para repartirse como el otro, de 0 a 1 (Duncan y Duncan, 1955). Solo en unidades con 5 o más secciones y 100 o más personas del grupo.', None, 'pagina'),
  ('aislamiento', 'Índice de aislamiento', 'Proporción media del grupo en la sección donde vive una persona del grupo, de 0 a 1 (Lieberson); se lee frente al peso del grupo en la unidad.', None, 'pagina'),
  ('cociente_localizacion', 'Cociente de localización', 'Porcentaje del grupo en la unidad entre el de su municipio: 1 es igual que el municipio; 2, el doble.', None, 'pagina'),
@@ -64,11 +65,11 @@ T = [
  ('trayectoria', 'Índice de nivel y trayectoria', 'Posición de la sección, de 0 a 100, entre las de la provincia en renta neta por persona, población bajo el 60 % de la mediana y desempleo registrado; compara 2015-2017 con 2022-2024. Es una posición relativa.', None, 'pagina'),
  ('cpv21', 'Censo de Población y Viviendas 2021', 'Censo del INE a 1 de enero de 2021. Las viviendas por sección salen de una consulta a medida, y el INE redondea al azar cada celda a múltiplos de 3.', None, 'pagina'),
  ('vivienda_principal', 'Vivienda principal y no principal', 'Viviendas familiares convencionales del Censo de 2021. No principal: secundaria o vacía. Las principales se dividen por régimen de tenencia: propiedad, alquiler u otro régimen.', None, 'pagina'),
- ('vivienda_turistica', 'Viviendas turísticas (INE)', 'Estadística experimental del INE que mide las viviendas turísticas y sus plazas por sección y distrito, en ediciones de febrero (2021 a 2024) y de mayo (2025 y 2026).', None, 'pagina'),
- ('alquiler_serpavi', 'Renta del alquiler (SERPAVI)', 'Mediana de los arrendamientos de vivienda habitual (depósitos de fianzas e IRPF), del Ministerio de Vivienda y Agenda Urbana vía IECA. Con menos de 10 inmuebles no se publica.', None, 'pagina'),
+ ('vivienda_turistica', 'Viviendas turísticas (INE)', 'Estadística experimental del INE con las viviendas turísticas y sus plazas, de la sección a la provincia, en varias ediciones al año desde agosto de 2020. El porcentaje cambia de censo en agosto de 2023: el de antes no se compara con el de después.', None, 'pagina'),
+ ('alquiler_serpavi', 'Renta del alquiler (SERPAVI)', 'Mediana de los alquileres de vivienda habitual de personas físicas (IRPF y Catastro), del Ministerio de Vivienda y Agenda Urbana. Con menos de 10 inmuebles no se publica.', None, 'pagina'),
  ('degurba', 'Grado de urbanización (DEGURBA)', 'Clasificación de Eurostat en malla estadística: celdas de centro urbano, agrupación urbana o rurales según densidad, contigüidad y tamaño. Por sección es clasificación propia; por municipio, la oficial del IECA.', None, 'pagina'),
  ('establecimientos', 'Directorio de establecimientos (IECA)', 'Establecimientos de personas jurídicas (sin autónomos) del Directorio del IECA a 1 de enero de 2024, contados en la sección que los contiene. Es un agregado propio.', None, 'pagina'),
- ('sima', 'SIMA (IECA)', 'Sistema de Información Multiterritorial de Andalucía del IECA: de él salen la nacionalidad por país y el alquiler por sección.', None, 'pagina'),
+ ('sima', 'SIMA (IECA)', 'Sistema de Información Multiterritorial de Andalucía del IECA: de él sale la nacionalidad por país.', None, 'pagina'),
  ('elecciones', 'Resultados electorales', 'Recuentos oficiales por mesa (Ministerio del Interior; autonómicas, Junta de Andalucía) sumados por sección y por ámbito.', None, 'pagina'),
  ('participacion', 'Participación y abstención', 'Participación: votantes entre censo electoral, por 100. Abstención: censo menos votantes, entre censo, por 100.', None, 'pagina'),
  ('voto_valido', 'Voto válido', 'Votos en blanco más votos a candidaturas. El voto a cada candidatura y el voto en blanco se miden sobre él; el voto nulo, sobre los votantes.', None, 'pagina'),
@@ -78,6 +79,7 @@ T = [
  ('sin_dato', 'Sin dato', 'La fuente no trae valor para esa unidad y ese año en el fichero cargado. No es un cero ni un valor oculto.', None, 'pagina'),
  ('no_procede', 'No procede', 'El indicador no se aplica a la unidad: por ejemplo, un índice de segregación con menos de 5 secciones, o plazas por vivienda donde no hay viviendas turísticas. No entra en ordenaciones ni recuentos.', None, 'pagina'),
  ('cobertura_95', 'Agregado sin valor por cobertura', 'Un agregado propio solo se publica si las unidades con valor publicado cubren al menos el 95 % de su población; las cotas y los ocultos no entran.', None, 'pagina'),
+ ('ipva', 'Índice de Precios de Vivienda en Alquiler (INE)', 'Índice del INE que mide la evolución del precio de la vivienda alquilada como residencia habitual, con fuentes tributarias; base 2015 = 100. Mide cuánto ha subido el precio desde 2015, no cuál es más caro.', 'Índice del INE (estadística experimental, anual) que mide la evolución del precio de la vivienda alquilada como residencia habitual, a partir de fuentes tributarias; base 2015 = 100, fórmula de Paasche encadenada. Mide cuánto ha cambiado el precio desde 2015, no su nivel: un índice de 120 no indica un alquiler más caro que uno de 110, sino una subida mayor.', 'pagina'),
 ]
 
 # Indicador -> términos (el primero es el que da la definición del botón). Por orden: gana la primera expresión que casa.
@@ -93,16 +95,16 @@ IND = [
  (r'^(cmar|cafr|cnoe)$', ['nacionalidad']), (r'^(cnx|cne[u]|cna[fms]|ln[a-z]+)$', ['lugar_nacimiento']),
  (r'^nd\d+$', ['disimilitud', 'nacionalidad_sima']), (r'^ni\d+$', ['aislamiento', 'nacionalidad_sima']), (r'^nq\d+$', ['cociente_localizacion', 'nacionalidad_sima']), (r'^(np|pp)\d+$', ['nacionalidad_sima']),
  (r'^it', ['trayectoria']), (r'^v(np|prop|alq|otr)$', ['vivienda_principal', 'cpv21']), (r'^vt', ['vivienda_turistica']), (r'^alq', ['alquiler_serpavi']),
- (r'^(ideg|idg|dgm)', ['degurba']), (r'^i[a-z]+\d*$', ['epabra']), (r'^e(st|mil|10p|serv|com|con|agr|adm|hos|ind|tra|ban|inf)$', ['establecimientos']),
+ (r'^ipva', ['ipva']), (r'^(ideg|idg|dgm)', ['degurba']), (r'^i[a-z]+\d*$', ['epabra']), (r'^e(st|mil|10p|serv|com|con|agr|adm|hos|ind|tra|ban|inf)$', ['establecimientos']),
  (r'^e(par|abs)$', ['participacion']), (r'^e(blc|nul)$', ['voto_valido']), (r'^efue$', ['fuerza_votada']), (r'^ecen$', ['censo_electoral']), (r'^ep[a-z]+$', ['voto_valido']),
 ]
 
 # Sello de fuente (grupo de la fuente en js/datos.js) -> término
 FU = {'adrh': 'atlas', 'censo': 'censo', 'cpv21': 'cpv21', 'vt': 'vivienda_turistica', 'epabra': 'epabra', 'alq': 'alquiler_serpavi', 'sima': 'nacionalidad_sima',
-      'simap': 'nacionalidad_sima', 'est': 'establecimientos', 'degurba': 'degurba', 'degurbam': 'degurba', 'indice': 'trayectoria', 'elec': 'elecciones'}
+      'simap': 'nacionalidad_sima', 'est': 'establecimientos', 'degurba': 'degurba', 'degurbam': 'degurba', 'indice': 'trayectoria', 'elec': 'elecciones', 'ipva': 'ipva'}
 
-def main():
-    R = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+def texto():
+    """Contenido de datos/glosario.json."""
     terminos = []
     for i, t, c, d, f in T:
         if f == 'nivel':
@@ -130,10 +132,14 @@ def main():
         'reglas': [{'re': r, 'g': g} for r, g in IND],
         'sellos': FU,
     }
+    return json.dumps(J, ensure_ascii=False, indent=1) + '\n'
+
+
+def main():
+    R = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
     with open(os.path.join(R, 'datos', 'glosario.json'), 'w', encoding='utf-8') as fh:
-        json.dump(J, fh, ensure_ascii=False, indent=1)
-        fh.write('\n')
-    print(len(terminos), 'términos;', len(IND), 'reglas de indicador;', len(FU), 'sellos')
+        fh.write(texto())
+    print(len(T), 'términos;', len(IND), 'reglas de indicador;', len(FU), 'sellos')
 
 if __name__ == '__main__':
     main()

@@ -5,37 +5,54 @@ Uso:
   python3 construir/actualiza.py --salida <carpeta de todo.py> [--datos datos] [--escribe]
                                  [--informe <ruta sin extensión>]
 
-Sin --escribe solo informa. Con --escribe, para cada indicador cuyos años o valores
-cambian:
-- conserva la procedencia de datos/ (textos de método, casado, notas) y actualiza
-  solo «anios», «niveles», «consulta», «fichero_origen» y «sha256_crudos»;
-- sustituye «anios», «valores» y, si la cadena la da, «cobertura_agregado»;
-- en los paquetes (cruce_*) sustituye solo el indicador que cambia;
-- en datos/manifiesto.json actualiza «anios», «ultimo» y «consulta» del fichero.
+Sin --escribe solo informa. Con --escribe, si algún indicador o el perfil demográfico cambian:
+- cada indicador conserva su procedencia (textos de método, casado, notas) y actualiza solo «anios», «niveles»,
+  «consulta», «modificado», «fichero_origen» y «sha256_crudos»; sustituye «anios», «valores» y, si la cadena la da,
+  «cobertura_agregado». En los paquetes sustituye solo el indicador que cambia. Las viviendas turísticas, que van por
+  ediciones, traen su procedencia entera de la cadena;
+- datos/perfil.json, igual;
+- datos/manifiesto.json: años, último año, consulta y agregados de cada indicador, de cada tabla y de la fuente, y
+  el casado de los años y las ediciones nuevos;
+- datos/comprobaciones.json: los controles que enseña Método (controles.py y los que calcula la cadena);
+- los ámbitos propios de los datos que no rehace la cadena, si ha cambiado la pertenencia (ambitos.py);
+- datos/ficha.json y datos/extremos.json, que repiten celdas de los demás (compendios.py).
 
 Salvaguardas (terminan con código 2 sin escribir nada):
-- un nivel o un código que está en datos/ y no en lo generado (la cadena no puede
-  borrar unidades publicadas);
-- un indicador generado que no existe en datos/ (un indicador nuevo entra a mano,
-  con su procedencia y su texto de método).
+- un nivel, un código o un año que está en datos/ y no en lo generado (la cadena no puede borrar lo publicado);
+- un indicador generado que no existe en datos/ (uno nuevo entra a mano, con su procedencia y su texto de método).
 
-Informe: <informe>.md y <informe>.json con las celdas cambiadas por indicador y nivel.
+Informe: <informe>.md y <informe>.json, con las celdas cambiadas por indicador y nivel, los años nuevos, la huella de
+los valores que cambian y lo que queda para una persona: los textos de la página que llevan escrito el último año.
 """
 import argparse
 import collections
 import copy
 import datetime
+import hashlib
 import json
 import os
+import re
 import sys
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
+RAIZ = os.path.dirname(AQUI)
 sys.path.insert(0, AQUI)
+import altas  # noqa: E402
+import ambitos  # noqa: E402
 import compara  # noqa: E402
+import compendios  # noqa: E402
+import controles  # noqa: E402
+import ipva  # noqa: E402
+import manifiesto  # noqa: E402
+import serpavi  # noqa: E402
+import turisticas  # noqa: E402
+
+NOMBRE = compara.NOMBRE
 
 
 def _carga(ruta):
-    return json.load(open(ruta, encoding='utf-8'))
+    with open(ruta, encoding='utf-8') as f:
+        return json.load(f)
 
 
 def _escribe(ruta, obj):
@@ -44,7 +61,7 @@ def _escribe(ruta, obj):
 
 
 def donde(datos):
-    """{indicador: (fichero, paquete o None)} de datos/."""
+    """{indicador: (fichero, True si va en un paquete)} de datos/."""
     out = {}
     for f in sorted(os.listdir(datos)):
         if not f.endswith('.json') or f == 'manifiesto.json':
@@ -52,15 +69,19 @@ def donde(datos):
         d = _carga(os.path.join(datos, f))
         if isinstance(d, dict) and isinstance(d.get('indicadores'), dict):
             for k in d['indicadores']:
-                out[k] = (f, k)
+                out[k] = (f, True)
         elif isinstance(d, dict) and isinstance(d.get('valores'), dict):
-            out[f[:-5]] = (f, None)
+            out[f[:-5]] = (f, False)
     return out
 
 
 def cambios(g, m):
     """Celdas cambiadas por nivel y salvaguardas violadas."""
     cc, errores = collections.Counter(), []
+    am, ag_ = compara.periodos(m), compara.periodos(g)
+    perdidos = sorted(set(am) - set(ag_))
+    if perdidos:
+        errores.append('años publicados y no generados: ' + ', '.join(map(str, perdidos)))
     for nv, mv in m['valores'].items():
         gv = g['valores'].get(nv)
         if gv is None:
@@ -69,7 +90,6 @@ def cambios(g, m):
         faltan = sorted(set(mv) - set(gv))
         if faltan:
             errores.append(f'{nv}: {len(faltan)} códigos publicados y no generados (p. ej. {faltan[0]})')
-    am, ag_ = m['anios'], g['anios']
     for nv, gv in g['valores'].items():
         mv = m['valores'].get(nv, {})
         for c, fila in gv.items():
@@ -80,94 +100,213 @@ def cambios(g, m):
     return cc, errores
 
 
+def actualiza_documento(doc, g):
+    """El documento publicado con los años y valores generados."""
+    if g.get('periodos'):
+        return copy.deepcopy(g)
+    nuevo = copy.deepcopy(doc)
+    nuevo['anios'], nuevo['valores'] = g['anios'], g['valores']
+    nuevo.pop('cobertura_agregado', None)
+    if g.get('cobertura_agregado'):
+        nuevo['cobertura_agregado'] = g['cobertura_agregado']
+    p, gp = nuevo['procedencia'], g['procedencia']
+    p['anios'] = g['anios']
+    p['niveles'] = [n for n in p.get('niveles', []) if n in g['valores']] + [n for n in g['valores'] if n not in p.get('niveles', [])]
+    for c in ('consulta', 'modificado', 'fichero_origen', 'sha256_crudos'):
+        if gp.get(c):
+            p[c] = gp[c]
+    return nuevo
+
+
+def actualiza_manifiesto(man, cambiados, paquetes, perfil):
+    """Entradas de los indicadores que cambian, y años, agregados y consultas de sus tablas y sus fuentes.
+    perfil: procedencia del perfil demográfico generado, o None si no cambia."""
+    fechas = collections.defaultdict(set)  # {(fuente, tabla): fechas de consulta nuevas}
+    for k, d in cambiados.items():
+        if d.get('periodos'):
+            man['ficheros'][k] = manifiesto.entrada(k, d)
+            continue
+        e = man['ficheros'][k]
+        if manifiesto.fuente_de(d):
+            n = manifiesto.entrada(k, d, paquetes.get(k))
+            for c in ('anios', 'agregado_propio', 'consulta'):
+                e[c] = n[c]
+            if 'consulta_provincia' in n:
+                e['consulta_provincia'] = n['consulta_provincia']
+            if n.get('periodos_sin_valor'):
+                e['periodos_sin_valor'] = n['periodos_sin_valor']
+            else:
+                e.pop('periodos_sin_valor', None)
+        else:  # índice de trayectoria: no es de una tabla del INE
+            e['anios'] = d['anios']
+        e['ultimo'] = d['anios'][-1]
+        for t in re.findall(r'\d{5,6}', e.get('tabla') or ''):
+            if d['procedencia'].get('consulta'):
+                fechas[e['fuente'], t].add(d['procedencia']['consulta'])
+    if perfil:
+        man['ficheros']['perfil'].update({'anios': perfil['anios'], 'ultimo': perfil['anios'][-1], 'consulta': perfil['consulta']})
+        for t in perfil['tabla'].split(', '):
+            fechas['censo', t].add(perfil['consulta'])
+    for f in {e['fuente'] for k, e in man['ficheros'].items() if k in cambiados} | ({'censo'} if perfil else set()):
+        F = man['fuentes'][f]
+        if F.get('periodos'):
+            continue  # la rehace registra()
+        suyos = {k: e for k, e in man['ficheros'].items() if e.get('fuente') == f}
+        for t in F.get('tablas', []):
+            ks = [k for k in t.get('ficheros', []) if k in suyos]
+            if not ks:
+                continue
+            for c in ('anios', 'agregado_propio'):
+                if c in t:
+                    t[c] = sorted({y for k in ks for y in suyos[k].get(c, [])})
+            if fechas.get((f, t['tabla'])):
+                t['consulta'] = sorted(fechas[f, t['tabla']])
+        F['anios'] = sorted({y for e in suyos.values() for y in e['anios']})
+        F['ultimo'] = F['anios'][-1]
+        F['agregado_propio'] = sorted({y for e in suyos.values() for y in e.get('agregado_propio', [])})
+        F['consulta'] = sorted({d for x in F.get('tablas', []) for d in x.get('consulta', [])} or set(F['consulta']))
+    if 'ipva' in cambiados:
+        ipva.registra(man, cambiados['ipva'])
+    if 'alqc_n' in cambiados:
+        serpavi.registra(man, cambiados['alqc_n'])
+    if 'vtn' in cambiados:
+        turisticas.registra(man, cambiados['vtn'])
+
+
+def textos_con_anio(anios):
+    """[(fichero, línea, fragmento)] de los textos de la página que citan alguno de los años, escritos a mano."""
+    patron, out = re.compile(r'\b(' + '|'.join(map(str, anios)) + r')\b'), []
+    for ruta in ['index.html'] + sorted('js/' + f for f in os.listdir(os.path.join(RAIZ, 'js')) if f.endswith('.js')):
+        with open(os.path.join(RAIZ, ruta), encoding='utf-8') as f:
+            for n, linea in enumerate(f, 1):
+                if linea.lstrip().startswith('//'):
+                    continue
+                for m in patron.finditer(linea):
+                    out.append((ruta, n, linea[max(0, m.start() - 60):m.end() + 40].strip()))
+    return out
+
+
+def huella(cambiados, perfil_u):
+    """Huella de los valores que cambian, sin fechas: dos ejecuciones con los mismos datos dan la misma."""
+    valores = {k: [compara.periodos(d), d['valores'], d.get('cobertura_agregado')] for k, d in cambiados.items()}
+    return hashlib.sha256(json.dumps([valores, perfil_u], ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:16]
+
+
+def informe_md(inf):
+    L = [f'# Actualización de datos/ desde la cadena ({inf["fecha"]})', '',
+         f'- Indicadores regenerados: {inf["indicadores_generados"]}',
+         f'- Indicadores que cambian: {inf["indicadores_cambiados"]}',
+         f'- Celdas que cambian: {inf["celdas_cambiadas"]}',
+         f'- Perfil demográfico: {inf["perfil_cambiado"]} unidades y años distintos',
+         f'- Escrito en datos/: {"sí" if inf["escrito"] else "no"}']
+    if inf['rehechos']:
+        L.append(f'- Ficheros derivados rehechos: {", ".join(inf["rehechos"])}')
+    L.append('')
+    if inf['errores']:
+        L += ['## Salvaguardas (no se escribe nada)', ''] + [f'- {k}: {"; ".join(v)}' for k, v in sorted(inf['errores'].items())] + ['']
+    if inf['altas']:
+        L += ['## Años nuevos', '', 'Los traen todas las tablas de la fuente y sus códigos casan uno a uno con el seccionado cargado.', '']
+        for f, por_anio in inf['altas'].items():
+            for y, u in por_anio.items():
+                L.append(f'- {NOMBRE[f]}, {y}: seccionado de {u["seccion"]["geometria"]}; ' + '; '.join(
+                    f'{nv} {x["casadas"]} de {x["en_geometria"]}' for nv, x in u.items()))
+        L.append('')
+    if inf['pendientes']:
+        L += ['## Pendiente', ''] + compara.lista_pendientes(inf['pendientes']) + ['']
+    if inf['avisos']:
+        L += ['## Para revisar', ''] + [f'- {a}' for a in inf['avisos']] + ['']
+    if inf['cambios']:
+        L += ['## Cambios', '', '| Indicador | Fichero | Celdas | Por nivel | Años |', '|---|---|---:|---|---|']
+        for k, r in sorted(inf['cambios'].items()):
+            niv = ', '.join([f'{n} {v}' for n, v in sorted(r['por_nivel'].items())]
+                            + ([f'cobertura declarada de {r["cobertura"]} unidades'] if r['cobertura'] else []))
+            antes, despues = r['anios_antes'], r['anios_despues']
+            anios = '' if antes == despues else f'{antes[0]} a {antes[-1]} ({len(antes)}) → {despues[0]} a {despues[-1]} ({len(despues)})'
+            L.append(f'| {k} | {r["fichero"]} | {r["celdas"]} | {niv} | {anios} |')
+        L.append('')
+    if inf['textos']:
+        L += ['## Textos de la página con el año anterior escrito', '',
+              'La página toma los años del manifiesto, pero estas líneas citan a mano el que era el último. Hay que leerlas: '
+              'algunas hablan de otra fuente o de un hecho de ese año y no cambian.', '']
+        L += [f'- `{f}:{n}` … {t} …' for f, n, t in inf['textos']] + ['']
+    return '\n'.join(L)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--salida', required=True)
-    ap.add_argument('--datos', default=os.path.join(os.path.dirname(AQUI), 'datos'))
+    ap.add_argument('--datos', default=os.path.join(RAIZ, 'datos'))
     ap.add_argument('--escribe', action='store_true')
     ap.add_argument('--informe', default='informe_actualizacion')
     a = ap.parse_args()
 
-    gen = compara.indicadores(os.path.join(a.salida, 'datos'))
-    pub = compara.indicadores(a.datos)
-    loc = donde(a.datos)
+    cadena = _carga(os.path.join(a.salida, 'informe_diferencias.json'))
+    nuevas = {f: {int(y): u for y, u in x.items()} for f, x in cadena['altas'].items()}
+    gen, pub, loc = compara.indicadores(os.path.join(a.salida, 'datos')), compara.indicadores(a.datos), donde(a.datos)
     cambiados, errores, resumen = {}, {}, {}
     for k in sorted(gen):
         if k not in pub:
             errores[k] = ['indicador generado que no existe en datos/']
             continue
-        g, m = gen[k], pub[k]
-        cc, err = cambios(g, m)
+        cc, err = cambios(gen[k], pub[k])
         if err:
             errores[k] = err
-        if cc or g['anios'] != m['anios']:
-            cambiados[k] = (g, m)
-            resumen[k] = {'celdas': sum(cc.values()), 'por_nivel': dict(cc),
-                          'anios_antes': m['anios'], 'anios_despues': g['anios'],
-                          'fichero': loc[k][0]}
+        antes, despues = compara.periodos(pub[k]), compara.periodos(gen[k])
+        cobertura = compara.coberturas_distintas(gen[k], pub[k])
+        if cc or cobertura or antes != despues:
+            cambiados[k] = actualiza_documento(pub[k], gen[k])
+            resumen[k] = {'celdas': sum(cc.values()), 'por_nivel': dict(cc), 'cobertura': cobertura, 'anios_antes': antes,
+                          'anios_despues': despues, 'fichero': loc[k][0]}
+    perfil, perfil_g = (_carga(os.path.join(c, 'perfil.json')) for c in (a.datos, os.path.join(a.salida, 'datos')))
+    dif_perfil = compara.compara_perfil(perfil_g, perfil)
+    if set(perfil['u']) - set(perfil_g['u']) or set(perfil['procedencia']['anios']) - set(perfil_g['procedencia']['anios']):
+        errores['perfil'] = ['unidades o años publicados y no generados']
 
-    hoy = datetime.date.today().isoformat()
-    inf = {'fecha': hoy, 'indicadores_generados': len(gen), 'indicadores_cambiados': len(cambiados),
-           'celdas_cambiadas': sum(r['celdas'] for r in resumen.values()), 'cambios': resumen, 'errores': errores,
-           'escrito': False}
+    man = _carga(os.path.join(a.datos, 'manifiesto.json'))
+    antes = {f: man['fuentes'][f]['ultimo'] for f in nuevas}
+    inf = {'fecha': datetime.date.today().isoformat(), 'indicadores_generados': len(gen), 'indicadores_cambiados': len(cambiados),
+           'celdas_cambiadas': sum(r['celdas'] for r in resumen.values()), 'perfil_cambiado': dif_perfil['distintas'],
+           'cambios': resumen, 'errores': errores, 'altas': nuevas, 'pendientes': cadena['pendientes'], 'avisos': [], 'rehechos': [],
+           'textos': textos_con_anio(sorted(set(antes.values()))) if antes else [], 'escrito': False,
+           'huella': huella(cambiados, perfil_g['u'] if dif_perfil['distintas'] else None)}
 
-    if a.escribe and not errores and cambiados:
-        man_ruta = os.path.join(a.datos, 'manifiesto.json')
-        man = _carga(man_ruta)
-        ficheros = collections.defaultdict(list)
-        for k in cambiados:
-            ficheros[loc[k][0]].append(k)
-        for f, ks in ficheros.items():
-            ruta = os.path.join(a.datos, f)
-            doc = _carga(ruta)
-            for k in ks:
-                g, _ = cambiados[k]
-                dst = doc['indicadores'][k] if loc[k][1] else doc
-                nuevo = copy.deepcopy(dst)
-                nuevo['anios'] = g['anios']
-                nuevo['valores'] = g['valores']
-                if 'cobertura_agregado' in g:
-                    nuevo['cobertura_agregado'] = g['cobertura_agregado']
-                p, gp = nuevo['procedencia'], g['procedencia']
-                p['anios'] = g['anios']
-                p['niveles'] = [n for n in p.get('niveles', []) if n in g['valores']] + \
-                    [n for n in g['valores'] if n not in p.get('niveles', [])]
-                for c in ('consulta', 'fichero_origen', 'sha256_crudos'):
-                    if gp.get(c):
-                        p[c] = gp[c]
-                if loc[k][1]:
-                    doc['indicadores'][k] = nuevo
-                else:
-                    doc = nuevo
-                e = man['ficheros'].get(k)
-                if e:
-                    e['anios'] = g['anios']
-                    e['ultimo'] = g['anios'][-1]
-                    if gp.get('consulta'):
-                        e['consulta'] = gp['consulta']
-            _escribe(ruta, doc)
-        _escribe(man_ruta, man)
+    if a.escribe and not errores and (cambiados or dif_perfil['distintas']):
+        # todo en memoria hasta tenerlo completo: un fallo a mitad no deja datos/ a medio escribir
+        escrito, indicadores = {}, {**pub, **cambiados}
+        for k, d in cambiados.items():
+            f, en_paquete = loc[k]
+            if en_paquete:
+                escrito.setdefault(f, _carga(os.path.join(a.datos, f)))['indicadores'][k] = d
+            else:
+                escrito[f] = d
+        if dif_perfil['distintas']:
+            perfil['u'] = perfil_g['u']
+            for c in ('anios', 'consulta', 'fichero_origen', 'sha256_crudos'):
+                perfil['procedencia'][c] = perfil_g['procedencia'][c]
+            perfil['procedencia']['niveles'] = list(indicadores['cpob']['valores'])
+            escrito['perfil.json'] = perfil
+        altas.registra(man, nuevas)
+        actualiza_manifiesto(man, cambiados, {k: f[:-5] for k, (f, en_paquete) in loc.items() if en_paquete},
+                             perfil_g['procedencia'] if dif_perfil['distintas'] else None)
+        sensibilidad = cadena['sensibilidad_trayectoria']
+        if sensibilidad['generada'] != sensibilidad['main']:
+            man['ficheros']['ittipo']['sensibilidad'] = sensibilidad['generada']
+        comprobaciones = _carga(os.path.join(a.datos, 'comprobaciones.json'))
+        inf['avisos'] = controles.rehace(comprobaciones, indicadores, man, altas.dibujados(RAIZ), nuevas)
+        comprobaciones.update(cadena['comprobaciones'])
+        escrito.update({'manifiesto.json': man, 'comprobaciones.json': comprobaciones})
+        for f, d in escrito.items():
+            _escribe(os.path.join(a.datos, f), d)
+        inf['rehechos'] = (['manifiesto.json', 'comprobaciones.json'] + ambitos.rehace(os.path.dirname(os.path.abspath(a.datos)), True)
+                           + [n for n, v in compendios.rehace(a.datos, True).items() if v])
         inf['escrito'] = True
 
     with open(a.informe + '.json', 'w', encoding='utf-8') as f:
         json.dump(inf, f, ensure_ascii=False, indent=1)
-    L = [f'# Actualización de datos/ desde la cadena ({hoy})', '',
-         f'- Indicadores regenerados: {inf["indicadores_generados"]}',
-         f'- Indicadores que cambian: {inf["indicadores_cambiados"]}',
-         f'- Celdas que cambian: {inf["celdas_cambiadas"]}',
-         f'- Escrito en datos/: {"sí" if inf["escrito"] else "no"}', '']
-    if errores:
-        L += ['## Salvaguardas (no se escribe nada)', ''] + [f'- {k}: {"; ".join(v)}' for k, v in sorted(errores.items())] + ['']
-    if resumen:
-        L += ['## Cambios', '', '| Indicador | Fichero | Celdas | Por nivel | Años |', '|---|---|---:|---|---|']
-        for k, r in sorted(resumen.items()):
-            niv = ', '.join(f'{n} {v}' for n, v in sorted(r['por_nivel'].items()))
-            anios = '' if r['anios_antes'] == r['anios_despues'] else f'{r["anios_antes"][-1]} → {r["anios_despues"][-1]}'
-            L.append(f'| {k} | {r["fichero"]} | {r["celdas"]} | {niv} | {anios} |')
     with open(a.informe + '.md', 'w', encoding='utf-8') as f:
-        f.write('\n'.join(L) + '\n')
-    print(f'cambian {inf["indicadores_cambiados"]} indicadores, {inf["celdas_cambiadas"]} celdas; '
-          f'salvaguardas {len(errores)}; escrito {inf["escrito"]}')
+        f.write(informe_md(inf) + '\n')
+    print(f'cambian {inf["indicadores_cambiados"]} indicadores, {inf["celdas_cambiadas"]} celdas; perfil {inf["perfil_cambiado"]}; '
+          f'años nuevos {sum(len(x) for x in nuevas.values())}; salvaguardas {len(errores)}; escrito {inf["escrito"]}')
     return 2 if errores else 0
 
 

@@ -5,7 +5,9 @@ recalculan desde las secciones.
 """
 import collections
 
-ANIOS = list(range(2015, 2025))
+# Los años los da el casado año-seccionado (datos/manifiesto.json, más los que la cadena da de alta en cada
+# ejecución: altas.py). Los cruces por edad y nacionalidad empiezan en 2024: antes su cobertura es casi nula.
+PRIMER_ANIO, PRIMER_ANIO_CRUCES = 2015, 2024
 TABLAS = ['30842', '30843', '30844', '30845', '30846', '30847', '30848', '30849', '30850', '37680']
 # Resultados nacionales, por comunidades y provincias del Atlas: dan el valor que
 # publica el INE para la provincia de Almería, que la página usa en lugar de un
@@ -41,9 +43,10 @@ def _nombre_umbral(u):
     return f'Población con ingresos por unidad de consumo por {UMBRAL_REL[u]} de la mediana'
 
 
-def catalogo():
+def catalogo(anios=()):
     """fichero → especificación: tabla, filtro de dimensiones, años, transformación, unidad esperada."""
     C = {}
+    cruces = [y for y in anios if y >= PRIMER_ANIO_CRUCES]
     for k, n in (('rnp', 'Renta neta media por persona'), ('rnh', 'Renta neta media por hogar'),
                  ('rbp', 'Renta bruta media por persona'), ('rbh', 'Renta bruta media por hogar'),
                  ('ruc', 'Media de la renta por unidad de consumo'),
@@ -61,19 +64,19 @@ def catalogo():
         C[u] = dict(tabla='30847', filtro={'Sexo': 'Total', DR: _nombre_umbral(u)}, unidad=PCT)
     for k, g in (('n60e', 'Española'), ('n60x', 'Extranjera')):
         C[k] = dict(tabla='30849', filtro={'Sexo': 'Total', 'Nacionalidad': g, DR: _nombre_umbral('r60')},
-                    unidad=PCT, anios=[2024])
-    # Cruces por edad y nacionalidad: solo 2024 y solo las unidades con fila ese año
+                    unidad=PCT, anios=cruces)
+    # Cruces por edad y nacionalidad: desde 2024 y solo las unidades con alguna fila en esos años
     # que dibuja el seccionado de 2026 (cobertura casi nula antes de 2024).
     for u in list(UMBRAL_FIJO) + list(UMBRAL_REL):
         for s in SEXO:
             for g, (var, nom) in EDAD.items():
                 C[f'x{u}{s}{g}'] = dict(tabla='30845' if u in UMBRAL_FIJO else '30848',
                                         filtro={'Sexo': SEXO[s], var: nom, DR: _nombre_umbral(u)},
-                                        unidad=PCT, anios=[2024], solo_dibujadas=True, paquete=f'cruce_{u}{s}', sexo=s, grupo=g)
+                                        unidad=PCT, anios=cruces, solo_dibujadas=True, paquete=f'cruce_{u}{s}', sexo=s, grupo=g)
             for g, nom in NACIONALIDAD.items():
                 C[f'x{u}{s}{g}'] = dict(tabla='30846' if u in UMBRAL_FIJO else '30849',
                                         filtro={'Sexo': SEXO[s], 'Nacionalidad': nom, DR: _nombre_umbral(u)},
-                                        unidad=PCT, anios=[2024], solo_dibujadas=True, paquete=f'cruce_{u}{s}', sexo=s, grupo=g)
+                                        unidad=PCT, anios=cruces, solo_dibujadas=True, paquete=f'cruce_{u}{s}', sexo=s, grupo=g)
     for k, n, un in (('pob', 'Población', PERS), ('edad', 'Edad media de la población', ANIOS_U),
                      ('m18', 'Porcentaje de población menor de 18 años', PCT),
                      ('m65a', 'Porcentaje de población de 65 y más años', PCT),
@@ -82,6 +85,8 @@ def catalogo():
         C[k] = dict(tabla='30850', filtro={CD: n}, unidad=un)
     C['ext'] = dict(tabla='30850', filtro={CD: 'Porcentaje de población española'}, unidad=PCT,
                     transforma='complemento_100')
+    for sp in C.values():
+        sp.setdefault('anios', list(anios))
     return C
 
 
@@ -91,12 +96,13 @@ def _complemento_100(c):
     return [None if v is None else round(100 - v, 1), e]
 
 
-def niveles_ine(series_por_tabla, dibujadas=None):
+def niveles_ine(series_por_tabla, todos, dibujadas=None):
     """Devuelve ({fichero: {nivel: {código: fila}}}, avisos).
+    todos: los años de la serie completa.
     dibujadas: {nivel: set(códigos)} del seccionado de 2026, para los cruces."""
     out, avisos = {}, collections.defaultdict(list)
-    for k, sp in catalogo().items():
-        anios = sp.get('anios', ANIOS)
+    for k, sp in catalogo(todos).items():
+        anios = sp['anios']
         V = {'seccion': {}, 'distrito': {}, 'municipio': {}}
         etiquetas = collections.Counter()
         for nivel, cod, dims, unidad, fila in series_por_tabla[sp['tabla']]:
@@ -117,7 +123,7 @@ def niveles_ine(series_por_tabla, dibujadas=None):
         if not V['seccion']:
             raise ValueError(f'{k}: ninguna serie casa con el filtro {sp["filtro"]}')
         tp = TABLAS_PROVINCIA.get(sp['tabla'])
-        if tp and tp in series_por_tabla and not sp.get('solo_dibujadas') and sp.get('anios', ANIOS) == ANIOS:
+        if tp and tp in series_por_tabla and not sp.get('solo_dibujadas') and anios == todos:
             hits = [fila for nivel, cod, dims, unidad, fila in series_por_tabla[tp]
                     if all(dims.get(a) == b for a, b in sp['filtro'].items())]
             if len(hits) != 1:

@@ -1,11 +1,16 @@
 name: Cadena de datos
 
-# Regenera desde las tablas de origen los ficheros del Atlas de distribución de
-# renta de los hogares y del bloque de población del Censo Anual (INE) y los
-# compara con datos/ valor a valor y estado a estado. No toca datos/: escribe en
+# Regenera desde el origen los ficheros del Atlas de distribución de renta de los
+# hogares, del Censo Anual de Población, del índice de precios del alquiler y de
+# las viviendas turísticas (INE), los alquileres de la base SERPAVI (Ministerio de
+# Vivienda), las densidades y el índice de nivel y trayectoria, y los compara con
+# datos/ valor a valor y estado a estado. No toca datos/: escribe en
 # salida_construir/ y sube el informe. Las diferencias ya presentadas al
 # responsable están en construir/diferencias_presentadas.json; otra cualquiera
 # hace fallar el trabajo.
+#
+# Las tablas se guardan en caché con la referencia de la vigilancia como clave:
+# cuando se renueva porque alguna ha cambiado, se vuelven a descargar.
 
 on:
   push:
@@ -26,11 +31,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Tablas del INE en caché
+      - name: Tablas de origen en caché
         uses: actions/cache@v4
         with:
           path: crudos
-          key: crudos-v2
+          key: crudos-${{ hashFiles('herramientas/vigilancia/referencia.json') }}
       - name: Construye y compara con datos/
         run: python3 construir/todo.py --crudos crudos --descargar --salida salida_construir --esperadas construir/diferencias_presentadas.json
       - name: Registro de los crudos (fecha y sha256)

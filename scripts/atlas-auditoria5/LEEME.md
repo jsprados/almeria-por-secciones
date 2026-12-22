@@ -1,0 +1,21 @@
+# Auditoría 5 (21 y 22-12-2026): cadena completa, territorio anual y fuentes nuevas
+
+Scripts que generan insumos de la cadena (`construir/insumos/`) o cambian `datos/` y `geo/` una sola vez. Los que calculan con polígonos necesitan shapely, pyproj y pyshp; los demás, solo Python 3. La cadena no los llama.
+
+| Script | Qué hace | Cuándo se repite |
+|---|---|---|
+| `seccionado_ine.py` | Lectura de los seccionados anuales del INE. Lo usan los demás | — |
+| `geometria_anual.py` | Añade el seccionado de un año a `geo/` y al manifiesto. En esta fase, el de 2011 | Con cada seccionado nuevo |
+| `superficies.py` | Superficie de secciones y distritos en cada seccionado, sin simplificar | Con cada seccionado nuevo |
+| `territorio_anual.py` | Secciones de cada seccionado que componen cada barrio, zona de la capital, zona ERACIS y arciprestazgo partido | Con cada seccionado nuevo, o si cambia una delimitación |
+| `cambios_desde_2011.py` | Cambios de contorno de los seccionados de 2012 a 2014 en `datos/cambios_seccionado.json` | No |
+| `contorno_2016_2026.py` | Superficie común de las secciones de 2016 y de 2026, para el índice de trayectoria | Si cambia el seccionado de referencia |
+| `superficies_unidades.py` | Corrige la superficie de las unidades en `datos/unidades.json`: hasta la 1.4.0 salía de contornos ya simplificados | Si cambia el seccionado de referencia |
+| `vivienda_2021.py` | Recuentos de viviendas por sección de la consulta archivada del Censo de 2021 | No |
+| `carga_alquiler.py` | Primera carga del alquiler desde la base SERPAVI del Ministerio, contrastada celda a celda con lo que había del IECA | No |
+| `comprobaciones_territorio.py`, `procedencias_territorio.py` | Ponen al día los textos y recuentos que describían la regla de pertenencia anterior. No cambian ningún valor | No |
+| `entidades_secciones.py` | Nombre de lugar de cada sección, con el callejero del INE y la grafía de DERA | Con cada callejero nuevo |
+
+Orden en que se ejecutaron: `geometria_anual.py` (2011), `superficies.py`, `cambios_desde_2011.py`, `superficies_unidades.py`, `territorio_anual.py`, `contorno_2016_2026.py`, `vivienda_2021.py`, `construir/todo.py`, `carga_alquiler.py`, `construir/actualiza.py`, `comprobaciones_territorio.py`, `procedencias_territorio.py` y `entidades_secciones.py`.
+
+Los zip del seccionado se bajan de `https://www.ine.es/prodyser/cartografia/seccionado_<año>.zip` (mención obligada: «Seccionado cedido por el Instituto Nacional de Estadística»). No están en el repositorio.

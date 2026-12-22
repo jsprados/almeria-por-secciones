@@ -1,6 +1,6 @@
 {
- "presentadas": "2026-12-21, auditoría 4 (hilo «Auditar el atlas y planificar ampliaciones»)",
- "corregidas": "2026-12-21, auditoría 4, fase 2: las 176 celdas de u5, u75 y u10 en zona ERACIS se rehicieron con la regla de barrio (construir/actualiza.py); la cadena reproduce datos/ sin diferencias (183 indicadores, 455.246 celdas).",
+ "presentadas": "2026-12-22, auditoría 5 (hilo «Auditar a fondo el atlas 1.4.0»)",
+ "corregidas": "2026-12-22, versión 1.5.0: datos/ se rehízo con la cadena ampliada a 259 indicadores y la reproduce sin diferencias (831.358 celdas). Antes, 2026-12-21, auditoría 4: 176 celdas de u5, u75 y u10 en zona ERACIS rehechas con la regla de barrio (183 indicadores, 455.246 celdas).",
  "tipos": {},
  "manifiesto": {}
 }

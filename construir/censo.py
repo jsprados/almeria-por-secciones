@@ -10,11 +10,11 @@ Reglas:
   sus secciones del año (el INE no publica distrito en estas tablas).
 - Ámbitos propios: suma de los recuentos de las unidades miembro (regla 4: solo si
   todas son dato) y el cociente después de sumar. Las unidades que parten un
-  municipio se forman con secciones y solo en los años cuyo seccionado las
-  conserva; los centros de servicios sociales de Almería capital (SZ01-SZ04),
-  con los pesos de prorrateo por superficie de la fase P07.
+  municipio se forman con las secciones que componen su territorio en el
+  seccionado del año (agregados.Territorio); los centros de servicios sociales de
+  Almería capital (SZ01-SZ04), con los pesos por superficie de la fase P07.
 - Casado: el dato a 1 de enero del año t con el seccionado t; 2025 y 2026 con el
-  de 2026 (datos/manifiesto.json, fuente «censo»).
+  de 2026 (datos/manifiesto.json, fuente «censo»). Los años son los que tienen casado.
 - Denominador 0: [null, "no_calculable", motivo] (regla D4).
 """
 import collections
@@ -25,7 +25,6 @@ import agregados as ag
 import ine
 
 TABLAS = ['69106', '69107', '69109']
-ANIOS = [2021, 2022, 2023, 2024, 2025, 2026]
 JOVEN = [f'De {a} a {a + 4} años' for a in (0, 5, 10)]
 ADULTO = [f'De {a} a {a + 4} años' for a in range(15, 65, 5)]
 FUENTE = 'INE, Censo Anual de Población (CAP), resultados por secciones censales'
@@ -50,7 +49,7 @@ INDICADORES = {
 }
 
 
-def _series(ruta):
+def series(ruta):
     """Iterador de (nivel, código, {variable: nombre}, {año: valor}) con la provincia incluida."""
     for s in json.load(open(ruta, encoding='utf-8')):
         md = {m['T3_Variable']: m for m in s['MetaData']}
@@ -70,17 +69,17 @@ def _series(ruta):
 def recuentos(crudos):
     """{(nivel, código): {año: {variable: personas}}} de las tres tablas."""
     R = collections.defaultdict(lambda: collections.defaultdict(lambda: collections.defaultdict(float)))
-    for lv, c, d, fila in _series(os.path.join(crudos, '69106.json')):
+    for lv, c, d, fila in series(os.path.join(crudos, '69106.json')):
         sx, na = d.get('Sexo'), d.get('Nacionalidad')
         clave = {('Total', 'Total'): 'T', ('Total', 'Extranjera'): 'EXT', ('Hombres', 'Total'): 'H', ('Mujeres', 'Total'): 'M'}.get((sx, na))
         if clave:
             for y, v in fila.items():
                 R[(lv, c)][y][clave] += v
-    for lv, c, d, fila in _series(os.path.join(crudos, '69107.json')):
+    for lv, c, d, fila in series(os.path.join(crudos, '69107.json')):
         if d.get('Sexo') == 'Total' and d.get('Países') == 'Extranjero':
             for y, v in fila.items():
                 R[(lv, c)][y]['NX'] += v
-    for lv, c, d, fila in _series(os.path.join(crudos, '69109.json')):
+    for lv, c, d, fila in series(os.path.join(crudos, '69109.json')):
         if d.get('Sexo') != 'Total' or d.get('Nacionalidad', 'Total') != 'Total':
             continue
         g = d.get('Grupos de edad') or d.get('Semiintervalos de edad')
@@ -100,14 +99,6 @@ def recuentos(crudos):
     return R
 
 
-class TerritorioCenso(ag.Territorio):
-    """Pertenencia de los ámbitos propios con el casado del Censo (año t con el seccionado t)."""
-    def __init__(self, raiz, insumos):
-        super().__init__(raiz, insumos)
-        man = json.load(open(os.path.join(raiz, 'datos', 'manifiesto.json'), encoding='utf-8'))
-        self.casado = {int(y): v['seccionado'] for y, v in man['fuentes']['censo']['casado']['seccion'].items()}
-
-
 def _cociente(r, num, den, factor, dec, motivo):
     if r is None:
         return [None, 'sin_dato']
@@ -121,9 +112,10 @@ def _cociente(r, num, den, factor, dec, motivo):
     return [round(v, dec), 'dato']
 
 
-def construye(raiz, insumos, crudos, niveles_propios):
+def construye(T, crudos, niveles_propios):
+    """T: agregados.Territorio con el casado del Censo (año t con el seccionado t), que da también los años."""
     R = recuentos(crudos)
-    T = TerritorioCenso(raiz, insumos)
+    anios = sorted(T.casado)
     # recuentos por nivel publicado y año, solo para las unidades dibujadas en el seccionado del año
     pub = {'seccion': {}, 'municipio': {}, 'provincia': {}}
     for (lv, c), por_anio in R.items():
@@ -141,12 +133,9 @@ def construye(raiz, insumos, crudos, niveles_propios):
         """Recuentos sumados de una unidad propia en el año, o (None, estado[, motivo])."""
         if nivel == 'provincia':
             return pub['provincia'].get(c, {}).get(y), None
-        sec_con_fila = [s for s, pa in pub['seccion'].items() if y in pa]
-        mm, motivo = T.miembros(nivel, c, y, sec_con_fila)
+        mm, motivo = T.miembros(nivel, c, y)
         if motivo:
             return None, [None, 'no_procede', motivo]
-        if not mm:
-            return None, [None, 'sin_dato']
         acc = collections.defaultdict(float)
         for ml, mc, w in mm:
             r = pub[ml].get(mc, {}).get(y)
@@ -166,16 +155,16 @@ def construye(raiz, insumos, crudos, niveles_propios):
             out = {}
             if nivel in ('seccion', 'municipio', 'distrito'):
                 for c in codigos[nivel]:
-                    out[c] = [_cociente(pub[nivel].get(c, {}).get(y), num, den, fac, dec, mot) for y in ANIOS]
+                    out[c] = [_cociente(pub[nivel].get(c, {}).get(y), num, den, fac, dec, mot) for y in anios]
             else:
                 for c in (codigos['provincia'] if nivel == 'provincia' else T.unidades(nivel)):
                     fila = []
-                    for y in ANIOS:
+                    for y in anios:
                         acc, celda = recuento_unidad(nivel, c, y)
                         fila.append(celda if celda else _cociente(acc, num, den, fac, dec, mot))
                     out[c] = fila
             vals[nivel] = out
         docs[k] = {'procedencia': {'fuente': FUENTE, 'tabla': tab, 'indicador': ind, 'unidad': uni, 'niveles': list(vals),
-                                   'anios': ANIOS, 'derivado': txt, 'construido_por': 'construir/todo.py'},
-                   'anios': ANIOS, 'valores': vals}
+                                   'anios': anios, 'derivado': txt, 'construido_por': 'construir/todo.py'},
+                   'anios': anios, 'valores': vals}
     return docs

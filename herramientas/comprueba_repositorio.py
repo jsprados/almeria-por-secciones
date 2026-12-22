@@ -23,6 +23,10 @@ Errores (salida con código 1):
   E14  control de totales: un recuento de personas de un ámbito propio formado por secciones enteras (comarca,
        arciprestazgo, área de servicios sociales, partido judicial, salud, zona de la capital, barrio, ERACIS)
        publicado como «dato» no es la suma de sus secciones, en los años casados con el seccionado de 2026
+  E15  ficha.json o extremos.json no están al día con los ficheros que repiten o resumen (se rehacen con
+       python3 construir/compendios.py --escribe)
+  E16  los ámbitos propios (barrio, zona ERACIS, comarca…) de los datos cargados una sola vez no salen de sus
+       secciones con la pertenencia vigente (se rehacen con python3 construir/ambitos.py --escribe)
 Avisos (no cambian el código de salida):
   A01  fichero de datos/ que el manifiesto no lista (auxiliares conocidos aparte)
   A02  cota sin valor publicado (la cota es el valor publicado: debería traerlo), salvo las de COTAS_SIN_VALOR_EN_ORIGEN,
@@ -30,8 +34,12 @@ Avisos (no cambian el código de salida):
   A03  tabla de manifiesto.fuentes (número de cinco o seis cifras) que README.md no cita, ni suelta ni en un tramo «N a M»
   A05  control de totales en municipio y distrito (valores del INE): el recuento publicado no es la suma de sus secciones
   A04  script que un fichero de datos/ nombra (en la procedencia de un indicador o en un fichero auxiliar) y no está en scripts/, herramientas/ ni construir/
+  A06  un fichero que escribe un script no está al día: scripts/INDICE.json (se rehace con python3
+       herramientas/indice_scripts.py --escribe) o datos/glosario.json (python3 scripts/atlas-p14/glosario_fuente.py)
 """
-import glob, json, os, re, sys
+import glob, importlib.util, json, os, pathlib, re, sys
+
+import indice_scripts
 
 # Cotas que el INE publica sin valor: en la tabla 37680 (consulta del 15-12-2026, fichero JSON de la API Tempus,
 # sha256 d03b4685548c7e8d55ea06c1fa989c1ef7fe052f21d466275b75388195eb4ff3) estas celdas de 2015 traen «Valor»: null con la nota
@@ -50,6 +58,7 @@ COTAS = {'cota_inferior', 'cota_superior'}
 COD_INE = {'provincia': r'04', 'municipio': r'04\d{3}', 'distrito': r'04\d{5}', 'seccion': r'04\d{8}'}
 PROPIOS = {'comarca', 'provincia', 'arciprestazgo', 'areass', 'zonass', 'zonacap', 'pjud', 'dsalud', 'zbs', 'barrio', 'eracis'}
 PROC = ('fuente', 'indicador', 'unidad', 'niveles', 'consulta')
+GLOSARIO = 'scripts/atlas-p14/glosario_fuente.py'
 AUX = {'manifiesto', 'unidades', 'comprobaciones', 'extremos', 'ficha', 'perfil', 'cambios_seccionado', 'agrupaciones_desactivadas', 'glosario', 'callejero'}
 UMBRAL = 95.0
 
@@ -237,6 +246,18 @@ def main():
         A('A04', fs[0], f'nombra {m}, que no está en scripts/, herramientas/ ni construir/' + (f' (y {len(fs) - 1} ficheros más)' if len(fs) > 1 else ''))
     info.append(f'{len(nombrados)} scripts nombrados en datos/ que no están en el repositorio')
 
+    # A06: ficheros que escribe un script y que nadie más debe tocar
+    if 'scripts/INDICE.json' in J:
+        desfase = indice_scripts.compara(pathlib.Path(R))[2]
+        if desfase:
+            A('A06', 'scripts/INDICE.json', f'{len(desfase)} scripts sin indexar, con otra huella o que ya no están ({", ".join(desfase[:3])}…)')
+    if os.path.exists(os.path.join(R, GLOSARIO)) and 'datos/glosario.json' in J:
+        espec = importlib.util.spec_from_file_location('glosario_fuente', os.path.join(R, GLOSARIO))
+        fuente = importlib.util.module_from_spec(espec)
+        espec.loader.exec_module(fuente)
+        if json.loads(fuente.texto()) != J['datos/glosario.json']:
+            A('A06', 'datos/glosario.json', f'no es el que escribe {GLOSARIO}: volver a ejecutarlo borraría el cambio')
+
     # E14 / A05: control de totales de los recuentos de personas, en los años casados con el seccionado de 2026
     # (la pertenencia de datos/unidades.json es la de ese seccionado). Las zonas de servicios sociales de la
     # capital se prorratean por superficie y no entran.
@@ -283,6 +304,25 @@ def main():
                                                                       r_, f'{lv} {g} {y}: publicado {x[0]}, suma de secciones {round(suma[g], 1)}')
     info.append(f'{n_tot} controles de totales de recuentos de personas (seccionado de 2026)')
 
+    # E15: la pestaña Ficha y los recuentos de cotas de Método salen de dos ficheros que copian o resumen los demás
+    compendios = lee_modulo('compendios')
+    if compendios and os.path.isdir(os.path.join(R, 'datos')):
+        try:
+            for n, viejo in compendios.rehace(os.path.join(R, 'datos'), False).items():
+                if viejo:
+                    E('E15', 'datos/' + n, 'no está al día con los ficheros de datos/: rehacer con python3 construir/compendios.py --escribe')
+        except (OSError, KeyError, ValueError) as e:
+            E('E15', 'datos/', f'no se pueden rehacer los compendios: {type(e).__name__}: {e}')
+
+    # E16: nacionalidades, establecimientos, vivienda y elecciones se cargaron una vez; sus agregados se rehacen aquí
+    ambitos = lee_modulo('ambitos')
+    if ambitos and os.path.isdir(os.path.join(R, 'datos', 'elec')):
+        try:
+            for n in ambitos.rehace(R, False):
+                E('E16', 'datos/' + n, 'sus ámbitos propios no salen de sus secciones: rehacer con python3 construir/ambitos.py --escribe')
+        except (OSError, KeyError, ValueError) as e:
+            E('E16', 'datos/', f'no se pueden rehacer los ámbitos propios: {type(e).__name__}: {e}')
+
     # E13: una sola versión en los metadatos
     V = versiones(R)
     for n, x in V.items():
@@ -292,6 +332,18 @@ def main():
         E('E13', 'CHANGELOG.md', 'versiones distintas: ' + ', '.join(f'{n} {x}' for n, x in V.items()))
     info.append('versión de los metadatos: ' + ', '.join(f'{n} {x}' for n, x in V.items()))
     return fin(err, av, info, salida)
+
+
+def lee_modulo(nombre):
+    """Módulo de construir/ de este mismo repositorio, o None si la copia no trae esa carpeta."""
+    carpeta = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'construir')
+    if not os.path.exists(os.path.join(carpeta, nombre + '.py')):
+        return None
+    sys.path.insert(0, carpeta)
+    try:
+        return importlib.import_module(nombre)
+    finally:
+        sys.path.pop(0)
 
 
 def versiones(R):
