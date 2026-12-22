@@ -1,5 +1,5 @@
 {
-"nota": "Banco de regresión P05. Cada caso: dirección (hash b-i-l-c-y), ancho (d = 1280 px, m = 390 px), tema (claro u oscuro) y qué cubre. Los casos con «fixture» no usan solo la versión publicada: el banco sustituye un valor por no_procede al servirlo, porque ningún fichero publicado tiene ese estado. Los casos 61 a 67 (P15, 19-12-2026) abren el comparador de dos unidades de la Ficha (~v=código).",
+"nota": "Banco de regresión P05. Cada caso: dirección (hash b-i-l-c-y), ancho (d = 1280 px, m = 390 px), tema (claro u oscuro) y qué cubre. Los casos con «fixture» no usan solo la versión publicada: el banco sustituye un valor por no_procede al servirlo, porque ningún fichero publicado tiene ese estado. Los casos 61 a 67 (P15, 19-12-2026) abren el comparador de dos unidades de la Ficha (~v=código). Los casos 72 a 84 (22-12-2026) cubren los datos y niveles añadidos en la versión 1.5.0.",
 "casos": [
 {
 "id": "01",
@@ -497,6 +497,97 @@
 "v": "d",
 "t": "claro",
 "cubre": "P10 ERACIS: año cuyo seccionado no conserva las secciones de la zona (no procede)"
+},
+{
+"id": "72",
+"h": "vtur-vtp-eracis-ZD040134-vt202605",
+"v": "d",
+"t": "claro",
+"cubre": "Vivienda turística: porcentaje propio de una zona ERACIS con las viviendas del Censo de 2021"
+},
+{
+"id": "73",
+"h": "vtur-vtp-barrio-BA25-vt202605",
+"v": "m",
+"t": "oscuro",
+"cubre": "Vivienda turística en un barrio, 390 px, tema oscuro"
+},
+{
+"id": "74",
+"h": "vtur-vtd-seccion-0406401002-vt202308",
+"v": "d",
+"t": "claro",
+"cubre": "Edición de viviendas turísticas dibujada con el seccionado de 2011"
+},
+{
+"id": "75",
+"h": "alquiler-alqc_m2-seccion-0401301001-2011",
+"v": "d",
+"t": "claro",
+"cubre": "Alquiler por sección en 2011, base SERPAVI"
+},
+{
+"id": "76",
+"h": "alquiler-alqc_n-barrio-BA07-2024",
+"v": "d",
+"t": "claro",
+"cubre": "Viviendas en alquiler sumadas a un barrio"
+},
+{
+"id": "77",
+"h": "alquiler-ipva-municipio-04013-2024",
+"v": "d",
+"t": "oscuro",
+"cubre": "Índice de precios del alquiler, municipio, tema oscuro"
+},
+{
+"id": "78",
+"h": "nacion-np128-eracis-ZD040791-2024",
+"v": "d",
+"t": "claro",
+"cubre": "Nacionalidad del Padrón en una zona ERACIS"
+},
+{
+"id": "79",
+"h": "nacion-nd128-barrio-BA16-2024",
+"v": "d",
+"t": "claro",
+"cubre": "Segregación por país en un barrio"
+},
+{
+"id": "80",
+"h": "elec-epar-barrio-BA07-g20230723",
+"v": "d",
+"t": "claro",
+"cubre": "Participación electoral en un barrio"
+},
+{
+"id": "81",
+"h": "activ-est-barrio-BA07-2024",
+"v": "d",
+"t": "claro",
+"cubre": "Establecimientos en un barrio"
+},
+{
+"id": "82",
+"h": "renta-rnp-barrio-BA16-2015",
+"v": "d",
+"t": "claro",
+"cubre": "Barrio en un año cuyo seccionado tiene otros códigos y el mismo contorno"
+},
+{
+"id": "83",
+"h": "segreg-cidn-eracis-ZD040134-2024",
+"v": "d",
+"t": "claro",
+"cubre": "Índice de segregación en una zona ERACIS"
+},
+{
+"id": "84",
+"h": "ficha-rnp-eracis-ZD040661-2024",
+"v": "d",
+"t": "claro",
+"cubre": "Ficha de una zona ERACIS con umbrales relativos"
 }
 ],
 "fixtures": [

@@ -44,7 +44,7 @@ async function bloque(B){
  <p class="fr" id="fr"></p>
  <ul class="kpis" id="kp" aria-label="Valores de ${esc(nm(S.c))} y de las unidades que la contienen"></ul>
  <p class="why" id="av1"></p>
- <div class="grid"><div class="box"><h2 class="mt" id="mapt"></h2>${I.nomap?`<p class="meta" style="margin:0 0 4px">${esc(I.nomap)}</p>`:''}<p class="meta prog" id="mapst" aria-live="polite"></p><div id="map" role="region" aria-label="Mapa del indicador; «Ver como tabla», bajo la leyenda, ofrece las mismas unidades en texto"></div><ul class="leg" id="leg"></ul><div class="meta" id="legm"></div><p class="aviso" id="legav" role="note" hidden></p><div id="tramos"></div><div class="mtab" id="mtab"></div></div>
+ <div class="grid"><div class="box"><h2 class="mt" id="mapt"></h2>${I.nomap?`<p class="meta" style="margin:0 0 4px">${esc(typeof I.nomap==='function'?I.nomap(effLv()):I.nomap)}</p>`:''}<p class="meta prog" id="mapst" aria-live="polite"></p><div id="map" role="region" aria-label="Mapa del indicador; «Ver como tabla», bajo la leyenda, ofrece las mismas unidades en texto"></div><ul class="leg" id="leg"></ul><div class="meta" id="legm"></div><p class="aviso" id="legav" role="note" hidden></p><div id="tramos"></div><div class="mtab" id="mtab"></div></div>
  <div class="box" id="rkb"><h2 id="rkt"></h2><div class="grp" id="amb" style="margin-bottom:8px"></div><div class="rkf"><label class="lbl" for="rkf">${I.elec?'Electores mínimos':ESALQ()?'Inmuebles mínimos':'Población mínima'} en el ranking</label><select id="rkf">${BASEO().map(v=>`<option value="${v}"${v===PMIN?` selected`:''}>${v?nf(v)+(I.elec?` electores o más`:` ${BASEU()} o más`):`Sin mínimo`}</option>`).join('')}</select></div><p class="aviso" id="rkav" role="note" hidden></p><ul class="rk" id="rk"></ul><div class="acc" id="rka"></div><p class="meta" id="rkm"></p><p class="meta" id="rkcp" aria-live="polite"></p><div id="rkfuera"></div></div></div>
  <div class="box" style="margin-top:14px" id="evb"></div>
  ${B.k==='poblacion'?'<div class="two"><div class="box" id="pyb"></div><div class="box" id="nab"></div></div>':''}
@@ -56,7 +56,7 @@ async function bloque(B){
  if($('ysel'))$('ysel').onchange=e=>{S.y=e.target.value;go()};
  await loadInd(S.i);await loadF('pob');await loadF('cpob');if(ESALQ())await loadF(ind().src[0].f.replace(/_[a-z0-9]+$/,'_n'));if(ind().src[0].g==='simap')await loadF('ppob');if(g!==GEN)return;
  calc(ys);frase();kpis();ranking();evolucion();if(B.k==='poblacion')await perfil();if(g!==GEN)return;
- await thematic(I.nomap?(I.mapa||'den'):S.i);
+ await thematic(I.nomap?(typeof I.mapa==='function'?I.mapa(effLv()):I.mapa||'den'):S.i);
  // P09: capa histórica del Catálogo de Barrios Vulnerables 2011, con su propio mapa (js/bbvv.js)
  if(B.k==='vulner'&&typeof bbvv==='function'&&g===GEN)await bbvv();
  // P10: zonas de la ERACIS, tabla de zonas, reglas y controles (js/eracis.js)
@@ -192,7 +192,7 @@ function ranking(){
  if(fuera.length)t+=` Fuera de la ordenación: ${fuera.length===1?'1 unidad':fuera.length+' unidades'}, con su motivo debajo.`;
  if(npc.length)t+=` No procede en ${npc.length===1?'1 unidad':npc.length+' unidades'}: no entra${npc.length===1?'':'n'} en la ordenación.`;
  const npq=ok.filter(c=>peq(PR(c))).length;
- t+=` ${s.g==='elec'?'Electores: censo electoral':s.g==='alq'?'Inmuebles: viviendas en alquiler de la misma fuente, tipo y año':s.g==='simap'?'Habitantes: población del Padrón':'Habitantes: población '+(s.g==='adrh'?'del Atlas':'del Censo')} ${s.g==='vt'?'a 1 de enero de '+vtPY(lv,S.y):'de '+perC(S.y)}${npq?`; ${npq===1?'1 unidad tiene':npq+' unidades tienen'} menos de ${nf(BASEI())} ${s.g==='elec'?'electores':BASEU()}, base pequeña (*): su valor puede cambiar mucho ${s.g==='elec'?'de una convocatoria a otra':'de un año a otro'}`:''}.`;
+ t+=` ${s.g==='vt'?(vtPY(lv,S.y)?`Habitantes: población del Censo a 1 de enero de ${vtPY(lv,S.y)}`:'Habitantes: sin dato, porque la página no tiene la población del seccionado con el que casa esta edición'):`${s.g==='elec'?'Electores: censo electoral':s.g==='alq'?'Inmuebles: viviendas en alquiler de la misma fuente, tipo y año':s.g==='simap'?'Habitantes: población del Padrón':'Habitantes: población '+(s.g==='adrh'?'del Atlas':'del Censo')} de ${perC(S.y)}`}${npq?`; ${npq===1?'1 unidad tiene':npq+' unidades tienen'} menos de ${nf(BASEI())} ${s.g==='elec'?'electores':BASEU()}, base pequeña (*): su valor puede cambiar mucho ${s.g==='elec'?'de una convocatoria a otra':'de un año a otro'}`:''}.`;
  if(PMIN){t+=` Filtro de ${s.g==='elec'?'electores mínimos':s.g==='alq'?'inmuebles mínimos':'población mínima'}: ${nf(PMIN)} ${s.g==='elec'?'electores':BASEU()} o más; ${fpo.size+fdo.size?`quedan fuera ${fpo.size} ${fpo.size===1?'unidad':'unidades'} por debajo${fdo.size?` y ${fdo.size} sin población conocida`:''}`:`no queda fuera ninguna unidad`}.`;if(fpo.has(S.c)||fdo.has(S.c))t+=` ${nm(S.c)} queda fuera por el filtro.`}
  $('rkm').textContent=t;
  $('rkfuera').innerHTML=fuera.length?`<details class="mas"${fuera.length<=8?' open':''}><summary>Fuera de la ordenación (${fuera.length})</summary><ul class="lst">${fuera.map(c=>`<li>${esc(nm(c))}: ${esc(motivo(c))}</li>`).join('')}</ul></details>`:'';
