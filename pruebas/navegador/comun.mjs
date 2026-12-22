@@ -6,7 +6,7 @@ import path from 'path';
 
 export const VISTAS = { d: { width: 1280, height: 900 }, t: { width: 960, height: 900 }, m: { width: 390, height: 844 } };
 const TIPOS = { '.html': 'text/html', '.json': 'application/json', '.js': 'text/javascript', '.css': 'text/css',
-  '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.txt': 'text/plain' };
+  '.png': 'image/png', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.txt': 'text/plain' };
 
 // CHROMIUM permite usar un Chromium ya instalado (por ejemplo /opt/pw-browsers/...); sin ella, el que instala Playwright.
 export const lanza = () => chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
@@ -79,6 +79,9 @@ export async function estable(page, max = 45000) {
   page.off('request', mas); page.off('requestfinished', menos); page.off('requestfailed', menos);
   return { foto: s, estable: igual >= 4 };
 }
+
+// Abre la dirección sin vista (consulta: por ejemplo «?lang=en») y entra en el atlas por la portada, como un visitante.
+export async function entra(page, consulta = '') { await page.goto('http://atlas.test/index.html' + consulta); await page.click('#entrar'); return estable(page); }
 
 // Fallos que hacen fallar la CI en un caso: errores de consola, leyenda que no suma, página que no se estabiliza.
 export function fallos(r) {

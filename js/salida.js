@@ -70,9 +70,9 @@ try {
  addEventListener('beforeprint', () => { if (!prep && hojaLista) { ajusta(); red() } });
  addEventListener('afterprint', restaura);
  if ($('himp') && !ENMARCO) $('himp').onclick = imprimir;
- // Ctrl+P (⌘P en Mac) pasa por la preparación, como el botón
+ // Ctrl+P (⌘P en Mac) pasa por la preparación, como el botón; la portada de entrada se imprime tal cual
  const MAC = /Mac|iPhone|iPad|iPod/.test(navigator.platform || navigator.userAgent || '');
- if (!ENMARCO) addEventListener('keydown', e => { if (!e.repeat && !e.altKey && !e.shiftKey && (MAC ? e.metaKey && !e.ctrlKey : e.ctrlKey && !e.metaKey) && e.key && e.key.toLowerCase() === 'p') { e.preventDefault(); imprimir() } });
+ if (!ENMARCO) addEventListener('keydown', e => { if (!enPortada() && !e.repeat && !e.altKey && !e.shiftKey && (MAC ? e.metaKey && !e.ctrlKey : e.ctrlKey && !e.metaKey) && e.key && e.key.toLowerCase() === 'p') { e.preventDefault(); imprimir() } });
 
  // ---------- CSV: punto y coma como separador (el mismo que ofrece el INE en sus descargas), comillas dobles donde hacen
  // falta y marca BOM, para que una hoja de cálculo en español lo abra sin asistente y con las tildes bien

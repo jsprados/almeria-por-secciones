@@ -39,6 +39,9 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Banco de regresión
         run: node banco.mjs --dir ../.. --out banco.json
+      - name: Portada de entrada
+        if: always() && steps.dependencias.outcome == 'success'
+        run: node portada.mjs --dir ../.. --out portada.json
       - name: Accesibilidad (axe-core, WCAG 2.2 AA)
         if: always() && steps.dependencias.outcome == 'success'
         run: node accesibilidad.mjs --dir ../.. --out accesibilidad.json
@@ -51,7 +54,7 @@ jobs:
       - name: Versión mínima en inglés (P17)
         if: always() && steps.dependencias.outcome == 'success'
         run: node idioma.mjs --dir ../.. --out idioma.json
-      - name: Recorridos guiados de la portada (P19)
+      - name: Recorridos guiados de «Empieza aquí» (P19)
         if: always() && steps.dependencias.outcome == 'success'
         run: node recorridos.mjs --dir ../.. --out recorridos.json
       - name: Buscar la sección de una calle (callejero del INE)
@@ -81,6 +84,7 @@ jobs:
           path: |
             pruebas/navegador/banco.json
             pruebas/navegador/banco_base.json
+            pruebas/navegador/portada.json
             pruebas/navegador/accesibilidad.json
             pruebas/navegador/ayuda.json
             pruebas/navegador/tabla.json

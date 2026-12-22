@@ -69,7 +69,9 @@ Las agrupaciones que parten un municipio (barrios, zonas de servicios sociales d
 | Barrios de la capital | Wikimedia Commons, *Zonas Almería* (Miguillen, 2010) | 2010 |
 | Zonas ERACIS | Estrategia Regional Andaluza para la Cohesión e Inclusión Social (2018, anexo I), Orden de 15 de noviembre de 2023 (BOJA extraordinario 25), planes locales de intervención y callejero del INE a 31-12-2025 | 2018-2024 |
 
-Las pestañas se agrupan en un menú de dos niveles: **Inicio** (la portada *Empieza aquí*, con recorridos para investigar, enseñar y curiosear, tres recorridos guiados de seis o siete vistas enlazadas, y la Ficha), **Población y hogares**, **Renta y desigualdad**, **Trabajo y economía**, **Vivienda y territorio**, **Elecciones** y **Herramientas**.
+La dirección sin más, [atlasalmeria.es](https://atlasalmeria.es/), abre una portada con el mapa de la provincia; el botón y la propia imagen llevan a *Empieza aquí* con la provincia elegida. Una dirección que ya lleva su vista (las que da «Copiar enlace», por ejemplo) entra directamente en ella.
+
+Las pestañas se agrupan en un menú de dos niveles: **Inicio** (*Empieza aquí*, con recorridos para investigar, enseñar y curiosear, tres recorridos guiados de seis o siete vistas enlazadas, y la Ficha), **Población y hogares**, **Renta y desigualdad**, **Trabajo y economía**, **Vivienda y territorio**, **Elecciones** y **Herramientas**.
 
 Cada indicador, sello de fuente y estado lleva un botón **«?»** con su definición, que sale del glosario único [`datos/glosario.json`](datos/glosario.json); el mismo fichero da el Glosario de Método.
 
@@ -89,23 +91,25 @@ El detalle completo de cada indicador (tabla de origen, años, fecha de consulta
 
 ```
 atlasalmeria.es/
-├── index.html        # la página
+├── index.html        # la página, con su portada de entrada
 ├── estilos.css       # estilos
 ├── salida.css        # herramientas de salida y hoja de impresión
-├── js/               # lógica: mapa, fichas, rankings, evolución, elecciones, método y salida (imprimir, enlace, CSV, imagen del mapa y de los gráficos), informe de barrio, de zona ERACIS y de sección y versión mínima en inglés (idioma.js)
+├── portada*.webp     # el mapa de la portada, para tema claro y para tema oscuro
+├── js/               # lógica: portada de entrada (portada.js), mapa, fichas, rankings, evolución, elecciones, método y salida (imprimir, enlace, CSV, imagen del mapa y de los gráficos), informe de barrio, de zona ERACIS y de sección y versión mínima en inglés (idioma.js)
 ├── datos/            # un .json por indicador + manifiesto.json
 ├── geo/              # geometrías de cada escala territorial
 ├── fondo/            # índice y 67 teselas .webp de fondo cartográfico
 ├── vendor/           # Leaflet 1.9.4 y tipografía Schibsted Grotesk, alojados en el repositorio
+├── compartir.png     # imagen de la vista previa al compartir el enlace
 ├── datos-abiertos/   # tablas CSV: series por sección y equivalencias entre seccionados
 ├── construir/        # cadena que regenera los datos desde las fuentes con una orden
-├── herramientas/     # comprobador de integridad y vigilancia de las fuentes
+├── herramientas/     # comprobador de integridad, vigilancia de las fuentes y generador de las imágenes de la portada y de compartir
 ├── pruebas/          # pruebas de la página en el navegador
 ├── scripts/          # scripts con los que se hizo cada fase, archivados con su huella
 └── .github/          # comprobaciones, vigilancia semanal y actualización de datos
 ```
 
-La página solo usa las ocho primeras entradas. Sin dependencias que instalar ni paso de compilación. Leaflet 1.9.4 y la tipografía van en [`vendor/`](vendor/LEEME.md), así que la página no pide nada a otros sitios.
+La página solo usa las nueve primeras entradas. Sin dependencias que instalar ni paso de compilación. Leaflet 1.9.4 y la tipografía van en [`vendor/`](vendor/LEEME.md), así que la página no pide nada a otros sitios.
 
 ## Uso en local
 
@@ -126,7 +130,7 @@ python3 -m http.server 8000
 python3 herramientas/comprueba_repositorio.py
 ```
 
-Las pruebas de [`pruebas/navegador/`](pruebas/navegador/LEEME.md) abren la página en Chromium en cada cambio (`.github/workflows/navegador.yml`): 104 vistas fijas cuya leyenda tiene que sumar las unidades dibujadas, accesibilidad (axe-core, WCAG 2.2 AA), ayuda, tablas, versión en inglés, recorridos guiados, buscador de calles y que cada indicador se ofrece en todos los niveles para los que hay datos.
+Las pruebas de [`pruebas/navegador/`](pruebas/navegador/LEEME.md) abren la página en Chromium en cada cambio (`.github/workflows/navegador.yml`): 104 vistas fijas cuya leyenda tiene que sumar las unidades dibujadas, portada de entrada, accesibilidad (axe-core, WCAG 2.2 AA), ayuda, tablas, versión en inglés, recorridos guiados, buscador de calles y que cada indicador se ofrece en todos los niveles para los que hay datos.
 
 ## Actualización de los datos
 

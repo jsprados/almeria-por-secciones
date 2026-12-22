@@ -1,4 +1,5 @@
 // Prueba de la fase P17: versión mínima en inglés (js/idioma.js).
+// Aquí «portada» es la pestaña «Empieza aquí»; la portada de entrada la prueba portada.mjs, y por ella se entra en cada caso.
 // 1. ?lang=en abre la portada en inglés: grupos y pestañas con su título inglés y lang="en", portada con lang="en",
 //    aviso de versión mínima, cita en inglés con el DOI de la página, y la dirección lleva ~lang=en.
 // 2. Cada pestaña de la barra tiene título inglés (ninguna queda en español sin traducir).
@@ -11,7 +12,7 @@
 import fs from 'fs';
 import path from 'path';
 import { createRequire } from 'module';
-import { lanza, sirve, escucha, estable } from './comun.mjs';
+import { lanza, sirve, escucha, estable, entra } from './comun.mjs';
 
 const require = createRequire(import.meta.url);
 const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
@@ -25,12 +26,12 @@ const axe = async nombre => { await p.evaluate(AXE); const v = await p.evaluate(
   r['axe_' + nombre] = v.length; for (const x of v) fallos.push(`axe en ${nombre}: ${x}`); };
 
 // portada en español: vistas de referencia
-await p.goto('http://atlas.test/index.html'); await estable(p);
+await entra(p);
 const vistasES = await p.evaluate(() => [...document.querySelectorAll('#view .rec a[href^="#"]')].map(a => a.getAttribute('href')));
 const pestanasES = await p.evaluate(() => [...document.querySelectorAll('#grupos button')].map(x => x.textContent));
 
 // 1. ?lang=en
-await p.goto('http://atlas.test/index.html?lang=en'); await estable(p);
+await entra(p, '?lang=en');
 r.portada = await p.evaluate(() => ({
   hash: location.hash, lang: document.querySelector('#view .inicio')?.getAttribute('lang'), h2: document.querySelector('#view h2')?.textContent,
   grupos: [...document.querySelectorAll('#grupos button')].map(x => [x.textContent, x.getAttribute('lang')]),
@@ -63,7 +64,7 @@ for (const g of await p.evaluate(() => [...document.querySelectorAll('#grupos bu
 const sinT = r.pestanas.filter(([, , l]) => l !== 'en'); if (sinT.length) fallos.push(`pestañas sin título inglés: ${sinT.map(x => x[0]).join(', ')}`);
 
 // 3. nombres oficiales entre paréntesis
-await p.goto('http://atlas.test/index.html?lang=en'); await estable(p);
+await entra(p, '?lang=en');
 r.oficiales = await p.evaluate(async () => { const out = []; for (const a of document.querySelectorAll('#ini-cur + p + ul a')) { const i = a.getAttribute('href').slice(1).split('-')[1]; const f = await get(`datos/${i}.json`).catch(() => null); const n = f?.procedencia?.indicador; out.push([i, n, !!n && a.textContent.includes('(' + n)]) } return out });
 for (const [i, n, ok] of r.oficiales) if (!ok) fallos.push(`la pregunta de ${i} no lleva entre paréntesis el nombre oficial «${n}»`);
 
@@ -80,7 +81,7 @@ r.metodo.salto = await p.evaluate(() => ({ abierto: !document.getElementById('m-
 if (!r.metodo.salto.abierto || !/^#metodo-/.test(r.metodo.salto.hash)) fallos.push('el enlace a Secreto estadístico no abre el apartado o cambia la vista');
 
 // 5. selector y enlaces
-await p.goto('http://atlas.test/index.html?lang=en'); await estable(p);
+await entra(p, '?lang=en');
 await p.click(`#view .rec a[href="${P.vistas[0]}"]`); await estable(p);
 r.enlace = await p.evaluate(() => ({ hash: location.hash, tab: document.querySelector('#tabs [aria-selected=true]')?.textContent }));
 if (!/~lang=en/.test(r.enlace.hash)) fallos.push('un enlace de la portada inglesa pierde el idioma');

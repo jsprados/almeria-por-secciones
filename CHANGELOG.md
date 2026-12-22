@@ -25,6 +25,13 @@ Página pública: versión del artefacto que publica esta entrada (su número va
 - Ranking: en ventanas de entre 861 y 1.004 píxeles de ancho (media pantalla de un monitor de 1.920, por ejemplo), la columna del valor se salía de la página hasta 50 píxeles y el nombre de las secciones se cortaba antes del número. Ya pasaba en la 1.4.0. Ahora mapa y ranking se reparten el ancho a partes iguales y el nombre baja a una segunda línea.
 - El banco de regresión pasa a 104 vistas, dos de ellas a 960 píxeles, y comprueba que ninguna se sale de la página.
 
+### Portada de entrada
+- `https://atlasalmeria.es/`, sin ninguna vista en la dirección, abre una portada con el mapa de la provincia: la imagen de la vista previa, con el mapa aparte para que el texto se lea en el móvil, en español y en inglés, y con el mapa en sus dos versiones, para tema claro y para tema oscuro. El botón «Entrar en el atlas» y la propia imagen llevan a «Empieza aquí» con la provincia. Antes se entraba en esa pestaña con el municipio de Almería.
+- Las direcciones que ya llevan su vista entran directamente en ella, como hasta ahora. Una dirección que no se puede leer (una unidad que ya no existe, por ejemplo) abre la Ficha de la provincia; antes, la del municipio de Almería.
+- El mapa y las cifras de la portada salen de la propia página: los escribe `herramientas/compartir/genera_imagen.mjs`, el mismo programa que hace `compartir.png`, que no cambia.
+- Con la provincia elegida, la cabecera repetía «Provincia de Almería» debajo del nombre. Y el aviso de un indicador sin dato provincial decía «los 469 secciones censales»: ahora, «las».
+- `pruebas/navegador/portada.mjs`, nueva: a dónde llevan el botón y la imagen, el botón Atrás, los enlaces directos, el idioma, el tema, trece tamaños de ventana, la accesibilidad (axe) y que las cifras de la portada son las de la leyenda.
+
 ### Correcciones
 - Superficie y densidad de 2024 y 2026: se calculaban sobre contornos ya simplificados, con un error de hasta el 8,6 % en una sección (04003 01 001) y de más del 1 % en 96 de las 469. Ahora salen de los polígonos del INE sin simplificar. Cambian 2.719 densidades (`den`, `cden`) y, con ellas, la densidad de viviendas turísticas.
 - Zonas ERACIS en la Ficha: el porcentaje de población bajo el 60 % de la mediana (`r60`) salía «sin dato» en las siete zonas que lo tienen en 2024.
