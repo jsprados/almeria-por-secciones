@@ -226,7 +226,7 @@ def _frente_al_censo(docs, del_censo):
 
 def _controles(raiz, origen, R):
     """Bloque «padron» de datos/comprobaciones.json: el casado y las sumas del insumo, y el contraste con la explotación del
-    Padrón que publica el IECA (SIMA, 2016 a 2020)."""
+    Padrón que publica el IECA (SIMA, desde 2011 hasta 2020)."""
     def sima(k):
         with open(os.path.join(raiz, 'datos', f'{k}.json'), encoding='utf-8') as f:
             d = json.load(f)

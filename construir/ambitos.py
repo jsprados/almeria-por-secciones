@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Ámbitos de los datos que se cargaron una sola vez: nacionalidades por país (IECA, Censo Anual desde 2021 y Padrón
-de 2016 a 2020), establecimientos (IECA, 2024), vivienda (INE, Censo 2021) y elecciones. Fase 4 de la cadena.
+"""Ámbitos de los datos que se publican por secciones: nacionalidades por país (IECA, Censo Anual desde 2021 y Padrón
+hasta 2020), establecimientos (IECA, 2024), vivienda (INE, Censo 2021) y elecciones. Fase 4 de la cadena.
 
-Estos datos no salen de una tabla que la cadena vuelva a descargar: los cargaron los programas archivados en scripts/
-y sus recuentos por sección están en datos/ (los de vivienda, en insumos/vivienda_2021.json). Aquí se parte de esos
-recuentos para rehacer los niveles que reúnen secciones, con la misma pertenencia que el resto de la cadena
-(agregados.Territorio): si cambia la composición de un barrio o de una zona, todos los indicadores cambian a la vez.
+Se parte de los recuentos por sección que están en datos/ (los de vivienda, en insumos/vivienda_2021.json) para rehacer
+los niveles que reúnen secciones, con la misma pertenencia que el resto de la cadena (agregados.Territorio): si cambia la
+composición de un barrio o de una zona, todos los indicadores cambian a la vez. Los recuentos de nacionalidad del Censo
+Anual los descarga ieca.py, que usa estas mismas fórmulas; los demás los cargaron una sola vez los programas archivados en
+scripts/.
 
 - np<país>, pp<país>, ppob: recuentos sumados y porcentaje después de sumar, en los catorce niveles.
 - nd<país>, ni<país>: disimilitud y aislamiento, en los niveles que reúnen secciones, con los mínimos de censo_seccion.
@@ -41,6 +42,7 @@ NIVELES = ['provincia', 'comarca', 'arciprestazgo', 'municipio', 'distrito', 'se
            'pjud', 'dsalud', 'zbs', 'barrio', 'eracis']
 CON_SECCIONES = [nv for nv in NIVELES if nv != 'seccion']
 PROPIOS = [nv for nv in ag.PROPIOS if nv != 'provincia']
+LARGO = {'seccion': 10, 'distrito': 7}  # cifras del código
 SIN_POBLACION = [None, 'no_calculable', 'población 0']
 MIN_VIVIENDAS = 100  # viviendas principales para calcular la tenencia (umbral propio)
 
@@ -87,6 +89,8 @@ class Formador:
         out = {}
         for nv in niveles:
             cc = list((publicado or {}).get(nv) or self.A.cpob[nv])
+            if nv in LARGO:  # las que solo están en un año nuevo
+                cc = sorted({*cc, *(s[:LARGO[nv]] for ss in presentes.values() for s in ss)})
             filas = {c: [] for c in cc}
             for y in anios:
                 uu = self.unidades(nv, y, presentes[y]) if presentes[y] else None
@@ -174,15 +178,15 @@ def segregacion(F, anios, x, pob, espanoles, sin, publicados):
             F.valores(PARTES, anios, x, localizacion, vacio, nq))
 
 
-def nacionalidades(raiz, T_censo, T_padron):
-    """{indicador: valores} de np, nd, ni, nq, pp y ppob."""
-    datos = os.path.join(raiz, 'datos')
-    D = lambda k: _lee(os.path.join(datos, k + '.json'))
-    paises = sorted(m.group(1) for f in os.listdir(datos) if (m := re.fullmatch(r'np(\d+)\.json', f)))
-    cpob, perfil, ppob = D('cpob'), D('perfil')['u'], D('ppob')
-    out = {}
+def paises(raiz):
+    """Códigos de los países de nacionalidad que están en datos/."""
+    return sorted(m.group(1) for f in os.listdir(os.path.join(raiz, 'datos')) if (m := re.fullmatch(r'np(\d+)\.json', f)))
 
-    F = Formador(T_censo, cpob)
+
+def nacionalidades_censo(D, paises, T):
+    """{indicador: valores} de np, nd, ni y nq. D(k): documento de datos/ o el que lo vaya a sustituir (ieca.py)."""
+    cpob, perfil, out = D('cpob'), D('perfil')['u'], {}
+    F = Formador(T, cpob)
     pob = {y: {s: c[0] for s, c in cc.items()} for y, cc in _celdas(cpob).items()}
     esp = {y: {s: perfil[s][str(y)]['t'] - perfil[s][str(y)]['e'] for s in ss} for y, ss in pob.items()}
     for p in paises:
@@ -191,9 +195,14 @@ def nacionalidades(raiz, T_censo, T_padron):
         sin = {y: next(iter(doc['valores']['provincia'].values()))[i] for i, y in enumerate(doc['anios'])}
         k3 = [f'{t}{p}' for t in ('nd', 'ni', 'nq')]
         out.update(zip(k3, segregacion(F, doc['anios'], x, pob, esp, sin, [D(k)['valores'] for k in k3])))
+    return out
 
-    out['ppob'] = poblacion_padron(T_padron, ppob)
-    F = Formador(T_padron, {'valores': out['ppob'], 'anios': ppob['anios']})
+
+def nacionalidades_padron(D, paises, T):
+    """{indicador: valores} de pp y ppob."""
+    ppob = D('ppob')
+    out = {'ppob': poblacion_padron(T, ppob)}
+    F = Formador(T, {'valores': out['ppob'], 'anios': ppob['anios']})
     pob = {y: {s: c[0] for s, c in cc.items()} for y, cc in _celdas(ppob).items()}
     for p in paises:
         out[f'pp{p}'], _ = porcentaje(F, D(f'pp{p}'), pob)
@@ -357,7 +366,9 @@ def documentos(raiz):
     ins = os.path.join(AQUI, 'insumos')
     T_censo = ag.Territorio(raiz, ins, altas.casados(man, 'censo'))
     T_padron = ag.Territorio(raiz, ins, altas.casados(man, 'simap'))
-    valores = nacionalidades(raiz, T_censo, T_padron)
+    D = lambda k: _lee(os.path.join(datos, k + '.json'))
+    valores = nacionalidades_censo(D, paises(raiz), T_censo)
+    valores.update(nacionalidades_padron(D, paises(raiz), T_padron))
     valores.update(establecimientos(raiz, T_censo, [k for k, e in man['ficheros'].items() if e.get('fuente') == 'est']))
     out = {}
     for k, V in valores.items():

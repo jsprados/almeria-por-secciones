@@ -2,7 +2,7 @@
 
 Esta carpeta reúne los scripts con los que se construyeron `datos/` y `geo/` desde el 5 de diciembre de 2026, por fases. La página no los usa.
 
-**Estado: archivo.** Los datos que se actualizan (Atlas de renta, Censo Anual, Padrón, densidades, trayectoria, índice de precios del alquiler, alquileres y viviendas turísticas: 255 de los 440 indicadores) los regenera con una orden la cadena de [`construir/`](../construir/LEEME.md), que reescribe sin rutas absolutas lo que estos scripts hacían. Lo demás se cargó una vez con el script de su fase. Cada script está tal como se ejecutó, en una carpeta con el nombre de su fase (`atlas-sid`, `atlas-p06`…); muchos escriben sobre una copia del sitio de la fase anterior y 53 de los 186 llevan rutas absolutas del entorno en que se ejecutaron. Los que se siguen usando son los de `atlas-auditoria5` (territorio y superficies, al cargar un seccionado nuevo), `atlas-series-robustas`, `atlas-callejero` y `atlas-p14`.
+**Estado: archivo.** Los datos que se actualizan (Atlas de renta, Censo Anual, Padrón, densidades, trayectoria, índice de precios del alquiler, alquileres, viviendas turísticas, empleo y pensiones, y nacionalidad por país: 374 de los 440 indicadores) los regenera con una orden la cadena de [`construir/`](../construir/LEEME.md), que reescribe sin rutas absolutas lo que estos scripts hacían. Lo demás se cargó una vez con el script de su fase. Cada script está tal como se ejecutó, en una carpeta con el nombre de su fase (`atlas-sid`, `atlas-p06`…); muchos escriben sobre una copia del sitio de la fase anterior y 53 de los 190 llevan rutas absolutas del entorno en que se ejecutaron. Los que se siguen usando son los de `atlas-auditoria5` (territorio y superficies, al cargar un seccionado nuevo), `atlas-series-robustas`, `atlas-callejero` y `atlas-p14`.
 
 `INDICE.json` da, para cada script, su huella sha256, su primera línea de descripción y los ficheros de `datos/` y `geo/` que nombra. Que un script nombre un fichero no prueba que lo genere: puede solo leerlo. Se rehace con `python3 herramientas/indice_scripts.py --escribe`, y el comprobador avisa (regla A06) cuando no está al día.
 
@@ -45,7 +45,7 @@ Las tablas originales del INE, del IECA, del Ministerio del Interior y del SIEL 
 | `atlas-desfase-censo` | Control, sin datos: población del Atlas del año t frente al Censo a 1 de enero de t+1 |
 | `atlas-auditoria4` | Zona ERACIS en todos los indicadores que llegan a barrio, elecciones en los ámbitos propios que parten municipios e índice de precios del alquiler (IPVA) |
 | `atlas-callejero` | Callejero del Censo Electoral del INE para «Buscar la sección de una calle» (`callejero.json`) |
-| `atlas-auditoria5` | Seccionados completos de 2011 a 2026: contornos, superficies sin simplificar y pertenencia anual a barrio, zona de la capital, zona ERACIS y arciprestazgo; alquiler desde 2011; Padrón continuo de 2011 a 2022; nombres de lugar. Lo que hace cada script, en su [`LEEME.md`](atlas-auditoria5/LEEME.md) |
+| `atlas-auditoria5` | Seccionados completos de 2011 a 2026: contornos, superficies sin simplificar y pertenencia anual a barrio, zona de la capital, zona ERACIS y arciprestazgo; alquiler desde 2011; Padrón continuo de 2011 a 2022; empleo, pensiones y nacionalidad por país del IECA dentro de la cadena; nombres de lugar. Lo que hace cada script, en su [`LEEME.md`](atlas-auditoria5/LEEME.md) |
 
 ## Lo que falta
 

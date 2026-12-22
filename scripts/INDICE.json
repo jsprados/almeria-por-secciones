@@ -409,6 +409,31 @@
    "nombra_geo": []
   },
   {
+   "ruta": "scripts/atlas-auditoria5/carga_ieca.py",
+   "sha256": "27c0bc0ff1b5d73284941c70b8cc4c78ce7c02a84bb9c70d6474ddd9a95e8f7b",
+   "lineas": 119,
+   "descripcion": "Pasa a la cadena los indicadores del IECA ya publicados: los 15 de EPABRA y los 104 de nacionalidad por país (SIMA).",
+   "nombra_datos": [
+    "comprobaciones",
+    "cpob",
+    "manifiesto",
+    "perfil"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-auditoria5/carga_nacionalidad_padron.py",
+   "sha256": "c8d7055d0ed15c47ae5adb39f7971c23a5a0270978a3cc8c9b7b00c45e679ca4",
+   "lineas": 156,
+   "descripcion": "Nacionalidad por país del Padrón por secciones censales (IECA, SIMA): de 2016-2020 a 2011-2020.",
+   "nombra_datos": [
+    "comprobaciones",
+    "manifiesto",
+    "ppob"
+   ],
+   "nombra_geo": []
+  },
+  {
    "ruta": "scripts/atlas-auditoria5/carga_padron.py",
    "sha256": "b974175bfde537bef9328e3c6b2e4f91f5bb60e52cb2dbb6cd5fb0f02da1d123",
    "lineas": 76,
@@ -2537,7 +2562,7 @@
   {
    "ruta": "scripts/atlas-p14/glosario_fuente.py",
    "origen": "repositorio (fase P14)",
-   "sha256": "e8d5831362c3853ae609a7e28bbbd6d9c6536de9d96efbedd32ea5b936f2f1ef",
+   "sha256": "1c4cc9bcc665eb2cd1a6fdd661571197cf730171d835c6ebe406e1fef01e5ca2",
    "lineas": 146,
    "descripcion": "Almería por secciones · fase P14 (plan de mejora del 18-12-2026)",
    "nombra_datos": [

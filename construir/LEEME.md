@@ -1,17 +1,18 @@
 # Cadena reproducible de `datos/`
 
-Con una sola orden descarga las tablas de origen, regenera con ellas los ficheros de `datos/` que cubre y los compara con los publicados, valor a valor y estado a estado. Cubre 255 de los 440 indicadores de la página, con todas sus fuentes (288 series): los del Atlas de distribución de renta de los hogares (ADRH), los del Censo Anual de Población y los del Padrón continuo, las densidades, el índice de nivel y trayectoria, el índice de precios del alquiler (IPVA), los alquileres de la base SERPAVI y las viviendas turísticas. Lo demás se cargó una sola vez (ver «Lo que no cubre»).
+Con una sola orden descarga las tablas de origen, regenera con ellas los ficheros de `datos/` que cubre y los compara con los publicados, valor a valor y estado a estado. Cubre 374 de los 440 indicadores de la página, con todas sus fuentes (407 series): los del Atlas de distribución de renta de los hogares (ADRH), los del Censo Anual de Población y los del Padrón continuo, las densidades, el índice de nivel y trayectoria, el índice de precios del alquiler (IPVA), los alquileres de la base SERPAVI, las viviendas turísticas y, del IECA, el empleo y las pensiones (EPABRA) y la nacionalidad por país (SIMA). Lo demás se cargó una sola vez (ver «Lo que no cubre»).
 
 `todo.py` no toca `datos/` ni la página: escribe en una carpeta de salida. `actualiza.py` lleva a `datos/` lo que cambia, y el flujo *Actualización de datos* lo hace en una rama con su pull request. Todo funciona con la biblioteca estándar de Python 3; solo los scripts que calculan con polígonos, en `scripts/atlas-auditoria5/`, necesitan shapely, pyproj y pyshp.
 
 ```
-python3 construir/todo.py --crudos <carpeta> [--descargar [--forzar]] [--salida <carpeta>] [--esperadas <informe.json>]
+python3 construir/todo.py --crudos <carpeta> [--descargar [--forzar]] [--salida <carpeta>] [--esperadas <informe.json>] [--ieca <años>]
 python3 construir/actualiza.py --salida <carpeta> [--escribe] [--informe <ruta sin extensión>]
 ```
 
-- `--crudos`: las tablas del INE en JSON, con su número como nombre (`30842.json`…), la base SERPAVI (`serpavi.xlsx`) y un libro por edición de viviendas turísticas (`vt_MAY2026.xlsx`…). Con `--descargar` baja lo que falte y, con `--forzar`, todo. En esa carpeta queda `registro.json` con la dirección, la fecha, los bytes y la huella sha256 de cada fichero. Ni los ficheros de origen ni el registro van al repositorio.
+- `--crudos`: las tablas del INE en JSON, con su número como nombre (`30842.json`…), la base SERPAVI (`serpavi.xlsx`), un libro por edición de viviendas turísticas (`vt_MAY2026.xlsx`…) y, del IECA, un fichero por fuente y año con las respuestas de sus consultas (`ieca_epabra_2025.json`, `ieca_sima_2025.json`). Con `--descargar` baja lo que falte y, con `--forzar`, todo. En esa carpeta queda `registro.json` con la dirección, la fecha, los bytes y la huella sha256 de cada fichero. Ni los ficheros de origen ni el registro van al repositorio.
 - `--salida` (por omisión `salida_construir/`): los `datos/` generados, `informe_diferencias.md` e `informe_diferencias.json` y, si hacen falta, `pendientes.md` y `fallo.txt`.
 - `--esperadas`: informe con diferencias ya presentadas al responsable; la orden termina con error solo si aparece otra. Sin el argumento, cualquier diferencia es error. La CI usa `construir/diferencias_presentadas.json`.
+- `--ieca`: años anteriores de EPABRA y SIMA que hay que rehacer, separados por comas. Sin él, la cadena rehace el último y los que falten: el servidor tarda de dos a seis minutos por año si no atiende nada más, y bastante más si hay otra descarga a la vez. Los pasa la vigilancia cuando detecta una revisión.
 
 | Código de salida de `todo.py` | Qué significa | Qué hace el flujo de GitHub |
 |---:|---|---|
@@ -20,7 +21,7 @@ python3 construir/actualiza.py --salida <carpeta> [--escribe] [--informe <ruta s
 | 3 | No ha podido terminar: falta una tabla, el INE ha cambiado una etiqueta o una estructura. El motivo, en `fallo.txt` | Incidencia y ejecución en rojo |
 | 4 | Nada cambia, pero hay datos nuevos que no entran solos. Qué falta, en `pendientes.md` | Incidencia |
 
-Resultado del 22-12-2026 (versión 1.5.0): 288 series, 1.097.590 celdas comparadas, 1.097.590 iguales.
+Resultado del 22-12-2026 (versión 1.5.0): 407 series, 1.479.780 celdas comparadas, 1.479.780 iguales.
 
 ## Qué entra solo y qué no
 
@@ -28,8 +29,9 @@ Resultado del 22-12-2026 (versión 1.5.0): 288 series, 1.097.590 celdas comparad
 - **Un año nuevo** del ADRH o del Censo entra solo si lo traen todas las tablas que cubren la serie, el seccionado que le corresponde ya está en `geo/` y los códigos con dato casan uno a uno con los dibujados en sección, distrito y municipio (`altas.py`). Si falla una condición, se queda fuera con su motivo y sus recuentos.
 - **Una edición nueva** de viviendas turísticas entra sola si sus códigos casan con un solo seccionado, sus secciones suman lo que el INE publica por distrito, municipio y provincia y el porcentaje municipal sigue saliendo de las viviendas del Censo de 2021 (`turisticas.py`).
 - **Un año nuevo de SERPAVI** entra solo si sus códigos y sus sumas cuadran (`serpavi.py`).
+- **Un año nuevo del IECA** llega como una consulta con otro número, que la cadena busca en el índice de cada actividad (`ieca.py`). El de EPABRA entra solo si trae todos los indicadores y sus secciones casan una a una con el seccionado de ese año, que tiene que estar cargado; sus topes se reconocen con las secciones de toda Andalucía. El de SIMA, si los países suman el total en cada sección y la población y la nacionalidad española son las del Censo Anual del INE, que tiene que haber entrado antes. Si un país que la página no da pasa de 1.000 residentes, el año entra igual y se avisa.
 - **El Padrón continuo** no trae años nuevos: el INE dejó de publicarlo con los datos a 1 de enero de 2022. Sus recuentos por sección están en `insumos/padron.json` y la cadena no los vuelve a descargar; se rehacen los indicadores, porque la composición de un barrio o de una zona sí puede cambiar.
-- El IPVA, SERPAVI y las viviendas turísticas van aparte: si una de estas fuentes falla, sus ficheros se quedan como están, se dice en `pendientes.md` y el resto sigue.
+- El IPVA, SERPAVI, las viviendas turísticas, EPABRA y SIMA van aparte: si una de estas fuentes falla, sus ficheros se quedan como están, se dice en `pendientes.md` y el resto sigue.
 - **Nada se borra.** `actualiza.py` se para sin escribir si lo generado no trae un nivel, una unidad o un año que está publicado, o si trae un indicador que `datos/` no tiene: uno nuevo entra a mano, con su método.
 
 `actualiza.py` conserva la procedencia publicada (método, casado, notas) y cambia solo años, niveles, fechas, huellas, valores y cobertura. Después rehace lo que depende de los datos: el manifiesto, los controles que enseña Método (`datos/comprobaciones.json`), los ámbitos propios de las fuentes que no se vuelven a descargar y los compendios `ficha.json` y `extremos.json`.
@@ -59,6 +61,8 @@ El flujo `.github/workflows/actualiza-datos.yml` hace las dos órdenes con fiche
 | 59058, 59060, 59061 | IPVA | ipva, ipvav |
 | Base SERPAVI (xlsx) | Ministerio de Vivienda: alquiler de vivienda habitual | alqc_*, alqu_* |
 | 39363, 39366 y tabla 5 (un xlsx por edición) | Viviendas turísticas, estadística experimental del INE | vtn, vtpl, vtpv, vtp, vtd |
+| EPABRA (cuatro consultas BADEA por año) | IECA: empleo registrado, desempleo, pensiones y estudios por sección | ides, idld, iemp… (15) |
+| SIMA (una consulta BADEA por año) | IECA: Censo Anual por sección y país de nacionalidad | np*, nd*, ni*, nq* (104) |
 
 ## Módulos
 
@@ -75,7 +79,7 @@ El flujo `.github/workflows/actualiza-datos.yml` hace las dos órdenes con fiche
 | `padron.py` | Padrón continuo, 2011-2022, con las fórmulas del Censo Anual, y su distancia con el Censo en 2021 |
 | `densidad.py` | den, cden y pdden, con la superficie de cada seccionado |
 | `trayectoria.py` | Índice propio de nivel y trayectoria |
-| `ipva.py`, `serpavi.py`, `turisticas.py` | Las tres fuentes que van aparte |
+| `ipva.py`, `serpavi.py`, `turisticas.py`, `ieca.py` | Las fuentes que van aparte. `ieca.py --fuente epabra --anios 2016-2025 --descargar --crudos <carpeta>` comprueba además que años ya cargados se rehacen sin diferencias |
 | `ambitos.py` | Ámbitos propios de las fuentes que se cargaron una sola vez, a partir de los recuentos por sección de `datos/` |
 | `controles.py`, `compendios.py` | Controles que enseña Método; `ficha.json` y `extremos.json` |
 | `manifiesto.py` | Entradas del manifiesto de las fuentes de la cadena |
@@ -113,7 +117,7 @@ Los tres scripts están en `scripts/atlas-auditoria5/`. Si además el seccionado
 
 ## Lo que no cubre
 
-- **IECA**: empleo y pensiones (EPABRA), nacionalidad por país (SIMA), establecimientos y grado de urbanización. Cada año llega como una consulta BADEA con otro número, que hay que buscar. La vigilancia repite las consultas conocidas y avisa cuando una cumple un año. `ambitos.py` sí rehace sus ámbitos propios.
+- **Otras series del IECA**: la nacionalidad por país del Padrón (SIMA, 2011-2020) y el grado de urbanización, que están cerradas, y los establecimientos, que salen de situar cada empresa del Directorio en su sección (`scripts/atlas-ieca/`). La vigilancia repite las consultas de las dos primeras y avisa cuando el Directorio cumple un año sin revisar. `ambitos.py` sí rehace sus ámbitos propios.
 - **Vivienda del Censo de 2021** (vnp, vprop, valq, votr): consulta a medida sin tabla descargable; no cambia.
 - **Elecciones**: cada convocatoria se carga una vez (`scripts/atlas-p10` a `atlas-p12`; municipales de 2027, en preparación).
 - La procedencia se escribe, pero no entra en la comparación.

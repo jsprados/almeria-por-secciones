@@ -5,32 +5,34 @@ Fase 1: Atlas de distribución de renta de los hogares (ADRH) del INE. Fase 2: C
 población. Fase 3: los demás bloques del Censo Anual por secciones, el perfil demográfico, las densidades, el
 Índice de Precios de Vivienda en Alquiler (IPVA), el índice propio de nivel y trayectoria, el alquiler de vivienda de
 la base de datos SERPAVI del Ministerio de Vivienda y Agenda Urbana, las viviendas turísticas del INE y el Padrón continuo.
+Fase 5: los indicadores por secciones de EPABRA y la nacionalidad por país de SIMA, del IECA (la fase 4 es ambitos.py).
 
 Uso:
-  python3 construir/todo.py --crudos <carpeta> [--descargar] [--salida <carpeta>] [--esperadas <json>]
+  python3 construir/todo.py --crudos <carpeta> [--descargar] [--salida <carpeta>] [--esperadas <json>] [--ieca <años>]
 
-  --crudos      carpeta con las tablas del INE en JSON (<id>.json), la base SERPAVI (serpavi.xlsx) y un libro por edición
-                de viviendas turísticas (vt_MAY2026.xlsx…); la lista está en piezas(). Allí se guarda registro.json con la
-                URL, la fecha, los bytes y la huella sha256 de cada fichero (no va al repositorio).
+  --crudos      carpeta con las tablas del INE en JSON (<id>.json), la base SERPAVI (serpavi.xlsx), un libro por edición
+                de viviendas turísticas (vt_MAY2026.xlsx…) y un fichero por año del IECA (ieca_epabra_2025.json…); la lista
+                está en piezas(). Allí se guarda registro.json con la URL, la fecha, los bytes y la huella sha256 de cada
+                fichero (no va al repositorio).
   --descargar   descarga las que falten (con --forzar, todas): las tablas, de www.ine.es/jaxiT3/files/t/es/json/<id>.json;
                 la base SERPAVI, del enlace de la página del Ministerio; las ediciones de viviendas turísticas, las que
-                enlace la página del INE.
+                enlace la página del INE; las consultas del IECA, de su índice por años.
   --salida      carpeta donde se escriben datos/ generados y el informe (por omisión, ./salida_construir).
   --esperadas   informe de diferencias ya presentadas: la orden termina con error solo si
                 aparece una diferencia que no está en él. Sin este argumento, cualquier diferencia es error.
+  --ieca        años ya cargados del IECA que hay que rehacer además del último, separados por comas: los que la vigilancia
+                haya visto revisados.
 
 Insumos territoriales, leídos del repositorio y no de las tablas: datos/unidades.json,
 datos/manifiesto.json (casado año-seccionado), geo/seccion_anual.json, geo/distrito_anual.json, geo/seccion_2026.json,
 construir/insumos/ (asignaciones de P06 y P07, superficies por seccionado y secciones comparables con 2016).
 Los recuentos del Padrón continuo, una serie terminada en 2022, están en construir/insumos/padron.json y no se descargan.
-Del IECA, solo datos/ides.json (tasa de desempleo registrado), que entra en el índice de trayectoria.
 
 Años: los que ya están casados en el manifiesto y los que entran solos con las condiciones de altas.py. Las ediciones de
-viviendas turísticas, con las de turisticas.py.
+viviendas turísticas, con las de turisticas.py. Los años del IECA, con las de ieca.py.
 
-El índice de precios del alquiler, la base SERPAVI y las viviendas turísticas no dependen de las demás fuentes ni al
-revés: si una no se puede descargar o ha cambiado de estructura, sus ficheros se quedan como están, se dice en
-pendientes.md y el resto sigue.
+El índice de precios del alquiler, la base SERPAVI, las viviendas turísticas, EPABRA y SIMA van aparte: si una no se puede
+descargar o ha cambiado de estructura, sus ficheros se quedan como están, se dice en pendientes.md y el resto sigue.
 
 No toca datos/ del repositorio: escribe en --salida y compara con datos/ valor a valor y estado a estado.
 
@@ -59,6 +61,7 @@ import compara  # noqa: E402
 import densidad  # noqa: E402
 import derivados  # noqa: E402
 import escritura  # noqa: E402
+import ieca  # noqa: E402
 import ine  # noqa: E402
 import ipva  # noqa: E402
 import manifiesto  # noqa: E402
@@ -75,7 +78,7 @@ SERIE = {'adrh': adrh.TABLAS + list(adrh.TABLAS_PROVINCIA.values()), 'censo': ce
 # Tablas del INE de cada fuente. Si falla una fuente que no está en APARTE, la cadena se para.
 TABLAS = {'adrh': SERIE['adrh'], 'censo': censo.TABLAS + list(censo_seccion.TABLAS), 'ipva': [t for t, _ in ipva.TABLAS.values()],
           'vt': turisticas.TABLAS}
-APARTE = ('ipva', 'alq', 'vt')
+APARTE = ('ipva', 'alq', 'vt', 'epabra', 'sima')
 
 FUERA = {
     'vnp, vprop, valq, votr': 'Censo 2021 de viviendas: consulta a medida, sin tabla descargable; no cambia',
@@ -87,13 +90,18 @@ class Fallo(Exception):
     """La cadena no puede seguir por una causa conocida: el texto es para el responsable."""
 
 
-def _procedencia_publicada(k):
+def _publicado(k):
     with open(os.path.join(RAIZ, 'datos', f'{k}.json'), encoding='utf-8') as f:
-        return json.load(f)['procedencia']
+        return json.load(f)
 
 
-def piezas(crudos, descargar):
-    """Ficheros de origen de la cadena y avisos: ({clave del registro: (fuente, fichero, enlace, nombre, descarga)}, [avisos])."""
+def _procedencia_publicada(k):
+    return _publicado(k)['procedencia']
+
+
+def piezas(crudos, descargar, pedidos):
+    """Ficheros de origen de la cadena: ({clave del registro: (fuente, fichero, enlace, nombre, descarga)},
+    {fuente del IECA: {año: consultas}} que se rehacen, [avisos]). pedidos: años del IECA que se quieren rehacer."""
     P = {t: (fuente, f'{t}.json', ine.URL.format(id=t), f'la tabla {t} del INE', lambda t=t: ine.descargar(t, crudos))
          for fuente, tt in TABLAS.items() for t in tt}
     enlace = _procedencia_publicada('alqc_n').get('fichero_origen')
@@ -102,7 +110,14 @@ def piezas(crudos, descargar):
     for p in ediciones:
         P[p] = ('vt', turisticas.libro(p), turisticas.URL.format(turisticas.edicion(p)),
                 f'la edición de {turisticas.nombres(p)["larga"]} de viviendas turísticas del INE', lambda p=p: turisticas.descargar(p, crudos))
-    return P, [aviso] if aviso else []
+    avisos, anios_ieca = [aviso], {}
+    for fuente, k in ieca.TESTIGO.items():
+        anios_ieca[fuente], aviso = ieca.anios(fuente, crudos, _procedencia_publicada(k), descargar, pedidos)
+        avisos.append(aviso)
+        for y, consultas in anios_ieca[fuente].items():
+            P[f'{fuente} {y}'] = (fuente, ieca.fichero(fuente, y), ieca.INDICE.format(ieca.NODO[fuente]), f'el año {y} de {compara.NOMBRE[fuente]}',
+                                  lambda f=fuente, y=y, c=consultas: ieca.descargar(f, y, c, crudos))
+    return P, anios_ieca, [a for a in avisos if a]
 
 
 def registro_de(crudos, P, descargar, forzar):
@@ -192,10 +207,11 @@ def anota_origen(d, registro, tablas=None):
     return d
 
 
-def construye_aparte(crudos, registro, faltan, cpob):
+def construye_aparte(crudos, registro, faltan, man, TC, cpob, perfil, anios_ieca):
     """Las fuentes de APARTE, cada una por su lado. faltan: las que no se han podido descargar, con su motivo.
-    Devuelve (documentos, controles para datos/comprobaciones.json, pendientes)."""
-    ins, controles, pendientes = os.path.join(AQUI, 'insumos'), {}, []
+    Devuelve (documentos, controles para datos/comprobaciones.json, {fuente: {año nuevo: unión}}, pendientes,
+    {fuente del IECA: {año rehecho: consultas}})."""
+    ins, controles, nuevas, pendientes, hechas = os.path.join(AQUI, 'insumos'), {}, {}, [], {}
 
     def de_ipva():
         return {k: anota_origen(d, registro) for k, d in ipva.construye(RAIZ, crudos).items()}
@@ -206,14 +222,30 @@ def construye_aparte(crudos, registro, faltan, cpob):
 
     def de_vt():
         publicadas = turisticas.publicadas(_procedencia_publicada('vtn'))
-        dd, controles['viv_turistica'], nuevas = turisticas.construye(RAIZ, ins, crudos, publicadas, altas.dibujados(RAIZ), cpob)
-        pendientes.extend(nuevas)
+        dd, controles['viv_turistica'], sin_entrar = turisticas.construye(RAIZ, ins, crudos, publicadas, altas.dibujados(RAIZ), cpob)
+        pendientes.extend(sin_entrar)
         for d in dd.values():
             anota_origen(d, registro, [t for t in d['procedencia']['tabla'].split(', ') if t in turisticas.TABLAS] + compara.periodos(d))
         return dd
 
+    def de_ieca(fuente):
+        rehacer, casado = sorted(anios_ieca[fuente]), altas.casados(man, fuente)
+        dd, uniones, sin_entrar, control = (
+            ieca.construye_epabra(RAIZ, crudos, rehacer, casado, altas.dibujados(RAIZ)) if fuente == 'epabra'
+            else ieca.construye_sima(RAIZ, crudos, rehacer, casado, TC, cpob, perfil))
+        for d in dd.values():
+            d['procedencia']['consulta'] = max(registro[f'{fuente} {y}']['fecha'] for y in rehacer)[:10]
+        hechas[fuente] = {y: ieca.consultas_de(crudos, fuente, y) for y in rehacer if str(y) in control}
+        # los años que no se rehacen conservan su control
+        controles[fuente] = dict(sorted({**_publicado('comprobaciones').get(fuente, {}), **control}.items()))
+        if uniones:
+            nuevas[fuente] = uniones
+        pendientes.extend(sin_entrar)
+        return dd
+
     docs = {}
-    for fuente, hace in (('ipva', de_ipva), ('alq', de_alq), ('vt', de_vt)):
+    for fuente, hace in (('ipva', de_ipva), ('alq', de_alq), ('vt', de_vt), ('epabra', lambda: de_ieca('epabra')),
+                         ('sima', lambda: de_ieca('sima'))):
         motivo = faltan.get(fuente)
         if not motivo:
             try:
@@ -222,12 +254,13 @@ def construye_aparte(crudos, registro, faltan, cpob):
                 motivo = f'sus ficheros de origen no son como se esperaba: {type(e).__name__}: {e}'
         if motivo:
             pendientes.append({'fuente': fuente, 'anio': None, 'motivo': motivo})
-    return docs, controles, pendientes
+    return docs, controles, nuevas, pendientes, hechas
 
 
-def construye(crudos, registro, faltan, man):
+def construye(crudos, registro, faltan, man, anios_ieca):
     """Todos los documentos de la cadena. man: manifiesto con las altas ya registradas.
-    Devuelve (documentos, perfil, sensibilidad del índice de trayectoria, avisos de unidad, controles, pendientes)."""
+    Devuelve (documentos, perfil, sensibilidad del índice de trayectoria, avisos de unidad, controles, altas del IECA, pendientes,
+    años del IECA rehechos con sus consultas)."""
     ins = os.path.join(AQUI, 'insumos')
     TA = ag.Territorio(RAIZ, ins, altas.casados(man, 'adrh'))
     TC = ag.Territorio(RAIZ, ins, altas.casados(man, 'censo'))
@@ -236,21 +269,21 @@ def construye(crudos, registro, faltan, man):
     propios.update(censo_seccion.construye(TC, crudos, propios['cpob']))
     for k, d in propios.items():
         docs[k] = anota_origen(d, registro)
-    aparte, controles, pendientes = construye_aparte(crudos, registro, faltan, docs['cpob'])
+    pub = _publicado('perfil')
+    anios, u = censo_seccion.perfil(TC, crudos, pub['nacionalidades'])
+    perfil = {'procedencia': {'fuente': pub['procedencia']['fuente'], 'tabla': '69109, 66475', 'anios': anios},
+              'grupos': pub['grupos'], 'nacionalidades': pub['nacionalidades'], 'u': u}
+    aparte, controles, nuevas, pendientes, hechas = construye_aparte(crudos, registro, faltan, man, TC, docs['cpob'], perfil, anios_ieca)
     docs.update(aparte)
     S = densidad.Superficies(RAIZ, ins)
     docs['den'] = densidad.construye(S, docs['pob'], TA.casado, 'adrh')
     docs['cden'] = densidad.construye(S, docs['cpob'], TC.casado, 'censo')
     del_padron, controles['padron'] = padron.construye(RAIZ, ins, docs)
     docs.update(del_padron)
-    ides = json.load(open(os.path.join(RAIZ, 'datos', 'ides.json'), encoding='utf-8'))
-    tray, sensibilidad = trayectoria.construye(ins, {'ides': ides, **{k: docs[k] for k in ('rnp', 'r60', 'pob')}}, TA.SEC)
+    tray, sensibilidad = trayectoria.construye(ins, {'ides': docs.get('ides') or _publicado('ides'),
+                                                     **{k: docs[k] for k in ('rnp', 'r60', 'pob')}}, TA.SEC)
     docs.update(tray)
-    pub = json.load(open(os.path.join(RAIZ, 'datos', 'perfil.json'), encoding='utf-8'))
-    anios, u = censo_seccion.perfil(TC, crudos, pub['nacionalidades'])
-    perfil = {'procedencia': {'fuente': pub['procedencia']['fuente'], 'tabla': '69109, 66475', 'anios': anios},
-              'grupos': pub['grupos'], 'nacionalidades': pub['nacionalidades'], 'u': u}
-    return docs, anota_origen(perfil, registro), sensibilidad, avisos, controles, pendientes
+    return docs, anota_origen(perfil, registro), sensibilidad, avisos, controles, nuevas, pendientes, hechas
 
 
 def escribe_salida(carpeta, docs, perfil, man):
@@ -275,12 +308,13 @@ def escribe_salida(carpeta, docs, perfil, man):
 def ejecuta(a):
     man = json.load(open(os.path.join(RAIZ, 'datos', 'manifiesto.json'), encoding='utf-8'))
     os.makedirs(a.crudos, exist_ok=True)
-    P, avisos_descarga = piezas(a.crudos, a.descargar)
+    P, anios_ieca, avisos_descarga = piezas(a.crudos, a.descargar, a.ieca)
     reg, faltan = registro_de(a.crudos, P, a.descargar, a.forzar)
     nuevas, pendientes = altas.decide(RAIZ, a.crudos, man, SERIE)
     base = json.loads(json.dumps(man))
     altas.registra(man, nuevas)
-    docs, perfil, sensibilidad, avisos, controles, sin_entrar = construye(a.crudos, reg, faltan, man)
+    docs, perfil, sensibilidad, avisos, controles, nuevas_ieca, sin_entrar, hechas = construye(a.crudos, reg, faltan, man, anios_ieca)
+    nuevas.update(nuevas_ieca)
     pendientes += sin_entrar
     sal = os.path.join(a.salida, 'datos')
     escribe_salida(sal, docs, perfil, man)
@@ -294,7 +328,7 @@ def ejecuta(a):
     inf['crudos'] = {t: {c: reg[t][c] for c in ('url', 'fecha', 'bytes', 'sha256')} for t in P if t in reg}
     inf['comprobaciones'] = controles
     inf['fuera_de_esta_fase'] = FUERA
-    inf['altas'], inf['pendientes'] = nuevas, pendientes
+    inf['altas'], inf['pendientes'], inf['consultas_ieca'] = nuevas, pendientes, hechas
     escritura.escribe(os.path.join(a.salida, 'informe_diferencias.json'), inf)
     with open(os.path.join(a.salida, 'informe_diferencias.md'), 'w', encoding='utf-8') as f:
         f.write(compara.markdown(inf, FUERA))
@@ -302,9 +336,12 @@ def ejecuta(a):
         with open(os.path.join(a.salida, 'pendientes.md'), 'w', encoding='utf-8') as f:
             f.write('\n'.join(['Hay datos de origen que la cadena no ha incorporado. Qué falta en cada caso:', '']
                               + compara.lista_pendientes(pendientes)) + '\n')
-    print(f'indicadores {inf["indicadores_generados"]}, celdas {inf["celdas_comparadas"]}, iguales {inf["celdas_iguales"]}, '
-          f'diferencias {inf["diferencias"]}, perfil con diferencias {inf["perfil"]["distintas"]} de {inf["perfil"]["comparadas"]}, '
-          f'manifiesto con diferencias {len(inf["manifiesto"]["diferencias_estructurales"])}')
+    resumen = (f'indicadores {inf["indicadores_generados"]}, celdas {inf["celdas_comparadas"]}, iguales {inf["celdas_iguales"]}, '
+               f'diferencias {inf["diferencias"]}, perfil con diferencias {inf["perfil"]["distintas"]} de {inf["perfil"]["comparadas"]}, '
+               f'manifiesto con diferencias {len(inf["manifiesto"]["diferencias_estructurales"])}')
+    print(resumen)
+    if os.environ.get('GITHUB_ACTIONS'):  # nota en la página de la ejecución
+        print(f'::notice title=Cadena de datos::{resumen}, pendientes {len(pendientes)}')
     for fuente, por_anio in nuevas.items():
         print(f'año nuevo que entra solo en {compara.NOMBRE[fuente]}:', ', '.join(map(str, por_anio)))
     for x in inf['avisos_descarga']:
@@ -333,6 +370,7 @@ def main():
     ap.add_argument('--forzar', action='store_true')
     ap.add_argument('--salida', default='salida_construir')
     ap.add_argument('--esperadas')
+    ap.add_argument('--ieca', default=(), type=lambda s: [int(y) for y in s.split(',') if y])
     a = ap.parse_args()
     os.makedirs(a.salida, exist_ok=True)
     fallo = os.path.join(a.salida, 'fallo.txt')

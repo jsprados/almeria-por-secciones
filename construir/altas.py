@@ -21,6 +21,8 @@ SECCIONADO = {'adrh': lambda t: t + 1, 'censo': lambda t: t}
 # Tabla y serie con las que se cuentan los códigos con dato: la población total de cada unidad.
 POBLACION = {'adrh': ('30850', {'Conceptos demógraficos': 'Población'}),
              'censo': ('69106', {'Sexo': 'Total', 'Nacionalidad': 'Total'})}
+SIN_SECCIONADO = ('el seccionado de {} no está en geo/: hay que cargarlo y asignar sus secciones nuevas a barrios, zonas y '
+                  'arciprestazgos')
 
 
 def anios_de(ruta):
@@ -85,9 +87,7 @@ def decide(raiz, crudos, man, tablas):
             geo = geo or dibujados(raiz)
             sd = SECCIONADO[fuente](anio)
             if sd not in geo:
-                pendientes.append({'fuente': fuente, 'anio': anio, 'seccionado': sd,
-                                   'motivo': f'el seccionado de {sd} no está en geo/: hay que cargarlo y asignar sus secciones nuevas '
-                                             'a barrios, zonas y arciprestazgos'})
+                pendientes.append({'fuente': fuente, 'anio': anio, 'seccionado': sd, 'motivo': SIN_SECCIONADO.format(sd)})
                 continue
             tabla, filtro = POBLACION[fuente]
             datos = _con_dato(os.path.join(crudos, f'{tabla}.json'), filtro, anio)
@@ -115,9 +115,8 @@ def registra(man, altas):
     """Escribe en el manifiesto (en memoria) el casado de los años dados de alta."""
     for fuente, por_anio in altas.items():
         for anio, union in por_anio.items():
-            for nivel in ('seccion', 'distrito'):
+            for nivel, casado in man['fuentes'][fuente]['casado'].items():
                 u = union[nivel]
-                man['fuentes'][fuente]['casado'][nivel][str(anio)] = {
-                    'seccionado': u['geometria'], 'fichero': fichero_geo(nivel, u['geometria']),
-                    'ratio': u['ratio'], 'codigos_identicos': True}
+                casado[str(anio)] = {'seccionado': u['geometria'], 'fichero': fichero_geo(nivel, u['geometria']),
+                                     'ratio': u['ratio'], 'codigos_identicos': True}
     return man

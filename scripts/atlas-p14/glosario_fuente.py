@@ -54,7 +54,7 @@ T = [
  ('nacionalidad', 'Nacionalidad', 'Nacionalidad de la persona en el Censo o en el Padrón, española o extranjera, por país o continente. No es el lugar de nacimiento.', None, 'pagina'),
  ('lugar_nacimiento', 'Lugar de nacimiento', 'Municipio, provincia, comunidad, país o continente en que nació la persona, según el Censo o el Padrón. No es la nacionalidad.', None, 'pagina'),
  ('anio_llegada', 'Año de llegada a España', 'Cinco tramos del Censo que suman la población, según el año de llegada a España. El tramo «después de 2020» se ensancha cada año: no es una tasa anual de llegadas.', None, 'pagina'),
- ('nacionalidad_sima', 'Nacionalidad por país (IECA)', 'Personas con esa nacionalidad entre la población, por 100: Censo por secciones desde 2021 y Padrón de 2016 a 2020 (IECA, SIMA). Las dos fuentes no se encadenan.', None, 'pagina'),
+ ('nacionalidad_sima', 'Nacionalidad por país (IECA)', 'Personas con esa nacionalidad entre la población, por 100: Censo por secciones desde 2021 y Padrón de 2011 a 2020 (IECA, SIMA). Las dos fuentes no se encadenan.', None, 'pagina'),
  ('disimilitud', 'Índice de disimilitud', 'Parte de un grupo que tendría que cambiar de sección para repartirse como el otro, de 0 a 1 (Duncan y Duncan, 1955). Solo en unidades con 5 o más secciones y 100 o más personas del grupo.', None, 'pagina'),
  ('aislamiento', 'Índice de aislamiento', 'Proporción media del grupo en la sección donde vive una persona del grupo, de 0 a 1 (Lieberson); se lee frente al peso del grupo en la unidad.', None, 'pagina'),
  ('cociente_localizacion', 'Cociente de localización', 'Porcentaje del grupo en la unidad entre el de su municipio: 1 es igual que el municipio; 2, el doble.', None, 'pagina'),

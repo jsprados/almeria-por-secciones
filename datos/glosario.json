@@ -220,7 +220,7 @@
   {
    "id": "nacionalidad_sima",
    "t": "Nacionalidad por país (IECA)",
-   "c": "Personas con esa nacionalidad entre la población, por 100: Censo por secciones desde 2021 y Padrón de 2016 a 2020 (IECA, SIMA). Las dos fuentes no se encadenan.",
+   "c": "Personas con esa nacionalidad entre la población, por 100: Censo por secciones desde 2021 y Padrón de 2011 a 2020 (IECA, SIMA). Las dos fuentes no se encadenan.",
    "f": "pagina"
   },
   {

@@ -17,23 +17,24 @@ revisados de las tablas que usa la página:
 - Ministerio de Vivienda, base de datos SERPAVI del alquiler (fuente «alq»):
   enlace de la página del Ministerio, fecha y tamaño del fichero frente a la
   referencia.
-- IECA, consultas BADEA de la procedencia (EPABRA, SIMA, DEGURBA): repite
-  cada petición cuya huella consta (sha256_crudos de datos/ o índice de la
-  caché de descarga) y compara la huella SHA-256 de la respuesta.
-- Fuentes cuyo año nuevo no se puede descubrir desde aquí (cada año del IECA
-  es una consulta con otro número): si hace un año o más de la última
-  consulta, avisa de que toca mirarlas a mano.
+- IECA, índices de consultas de EPABRA y de SIMA: años nuevos (cada año es una
+  consulta con otro número) y tablas por sección que no estaban.
+- IECA, consultas BADEA que usa la página (EPABRA, SIMA, DEGURBA): repite las
+  peticiones de la referencia y compara la huella SHA-256 de la respuesta.
+- Directorio de empresas del IECA, que se descarga como fichero: si hace un año
+  o más de la última consulta, avisa de que toca mirarlo a mano.
 
 Uso:
   python3 herramientas/vigila_fuentes.py               # comprueba e informa
   python3 herramientas/vigila_fuentes.py --incidencias # además abre incidencias en GitHub
-  python3 herramientas/vigila_fuentes.py referencia --cache-ieca DIR  # regenera la referencia entera
+  python3 herramientas/vigila_fuentes.py referencia         # regenera la del INE y la de SERPAVI
   python3 herramientas/vigila_fuentes.py referencia-cadena  # pone al día solo la de las tablas de la cadena
+  python3 herramientas/vigila_fuentes.py referencia-ieca --crudos DIR  # y la de los años del IECA que ha descargado
+  python3 herramientas/vigila_fuentes.py referencia-catalogo  # da por vistas las tablas por sección de hoy
 
-La referencia de lo que rehace la cadena (tablas y viviendas turísticas del INE
-y base SERPAVI) la renueva el flujo «Actualización de datos» en la misma pull
-request que lleva los cambios a datos/: hasta que se fusiona, la vigilancia
-sigue avisando del mismo cambio.
+La referencia de lo que rehace la cadena la renueva el flujo «Actualización de
+datos» en la misma pull request que lleva los cambios a datos/: hasta que se
+fusiona, la vigilancia sigue avisando del mismo cambio.
 
 Salidas: vigilancia.json y vigilancia.md (informe). Código de salida 0 si se
 pudo comprobar todo y no hay cambios, 1 si hay cambios, 2 si algún servidor
@@ -63,6 +64,7 @@ import incidencia
 
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "construir"))
+import ieca  # noqa: E402
 import serpavi  # noqa: E402
 import turisticas  # noqa: E402
 
@@ -71,7 +73,6 @@ REFERENCIA = RAIZ / "herramientas" / "vigilancia" / "referencia.json"
 
 INE_TEMPUS = "https://www.ine.es/wstempus/js/ES/"
 INE_JAXI = "https://www.ine.es/jaxiT3/files/t/es/json/{id}.json"
-IECA = "https://www.juntadeandalucia.es/institutodeestadisticaycartografia/intranet/admin/rest/v1.0/"
 # Intermedio de la FNMT que www.ine.es no siempre envía (campo AIA de su certificado).
 FNMT_INTERMEDIO = "http://www.cert.fnmt.es/certs/ACCOMP.crt"
 OPERACIONES_INE = {"adrh": 353, "censo": 463, "ipva": 432, "vt": 410}  # ADRH, Censo de Población (CENSOP), IPVA y VTE
@@ -85,12 +86,8 @@ AGENTE = "Mozilla/5.0 (compatible; {})".format(
     os.environ.get("ATLAS_AGENTE") or "almeria-por-secciones-vigilancia/1.0; +https://github.com/jsprados/almeria-por-secciones")
 INE_SECCIONADO = "https://www.ine.es/prodyser/cartografia/seccionado_{anio}.zip"
 INE_CALLEJERO = "https://www.ine.es/prodyser/callejero/caj_esp/caj_esp_01{anio}.zip"
-# Fuentes con un identificador nuevo por año: no hay forma de descubrirlo desde la consulta conocida.
-REVISION_ANUAL = {
-    "epabra": ("EPABRA (IECA), indicadores por secciones censales", "https://www.juntadeandalucia.es/institutodeestadisticaycartografia/dega/"),
-    "sima": ("SIMA (IECA), Censo Anual de Población por secciones censales", "https://www.juntadeandalucia.es/institutodeestadisticaycartografia/dega/sistema-de-informacion-multiterritorial-de-andalucia-sima"),
-    "est": ("Directorio de empresas y establecimientos (IECA)", "https://www.juntadeandalucia.es/institutodeestadisticaycartografia/dega/"),
-}
+# Fuentes que se descargan como fichero y no anuncian su año nuevo.
+REVISION_ANUAL = {"est": ("Directorio de empresas y establecimientos (IECA)", ieca.WEB + "dega/")}
 
 
 def ahora() -> str:
@@ -216,67 +213,6 @@ def tablas_ine(m: dict) -> dict:
             out[str(t["tabla"])] = {"fuente": fuente, "anios": anios, "ultimo": max(anios) if anios else None,
                                     "consulta": _fecha_max(t.get("consulta")), "ficheros": t.get("ficheros", [])}
     return out
-
-
-def _ints(x):
-    if isinstance(x, bool):
-        return
-    if isinstance(x, int):
-        yield x
-    elif isinstance(x, dict):
-        for v in x.values():
-            yield from _ints(v)
-    elif isinstance(x, list):
-        for v in x:
-            yield from _ints(v)
-
-
-def consultas_ieca(m: dict) -> dict:
-    """{id: {fuentes:set, ficheros:set, peticiones:{url: sha}}} desde manifiesto y procedencia de datos/."""
-    ids: dict[int, dict] = {}
-    del_ine = set(tablas_ine(m))  # la cadena también anota la huella de sus tablas en sha256_crudos
-
-    def alta(i, fuente=None, fichero=None):
-        e = ids.setdefault(int(i), {"fuentes": set(), "ficheros": set(), "peticiones": {}})
-        if fuente:
-            e["fuentes"].add(fuente)
-        if fichero:
-            e["ficheros"].add(fichero)
-        return e
-
-    for fuente, v in m["fuentes"].items():
-        if "consultas" in v:
-            for i in _ints(v["consultas"]):
-                alta(i, fuente)
-    for f in sorted(DATOS.glob("*.json")):
-        try:
-            d = json.loads(f.read_text(encoding="utf-8"))
-        except (json.JSONDecodeError, UnicodeDecodeError):
-            continue
-        p = d.get("procedencia") if isinstance(d, dict) else None
-        if not isinstance(p, dict):
-            continue
-        cb = p.get("consultas_badea")
-        if cb:
-            for i in _ints(cb):
-                alta(i, fichero=f.stem)
-            if isinstance(cb, dict):
-                for a, v in cb.items():
-                    if re.fullmatch(r"\d{4}", str(a)):
-                        for i in _ints(v):
-                            ids[int(i)].setdefault("anio", int(a))
-        crudos = p.get("sha256_crudos")
-        if isinstance(crudos, dict):
-            for k, v in crudos.items():
-                if isinstance(v, str) and k.isdigit() and k not in del_ine:  # {id: sha} de la consulta completa
-                    alta(k, fichero=f.stem)["peticiones"].setdefault(IECA + f"consulta/{k}", v)
-                elif isinstance(v, dict):  # {anio: {nombre: {url, sha256}}}
-                    for x in v.values():
-                        if isinstance(x, dict) and "url" in x and "sha256" in x:
-                            mm = re.search(r"/consulta/(\d+)", x["url"])
-                            if mm:
-                                alta(mm.group(1), fichero=f.stem)["peticiones"].setdefault(x["url"], x["sha256"])
-    return ids
 
 
 # ------------------------------------------------------------------ INE
@@ -474,10 +410,9 @@ def comprueba_revision(m, cambios, hoy: str) -> dict:
         if dias >= 365:
             cambios.append({"titulo": f"Revisión anual: {nombre}", "origen": "IECA", "tabla": fuente, "nombre": nombre,
                             "motivos": [f"la última consulta es del {consulta} y la página llega a {f.get('ultimo')}"],
-                            "recuentos": ["Cada año de esta fuente es una consulta BADEA con otro número: la vigilancia "
-                                          "repite las conocidas, pero no puede descubrir la nueva"],
-                            "siguiente": "Mirar si hay un año más. Si lo hay, cargarlo con su constructor de scripts/ y "
-                                         "regenerar la referencia; si no, cerrar esta incidencia.",
+                            "recuentos": ["Se descarga como fichero: la vigilancia no puede saber si hay uno más reciente"],
+                            "siguiente": "Mirar si hay un año más. Si lo hay, cargarlo con su constructor de scripts/; si no, "
+                                         "cerrar esta incidencia.",
                             "fila": {}, "referencia": {}, "ficheros": [], "enlace": enlace})
     return out
 
@@ -565,6 +500,47 @@ def comprueba_serpavi(red, m, ref, cambios, avisos) -> dict:
 
 # ------------------------------------------------------------------ IECA
 
+def comprueba_indices(red, m, ref, cambios, avisos) -> dict:
+    """Años de EPABRA y de SIMA que no están en datos/ y tablas por sección que el IECA añade a sus índices."""
+    out = {}
+    for fuente, nodo in ieca.NODO.items():
+        nombre, url = ieca.NOMBRE[fuente], ieca.INDICE.format(nodo)
+        cargadas = {int(a): set(v if isinstance(v, list) else [v]) for a, v in m["fuentes"][fuente]["consultas"].items()}
+        try:
+            indice = json.loads(red.get(url)[2])
+            publicadas, temas = ieca.por_anio(fuente, indice), ieca.temas(indice)
+        except (RuntimeError, ValueError, KeyError) as e:
+            avisos.append(f"IECA: no se pudo leer el índice de {nombre} ({type(e).__name__}: {e})")
+            continue
+        if not set(cargadas) <= set(publicadas):
+            avisos.append(f"IECA: el índice de {nombre} ya no trae todos los años cargados: puede haber cambiado de forma")
+        pendientes = {}
+        for anio, consultas in sorted(publicadas.items()):
+            if anio not in cargadas and anio > min(cargadas):
+                pendientes[anio] = f"año nuevo: el IECA publica {anio} y datos/ llega a {max(cargadas)}"
+            elif anio in cargadas and set(consultas) != cargadas[anio]:
+                pendientes[anio] = f"los datos de {anio} salen ahora de otras consultas"
+        for anio, motivo in pendientes.items():
+            numeros = ", ".join(map(str, sorted(publicadas[anio])))
+            cambios.append({"titulo": f"Datos nuevos: {nombre} {anio}", "origen": "IECA", "tabla": f"{nombre} {anio}", "anio": anio,
+                            "nombre": m["fuentes"][fuente]["fuente"], "motivos": [f"{motivo} (consultas BADEA {numeros})"],
+                            "recuentos": [f"Años en datos/: {min(cargadas)}-{max(cargadas)}"], "fila": {}, "referencia": {}, "cadena": True,
+                            "ficheros": [k for k, e in m["ficheros"].items() if e.get("fuente") == fuente], "enlace": url})
+        conocidos = (ref.get("temas_ieca") or {}).get(fuente)
+        nuevos = sorted(set(temas) - set(conocidos)) if conocidos else []
+        if not conocidos:
+            avisos.append(f"IECA: las tablas de {nombre} no tienen referencia")
+        if nuevos:
+            cambios.append({"titulo": f"Tablas nuevas por secciones en {nombre}", "origen": "IECA", "tabla": nombre, "nombre": None,
+                            "motivos": [f"«{t}»" for t in nuevos], "recuentos": [f"Tablas distintas en el índice: {len(temas)}"],
+                            "siguiente": "No están en la página. Para incorporar una: aprobarla y escribir su lectura en "
+                                         "construir/ieca.py. Si no interesan, basta con cerrar esta incidencia: no se vuelve a abrir.",
+                            "fila": {}, "referencia": {}, "ficheros": [], "enlace": url})
+        out[fuente] = {"publicado": max(publicadas, default=None), "cargado": max(cargadas), "pendientes": sorted(pendientes),
+                       "tablas": len(temas), "nuevas": len(nuevos), "estado": "cambio" if pendientes or nuevos else "sin_cambios"}
+    return out
+
+
 def _filas_ieca(cuerpo: bytes) -> int | None:
     try:
         d = json.loads(cuerpo)
@@ -573,8 +549,8 @@ def _filas_ieca(cuerpo: bytes) -> int | None:
     return len(d.get("data") or []) if isinstance(d, dict) else None
 
 
-def comprueba_ieca(red, ref, cambios, avisos):
-    filas = []
+def comprueba_ieca(red, m, ref, cambios, avisos):
+    filas, revisados = [], {}  # revisados: {título de la incidencia: [(fila, huellas distintas)]}
     for cid, r in sorted((ref.get("ieca") or {}).items(), key=lambda x: int(x[0])):
         pet = r.get("peticiones") or []
         fila = {"consulta": cid, "fuentes": r.get("fuentes"), "anio": r.get("anio"), "titulo": r.get("titulo"),
@@ -582,8 +558,8 @@ def comprueba_ieca(red, ref, cambios, avisos):
         distintas = []
         for p in pet:
             try:
-                _, h, b = red.get(p["url"])
-            except RuntimeError as e:
+                _, h, b = red.get(p["url"], tiempo=180)
+            except RuntimeError:
                 fila["sin_respuesta"] += 1
                 continue
             tipo = {k.lower(): v for k, v in h.items()}.get("content-type", "")
@@ -597,18 +573,27 @@ def comprueba_ieca(red, ref, cambios, avisos):
                 fila["iguales"] += 1
             else:
                 fila["distintas"] += 1
-                distintas.append({"url": p["url"], "antes": p["sha256"], "ahora": sha, "origen": p.get("origen")})
+                distintas.append(f"`{p['url'][:150]}`: `{p['sha256'][:12]}…` → `{sha[:12]}…`")
         if fila["sin_respuesta"]:
             avisos.append(f"IECA: la consulta {cid} no respondió en {fila['sin_respuesta']} de {len(pet)} peticiones")
         fila["estado"] = "cambio" if distintas else ("sin_respuesta" if fila["sin_respuesta"] == len(pet) and pet else "sin_cambios")
         if distintas:
-            cambios.append({"titulo": f"Datos nuevos: tabla {cid}", "origen": "IECA", "tabla": cid,
-                            "nombre": r.get("titulo"),
-                            "motivos": [f"{len(distintas)} de {len(pet)} respuestas de la consulta BADEA {cid} "
-                                        f"({r.get('anio') or 'año sin declarar'}) tienen otra huella SHA-256 que la de la procedencia"],
-                            "fila": fila, "referencia": {"distintas": distintas[:10]}, "ficheros": r.get("ficheros", []),
-                            "enlace": IECA + f"consulta/metainfo/{cid}"})
+            # la cadena rehace el año entero de EPABRA o de SIMA: una sola incidencia por año
+            fuente = next((f for f in r["fuentes"] if f in ieca.NODO), None)
+            revisados.setdefault((fuente, r["anio"] if fuente else cid), []).append((fila, distintas))
         filas.append(fila)
+    for (fuente, clave), casos in revisados.items():
+        consultas = {f["consulta"] for f, _ in casos}
+        tabla = f"{ieca.NOMBRE[fuente]} {clave}" if fuente else f"tabla {clave}"
+        cambios.append({"titulo": f"Datos nuevos: {tabla}", "origen": "IECA", "tabla": tabla, "nombre": casos[0][0]["titulo"],
+                        "motivos": [f"{f['distintas']} de {f['peticiones']} respuestas de la consulta BADEA {f['consulta']} "
+                                    f"({f['anio'] or 'año sin declarar'}) tienen otra huella SHA-256 que la de la referencia" for f, _ in casos],
+                        "recuentos": [f"Consulta {f['consulta']}: {f['peticiones']} peticiones repetidas, {f['iguales']} iguales, "
+                                      f"{f['distintas']} distintas, {f['sin_respuesta']} sin respuesta, {f['filas']} filas" for f, _ in casos]
+                                     + [x for _, dd in casos for x in dd[:10]],
+                        "fila": {}, "referencia": {}, "cadena": bool(fuente), "anio": clave if fuente else None,
+                        "ficheros": [k for k, e in m["ficheros"].items() if consultas & set((e.get("tabla") or "").split(", "))],
+                        "enlace": f"{ieca.API}consulta/metainfo/{casos[0][0]['consulta']}"})
     return filas
 
 
@@ -627,69 +612,65 @@ def referencia_ine(red: Red, tablas) -> dict:
     return out
 
 
-def renueva_cadena(red: Red, ref: dict) -> list:
-    """Pone al día en la referencia lo que rehace la cadena (tablas y viviendas turísticas del INE, base SERPAVI) y ha
-    cambiado. Lo que sigue igual no se toca (ni su fecha), para que el fichero solo cambie cuando hay algo que registrar.
-    Devuelve lo renovado."""
-    renovadas = []
+def _pon(donde: dict, clave: str, nuevo: dict) -> list:
+    """Renueva una entrada de la referencia si ha cambiado. Lo que sigue igual no se toca (ni su fecha), para que el
+    fichero solo cambie cuando hay algo que registrar. Devuelve [clave] si la ha renovado."""
+    if {k: v for k, v in (donde.get(clave) or {}).items() if k != "fecha"} == nuevo:
+        return []
+    donde[clave] = {**nuevo, "fecha": ahora()[:10]}
+    return [clave]
 
-    def pon(donde, clave, nuevo):
-        if {k: v for k, v in (donde.get(clave) or {}).items() if k != "fecha"} != nuevo:
-            donde[clave] = {**nuevo, "fecha": ahora()[:10]}
-            renovadas.append(clave)
+
+def renueva_cadena(red: Red, ref: dict) -> list:
+    """Pone al día en la referencia las tablas y viviendas turísticas del INE y la base SERPAVI. Devuelve lo renovado."""
+    renovadas = []
     for tid, nuevo in referencia_ine(red, tablas_ine(manifiesto())).items():
-        pon(ref["ine"], tid, nuevo)
-    pon(ref, "vt", vt_estado(red))
-    pon(ref, "serpavi", serpavi_base(red))
+        renovadas += _pon(ref["ine"], tid, nuevo)
+    return renovadas + _pon(ref, "vt", vt_estado(red)) + _pon(ref, "serpavi", serpavi_base(red))
+
+
+def renueva_ieca(ref: dict, crudos: Path) -> list:
+    """Pone al día en la referencia las consultas del IECA descargadas en la carpeta de la cadena, con las huellas de esas
+    mismas respuestas. Los años que no han entrado en datos/ se dejan fuera. Devuelve las consultas renovadas."""
+    m, renovadas = manifiesto(), []
+    for f in sorted(crudos.glob(ieca.fichero("*", "*"))):
+        d = json.loads(f.read_text(encoding="utf-8"))
+        if str(d["anio"]) not in m["fuentes"][d["fuente"]]["consultas"]:
+            continue
+        for c in d["consultas"]:
+            renovadas += _pon(ref["ieca"], str(c["consulta"]), {"fuentes": [d["fuente"]], "anio": d["anio"],
+                                                               "titulo": c["metainfo"]["metainfo"].get("title"), "peticiones": c["huellas"]})
+        # una consulta que el IECA ha sustituido por otra ya no se vigila
+        vigentes = {str(c["consulta"]) for c in d["consultas"]}
+        for cid in [k for k, r in ref["ieca"].items() if r["fuentes"] == [d["fuente"]] and r["anio"] == d["anio"] and k not in vigentes]:
+            del ref["ieca"][cid]
+            renovadas.append(cid)
     return renovadas
 
 
-def catalogo_referencia(red: Red) -> dict:
+def referencia_catalogo(red: Red) -> dict:
+    """Tablas por sección que hay hoy en el INE y en los índices del IECA."""
     avisos = []
     cat = ine_catalogo(red, avisos)
     if avisos:
         raise RuntimeError("; ".join(avisos))
-    return {"fecha": ahora()[:10], "tablas": sorted(map(int, cat))}
+    return {"catalogo": {"fecha": ahora()[:10], "tablas": sorted(map(int, cat))},
+            "temas_ieca": {"fecha": ahora()[:10], **{f: ieca.temas(json.loads(red.get(ieca.INDICE.format(n))[2])) for f, n in ieca.NODO.items()}}}
 
 
-def genera_referencia(red: Red, cache_ieca: Path | None) -> dict:
+def genera_referencia(red: Red, ref: dict) -> dict:
+    """La referencia con el estado de hoy del INE y de SERPAVI. Las huellas del IECA se conservan: son las de las respuestas
+    con las que se construyó datos/."""
     m = manifiesto()
-    ref = {"fecha": ahora()[:10], "generado": ahora(), "script": "herramientas/vigila_fuentes.py referencia",
-           "nota": ("Huellas de referencia. INE: estado del servidor el día de «fecha» (la procedencia de datos/ no guarda "
-                    "huella de las descargas del INE); al generarla se comprueba que el último año y la fecha de "
-                    "modificación de cada tabla cuadran con datos/; una tabla con «fecha» propia se renovó ese día (orden "
-                    "referencia-cadena). SERPAVI: enlace, fecha y tamaño de la base del Ministerio. Catálogo: identificadores de las tablas por sección o distrito de todas las "
-                    "operaciones del INE ya revisadas. IECA: huellas SHA-256 de las respuestas con las "
-                    "que se construyó datos/ (sha256_crudos de la procedencia o índice de la caché de descarga), no "
-                    "las de hoy. Vivienda turística: ediciones de la tabla 5 y cabeceras de sus libros."),
-           "ine": referencia_ine(red, tablas_ine(m)), "serpavi": serpavi_base(red),
-           "catalogo": catalogo_referencia(red), "vt": vt_estado(red), "ieca": {}}
-    for cid, e in sorted(consultas_ieca(m).items()):
-        pet = [{"url": u, "sha256": s, "origen": "procedencia de datos/ (sha256_crudos)"} for u, s in sorted(e["peticiones"].items())]
-        vistas = {p["url"] for p in pet}
-        titulo = None
-        if cache_ieca:
-            idx_p = cache_ieca / str(cid) / "indice.json"
-            if idx_p.exists():
-                idx = json.loads(idx_p.read_text(encoding="utf-8"))
-                for nombre, x in sorted(idx.items()):
-                    if nombre.startswith("jerarquia") or x["url"] in vistas:
-                        continue
-                    if nombre == "metainfo.json" or re.fullmatch(r"(p\d+_|dist_)?lote_\d+\.json|descarga_completa\.json", nombre):
-                        pet.append({"url": x["url"], "sha256": x["sha256"],
-                                    "origen": f"caché de descarga ({nombre}, {x.get('fecha_consulta', '')[:10]})"})
-                        vistas.add(x["url"])
-                mi = cache_ieca / str(cid) / "metainfo.json"
-                if mi.exists():
-                    titulo = json.loads(mi.read_text(encoding="utf-8"))["metainfo"].get("title")
-        anio = e.get("anio")
-        for fuente in e["fuentes"]:
-            for a, v in (m["fuentes"][fuente].get("consultas") or {}).items():
-                if cid in set(_ints(v)) and re.fullmatch(r"\d{4}", str(a)):
-                    anio = int(a)
-        ref["ieca"][str(cid)] = {"fuentes": sorted(e["fuentes"]), "ficheros": sorted(e["ficheros"]), "anio": anio,
-                                 "titulo": titulo, "peticiones": pet}
-    return ref
+    return {"fecha": ahora()[:10], "generado": ahora(), "script": "herramientas/vigila_fuentes.py referencia",
+            "nota": ("Huellas de referencia. INE: estado del servidor el día de «fecha» (la procedencia de datos/ no guarda "
+                     "huella de las descargas del INE); al generarla se comprueba que el último año y la fecha de "
+                     "modificación de cada tabla cuadran con datos/. Una entrada con «fecha» propia se renovó ese día. SERPAVI: "
+                     "enlace, fecha y tamaño de la base del Ministerio. Vivienda turística: ediciones de la tabla 5 y cabeceras de "
+                     "sus libros. IECA: dirección y huella SHA-256 de las respuestas con las que se construyó datos/, por número "
+                     "de consulta. Catálogo y temas_ieca: tablas por sección o distrito del INE y del IECA ya revisadas."),
+            "ine": referencia_ine(red, tablas_ine(m)), "serpavi": serpavi_base(red), **referencia_catalogo(red), "vt": vt_estado(red),
+            "ieca": ref["ieca"]}
 
 
 # ------------------------------------------------------------------ informe e incidencias
@@ -724,6 +705,11 @@ def informe_md(res: dict) -> str:
     if sp:
         L += ["", "## Ministerio de Vivienda, base SERPAVI del alquiler", "",
               f"{sp['url']}, del {(sp['last_modified'] or '')[:10]}, {sp['bytes']} B. Estado: {sp['estado']}."]
+    if res.get("indices"):
+        L += ["", "## IECA, índices de consultas", "", "| Fuente | Último año publicado | Último cargado | Años pendientes | Tablas | Nuevas | Estado |",
+              "|---|---:|---:|---|---:|---:|---|"]
+        L += [f"| {ieca.NOMBRE[k]} | {v['publicado']} | {v['cargado']} | {', '.join(map(str, v['pendientes'])) or 'ninguno'} | {v['tablas']} | "
+              f"{v['nuevas']} | {v['estado']} |" for k, v in res["indices"].items()]
     L += ["", "## IECA, consultas BADEA", "",
           "| Consulta | Fuente | Año | Peticiones | Iguales | Distintas | Sin respuesta | Filas | Estado |",
           "|---:|---|---:|---:|---:|---:|---:|---:|---|"]
@@ -757,10 +743,6 @@ def cuerpo_incidencia(c: dict, res: dict) -> str:
               f"- Series de la tabla: {f.get('series')}; con dato en el último año: {f.get('series_ultimo_anio')}; "
               f"valores no nulos: {f.get('con_valor')}; marcados como secreto: {f.get('secretos')}",
               f"- Huella SHA-256 del último año: `{f.get('huella_ultimo_anio')}` (referencia: `{c['referencia'].get('huella_ultimo_anio')}`)"]
-    elif c["origen"] == "IECA":
-        L += [f"- Peticiones repetidas: {f['peticiones']}; iguales: {f['iguales']}; distintas: {f['distintas']}; "
-              f"sin respuesta: {f['sin_respuesta']}; filas devueltas: {f['filas']}"]
-        L += [f"- `{d['url'][:150]}`: `{d['antes'][:12]}…` → `{d['ahora'][:12]}…`" for d in c["referencia"].get("distintas", [])]
     if c.get("cadena"):
         siguiente = ("La vigilancia no toca datos/: lanza el flujo «Actualización de datos», que rehace la tabla con la cadena. "
                      "Si algo cambia en datos/, abre una pull request en borrador que cierra esta incidencia al fusionarse; si lo "
@@ -801,9 +783,11 @@ def comprueba(args) -> int:
     res["revision"] = comprueba_revision(m, cambios, res["fecha"]) if "revision" in args.fuentes else {}
     res["vt"] = comprueba_vt(red, m, ref, cambios, avisos) if "vt" in args.fuentes else {}
     res["serpavi"] = comprueba_serpavi(red, m, ref, cambios, avisos) if "serpavi" in args.fuentes else {}
-    res["ieca"] = comprueba_ieca(red, ref, cambios, avisos) if "ieca" in args.fuentes else []
-    # tablas con cambios que la cadena sabe rehacer: el flujo solo la lanza si hay alguna
+    res["indices"] = comprueba_indices(red, m, ref, cambios, avisos) if "indices" in args.fuentes else {}
+    res["ieca"] = comprueba_ieca(red, m, ref, cambios, avisos) if "ieca" in args.fuentes else []
+    # tablas con cambios que la cadena sabe rehacer: el flujo solo la lanza si hay alguna, con los años del IECA que tocan
     res["tablas_cadena"] = [c["tabla"] for c in cambios if c.get("cadena")]
+    res["anios_ieca"] = sorted({c["anio"] for c in cambios if c.get("cadena") and c.get("anio")})
     res.update(fin=ahora(), cambios=cambios, avisos=avisos, servidores=red.servidores)
     if args.incidencias and cambios:
         token, repo = os.environ.get("GITHUB_TOKEN"), os.environ.get("GITHUB_REPOSITORY")
@@ -824,6 +808,9 @@ def comprueba(args) -> int:
         print(" !", a)
     for h, s in sorted(red.servidores.items()):
         print(f"   {h}: {s['correctas']}/{s['peticiones']} correctas")
+    if os.environ.get("GITHUB_ACTIONS"):  # nota en la página de la ejecución
+        print(f"::notice title=Vigilancia de datos nuevos::Cambios: {len(cambios)}. Avisos: {len(avisos)}. Peticiones correctas: "
+              + "; ".join(f"{h}, {s['correctas']} de {s['peticiones']}" for h, s in sorted(red.servidores.items())))
     if cambios:
         return 1
     return 2 if any(s["correctas"] < s["peticiones"] for s in red.servidores.values()) else 0
@@ -832,38 +819,32 @@ def comprueba(args) -> int:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("orden", nargs="?", default="comprueba",
-                    choices=["comprueba", "referencia", "referencia-cadena", "referencia-catalogo"])
-    ap.add_argument("--fuentes", default="ine,catalogo,anuales,revision,vt,serpavi,ieca", type=lambda s: set(s.split(",")))
-    ap.add_argument("--destino", type=Path, default=REFERENCIA, help="con referencia-cadena y referencia-catalogo: fichero de salida")
+                    choices=["comprueba", "referencia", "referencia-cadena", "referencia-ieca", "referencia-catalogo"])
+    ap.add_argument("--fuentes", default="ine,catalogo,anuales,revision,vt,serpavi,indices,ieca", type=lambda s: set(s.split(",")))
+    ap.add_argument("--destino", type=Path, default=REFERENCIA, help="con las órdenes de la referencia: fichero de salida")
+    ap.add_argument("--crudos", type=Path, default=Path("crudos"), help="con referencia-ieca: carpeta de descargas de la cadena")
     ap.add_argument("--incidencias", action="store_true", help="abre o comenta incidencias en GitHub si hay cambios")
     ap.add_argument("--json", default="vigilancia.json")
     ap.add_argument("--md", default="vigilancia.md")
-    ap.add_argument("--cache-ieca", type=Path, help="caché de descarga del IECA (cache/ieca/<id>/indice.json)")
     args = ap.parse_args(argv)
-    if args.orden in ("referencia-cadena", "referencia-catalogo"):
-        ref = json.loads(REFERENCIA.read_text(encoding="utf-8"))
-        red = Red()
-        if args.orden == "referencia-cadena":
-            hechas = renueva_cadena(red, ref)
-            print(f"Referencia de las tablas de la cadena: {len(hechas)} renovadas" + (f" ({', '.join(hechas)})" if hechas else ""))
-        else:
-            antes = set((ref.get("catalogo") or {}).get("tablas") or [])
-            nuevo = catalogo_referencia(red)
-            if set(nuevo["tablas"]) != antes:
-                ref["catalogo"] = nuevo
-            print(f"Catálogo por sección: {len(nuevo['tablas'])} tablas, {len(set(nuevo['tablas']) - antes)} nuevas")
-        args.destino.parent.mkdir(parents=True, exist_ok=True)
-        args.destino.write_text(json.dumps(ref, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-        return 0
+    if args.orden == "comprueba":
+        return comprueba(args)
+    ref = json.loads(REFERENCIA.read_text(encoding="utf-8"))
     if args.orden == "referencia":
-        ref = genera_referencia(Red(), args.cache_ieca)
-        REFERENCIA.parent.mkdir(parents=True, exist_ok=True)
-        REFERENCIA.write_text(json.dumps(ref, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-        n = sum(len(v["peticiones"]) for v in ref["ieca"].values())
-        print(f"Referencia: {len(ref['ine'])} tablas INE, {len(ref['vt']['ediciones'])} ediciones VT, "
-              f"{len(ref['ieca'])} consultas IECA con {n} peticiones")
-        return 0
-    return comprueba(args)
+        ref = genera_referencia(Red(), ref)
+        print(f"Referencia: {len(ref['ine'])} tablas del INE y {len(ref['vt']['ediciones'])} ediciones de viviendas turísticas")
+    elif args.orden == "referencia-catalogo":
+        nuevo = referencia_catalogo(Red())
+        for clave, x in nuevo.items():
+            if {k: v for k, v in x.items() if k != "fecha"} != {k: v for k, v in (ref.get(clave) or {}).items() if k != "fecha"}:
+                ref[clave] = x
+        print(f"Tablas por sección: {len(ref['catalogo']['tablas'])} del INE y {sum(len(ref['temas_ieca'][f]) for f in ieca.NODO)} del IECA")
+    else:
+        hechas = renueva_cadena(Red(), ref) if args.orden == "referencia-cadena" else renueva_ieca(ref, args.crudos)
+        print(f"Referencia de la cadena: {len(hechas)} renovadas" + (f" ({', '.join(hechas)})" if hechas else ""))
+    args.destino.parent.mkdir(parents=True, exist_ok=True)
+    args.destino.write_text(json.dumps(ref, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    return 0
 
 
 if __name__ == "__main__":

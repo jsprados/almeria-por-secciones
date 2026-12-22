@@ -1,11 +1,12 @@
 name: Actualización de datos
 
-# Descarga de nuevo las tablas y los libros del INE que usa la página y la base
-# SERPAVI del alquiler (Ministerio de Vivienda), regenera con la cadena
-# (construir/todo.py) los ficheros que cubre y, si alguno cambia, lleva los
-# cambios a datos/ en una rama propia y abre una pull request en borrador con el
-# informe. Nunca toca main ni la página publicada: la PR la revisa y la fusiona
-# el responsable, y la página de claude.ai solo se republica con su sí.
+# Descarga de nuevo las tablas y los libros del INE que usa la página, la base
+# SERPAVI del alquiler (Ministerio de Vivienda) y las consultas del IECA (EPABRA y
+# SIMA) del último año, regenera con la cadena (construir/todo.py) los ficheros que
+# cubre y, si alguno cambia, lleva los cambios a datos/ en una rama propia y abre
+# una pull request en borrador con el informe. Nunca toca main ni la página
+# publicada: la PR la revisa y la fusiona el responsable, y la página de claude.ai
+# solo se republica con su sí.
 #
 # Se lanza a mano, cada mes (día 3, por si la vigilancia no lo hizo) y desde la
 # vigilancia semanal cuando detecta cambios en lo que rehace la cadena.
@@ -30,6 +31,10 @@ name: Actualización de datos
 
 on:
   workflow_dispatch:
+    inputs:
+      ieca:
+        description: 'Años anteriores del IECA que hay que rehacer (2023,2024)'
+        default: ''
   schedule:
     - cron: '41 5 3 * *'   # día 3 de cada mes, 05:41 UTC
 
@@ -51,7 +56,7 @@ env:
 jobs:
   actualiza:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -64,9 +69,11 @@ jobs:
             || { rm -f referencia_nueva.json; echo "::warning::No se ha podido leer el estado de las tablas: la referencia de la vigilancia no se renueva."; }
       - name: Cadena desde tablas recién descargadas
         id: cadena
+        env:
+          IECA: ${{ inputs.ieca }}
         run: |
           set +e
-          python3 construir/todo.py --crudos crudos --descargar --forzar --salida "$S"
+          python3 construir/todo.py --crudos crudos --descargar --forzar --salida "$S" --ieca "$IECA"
           echo "codigo=$?" >> "$GITHUB_OUTPUT"
           cp crudos/registro.json "$S"/ 2>/dev/null
           exit 0

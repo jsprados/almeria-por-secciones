@@ -54,6 +54,11 @@ def fecha(iso):
     return f'{d} de {MESES[m - 1]} de {a}'
 
 
+def numero(x, decimales=0):
+    """«1.727,95», con punto de miles y coma decimal."""
+    return f'{x:,.{decimales}f}'.translate(str.maketrans(',.', '.,'))
+
+
 def escribe(ruta, obj):
     os.makedirs(os.path.dirname(ruta), exist_ok=True)
     with open(ruta, 'w', encoding='utf-8', newline='') as f:

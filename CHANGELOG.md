@@ -2,7 +2,7 @@
 
 ## 1.5.0, 22 de diciembre de 2026
 
-Página pública: versión del artefacto que publica esta entrada (su número va en el mensaje del commit). Recoge la auditoría 5: la cadena automática cubre 255 de los 440 indicadores de la página (antes, 180), entra el Padrón continuo por secciones de 2011 a 2022, los barrios y las zonas ERACIS ganan años e indicadores y se corrigen los fallos que siguen. Entre todos los niveles hay 1.294.508 valores publicados donde había 958.439, sin contar elecciones: en barrios, de 21.965 a 43.692; en zonas ERACIS, de 6.512 a 11.855; en secciones, de 595.979 a 754.448.
+Página pública: versión del artefacto que publica esta entrada (su número va en el mensaje del commit). Recoge la auditoría 5: la cadena automática cubre 374 de los 440 indicadores de la página (antes, 180), entra el Padrón continuo por secciones de 2011 a 2022, los barrios y las zonas ERACIS ganan años e indicadores y se corrigen los fallos que siguen. Entre todos los niveles hay 1.403.291 valores publicados donde había 958.439, sin contar elecciones: en barrios, de 21.965 a 46.932; en zonas ERACIS, de 6.512 a 12.773; en secciones, de 595.979 a 813.362.
 
 ### Correcciones
 - Superficie y densidad de 2024 y 2026: se calculaban sobre contornos ya simplificados, con un error de hasta el 8,6 % en una sección (04003 01 001) y de más del 1 % en 96 de las 469. Ahora salen de los polígonos del INE sin simplificar. Cambian 2.719 densidades (`den`, `cden`) y, con ellas, la densidad de viviendas turísticas.
@@ -12,6 +12,7 @@ Página pública: versión del artefacto que publica esta entrada (su número va
 - Viviendas turísticas: provincia y municipios llevan el dato que publica el INE (tablas 39363 y 39366), porcentaje incluido, en vez de la suma de sus secciones. Los recuentos coinciden en los 103 municipios; el porcentaje difería como mucho en 0,05 puntos. La densidad deja de darse en barrios y zonas de la capital, donde la superficie no describe la unidad.
 - Alquiler: la página decía que la fuente eran depósitos de fianzas e IRPF; son el IRPF y el Catastro.
 - Evolución: con un paso de 2,5 o de 0,25 el eje redondeaba sus marcas, y 22,5 % se leía 23 %.
+- Informes de barrio y de sección: el cambio de la población, de los extranjeros y de los mayores de 65 años se medía desde 2025, aunque el Censo tiene dato desde 2021. Ahora parte del primer año con dato de la misma fuente.
 - Cobertura de los agregados propios: en 433 casos de diez indicadores de renta y demografía, la nota «sin …» no nombraba algún municipio que queda fuera porque su población es una cota. El porcentaje cubierto ya era correcto. La cadena compara ahora también la cobertura declarada.
 
 ### Datos
@@ -20,23 +21,26 @@ Página pública: versión del artefacto que publica esta entrada (su número va
 - Alquiler de vivienda de 2011 a 2024 (antes, de 2022 a 2024), de la base de datos SERPAVI del Ministerio de Vivienda; municipios y provincia, con todos los años (antes, solo 2024). El número de inmuebles alquilados se suma a barrios, zonas ERACIS y los demás ámbitos. Los 17.184 valores que ya se publicaban no cambian.
 - Viviendas turísticas: 13 ediciones, de agosto de 2020 a mayo de 2026 (antes, 6), dibujadas con su seccionado, y porcentaje sobre las viviendas en los barrios y zonas en que se puede calcular.
 - Ámbitos propios que parten un municipio: cada año se forman con las secciones de su seccionado que componen el mismo territorio, aunque hayan cambiado de código. Barrios que se pueden calcular: de 22 a 29 de 38 en 2016 y de 29 a 35 en 2022; cuando una sección cruza el límite, la unidad sigue como «no procede», con su motivo.
-- Llegan a barrio, zona de la capital, zona ERACIS y demás ámbitos propios las 26 nacionalidades del Padrón de 2016 a 2020 (las del Censo ya llegaban) y los índices de segregación por país; los cocientes de localización, a barrio, zona de la capital y zona ERACIS.
+- Nacionalidad por país del Padrón (IECA, SIMA): de 2011 a 2020 (antes, de 2016 a 2020). En cada sección, los países suman el total, y la población y la nacionalidad española son las que publica el INE.
+- Llegan a barrio, zona de la capital, zona ERACIS y demás ámbitos propios esas 26 nacionalidades (las del Censo ya llegaban) y los índices de segregación por país; los cocientes de localización, a barrio, zona de la capital y zona ERACIS.
 - Elecciones: 141 resultados más en ámbitos propios, con el seccionado de cada convocatoria.
 - Nombre de lugar de 122 secciones de 23 municipios (antes, 26): la entidad singular con más tramos de calle en la sección, según el callejero del INE.
 
 ### Automatización
-- `construir/` regenera con una orden 288 series de 255 de los 440 indicadores (antes, 183 series de 180): se añaden los demás bloques del Censo Anual, el índice de precios del alquiler, las densidades, el índice de trayectoria, los alquileres, las viviendas turísticas y el Padrón. Resultado sobre esta versión: 1.097.590 de 1.097.590 valores iguales.
+- `construir/` regenera con una orden 407 series de 374 de los 440 indicadores (antes, 183 series de 180): se añaden los demás bloques del Censo Anual, el índice de precios del alquiler, las densidades, el índice de trayectoria, los alquileres, las viviendas turísticas, el Padrón y los datos del IECA. Resultado sobre esta versión: 1.479.780 de 1.479.780 valores iguales.
+- Entran en la cadena el empleo y las pensiones (EPABRA) y la nacionalidad por país (SIMA) del IECA, 119 indicadores que había que actualizar a mano: cada año llega como una consulta con otro número, que ahora se busca en el índice de la actividad. Rehechos desde las consultas originales todos los años publicados, no cambia ningún valor; solo las notas de algunos topes pierden un residuo decimal («65.5059999999999» por 65.506). Los 104 ficheros de nacionalidad por país pasan de 29,6 a 10,8 MB, porque ya no repiten la dirección de cada petición.
 - Un año o una edición nuevos entran solos si los traen todas sus tablas y sus códigos casan uno a uno con el mapa. Si no, se quedan fuera y una incidencia dice qué falta. Nada se borra sin intervención.
-- La vigilancia semanal busca también tablas por sección que el INE añada a su catálogo, el seccionado y el callejero del año siguiente, la base de alquileres del Ministerio y las fuentes que llevan un año sin revisar.
+- La vigilancia semanal busca también tablas por sección que el INE o el IECA añadan a su catálogo, los años nuevos del IECA, el seccionado y el callejero del año siguiente, la base de alquileres del Ministerio y las fuentes que llevan un año sin revisar.
 - `actualiza-datos.yml` rehace además los ámbitos propios de las fuentes que se cargaron una sola vez, `ficha.json`, `extremos.json` y el manifiesto.
 
 ### Página
 - Evolución dibuja hasta tres líneas, una por fuente (Atlas, Censo y Padrón), sin unirlas, y bajo el selector de año se dice qué años da cada una. El recorrido guiado sobre los municipios del interior incorpora la serie del Padrón de Bacares.
 - Método: apartados nuevos o rehechos sobre el Padrón, pertenencia anual, superficies, viviendas turísticas, alquiler y nombres de lugar; las fuentes citan IECA, SERPAVI e IPVA; un enlace interno abre el apartado al que lleva aunque esté plegado.
+- Informe de zona ERACIS en la Ficha, con los mismos datos que el de los barrios. El de sección dice a qué barrio y a qué zona pertenece.
 - La superficie se escribe con coma decimal.
 
 ### Repositorio y pruebas
-- Prueba nueva `pruebas/navegador/niveles.mjs`: cada indicador se ofrece en todos los niveles para los que hay valores. El banco de regresión pasa de 73 a 91 vistas.
+- Prueba nueva `pruebas/navegador/niveles.mjs`: cada indicador se ofrece en todos los niveles para los que hay valores. El banco de regresión pasa de 73 a 91 vistas y la pasada de accesibilidad incluye el informe de una zona ERACIS.
 - Comprobador: E14 a E16 (sumas de secciones, compendios y ámbitos propios al día) y aviso A06 (ficheros que ya no salen de su script).
 - `scripts/atlas-p14/glosario_fuente.py` vuelve a escribir el glosario publicado: le faltaban tres correcciones y el término del índice de precios del alquiler.
 - La cadena se ejecuta una vez por envío en las ramas con pull request (antes, dos a la vez, que se estorbaban al descargar), con una hora de límite. Las acciones de GitHub pasan a sus versiones sobre Node 24.

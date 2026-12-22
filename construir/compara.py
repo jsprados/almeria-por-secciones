@@ -112,7 +112,8 @@ def _n(x):
 
 # Fuentes de la cadena, como se nombran en los informes.
 NOMBRE = {'adrh': 'Atlas de renta', 'censo': 'Censo Anual', 'ipva': 'Índice de precios del alquiler',
-          'alq': 'Alquiler (SERPAVI)', 'vt': 'Viviendas turísticas', 'padron': 'Padrón continuo'}
+          'alq': 'Alquiler (SERPAVI)', 'vt': 'Viviendas turísticas', 'padron': 'Padrón continuo',
+          'epabra': 'Indicadores por secciones del IECA (EPABRA)', 'sima': 'Nacionalidad por país del IECA (SIMA)'}
 
 
 def pendiente(p):

@@ -9,7 +9,7 @@ Sin --escribe solo informa. Con --escribe, si algún indicador o el perfil demog
 - cada indicador conserva su procedencia (textos de método, casado, notas) y actualiza solo «anios», «niveles»,
   «consulta», «modificado», «fichero_origen» y «sha256_crudos»; sustituye «anios», «valores» y, si la cadena la da,
   «cobertura_agregado». En los paquetes sustituye solo el indicador que cambia. Las viviendas turísticas, que van por
-  ediciones, traen su procedencia entera de la cadena;
+  ediciones, y los datos del IECA, que tienen una consulta por año, traen su procedencia entera de la cadena;
 - datos/perfil.json, igual;
 - datos/manifiesto.json: años, último año, consulta y agregados de cada indicador, de cada tabla y de la fuente, y
   el casado de los años y las ediciones nuevos;
@@ -42,6 +42,7 @@ import ambitos  # noqa: E402
 import compara  # noqa: E402
 import compendios  # noqa: E402
 import controles  # noqa: E402
+import ieca  # noqa: E402
 import ipva  # noqa: E402
 import manifiesto  # noqa: E402
 import serpavi  # noqa: E402
@@ -102,7 +103,7 @@ def cambios(g, m):
 
 def actualiza_documento(doc, g):
     """El documento publicado con los años y valores generados."""
-    if g.get('periodos'):
+    if g.get('periodos') or g['procedencia'].get('consultas_badea'):
         return copy.deepcopy(g)
     nuevo = copy.deepcopy(doc)
     nuevo['anios'], nuevo['valores'] = g['anios'], g['valores']
@@ -118,9 +119,9 @@ def actualiza_documento(doc, g):
     return nuevo
 
 
-def actualiza_manifiesto(man, cambiados, paquetes, perfil):
+def actualiza_manifiesto(man, cambiados, paquetes, perfil, consultas_ieca):
     """Entradas de los indicadores que cambian, y años, agregados y consultas de sus tablas y sus fuentes.
-    perfil: procedencia del perfil demográfico generado, o None si no cambia."""
+    perfil: procedencia del perfil demográfico generado, o None si no cambia. consultas_ieca: {fuente: {año: [números]}}."""
     fechas = collections.defaultdict(set)  # {(fuente, tabla): fechas de consulta nuevas}
     for k, d in cambiados.items():
         if d.get('periodos'):
@@ -129,7 +130,7 @@ def actualiza_manifiesto(man, cambiados, paquetes, perfil):
         e = man['ficheros'][k]
         if manifiesto.fuente_de(d):
             n = manifiesto.entrada(k, d, paquetes.get(k))
-            for c in ('anios', 'agregado_propio', 'consulta'):
+            for c in ('anios', 'agregado_propio', 'consulta') + (('tabla',) if 'consultas_badea' in d['procedencia'] else ()):
                 e[c] = n[c]
             if 'consulta_provincia' in n:
                 e['consulta_provincia'] = n['consulta_provincia']
@@ -139,7 +140,8 @@ def actualiza_manifiesto(man, cambiados, paquetes, perfil):
                 e.pop('periodos_sin_valor', None)
         else:  # índice de trayectoria: no es de una tabla del INE
             e['anios'] = d['anios']
-        e['ultimo'] = d['anios'][-1]
+        if 'ultimo' in e:
+            e['ultimo'] = d['anios'][-1]
         for t in re.findall(r'\d{5,6}', e.get('tabla') or ''):
             if d['procedencia'].get('consulta'):
                 fechas[e['fuente'], t].add(d['procedencia']['consulta'])
@@ -171,6 +173,10 @@ def actualiza_manifiesto(man, cambiados, paquetes, perfil):
         serpavi.registra(man, cambiados['alqc_n'])
     if 'vtn' in cambiados:
         turisticas.registra(man, cambiados['vtn'])
+    for fuente in ieca.NODO:
+        fechas_f = {d['procedencia']['consulta'] for k, d in cambiados.items() if man['ficheros'][k]['fuente'] == fuente}
+        if fechas_f:
+            ieca.registra(man, fuente, fechas_f, consultas_ieca[fuente])
 
 
 def textos_con_anio(anios):
@@ -217,20 +223,21 @@ def informe_md(inf):
         L += ['## Pendiente', ''] + compara.lista_pendientes(inf['pendientes']) + ['']
     if inf['avisos']:
         L += ['## Para revisar', ''] + [f'- {a}' for a in inf['avisos']] + ['']
-    if inf['cambios']:
-        L += ['## Cambios', '', '| Indicador | Fichero | Celdas | Por nivel | Años |', '|---|---|---:|---|---|']
-        for k, r in sorted(inf['cambios'].items()):
-            niv = ', '.join([f'{n} {v}' for n, v in sorted(r['por_nivel'].items())]
-                            + ([f'cobertura declarada de {r["cobertura"]} unidades'] if r['cobertura'] else []))
-            antes, despues = r['anios_antes'], r['anios_despues']
-            anios = '' if antes == despues else f'{antes[0]} a {antes[-1]} ({len(antes)}) → {despues[0]} a {despues[-1]} ({len(despues)})'
-            L.append(f'| {k} | {r["fichero"]} | {r["celdas"]} | {niv} | {anios} |')
-        L.append('')
     if inf['textos']:
         L += ['## Textos de la página con el año anterior escrito', '',
               'La página toma los años del manifiesto, pero estas líneas citan a mano el que era el último. Hay que leerlas: '
               'algunas hablan de otra fuente o de un hecho de ese año y no cambian.', '']
         L += [f'- `{f}:{n}` … {t} …' for f, n, t in inf['textos']] + ['']
+    if inf['cambios']:
+        filas = collections.defaultdict(list)  # los que cambian igual van juntos: un año nuevo toca más de cien indicadores
+        for k, r in sorted(inf['cambios'].items()):
+            niv = ', '.join([f'{n} {v}' for n, v in sorted(r['por_nivel'].items())]
+                            + ([f'cobertura declarada de {r["cobertura"]} unidades'] if r['cobertura'] else []))
+            antes, despues = r['anios_antes'], r['anios_despues']
+            anios = '' if antes == despues else f'{antes[0]} a {antes[-1]} ({len(antes)}) → {despues[0]} a {despues[-1]} ({len(despues)})'
+            filas[r['celdas'], niv, anios].append(k)
+        L += ['## Cambios', '', '| Indicadores | Celdas de cada uno | Por nivel | Años |', '|---|---:|---|---|']
+        L += [f'| {", ".join(ks)} | {celdas} | {niv} | {anios} |' for (celdas, niv, anios), ks in filas.items()] + ['']
     return '\n'.join(L)
 
 
@@ -292,7 +299,7 @@ def main():
             escrito['perfil.json'] = perfil
         altas.registra(man, nuevas)
         actualiza_manifiesto(man, cambiados, {k: f[:-5] for k, (f, en_paquete) in loc.items() if en_paquete},
-                             perfil_g['procedencia'] if dif_perfil['distintas'] else None)
+                             perfil_g['procedencia'] if dif_perfil['distintas'] else None, cadena['consultas_ieca'])
         sensibilidad = cadena['sensibilidad_trayectoria']
         if sensibilidad['generada'] != sensibilidad['main']:
             man['ficheros']['ittipo']['sensibilidad'] = sensibilidad['generada']

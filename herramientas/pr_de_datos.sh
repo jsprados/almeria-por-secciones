@@ -2,11 +2,13 @@
 # Rama, commit y pull request en borrador con lo que ha cambiado la actualización de datos.
 # Lo llama .github/workflows/actualiza-datos.yml después de construir/actualiza.py.
 #
-# Necesita: gh con GH_TOKEN, GITHUB_REPOSITORY, EJECUCION (enlace a la ejecución) y S (carpeta de salida de la cadena).
-# Si referencia_nueva.json existe, renueva con él la referencia de la vigilancia en el mismo commit.
+# Necesita: gh con GH_TOKEN, GITHUB_REPOSITORY, EJECUCION (enlace a la ejecución), S (carpeta de salida de la cadena) y
+# crudos/ (sus descargas).
+# Renueva la referencia de la vigilancia en el mismo commit: con referencia_nueva.json, si existe, la del INE y la del
+# alquiler; con las descargas de la cadena, la de los años del IECA que ha rehecho.
 #
-# - Cambia datos/: PR «Datos: actualización desde la cadena», que cierra las incidencias «Datos nuevos» de lo que rehace la
-#   cadena (tablas y viviendas turísticas del INE y base SERPAVI del alquiler).
+# - Cambia datos/: PR «Datos: actualización desde la cadena», que cierra las incidencias «Datos nuevos» de lo que ha rehecho
+#   la cadena (tablas y viviendas turísticas del INE, base SERPAVI del alquiler y años del IECA).
 # - Solo cambia la referencia: PR «Vigilancia: referencia al día», sin tocar datos/.
 # - Nada cambia: no hace nada.
 # Una sola pull request de cada clase abierta a la vez. Si ya hay una con los mismos valores no se repite; si trae
@@ -16,8 +18,18 @@ set -euo pipefail
 REFERENCIA=herramientas/vigilancia/referencia.json
 API="repos/${GITHUB_REPOSITORY}"
 resumen() { echo "$*" | tee -a "${GITHUB_STEP_SUMMARY:-/dev/null}"; }
+# GitHub no admite más de 65.536 caracteres en el cuerpo de una pull request
+recorta() {
+  python3 - "$1" <<'PY'
+import sys
+texto = open(sys.argv[1], encoding='utf-8').read()
+corte = '\n\n(Texto cortado: el informe completo está en los ficheros de la ejecución.)'
+print(texto if len(texto) <= 30000 else texto[:30000] + corte)
+PY
+}
 
 if [ -s referencia_nueva.json ]; then cp referencia_nueva.json "$REFERENCIA"; fi
+python3 herramientas/vigila_fuentes.py referencia-ieca --crudos crudos
 
 if ! git diff --quiet -- datos; then
   clase=datos/actualizacion
@@ -42,10 +54,11 @@ if [ -n "$previa" ]; then
   exit 0
 fi
 
-# incidencias de la vigilancia que esta pull request resuelve: las de lo que rehace la cadena
+# incidencias de la vigilancia que esta pull request resuelve: las de lo que ha rehecho la cadena
 tablas=$(python3 -c "import json,sys; print('|'.join(json.load(open(sys.argv[1]))['ine']))" "$REFERENCIA")
+ieca=$(python3 -c "import json,sys; print(''.join(f'|{f.upper()} {a}' for f, x in json.load(open(sys.argv[1]))['consultas_ieca'].items() for a in x))" "$S/informe_diferencias.json")
 cierra=$(gh api "$API/issues?state=open&per_page=100" \
-  --jq ".[] | select(.pull_request == null) | select(.title | test(\"^Datos nuevos: (tabla ($tablas|5 de viviendas turísticas)|base SERPAVI del alquiler)\$\")) | \"Closes #\\(.number)\"")
+  --jq ".[] | select(.pull_request == null) | select(.title | test(\"^Datos nuevos: (tabla ($tablas|5 de viviendas turísticas)|base SERPAVI del alquiler$ieca)\$\")) | \"Closes #\\(.number)\"")
 
 {
   if [ "$clase" = datos/actualizacion ]; then
@@ -53,11 +66,11 @@ cierra=$(gh api "$API/issues?state=open&per_page=100" \
     echo
     echo "Antes de fusionar: revisar el informe, la cobertura y los textos que cita, y esperar a Comprobaciones, Navegador y Cadena, que se lanzan sobre esta rama. Al fusionar, main deja de coincidir con la página de claude.ai hasta que se republique con el sí del responsable."
     echo
-    cat "$S/informe_actualizacion.md"
+    recorta "$S/informe_actualizacion.md"
     echo
     echo "<details><summary>Informe de la cadena</summary>"
     echo
-    head -c 30000 "$S/informe_diferencias.md"
+    recorta "$S/informe_diferencias.md"
     echo
     echo "</details>"
   else

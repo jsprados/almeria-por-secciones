@@ -2,8 +2,8 @@
 """Entradas del manifiesto (datos/manifiesto.json) de los ficheros que genera la cadena.
 
 Sustituye al scripts/manifiesto.py que generó el primer manifiesto y que no se conservó. Reconstruye las entradas
-de las fuentes «adrh», «censo», «ipva», «alq», «vt» y «padron»; el resto del manifiesto (geometría, periodos, otras fuentes) se copia del
-manifiesto de partida.
+de las fuentes «adrh», «censo», «ipva», «alq», «vt», «padron», «epabra» y «sima»; el resto del manifiesto (geometría, periodos,
+otras fuentes) se copia del manifiesto de partida.
 
 Reglas de cada entrada, comprobadas contra el manifiesto de main:
 - agregado_propio: años en que algún ámbito propio tiene un dato;
@@ -28,12 +28,13 @@ import compara  # noqa: E402
 PROPIOS = ['comarca', 'provincia', 'arciprestazgo', 'areass', 'zonass', 'zonacap', 'pjud', 'dsalud', 'zbs', 'barrio', 'eracis']
 # Niveles que publica cada fuente además de sección y municipio: no cuentan como agregado propio.
 PUBLICADOS = {'adrh': (), 'censo': ('provincia',), 'ipva': ('provincia',), 'alq': ('provincia',), 'vt': ('provincia',),
-              'padron': ('provincia',)}
+              'padron': ('provincia',), 'epabra': (), 'sima': ()}
 FUENTES = (('INE, Atlas de distribución de renta', 'adrh'), ('INE, Censo Anual de Población', 'censo'),
            ('INE, Índice de Precios de Vivienda en Alquiler', 'ipva'),
            ('Ministerio de Vivienda y Agenda Urbana, Sistema Estatal de Referencia', 'alq'),
            ('INE, estadística experimental «Medición del número de viviendas turísticas', 'vt'),
-           ('INE, Estadística del Padrón continuo', 'padron'))
+           ('INE, Estadística del Padrón continuo', 'padron'), ('IECA, EPABRA', 'epabra'),
+           ('IECA, Sistema de Información Multiterritorial de Andalucía (SIMA), explotación del Censo Anual', 'sima'))
 ESTRUCTURALES = ('tabla', 'agregado_propio', 'anios', 'ultimo', 'periodos', 'corte', 'tabla_provincia', 'paquete', 'periodos_sin_valor')
 
 
@@ -54,19 +55,24 @@ def periodos_sin_valor(d):
     return psv
 
 
+def tabla(p):
+    """Tablas de origen de una procedencia; en el IECA, el número de la consulta de cada año."""
+    return p.get('tabla') or ', '.join(str(v['consulta'] if isinstance(v, dict) else v) for _, v in sorted(p['consultas_badea'].items()))
+
+
 def entrada(k, d, paquete=None):
     p = d['procedencia']
     an = d['anios']
     fuente = fuente_de(d)
     pp = p.get('provincia_publicada') or {}
     propios = [nv for nv in PROPIOS if nv in d['valores'] and nv not in PUBLICADOS[fuente] and not (nv == 'provincia' and pp)]
-    e = {'fuente': fuente, 'consulta': p.get('consulta'), 'tabla': p['tabla'],
+    e = {'fuente': fuente, 'consulta': p.get('consulta'), 'tabla': tabla(p),
          'agregado_propio': [y for i, y in enumerate(an)
                              if any(r[i][1] == 'dato' for nv in propios for r in d['valores'][nv].values())],
          'anios': an, 'aportado': None}
     if d.get('periodos'):
         e['periodos'] = d['periodos']
-    else:
+    elif 'consultas_badea' not in p:
         e['ultimo'] = an[-1]
     if p.get('corte'):
         e['corte'] = p['corte']

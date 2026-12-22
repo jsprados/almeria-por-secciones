@@ -60,7 +60,7 @@ Las agrupaciones que parten un municipio (barrios, zonas de servicios sociales d
 | Vivienda turística | INE, estadística experimental de viviendas turísticas: tabla 5 (distritos y secciones) y tablas 39363 y 39366 (provincia y municipios) | 2020-2026 |
 | Alquiler de vivienda | Ministerio de Vivienda y Agenda Urbana, base de datos del Sistema Estatal de Referencia del Precio del Alquiler de Vivienda (SERPAVI), con datos del IRPF y del Catastro; evolución del precio: INE, Índice de Precios de Vivienda en Alquiler (IPVA, base 2015), tablas 59058 (provincia), 59060 (municipios de más de 10.000 habitantes) y 59061 (distritos de Almería capital) | 2011-2024; índice, 2015-2024 |
 | Empleo y pensiones | IECA, Explotación estadística del Padrón y registros administrativos de Andalucía (EPABRA) | 2016-2025 |
-| Nacionalidad por país | IECA, SIMA: Censo Anual por secciones (2021-2025) y Padrón municipal por secciones (2016-2020), sin encadenar | 2016-2025 |
+| Nacionalidad por país | IECA, SIMA: Censo Anual por secciones (2021-2025) y Padrón municipal por secciones (2011-2020), sin encadenar | 2011-2025 |
 | Grado de urbanización | Por sección, clasificación propia a partir de la malla DEGURBA de 250 m del IECA; por municipio y provincia, la clasificación oficial del IECA (consultas BADEA 6803, 83338, 19824 y 19825) | 2024 (municipio, también 2002) |
 | Actividad económica | Agregado propio a partir del Directorio de empresas y establecimientos con actividad económica en Andalucía (IECA) | 2024 |
 | Elecciones | Ministerio del Interior, resultados por mesa agregados a sección: generales (Congreso y Senado) de 2016, abril y noviembre de 2019 y 2023, municipales de 2019 y 2023 y europeas de 2019 y 2024 | 2016-2024 |
@@ -91,7 +91,7 @@ almeria-por-secciones/
 ├── index.html        # la página
 ├── estilos.css       # estilos
 ├── salida.css        # herramientas de salida y hoja de impresión
-├── js/               # lógica: mapa, fichas, rankings, evolución, elecciones, método y salida (imprimir, enlace, CSV, imagen del mapa y de los gráficos), informe de barrio y de sección y versión mínima en inglés (idioma.js)
+├── js/               # lógica: mapa, fichas, rankings, evolución, elecciones, método y salida (imprimir, enlace, CSV, imagen del mapa y de los gráficos), informe de barrio, de zona ERACIS y de sección y versión mínima en inglés (idioma.js)
 ├── datos/            # un .json por indicador + manifiesto.json
 ├── geo/              # geometrías de cada escala territorial
 ├── fondo/            # índice y 67 teselas .webp de fondo cartográfico
@@ -129,7 +129,7 @@ Las pruebas de [`pruebas/navegador/`](pruebas/navegador/LEEME.md) abren la pági
 
 ## Actualización de los datos
 
-La cadena de [`construir/`](construir/LEEME.md) descarga las tablas de origen y regenera con una orden 255 de los 440 indicadores: los del Atlas de renta y el Censo Anual, las densidades, el índice de trayectoria, el índice de precios del alquiler, los alquileres y las viviendas turísticas. Son 288 series, porque 29 indicadores tienen más de una fuente (Atlas, Censo o Padrón). Dos flujos de GitHub la ejecutan sin intervención hasta el momento de revisar:
+La cadena de [`construir/`](construir/LEEME.md) descarga las tablas de origen y regenera con una orden 374 de los 440 indicadores: los del Atlas de renta y el Censo Anual, las densidades, el índice de trayectoria, el índice de precios del alquiler, los alquileres, las viviendas turísticas, el empleo y las pensiones, y la nacionalidad por país. Son 407 series, porque hay indicadores con más de una fuente (Atlas, Censo o Padrón). Los 66 restantes no tienen serie que actualizar (elecciones, vivienda del Censo de 2021, Padrón por país, grado de urbanización) o llegan como un fichero que hay que tratar aparte (establecimientos). Dos flujos de GitHub la ejecutan sin intervención hasta el momento de revisar:
 
 1. **Vigilancia de datos nuevos** (cada lunes, `vigila-fuentes.yml`) compara las fuentes con la última referencia y, si algo cambia, abre una incidencia con el motivo, las fechas y los recuentos.
 2. **Actualización de datos** (`actualiza-datos.yml`; la lanza la vigilancia y, por si acaso, el día 3 de cada mes) regenera los ficheros, los comprueba y abre una *pull request* en borrador con el informe de lo que cambia. Un dato revisado o un año nuevo completo entran solos en esa propuesta. Un año incompleto, una etiqueta cambiada o un código que no casa con el mapa se quedan fuera, con una incidencia que dice por qué.
@@ -143,8 +143,9 @@ La vigilancia (`herramientas/vigila_fuentes.py`, Python 3 sin dependencias) mira
 - **INE, seccionado y callejero** del año siguiente: si ya se pueden descargar.
 - **INE, viviendas turísticas por sección (tabla 5)**: ediciones de la página de descarga y fecha y tamaño de cada fichero.
 - **Ministerio de Vivienda, base SERPAVI**: enlace, fecha y tamaño del fichero.
-- **IECA, consultas BADEA** (empleo y pensiones, nacionalidad por país y grado de urbanización): repite las peticiones con las que se hicieron los datos y compara sus huellas.
-- **Fuentes que estrenan consulta cada año** (EPABRA, SIMA y el directorio de establecimientos): avisa cuando hace un año de la última carga.
+- **IECA, índices de consultas** de EPABRA (empleo y pensiones) y de SIMA (nacionalidad por país): cada año es una consulta con otro número; si aparece uno nuevo, lanza la actualización. También avisa de las tablas por sección que no estaban.
+- **IECA, consultas BADEA** que usa la página: repite las peticiones con las que se hicieron los datos y compara sus huellas.
+- **Directorio de establecimientos del IECA**, que se descarga como fichero: avisa cuando hace un año de la última carga.
 
 El Padrón continuo no se vigila: el INE dejó de publicarlo con los datos de 2022 y sus recuentos por sección están en el repositorio ([`construir/insumos/padron.json`](construir/insumos/)).
 

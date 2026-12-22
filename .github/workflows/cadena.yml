@@ -3,15 +3,15 @@ name: Cadena de datos
 # Regenera desde el origen los ficheros del Atlas de distribución de renta de los
 # hogares, del Censo Anual de Población, del índice de precios del alquiler y de
 # las viviendas turísticas (INE), los alquileres de la base SERPAVI (Ministerio de
-# Vivienda), las densidades y el índice de nivel y trayectoria, y los compara con
-# datos/ valor a valor y estado a estado. No toca datos/: escribe en
-# salida_construir/ y sube el informe. Las diferencias ya presentadas al
-# responsable están en construir/diferencias_presentadas.json; otra cualquiera
-# hace fallar el trabajo.
+# Vivienda), los indicadores de EPABRA y SIMA (IECA), las densidades y el índice de
+# nivel y trayectoria, y los compara con datos/ valor a valor y estado a estado. No
+# toca datos/: escribe en salida_construir/ y sube el informe. Las diferencias ya
+# presentadas al responsable están en construir/diferencias_presentadas.json; otra
+# cualquiera hace fallar el trabajo.
 #
 # Las tablas se guardan en caché con la referencia de la vigilancia como clave:
 # cuando se renueva porque alguna ha cambiado, se vuelven a descargar. Descargarlas
-# lleva de 20 a 30 minutos, casi todos del servidor del INE: en una rama con pull
+# lleva de 25 a 35 minutos, casi todos del servidor del INE: en una rama con pull
 # request se ejecuta una sola vez por envío (no por el envío y por la propuesta), y
 # las ejecuciones de una misma rama esperan a la anterior, que les deja la caché.
 
@@ -33,7 +33,7 @@ concurrency:
 jobs:
   cadena:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
