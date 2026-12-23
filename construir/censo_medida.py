@@ -23,7 +23,7 @@ import os
 
 import agregados as ag
 
-ANIO, MINIMO, MAX_SIN_CLASIFICAR, COBERTURA = 2021, 100, 20, 95
+ANIO, MINIMO, MAX_SIN_CLASIFICAR = 2021, 100, 20
 INSUMO = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'insumos', 'censo_medida_2021.json')
 PAQUETE = 'censo_med21'
 PROPIOS = [nv for nv in ag.PROPIOS if nv != 'provincia']
@@ -83,15 +83,15 @@ def ambitos(T, cpob, insumo):
                     continue
                 filas = insumo['consultas'][consulta]
                 con = {(ml, mc): w for ml, mc, w in mm if mc in filas[ml] and not segregado(k, mc)}
-                cubierta = round(100 * sum(poblacion(*m) * w for m, w in con.items()) / total, 2) if total else 0.0
-                if cubierta < COBERTURA:
+                cubierta = 100 * sum(poblacion(*m) * w for m, w in con.items()) / total if total else 0.0
+                if cubierta < ag.MINIMO:
                     x = [None, 'sin_dato']
                 else:
                     x = celdas(consulta, [sum(v) for v in zip(*([n * w for n in filas[ml][mc]] for (ml, mc), w in con.items()))])[k]
                 valores[k][nv][c] = [x]
                 cobertura[k][nv][c] = {str(ANIO): {
                     'miembros': len(mm), 'excluidos': [mc for ml, mc, _ in mm if (ml, mc) not in con],
-                    'pob_cubierta_pct': cubierta, 'estado': x[1], 'regla': REGLA}}
+                    'pob_cubierta_pct': ag.declarada(cubierta), 'estado': x[1], 'regla': REGLA}}
     return valores, cobertura
 
 

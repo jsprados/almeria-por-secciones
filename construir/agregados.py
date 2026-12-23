@@ -26,6 +26,7 @@ import json
 import os
 
 REGLA = 'regla 4: cotas y ocultos fuera'
+MINIMO = 95  # cobertura mínima de un agregado, en porcentaje de la población
 CLAVE = {'comarca': 'k', 'pjud': 'pj', 'dsalud': 'ds', 'zbs': 'zb', 'areass': 'sa', 'zonass': 'z',
          'arciprestazgo': 'a', 'zonacap': 'zc', 'barrio': 'ba', 'eracis': 'zd'}
 PROPIOS = ['comarca', 'provincia', 'arciprestazgo', 'areass', 'zonass', 'zonacap', 'pjud', 'dsalud', 'zbs', 'barrio', 'eracis']
@@ -102,6 +103,12 @@ def _celda(V, nivel, c, i):
     return r[i][:2]
 
 
+def declarada(cubierta):
+    """Porcentaje cubierto, con dos decimales, como se declara. El que no llega al mínimo no se redondea hasta él."""
+    r = round(cubierta, 2)
+    return r if r < MINIMO or cubierta >= MINIMO else MINIMO - 0.01
+
+
 def media4(vals, pesos, pesos_ok):
     inc = [(v, w) for (v, s), w, ok in zip(vals, pesos, pesos_ok) if v is not None and s == 'dato' and w and ok]
     wt = sum(w for w in pesos if w)
@@ -109,9 +116,9 @@ def media4(vals, pesos, pesos_ok):
     if not inc or not wt:
         return None, 0.0
     cov = 100 * wi / wt
-    if cov < 95:
-        return None, round(cov, 2)
-    return sum(v * w for v, w in inc) / wi, round(cov, 2)
+    if cov < MINIMO:
+        return None, declarada(cov)
+    return sum(v * w for v, w in inc) / wi, declarada(cov)
 
 
 def suma4(vals, pesos, habitantes):
@@ -122,9 +129,9 @@ def suma4(vals, pesos, habitantes):
     if not all(con_dato):
         hh = [(h or 0) * w for h, w in zip(habitantes, pesos)]
         cov = 100 * sum(h for h, ok in zip(hh, con_dato) if ok) / sum(hh) if sum(hh) else None
-    if not vals or cov is None or cov < 95:
-        return None, cov and round(cov, 2)
-    return sum(v * w for (v, _), w, ok in zip(vals, pesos, con_dato) if ok), round(cov, 2)
+    if not vals or cov is None or cov < MINIMO:
+        return None, cov and declarada(cov)
+    return sum(v * w for (v, _), w, ok in zip(vals, pesos, con_dato) if ok), declarada(cov)
 
 
 class Ponderador:

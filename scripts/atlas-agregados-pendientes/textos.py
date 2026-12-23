@@ -35,6 +35,7 @@ import censo_seccion  # noqa: E402
 import compara  # noqa: E402
 import escritura  # noqa: E402
 import serpavi  # noqa: E402
+import turisticas  # noqa: E402
 import urbanizacion  # noqa: E402
 
 DATOS = os.path.join(RAIZ, 'datos')
@@ -190,6 +191,7 @@ def manifiesto(man, indicadores):
             t['contenido'] = t['contenido'].replace('nacionalidad y ', 'país de nacimiento y ')
     _cambia(F['epabra'], 'fuente', [(EPABRA_VIEJA, EPABRA)])
     _cambia(F['indice'], 'pie', [('secciones con contorno comparable', 'unidades con contorno comparable')])
+    F['vt']['pie'] = turisticas.pie(indicadores['vtn']['procedencia'])  # cita la tabla de 2011
     E = F['elec']
     _cambia(E, 'pie', [('(las europeas de 2024, sin sección ni distrito)', '(las europeas de 2024, con las secciones de 2026)')])
     notas = E['notas']

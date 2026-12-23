@@ -19,8 +19,6 @@ from censo_seccion import Asignacion
 NIVELES = ['provincia', 'comarca', 'arciprestazgo', 'municipio', 'distrito', 'seccion', 'areass', 'zonass', 'zonacap', 'pjud',
            'dsalud', 'zbs', 'barrio', 'eracis']
 AGREGADOS = [nv for nv in NIVELES if nv != 'seccion']
-MINIMO = 95  # cobertura mínima, en porcentaje de la población de referencia
-
 LABORAL, MAYORES, TODOS, ADULTOS = (16, 64), (65, None), (0, None), (25, 64)
 # indicador: (edades de la población de referencia, otras tasas que hacen falta, peso de la sección, cómo se dice)
 PESOS = {
@@ -82,8 +80,8 @@ class _Secciones:
 
 def _agrega(S, k, y, mm):
     """(celda, cobertura o None) de una unidad. mm: [(sección, cuota)]."""
-    cobertura = lambda celda, fuera, cubierta: {'miembros': len(mm), 'excluidos': fuera, 'pob_cubierta_pct': cubierta, 'estado': celda[1],
-                                                'regla': ag.REGLA}
+    cobertura = lambda celda, fuera, cubierta: {'miembros': len(mm), 'excluidos': fuera, 'pob_cubierta_pct': ag.declarada(cubierta),
+                                                'estado': celda[1], 'regla': ag.REGLA}
     if len(mm) == 1 and mm[0][1] == 1:
         s, sin = mm[0][0], [None, 'sin_dato']
         celda = list(S.celda(k, s, y))
@@ -97,9 +95,9 @@ def _agrega(S, k, y, mm):
     if fuera:
         referencia = {s: S.personas(edades, s, y) * w for s, w, _ in pp}
         total = sum(referencia.values())
-        cubierta = round(100 * (1 - sum(referencia[s] for s in fuera) / total), 2) if total else 0.0
+        cubierta = 100 * (1 - sum(referencia[s] for s in fuera) / total) if total else 0.0
     D = sum(w * p for _, w, p in pp if p)
-    if cubierta < MINIMO or not D:
+    if cubierta < ag.MINIMO or not D:
         celda = [None, 'sin_dato']
     else:
         celda = [round(sum(w * p * S.dato(k, s, y) for s, w, p in pp if p) / D, DECIMALES.get(k, 1)), 'dato']

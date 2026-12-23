@@ -342,12 +342,13 @@ class Agregados:
             if not fuera:
                 cob = 100.0
             elif None not in pob.values():
-                cob = round(100 * (1 - sum(pob[m] * w for _, m, w in mm if m in fuera) / sum(pob[m] * w for _, m, w in mm)), 2)
-            if cob is not None and cob >= 95:
+                cob = 100 * (1 - sum(pob[m] * w for _, m, w in mm if m in fuera) / sum(pob[m] * w for _, m, w in mm))
+            if cob is not None and cob >= agregados.MINIMO:
                 n = sum(e.recuento('n', nv, m) * w for nv, m, w in mm if m not in fuera)
                 celda = [redondea(100 * n / sum(self.viviendas[censo_de(e.p)][m] * w for m, w in base.items() if m not in fuera)), 'dato']
         self.cobertura.setdefault(nivel, {}).setdefault(c, {})[e.p] = {
-            'miembros': len(mm), 'excluidos': sorted(fuera), 'pob_cubierta_pct': cob, 'estado': celda[1], 'regla': agregados.REGLA}
+            'miembros': len(mm), 'excluidos': sorted(fuera), 'pob_cubierta_pct': cob and agregados.declarada(cob),
+            'estado': celda[1], 'regla': agregados.REGLA}
         return celda
 
 
@@ -444,6 +445,14 @@ def _controles(eds, docs):
             'secreto': secreto, 'sin_viviendas': sin_viviendas}
 
 
+def pie(p):
+    """La fuente en el pie de la página. p: procedencia de uno de sus indicadores."""
+    ids = [x['id'] for x in p['periodos']]
+    return (f'Viviendas turísticas: {FUENTE}, {len(ids)} ediciones, de {nombres(ids[0])["larga"]} a {nombres(ids[-1])["larga"]}, consulta del '
+            f'{escritura.fecha(p["consulta"])}; y, para el porcentaje de los agregados propios hasta febrero de 2023, INE, Censos de Población y '
+            f'Viviendas {CENSO_ANTES}, viviendas familiares por municipio (tabla 9mun04)')
+
+
 def registra(man, doc):
     """Fuente «vt» y periodos del manifiesto (en memoria) con las ediciones de doc."""
     p = doc['procedencia']
@@ -456,6 +465,5 @@ def registra(man, doc):
                                         'codigos_identicos': True} for x in p['periodos']} for nv in HOJAS},
               'base_poblacion': 'Censo Anual de Población a 1 de enero: sección y distrito, el año del seccionado de la edición; municipio y '
                                 'niveles superiores, el año de la edición.',
-              'pie': f'Viviendas turísticas: {FUENTE}, {len(ids)} ediciones, de {nombres(ids[0])["larga"]} a {nombres(ids[-1])["larga"]}, '
-                     f'consulta del {escritura.fecha(p["consulta"])}'})
+              'pie': pie(p)})
     F.pop('no_casado', None)

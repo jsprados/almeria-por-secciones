@@ -10,6 +10,7 @@
 // redondeo que Python (mitad al par sobre el valor exacto del número). Las unidades con cota u oculto quedan fuera (regla 4,
 // decidida por el responsable el 2026-12-08).
 const ZMIN=95; // cobertura mínima de población, en %
+const zDeclarada=c=>{const r=pyRound(c,2);return c<ZMIN&&r>=ZMIN?ZMIN-.01:r}; // la que no llega al mínimo no se redondea hasta él
 // ponderador de cada media: p, población; h, hogares; rb, renta bruta total; esp y ext, población española y extranjera
 const ZPESO={edad:'p',m18:'p',m65a:'p',ext:'p',u5:'p',u75:'p',u10:'p',r40:'p',r50:'p',r60:'p',r140:'p',r160:'p',r200:'p',ruc:'p',rnp:'p',rbp:'p',fsal:'rb',fpen:'rb',fdes:'rb',fopr:'rb',fotr:'rb',thog:'h',unip:'h',rnh:'h',rbh:'h',n60e:'esp',n60x:'ext'};
 const ZRND={thog:2,ruc:0,rnp:0,rbp:0,rnh:0,rbh:0}; // decimales de las medias; las demás, uno
@@ -93,7 +94,7 @@ function zFila(k){
  const h=['h','rb'].includes(ZPESO[f]),o=zAgrega(f,T.mm,(g,c)=>recF(g,Z.l,c,y)||[null,'sin_dato'],T.hab,T.km2);
  const fuera=o.fuera.length?` Fuera, por cota, oculto o sin dato: ${nf(o.fuera.length)} (${o.fuera.slice(0,3).map(nm).join(', ')}${o.fuera.length>3?'…':''}).`:'';
  const sp=o.sinPeso.length?` Sin ${h?'población, hogares o renta conocidos':'población conocida'}: ${nf(o.sinPeso.length)}.`:'';
- return {...b,r:o.r,cob:o.cob,v:o.r[0]==null?'sin valor':fmt(I,o.r),m:`${o.r[0]==null?`No llega al ${ZMIN} % de cobertura. `:''}Cubre el ${nf(pyRound(o.cob,2),2)} % ${ZPESO[f]==='h'?'de los hogares':ZPESO[f]==='rb'?'de la renta':ZPESO[f]==='esp'?'de la población española':ZPESO[f]==='ext'?'de la población extranjera':'de la población'}.${fuera}${sp}`}}
+ return {...b,r:o.r,cob:o.cob,v:o.r[0]==null?'sin valor':fmt(I,o.r),m:`${o.r[0]==null?`No llega al ${ZMIN} % de cobertura. `:''}Cubre el ${nf(zDeclarada(o.cob),2)} % ${ZPESO[f]==='h'?'de los hogares':ZPESO[f]==='rb'?'de la renta':ZPESO[f]==='esp'?'de la población española':ZPESO[f]==='ext'?'de la población extranjera':'de la población'}.${fuera}${sp}`}}
 function zFilaC([f,k,m]){
  const I=IND[k],y=ZYC,T=zTerr('censo',y),b={k:f,t:I.t,g:'censo'};
  if(!T.mm.length)return {...b,v:'sin valor',m:zVacia(T.s)};

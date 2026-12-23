@@ -207,8 +207,8 @@
   },
   {
    "ruta": "scripts/atlas-agregados-pendientes/textos.py",
-   "sha256": "76b9d69bc00d8be0068d33d6352e174cd745c740345b8061f4b4fa59f2162647",
-   "lineas": 310,
+   "sha256": "c5023938cc7dd219c28ae8f55cffb4964450d4dc75f0b926c6633f6cfc86ec4c",
+   "lineas": 312,
    "descripcion": "Textos de datos/ que cambian al calcular los agregados pendientes (diciembre de 2026).",
    "nombra_datos": [
     "alqc_n",
@@ -228,7 +228,8 @@
     "manifiesto",
     "perfil",
     "perfil_padron",
-    "unidades"
+    "unidades",
+    "vtn"
    ],
    "nombra_geo": []
   },
