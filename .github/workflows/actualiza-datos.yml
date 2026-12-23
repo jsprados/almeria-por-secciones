@@ -5,8 +5,8 @@ name: Actualización de datos
 # SIMA) del último año, regenera con la cadena (construir/todo.py) los ficheros que
 # cubre y, si alguno cambia, lleva los cambios a datos/ en una rama propia y abre
 # una pull request en borrador con el informe. Nunca toca main ni la página
-# publicada: la PR la revisa y la fusiona el responsable, y la página de claude.ai
-# solo se republica con su sí.
+# publicada: la PR se revisa y se fusiona a la vez que se republica la página de
+# claude.ai, con el sí del responsable o en la revisión de los lunes (README).
 #
 # Se lanza a mano, cada mes (día 3, por si la vigilancia no lo hizo) y desde la
 # vigilancia semanal cuando detecta cambios en lo que rehace la cadena.

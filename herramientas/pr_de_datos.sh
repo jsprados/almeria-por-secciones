@@ -78,7 +78,7 @@ cierra=$(gh api "$API/issues?state=open&per_page=100" \
   if [ "$clase" = datos/actualizacion ]; then
     echo "Pull request abierta por el flujo **Actualización de datos** ([ejecución]($EJECUCION))."
     echo
-    echo "Antes de fusionar: revisar el informe, la cobertura y los textos que cita, y esperar a Comprobaciones, Navegador y Cadena, que se lanzan sobre esta rama. Al fusionar, main deja de coincidir con la página de claude.ai hasta que se republique con el sí del responsable."
+    echo "Antes de fusionar: revisar el informe, la cobertura y los textos que cita, y esperar a Comprobaciones, Navegador y Cadena, que se lanzan sobre esta rama. Se fusiona a la vez que se republica la página de claude.ai, para que main siga siendo igual que ella: con el sí del responsable o en la revisión de los lunes (README)."
     echo
     recorta "$S/informe_actualizacion.md"
     echo

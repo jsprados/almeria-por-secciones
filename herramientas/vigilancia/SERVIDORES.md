@@ -1,6 +1,6 @@
 # Servidores de la vigilancia de fuentes
 
-Qué servidores consulta `herramientas/vigila_fuentes.py`, cuáles respondieron en las pruebas y qué queda sin vigilar.
+Qué servidores consultan `herramientas/vigila_fuentes.py` y `herramientas/comprueba_enlaces.py`, cuáles respondieron en las pruebas y qué queda sin vigilar.
 
 ## Pruebas
 
@@ -33,6 +33,17 @@ El IECA atiende las peticiones de una en una. Medido el 22 de diciembre: entre 4
 | `api.github.com` | Abrir o comentar incidencias (solo en la tarea programada o a mano con la casilla marcada) | No se usa | Sin probar hasta la primera ejecución programada |
 
 Las filas «sin probar» se confirman en la primera ejecución del flujo en la *pull request* o en la tarea del lunes: la nota de la ejecución y su informe (`vigilancia.md`) dan las peticiones correctas de cada servidor.
+
+## Enlaces de las fuentes
+
+`herramientas/comprueba_enlaces.py` abre las 108 direcciones de `datos/enlaces.json`, que están en 14 servidores: 59 en el INE, 35 en la Junta de Andalucía y 14 en los demás (ayuntamientos, Ministerios, BOE, Eurostat, Wikimedia Commons, la Diócesis y los resultados electorales de la Junta).
+
+| Fecha y entorno | Comprobadas | Fallan | Sin respuesta |
+|---|---:|---:|---|
+| 23-12-2026, entorno de trabajo de Claude | 101 | 0 | 7: el proxy no admite `www.boe.es` (2), `commons.wikimedia.org`, `infoelectoral.interior.gob.es`, `resultadoseleccionesandalucia.es`, `www.transparencia.diocesisalmeria.org` ni `ec.europa.eu` |
+| 23-12-2026, GitHub Actions (`bc34a35`) | 107 | 0 | 1: `infoelectoral.interior.gob.es`, que responde 403 |
+
+Un servidor que no responde no cuenta como enlace roto y no abre incidencia: queda en las notas de la ejecución. El del Ministerio del Interior se abre a mano.
 
 ## Qué no se vigila
 
