@@ -341,7 +341,8 @@ def controles_electorales(D, T):
         """Los campos que se redondean por separado se desvían como mucho medio voto por centro; sus totales, la suma de ellos."""
         margen = [2 * (n if k in ('votantes', 'votos_candidaturas', 'validos') else 1) for k in D['campos']]
         return None if a is None or b is None else all(abs(x - y) <= m for x, y, m in zip(a, b, margen))
-    con_zona = [s for s in V.get('seccion', {}) if s[:5] == capital and T.U.get(s, {}).get('zc')]
+    sin_zona = {s for s in T.SEC if s[:5] == capital and not T.U[s].get('zc')}  # las mismas en todos los seccionados
+    con_zona = [s for s in V.get('seccion', {}) if s[:5] == capital and s not in sin_zona]
     fuera = [m for m in T.MUN if T.U[m].get('z') and T.U[m]['z'] not in ag.CAPITAL]
     return {f'barrio=municipio {capital}': igual(suma('barrio', T.unidades('barrio')), V['municipio'][capital]),
             'zonacap=secciones de la capital con zona': igual(suma('zonacap', T.unidades('zonacap')), suma('seccion', con_zona)),

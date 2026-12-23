@@ -158,8 +158,8 @@ def construye_adrh(T, crudos, registro, G):
     S = {t: ine.leer(os.path.join(crudos, f'{t}.json')) for t in adrh.TABLAS}
     S.update({t: ine.leer(os.path.join(crudos, f'{t}.json'), solo_provincia=adrh.PROVINCIA)
               for t in adrh.TABLAS_PROVINCIA.values()})
-    G = lambda n: {f['properties']['c'] for f in json.load(open(os.path.join(RAIZ, 'geo', n), encoding='utf-8'))['features']}
-    dib = {'seccion': G('seccion_2026.json'), 'distrito': G('distrito_2026.json'), 'municipio': G('municipio_lim2026.json')}
+    codigos = lambda n: {f['properties']['c'] for f in json.load(open(os.path.join(RAIZ, 'geo', n), encoding='utf-8'))['features']}
+    dib = {'seccion': codigos('seccion_2026.json'), 'distrito': codigos('distrito_2026.json'), 'municipio': codigos('municipio_lim2026.json')}
     V, avisos = adrh.niveles_ine(S, anios, dib)
     P = ag.Ponderador(V, G, anios)
     docs, cobs = {}, {}
