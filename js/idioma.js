@@ -22,7 +22,7 @@ const langSuf=()=>EN()?'~lang=en':'';
 function langLee(sufs){if(sufs.includes('lang=en'))LANG='en'}
 const ENAVISO='Minimal English version: group and block titles, the start page, a summary of the method and how to cite. Everything else, including indicator names, data, place names, profiles and the full method notes, is in Spanish.';
 // cabecera, pie, selector y portada de entrada: lo que no repinta go()
-const ES0={sum:null,p:null,h:null};
+const ES0={sum:null,p:null,h:null,fue:null};
 function idiomaFijo(){
  const d=$('subd'),s=d?.querySelector('summary'),p=d?.querySelector('p'),h=$('hsub');
  if(h){ES0.h??=h.textContent;h.textContent=EN()?'Interactive statistics by census tract':ES0.h;EN()?h.setAttribute('lang','en'):h.removeAttribute('lang')}
@@ -31,7 +31,8 @@ function idiomaFijo(){
  if(p){p.textContent=EN()?'Income, population, employment, rentals, economic activity and election results by census tract, aggregated up to the province: the Household Income Distribution Atlas (Atlas de distribución de renta de los hogares) the Annual Population Census (Censo Anual de Población) and the municipal population register (Padrón continuo) of the Spanish National Statistics Institute (INE), the Ministry of the Interior, the Regional Government of Andalusia and its Institute of Statistics and Cartography (IECA), and the Ministry of Housing and Urban Agenda.':ES0.p;EN()?p.setAttribute('lang','en'):p.removeAttribute('lang')}
  // el aviso de versión mínima va dentro del resumen plegado, para no alargar la cabecera (P13); la portada y Método lo repiten
  let a=$('enav');if(EN()){if(!a){a=document.createElement('p');a.id='enav';a.className='enav';a.lang='en';$('subd')?.append(a)}a.textContent=ENAVISO}else a?.remove();
- let f=$('pie-en');if(EN()){if(!f){f=document.createElement('p');f.id='pie-en';f.lang='en';$('pie')?.after(f)}f.textContent='Census tract boundaries provided by the Spanish National Statistics Institute (Seccionado cedido por el Instituto Nacional de Estadística). Tables, years and access dates of every source are listed above, in Spanish.'}else f?.remove();
+ let f=$('pie-en');if(EN()){if(!f){f=document.createElement('p');f.id='pie-en';f.lang='en';$('pie')?.after(f)}f.textContent='Census tract boundaries provided by the Spanish National Statistics Institute (Seccionado cedido por el Instituto Nacional de Estadística). Tables, years, access dates and links of every source are listed under Sources, in Spanish.'}else f?.remove();
+ const u=$('fuentes')?.querySelector('summary');if(u){ES0.fue??=u.textContent;u.textContent=EN()?'Sources (click to learn more)':ES0.fue;EN()?u.setAttribute('lang','en'):u.removeAttribute('lang')}
  for(const b of document.querySelectorAll('#idio button'))b.setAttribute('aria-pressed',String(b.dataset.lang===LANG));
  PORTADA.idioma(LANG);
 }

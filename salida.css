@@ -59,6 +59,8 @@ html.imprimiendo :is(h2,h3,summary,caption,#evb .leg){break-after:avoid}
 html.imprimiendo details>summary{min-height:0;list-style:none}
 html.imprimiendo details>summary::-webkit-details-marker{display:none}
 html.imprimiendo footer.notes{font-size:11px}
+/* las fuentes del pie salen desplegadas: a dos columnas y en letra menuda, para que no alarguen la hoja */
+html.imprimiendo #fuentes{font-size:10px;line-height:1.45}html.imprimiendo #fuel{display:block;columns:2;column-gap:24px}html.imprimiendo #fuel :is(h2,p){font-size:10px}html.imprimiendo #fuel li{margin-bottom:3px}html.imprimiendo #fuel section+section{margin-top:8px}
 
 /* tarjetas de ámbito plegadas en pantallas estrechas (js/salida.js); al imprimir se ven todas */
 html:not(.imprimiendo) #kp.plegado li.plg{display:none}

@@ -59,7 +59,7 @@ COD_INE = {'provincia': r'04', 'municipio': r'04\d{3}', 'distrito': r'04\d{5}', 
 PROPIOS = {'comarca', 'provincia', 'arciprestazgo', 'areass', 'zonass', 'zonacap', 'pjud', 'dsalud', 'zbs', 'barrio', 'eracis'}
 PROC = ('fuente', 'indicador', 'unidad', 'niveles', 'consulta')
 GLOSARIO = 'scripts/atlas-p14/glosario_fuente.py'
-AUX = {'manifiesto', 'unidades', 'comprobaciones', 'extremos', 'ficha', 'perfil', 'cambios_seccionado', 'agrupaciones_desactivadas', 'glosario', 'callejero'}
+AUX = {'manifiesto', 'unidades', 'comprobaciones', 'extremos', 'ficha', 'perfil', 'cambios_seccionado', 'agrupaciones_desactivadas', 'glosario', 'callejero', 'enlaces'}
 UMBRAL = 95.0
 
 

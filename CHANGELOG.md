@@ -1,5 +1,13 @@
 # Registro de cambios
 
+## Después de la 1.5.0
+
+### Fuentes del pie: plegadas, una por guion y con sus enlaces
+- El pie de la página era un solo párrafo con 24 fuentes y seis enlaces. Ahora queda a la vista la mención del INE y, debajo, «Fuentes (clic para saber más)», plegado: al abrirlo hay un guion por fuente, en letra pequeña, con el mismo texto de antes y sus enlaces. Las tablas del INE van una a una, y cada número lleva a su tabla. Al imprimir, sale desplegado.
+- 115 enlaces a 107 direcciones, abiertas y comprobadas una a una: 33 tablas del INE, las del Padrón de Almería de 2011 a 2022, las consultas del IECA, las normas en el BOJA y el BOE, los resultados electorales, SERPAVI y los planes locales de la ERACIS que están publicados.
+- Entran tres fuentes que la página usa y el pie no citaba: el índice de precios del alquiler (IPVA), el Callejero del Censo Electoral y el Catálogo de Barrios Vulnerables de 2011.
+- `datos/enlaces.json`, nuevo, guarda los enlaces y lo que tiene que decir cada página de destino. `herramientas/comprueba_enlaces.py`, nuevo, los abre y lo comprueba. `pruebas/navegador/fuentes.mjs`, nueva: que no falte ninguna fuente, que cada texto esté entero y que cada tabla tenga su enlace.
+
 ## 1.5.0, 22 de diciembre de 2026
 
 Página pública: versión del artefacto que publica esta entrada (su número va en el mensaje del commit). Recoge la auditoría 5: la cadena automática cubre 374 de los 461 indicadores de la página (antes, 180 de 440), entran el Padrón continuo por secciones de 2011 a 2022 y 21 indicadores del Censo de 2021, los barrios y las zonas ERACIS ganan años e indicadores y se corrigen los fallos que siguen. Entre todos los niveles hay 1.417.373 valores publicados donde había 958.439, sin contar elecciones: en barrios, de 21.965 a 47.457; en zonas ERACIS, de 6.512 a 12.911; en secciones, de 595.979 a 821.342.
