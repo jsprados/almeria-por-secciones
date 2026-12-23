@@ -15,7 +15,7 @@ Sin --escribe solo informa. Con --escribe, si algún indicador o el perfil demog
   el casado de los años y las ediciones nuevos;
 - datos/comprobaciones.json: los controles que enseña Método (controles.py y los que calcula la cadena);
 - los ámbitos propios de los datos que no rehace la cadena, si ha cambiado la pertenencia (ambitos.py);
-- datos/ficha.json y datos/extremos.json, que repiten celdas de los demás (compendios.py).
+- datos/ficha.json, datos/extremos.json y datos/zona.json, que repiten lo que hay en otros ficheros (compendios.py).
 
 Salvaguardas (terminan con código 2 sin escribir nada):
 - un nivel, un código o un año que está en datos/ y no en lo generado (la cadena no puede borrar lo publicado);

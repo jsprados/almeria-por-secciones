@@ -8,6 +8,7 @@ de Desigualdad de Andalucía; antes en scripts/atlas-oda/scripts/build_oda.py).
 import collections
 
 GIRA = {'cota_inferior': 'cota_superior', 'cota_superior': 'cota_inferior'}
+SIN_RENTA = [None, 'sin_dato', 'el agregado de la renta media por hogar de la unidad cubre menos del 95 % de su población']
 
 
 def _unidad(U, clave, s, nivel):
@@ -64,7 +65,7 @@ def rrh(rnh, anios, unidades_json):
                     # P1-P5, publicada como v 1797151871-da09): 41 celdas de rrh pasaron de sin_dato a no_procede.
                     fila.append([None, 'no_procede', 'la unidad no es una parte de un municipio'])
                 elif not r or r[1] == 'sin_dato':
-                    fila.append([None, 'sin_dato'])
+                    fila.append([None, 'sin_dato'] if nivel in ('seccion', 'distrito') else list(SIN_RENTA))
                 elif n_por_mun and n_por_mun[i][m] < 2:
                     fila.append([None, 'no_procede', 'municipio de una sola sección' if nivel == 'seccion' else 'municipio de un solo distrito'])
                 elif r[1] == 'oculto' or r[0] is None:
@@ -99,9 +100,17 @@ def brechas(A, B, anios, niveles=('seccion', 'distrito', 'municipio')):
                  for c in set(A[nv]) | set(B[nv])} for nv in niveles}
 
 
-def brechas_propias(A, B, anios, niveles):
-    """Ámbitos propios: diferencia de los dos agregados propios, solo si los dos tienen valor."""
-    nada = [None] * len(anios)
-    return {nv: {c: [[round(a[0] - b[0], 1), 'dato'] if a and b and a[1] == 'dato' and b[1] == 'dato' else [None, 'sin_dato']
-                     for a, b in zip(A[nv].get(c, nada), B[nv].get(c, nada))]
-                 for c in sorted(set(A.get(nv, {})) | set(B.get(nv, {})))} for nv in niveles}
+def _brecha_propia(a, b, grupos):
+    if a[1] == b[1] == 'dato':
+        return [round(a[0] - b[0], 1), 'dato']
+    otro = next((x for x in (a, b) if x[1] not in ('dato', 'sin_dato')), None)
+    if otro:
+        return list(otro)
+    faltan = [g for x, g in zip((a, b), grupos) if x[1] != 'dato']
+    return [None, 'sin_dato', (f'el agregado de {faltan[0]} cubre' if len(faltan) == 1 else f'los agregados de {" y de ".join(faltan)} cubren')
+            + ' menos del 95 % de esa población']
+
+
+def brechas_propias(A, B, niveles, grupos):
+    """Ámbitos propios: diferencia de los dos agregados propios, solo si los dos tienen valor. grupos: qué población mide cada uno."""
+    return {nv: {c: [_brecha_propia(a, b, grupos) for a, b in zip(A[nv][c], B[nv][c])] for c in sorted(A[nv])} for nv in niveles}

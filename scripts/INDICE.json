@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-22",
+ "generado": "2026-12-23",
  "nota": "«nombra» = el script contiene el nombre del fichero como literal: puede escribirlo o solo leerlo. No es una prueba de que lo genere.",
  "scripts": [
   {
@@ -172,6 +172,86 @@
     "thog",
     "u5",
     "unip"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-agregados-pendientes/degurba_secciones.py",
+   "sha256": "0e23d54a1a25e736fb08b1d8b4835de504816b5ff97f71c1c29933d7428abe8b",
+   "lineas": 132,
+   "descripcion": "Escribe construir/insumos/degurba_2024.json: la población de cada sección de 2024 por tipo de celda del grado de urbanización.",
+   "nombra_datos": [],
+   "nombra_geo": [
+    "seccion_anual"
+   ]
+  },
+  {
+   "ruta": "scripts/atlas-agregados-pendientes/europeas_2024.py",
+   "sha256": "ae2163668570e3e00dbea24de76a53b750634376e8db85ea63f20457f4856a6a",
+   "lineas": 164,
+   "descripcion": "Europeas del 9 de junio de 2024 por sección y distrito, que hasta la 1.5.0 solo llegaban a municipio y provincia.",
+   "nombra_datos": [
+    "cambios_seccionado",
+    "manifiesto",
+    "perfil"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-agregados-pendientes/padron_grupos.py",
+   "sha256": "63521f756291ff26adde2c1d45f65a052b75915c0964a21fcfaf132a7ca27711",
+   "lineas": 49,
+   "descripcion": "Escribe construir/insumos/padron_grupos.json: hombres y mujeres de cada sección por grupos quinquenales de edad a 1 de enero",
+   "nombra_datos": [],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-agregados-pendientes/textos.py",
+   "sha256": "c5023938cc7dd219c28ae8f55cffb4964450d4dc75f0b926c6633f6cfc86ec4c",
+   "lineas": 312,
+   "descripcion": "Textos de datos/ que cambian al calcular los agregados pendientes (diciembre de 2026).",
+   "nombra_datos": [
+    "alqc_n",
+    "alqu_n",
+    "comprobaciones",
+    "dgm1",
+    "dgmcu",
+    "extremos",
+    "ficha",
+    "glosario",
+    "iact",
+    "idgcu",
+    "ipme",
+    "itdif",
+    "itniv",
+    "ittipo",
+    "manifiesto",
+    "perfil",
+    "perfil_padron",
+    "unidades",
+    "vtn"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-agregados-pendientes/umbral_segregacion.py",
+   "sha256": "836279ddc46e97d0487349180ace2bea5e10e106bd613f0e01b3dc44ec0d015d",
+   "lineas": 68,
+   "descripcion": "Control, sin datos: qué mide el índice de disimilitud de un grupo de menos de 100 personas.",
+   "nombra_datos": [
+    "cpob",
+    "manifiesto",
+    "perfil"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-agregados-pendientes/viviendas_2011.py",
+   "sha256": "88e31209fa63034809c34f52f745c06c80afcae502f8633c8fc4aef475cef16c",
+   "lineas": 47,
+   "descripcion": "Escribe construir/insumos/viviendas_2011.json: viviendas familiares de cada municipio en el Censo de 2011, el denominador con",
+   "nombra_datos": [
+    "unidades"
    ],
    "nombra_geo": []
   },
@@ -490,9 +570,9 @@
   },
   {
    "ruta": "scripts/atlas-auditoria5/contorno_2016_2026.py",
-   "sha256": "c0de228209cf59fdfaf43257eaa54da39479dea142497ca5b84b61067ca91bc6",
-   "lineas": 23,
-   "descripcion": "Superficie común (intersección entre unión) de cada sección de 2026 con la del mismo código en 2016, con las",
+   "sha256": "565716cd1459d980d90e6ac38a6fcc1793ca212022ae615332e6dfdf027741e3",
+   "lineas": 47,
+   "descripcion": "Superficie común (intersección entre unión) del contorno de 2016 y el de 2026 de cada sección, distrito y municipio y de cada",
    "nombra_datos": [],
    "nombra_geo": [
     "seccion_2026",
@@ -569,10 +649,11 @@
   },
   {
    "ruta": "scripts/atlas-auditoria5/territorio_anual.py",
-   "sha256": "bcfe93f5f52880cba95f13c7d232a8e7d6b3dfd3c9ea73327a3669ce1dc164d8",
-   "lineas": 127,
-   "descripcion": "Secciones de cada seccionado anual que componen los ámbitos propios que parten un municipio: barrio, zona de la",
+   "sha256": "d3efa8edb1a18419d0457c6d5d5b719da4f2ffdd15194b070e2db982f08d2b59",
+   "lineas": 281,
+   "descripcion": "Secciones de cada seccionado anual con las que se calculan los ámbitos propios que parten un municipio: barrio, zona de la",
    "nombra_datos": [
+    "cpob",
     "unidades"
    ],
    "nombra_geo": []
@@ -1023,7 +1104,7 @@
   {
    "ruta": "scripts/atlas-github/genera_degurba_municipal.py",
    "origen": "escrito en el repositorio el 2026-12-14",
-   "sha256": "9491ef10a18571f5c33627e039a3fc62c6761018e0dca8cd3d5ccc48d24ef08e",
+   "sha256": "f918996213831a697b07f05e4cacc16183e8e6c6e94d561a7346a7b9a12aeebc",
    "lineas": 172,
    "descripcion": "Grado de urbanización oficial del IECA por municipio y provincia (14-12-2026).",
    "nombra_datos": [
@@ -2605,7 +2686,7 @@
   {
    "ruta": "scripts/atlas-p14/glosario_fuente.py",
    "origen": "repositorio (fase P14)",
-   "sha256": "f9f053131f945d3c8c958cfb6f6ac7c1f1457aac37f80cb0e10b2d2cef0b74c6",
+   "sha256": "4de856a2f1b145652c677f73802dcfa97d06664a46344244567aee1d67f58fc4",
    "lineas": 158,
    "descripcion": "Almería por secciones · fase P14 (plan de mejora del 18-12-2026)",
    "nombra_datos": [

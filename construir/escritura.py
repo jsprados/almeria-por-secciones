@@ -15,6 +15,21 @@ PONDERADOR = {
     'a65': 'la población de 65 y más años del mismo año (población por el porcentaje del grupo, tabla 30850)',
     'a1864': 'la población de 18 a 64 años del mismo año (100 menos los dos porcentajes anteriores, tabla 30850)',
 }
+POR_SEXO = ('; {} de cada unidad según el reparto por sexo de ese grupo a 1 de enero del año siguiente en el Padrón continuo (hasta 2020 y '
+            'en 2022) o en el Censo Anual (tablas 69109 y 66475), porque el Atlas no publica la población por sexo')
+
+
+def texto_agregado(modo, decimales):
+    """Cómo se calcula el agregado propio de un indicador del Atlas (adrh.especificacion_agregado)."""
+    if modo == 'suma':
+        return ('Agregado propio: suma de las unidades miembro del mismo año; las que parten un municipio, con las secciones '
+                'del seccionado de cada año que componen el mismo territorio. Cotas y ocultos fuera (regla 4), con la '
+                'población cubierta declarada: la que tienen los demás miembros en el Padrón de la misma fecha (mínimo 95 %).')
+    grupo, _, sexo = modo.partition(':')
+    peso = PONDERADOR[grupo] + (POR_SEXO.format({'H': 'los hombres', 'M': 'las mujeres'}[sexo]) if sexo else '')
+    return (f'Agregado propio: media de los municipios (o de las secciones, en las unidades que parten un '
+            f'municipio) ponderada por {peso}. Cotas y ocultos fuera (regla 4), con la cobertura '
+            f'del ponderador declarada (mínimo 95 %). Redondeo a {decimales} {"decimal" if decimales == 1 else "decimales"}.')
 
 
 def procedencia(k, sp, niveles, anios, registro, agregado=None, provincia=None, derivado=None):
@@ -30,15 +45,7 @@ def procedencia(k, sp, niveles, anios, registro, agregado=None, provincia=None, 
     if derivado:
         p['derivado'] = derivado
     if agregado:
-        modo, dec = agregado
-        if modo == 'suma':
-            p['agregado'] = ('Agregado propio: suma de las unidades miembro del mismo año, solo si todas son dato '
-                             '(regla 4); las que parten un municipio, con las secciones del seccionado de cada año que componen el '
-                             'mismo territorio.')
-        else:
-            p['agregado'] = (f'Agregado propio: media de los municipios (o de las secciones, en las unidades que parten un '
-                             f'municipio) ponderada por {PONDERADOR[modo]}. Cotas y ocultos fuera (regla 4), con la cobertura '
-                             f'del ponderador declarada (mínimo 95 %). Redondeo a {dec} decimales.')
+        p['agregado'] = texto_agregado(*agregado)
     if provincia:
         rp = registro.get(provincia, {})
         p['provincia_publicada'] = {'tabla': provincia, 'consulta': (rp.get('fecha') or '')[:10] or None,

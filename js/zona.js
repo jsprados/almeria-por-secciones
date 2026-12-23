@@ -4,57 +4,57 @@
 // Script clásico: lo carga js/carga.js después de metodo.js y antes de estado.js.
 
 // P09-motor-inicio
-// Motor de agregación. Sin dependencias de la página: banco/p09_control.mjs lo extrae de este fichero y lo ejecuta
-// tal cual contra los agregados publicados de comarca y provincia.
-// Reglas copiadas de scripts/p06_agregados.py (que copia las de build_30850.py), con el mismo orden de suma y el
-// mismo redondeo que Python (mitad al par sobre el valor exacto del número).
-// ZREGLA decide qué hacer con las cotas: 'herencia' (pipeline: la cota entra con su valor y el agregado hereda su
-// sentido) o 'regla4' (instrucciones del proyecto: la unidad con cota queda fuera). null = sin decidir.
-let ZREGLA = 'regla4';  // decidido por el responsable el 2026-12-08 (regla 4 en pipeline y página)
-const ZPESO = {edad:'p',m18:'p',m65a:'p',ext:'p',u5:'p',u75:'p',u10:'p',r40:'p',r50:'p',r60:'p',r140:'p',r160:'p',r200:'p',ruc:'p',rnp:'p',rbp:'p',fsal:'rb',fpen:'rb',fdes:'rb',fopr:'rb',fotr:'rb',thog:'h',unip:'h',rnh:'h',rbh:'h'};
-const ZRND = {pob:0,den:1,edad:1,m18:1,m65a:1,ext:1,thog:2,unip:1,rnp:0,rbp:0,rnh:0,rbh:0,ruc:0,u5:1,u75:1,u10:1,r40:1,r50:1,r60:1,r140:1,r160:1,r200:1,fsal:1,fpen:1,fdes:1,fopr:1,fotr:1,cpob:0};
-const ZFLIP = {cota_inferior:'cota_superior',cota_superior:'cota_inferior'};
-const ZMIN = 95;
+// Motor de agregación. Sin dependencias de la página: pruebas/navegador/zona.mjs lo extrae de este fichero y lo ejecuta tal cual
+// contra los agregados propios publicados, que son zonas ya hechas.
+// Son las reglas de construir/agregados.py, construir/densidad.py y construir/censo.py, con el mismo orden de suma y el mismo
+// redondeo que Python (mitad al par sobre el valor exacto del número). Las unidades con cota u oculto quedan fuera (regla 4,
+// decidida por el responsable el 2026-12-08).
+const ZMIN=95; // cobertura mínima de población, en %
+const zDeclarada=c=>{const r=pyRound(c,2);return c<ZMIN&&r>=ZMIN?ZMIN-.01:r}; // la que no llega al mínimo no se redondea hasta él
+// ponderador de cada media: p, población; h, hogares; rb, renta bruta total; esp y ext, población española y extranjera
+const ZPESO={edad:'p',m18:'p',m65a:'p',ext:'p',u5:'p',u75:'p',u10:'p',r40:'p',r50:'p',r60:'p',r140:'p',r160:'p',r200:'p',ruc:'p',rnp:'p',rbp:'p',fsal:'rb',fpen:'rb',fdes:'rb',fopr:'rb',fotr:'rb',thog:'h',unip:'h',rnh:'h',rbh:'h',n60e:'esp',n60x:'ext'};
+const ZRND={thog:2,ruc:0,rnp:0,rbp:0,rnh:0,rbh:0}; // decimales de las medias; las demás, uno
 // round(x, n) de Python: redondeo del valor exacto del doble, con empate al par
-function pyRound(x, n){
+function pyRound(x,n){
  if(!isFinite(x))return x;const neg=x<0,s=Math.abs(x).toFixed(100),[ent,dec]=s.split('.');
  const keep=BigInt(ent+dec.slice(0,n)),rest=dec.slice(n);let up=false;
  if(rest[0]>'5')up=true;else if(rest[0]==='5')up=/[1-9]/.test(rest.slice(1))||(keep%2n===1n);
  const k=up?keep+1n:keep,v=Number(k)/10**n;return neg?-v:v}
-// suma de recuentos
-function zSuma(vals, regla){
- const st=new Set(vals.map(v=>v[1]));
- if([...st].every(s=>s==='dato'))return {r:[vals.reduce((a,v)=>a+v[0],0),'dato'],motivo:null};
- if(regla==='regla4')return {r:[null,'sin_dato'],motivo:'una o más unidades con cota u oculto: el recuento quedaría incompleto'};
- const miss=vals.some(v=>v[0]==null),cots=new Set(vals.filter(v=>String(v[1]).startsWith('cota')).map(v=>v[1]));if(miss)cots.add('cota_superior');
- if(cots.size===1)return {r:[vals.filter(v=>v[0]!=null).reduce((a,v)=>a+v[0],0),[...cots][0]],motivo:null};
- return {r:[null,'sin_dato'],motivo:'cotas en los dos sentidos'}}
-// media ponderada; los pesos nulos o cero no cuentan en el denominador de la cobertura (como en el pipeline)
-// wok[i]: el ponderador de la unidad es «dato» (regla 4: una unidad con la población o el tamaño del hogar en cota tampoco entra)
-function zMedia(vals, ws, regla, wok){
- const inc=[];vals.forEach((v,i)=>{const w=ws[i];if(v[0]!=null&&w&&(regla!=='regla4'||(v[1]==='dato'&&wok[i])))inc.push([v[0],v[1],w])});
- const wt=ws.reduce((a,w)=>a+(w||0),0),wi=inc.reduce((a,x)=>a+x[2],0);
- if(!inc.length||!wt)return {r:[null,'sin_dato'],cob:0,motivo:'ninguna unidad con valor'};
- const cob=100*wi/wt,cots=new Set(inc.filter(x=>x[1]!=='dato').map(x=>x[1]));
- if(cob<ZMIN)return {r:[null,'sin_dato'],cob,motivo:`la cobertura queda por debajo del ${ZMIN} %`};
- if(cots.size>1)return {r:[null,'sin_dato'],cob,motivo:'cotas en los dos sentidos'};
- return {r:[inc.reduce((a,x)=>a+x[0]*x[2],0)/wi,cots.size?[...cots][0]:'dato'],cob,motivo:null}}
-// k: clave del indicador (pob, den, ext, edad, ...); mm: códigos; y: año; celda(f,c,y) -> [valor, estado] o [null,'sin_dato'];
-// km2: superficie de la zona (solo para den). Devuelve {r, cob, motivo, excluidos, conCota, sinPeso}.
-function zAgrega(k, mm, y, celda, regla, km2){
- const kk=k==='den'?'pob':k;
- const esp=r=>r[0]!=null?[pyRound(100-r[0],1),ZFLIP[r[1]]||r[1]]:[null,r[1]];
- const vals=mm.map(c=>{const r=celda(kk,c,y);return kk==='ext'?esp(r):r});
- let o;
- if(kk==='pob')o=zSuma(vals,regla);
- else{const ws=mm.map(c=>{const p=celda('pob',c,y)[0];if(ZPESO[kk]==='p')return p;if(ZPESO[kk]==='rb'){const b=celda('rbp',c,y)[0];return p!=null&&b!=null?p*b:null}const t=celda('thog',c,y)[0];return p!=null&&t?p/t:null});
-  const wok=mm.map(c=>celda('pob',c,y)[1]==='dato'&&(ZPESO[kk]==='p'||(ZPESO[kk]==='rb'?celda('rbp',c,y)[1]==='dato':celda('thog',c,y)[1]==='dato')));
-  o=zMedia(vals,ws,regla,wok);o.sinPeso=mm.filter((c,i)=>!ws[i]);o.pesoCota=mm.filter((c,i)=>ws[i]&&!wok[i]&&vals[i][1]==='dato')}
- let r=o.r;
- if(r[0]!=null){r=[ZRND[kk]?pyRound(r[0],ZRND[kk]):pyRound(r[0],0),r[1]];
-  if(kk==='ext')r=[pyRound(100-r[0],1),ZFLIP[r[1]]||r[1]];
-  if(k==='den')r=km2?[pyRound(r[0]/km2,1),r[1]]:[null,'sin_dato']}
- return {r,cob:o.cob??null,motivo:o.motivo,pesoCota:o.pesoCota||[],excluidos:mm.filter((c,i)=>vals[i][0]==null),conCota:mm.filter((c,i)=>String(vals[i][1]).startsWith('cota')),sinPeso:o.sinPeso||[]}}
+const zSum=a=>a.reduce((t,x)=>t+x,0);
+// secciones de un seccionado que forman una zona de secciones de hoy: las que tienen dentro a la mayoría de su población.
+// eq: equivalencia de ese seccionado en datos/zona.json. Devuelve también las que cruzan el límite, con la parte que cae dentro
+function zMiembros(cs,eq){
+ const Z=new Set(cs),parte=c=>eq[c]?zSum(Object.entries(eq[c]).filter(([h])=>Z.has(h)).map(x=>x[1])):Z.has(c)?1:0;
+ const pp=[...new Set([...cs,...Object.keys(eq)])].sort().map(c=>[c,parte(c)]);
+ return {mm:pp.filter(x=>x[1]>.5).map(x=>x[0]),cruzan:pp.filter(x=>x[1]>=.005&&x[1]<.995)}}
+// recuento: suma de las unidades con dato. hab: población de cada una en otra fuente de la misma fecha, para saber qué parte cubren
+function zSuma(vals,hab){
+ const ok=vals.map(v=>v[1]==='dato'),T=zSum(hab.map(h=>h||0)),cob=ok.every(Boolean)?100:T?100*zSum(hab.map((h,i)=>ok[i]?h||0:0))/T:0;
+ return {cob,v:vals.length&&cob>=ZMIN?zSum(vals.map((v,i)=>ok[i]?v[0]:0)):null}}
+// media ponderada. ok[i]: el valor y su ponderador son «dato». Las unidades sin ponderador no cuentan en la cobertura
+function zMedia(vals,pesos,ok){
+ const w=pesos.map(x=>x||0),T=zSum(w),D=zSum(w.map((x,i)=>ok[i]?x:0)),cob=T?100*D/T:0;
+ return {cob,v:D&&cob>=ZMIN?zSum(vals.map((x,i)=>ok[i]&&w[i]?x[0]*w[i]:0))/D:null}}
+// k: indicador del Atlas; mm: unidades; celda(f,c): [valor, estado] del año; hab(c): habitantes en el Padrón o el Censo; km2(c): superficie
+function zAgrega(k,mm,celda,hab,km2){
+ const suma=k==='pob'||k==='den',V=(f,c)=>celda(f,c)[0],es=(f,c)=>celda(f,c)[1]==='dato',vals=mm.map(c=>celda(suma?'pob':k,c));
+ if(mm.length===1&&!suma&&vals[0][1]==='dato')return {r:vals[0].slice(0,2),cob:100,fuera:[],sinPeso:[]}; // nada que ponderar: vale aunque su peso sea una cota
+ const m=ZPESO[k],otro={h:'thog',rb:'rbp',esp:'ext',ext:'ext'}[m]; // el otro fichero del que sale el ponderador, con la población
+ const peso=c=>{const p=V('pob',c),x=otro?V(otro,c):0;return p==null||x==null?null:m==='p'?p:m==='h'?(x?p/x:null):m==='rb'?p*x:p*(m==='ext'?x:100-x)/100};
+ const pesos=suma?mm.map(hab):mm.map(peso),ok=vals.map((v,i)=>v[1]==='dato'&&(suma||es('pob',mm[i])&&(!otro||es(otro,mm[i]))));
+ const o=suma?zSuma(vals,pesos):zMedia(vals,pesos,ok),fuera=mm.filter((c,i)=>!ok[i]);
+ if(o.v!=null&&k==='den')o.v=pyRound(o.v/fuera.reduce((a,c)=>a-km2(c),zSum(mm.map(km2))),1);
+ if(o.v!=null&&!suma)o.v=pyRound(o.v,ZRND[k]??1);
+ return {r:o.v==null?[null,'sin_dato']:[o.v,'dato'],cob:o.cob,fuera,sinPeso:suma?[]:mm.filter((c,i)=>!pesos[i])}}
+// indicador del Censo Anual desde los recuentos de datos/perfil.json (p, [hombres, mujeres] por grupos quinquenales de edad; t, total;
+// e, extranjeros; x, nacidos en el extranjero) de cada unidad. km2: superficie de la zona
+function zCenso(k,filas,km2){
+ const n=f=>zSum(filas.map(r=>r[f])),ed=(a,b,ss=[0,1])=>zSum(filas.flatMap(r=>ss.map(s=>zSum(r.p[s].slice(a,b))))),J=ed(0,3),V=ed(13,21),A=ed(3,13);
+ if(k==='cpob')return [n('t'),'dato'];
+ if(k==='cden')return [pyRound(n('t')/km2,1),'dato'];
+ const [a,b,falta]={cext:[n('e'),n('t'),'población'],cnx:[n('x'),n('t'),'población'],cm15:[J,J+A+V,'población'],cm65:[V,J+A+V,'población'],
+  cenv:[V,J,'población de 0 a 14 años'],cdep:[J+V,A,'población de 15 a 64 años'],cmasc:[ed(0,21,[0]),ed(0,21,[1]),'mujeres']}[k];
+ return b?[pyRound(100*a/b,1),'dato']:[null,'no_calculable','la zona no tiene '+falta]}
 // P09-motor-fin
 
 // ---------- estado de la zona
@@ -65,42 +65,46 @@ function zLeer(){try{const t=localStorage.getItem(ZKEY);ZOK=true;const x=zValida
 function zGuardar(){try{localStorage.setItem(ZKEY,JSON.stringify(Z));ZOK=true}catch(e){ZOK=false}}
 let zLeida=false;
 // ---------- reglas por indicador
-const ZADRH=['pob','den','ext','edad','m18','cm65','thog','unip','rnp','rnh','rbp','rbh','ruc','fsal','fpen','fdes','fopr','fotr','u5','u75','u10','r40','r50','r60','r140','r160','r200'];
+const ZADRH=['pob','den','ext','edad','m18','cm65','thog','unip','rnp','rnh','rbp','rbh','ruc','fsal','fpen','fdes','fopr','fotr','u5','u75','u10','r40','r50','r60','n60e','n60x','r140','r160','r200'];
 const ZFILE={cm65:'m65a'};
 const zF=k=>ZFILE[k]||k;
-const ZNOC={cext:1,cnx:1,cm15:1,cenv:1,cdep:1,cmasc:1,cden:1};
-const ZNOCT='No se agrega en la página: el agregado del Censo se calcula con los recuentos de las tablas originales, que la página no carga; rehacerlo con los porcentajes redondeados no reproduce las cifras publicadas.';
-const zCelda=(f,c,y)=>recF(f,Z.l,c,y)||[null,'sin_dato'];
-const zKm2=()=>Z.l==='municipio'?pyRound(Z.c.reduce((a,c)=>a+U[c].km2,0),5):null;
-const ZDENS='No se calcula para secciones: la superficie de una sección cambia con el seccionado de cada año y la página solo guarda la de 2026.';
+// filas del Censo: fichero, su indicador en la página y cómo se obtiene
+const ZCT='Cociente de los recuentos del Censo, después de sumarlos.';
+const ZCEN=[['cpob','pob','Suma de los recuentos; el Censo no tiene secreto estadístico.'],['cden','den','Población sumada entre la superficie de la zona.'],['cext','ext',ZCT],['cnx','cnx',ZCT],['cm15','cm15',ZCT],['cm65','cm65',ZCT],['cenv','cenv',ZCT],['cdep','cdep',ZCT],['cmasc','cmasc',ZCT]];
+const ZNOA=['mduc','gini','p8020'];
+let ZD=null,ZP=null; // datos/zona.json y datos/perfil.json
 const zAnios=f=>MF(f).agregado_propio.map(String);
-// secciones de la zona sin fila en los datos de un año del Atlas (el seccionado de ese año es otro)
-const zFaltanY=y=>Z.l==='municipio'?[]:Z.c.filter(c=>{const r=recF('pob',BASEN,c,y);return !r||(r[0]==null&&r[1]==='sin_dato')});
+// con qué unidades se calcula la zona en un año del Atlas (adrh) o del Censo: en las de secciones, las de su seccionado (s).
+// hab: habitantes en la fecha del dato, los del Censo o, si no casan con el mismo seccionado, los del Padrón.
+// ajena y falta: % de la población contada que vive fuera de la zona y % de la propia que queda en secciones de fuera
+function zTerr(g,y){
+ const K=f=>M.fuentes[f].casado.seccion,s=K(g)[y].seccionado,f=g==='censo'?y:String(+y+1),pop=g==='censo'||K('censo')[f]?.seccionado===s?'cpob':'pdpob';
+ const hab=c=>recF(pop,Z.l,c,f)?.[0]??null;
+ if(Z.l==='municipio')return {s,hab,mm:[...Z.c].sort(),km2:c=>U[c].km2,ajena:0,falta:0};
+ const {mm,cruzan}=zMiembros(Z.c,ZD.equivalencia[s]||{}),en=new Set(mm),dentro=zSum(mm.map(hab)),de=(q,h)=>zSum(cruzan.filter(([c])=>en.has(c)===q).map(([c,p])=>h(p)*hab(c)));
+ const ajena=de(true,p=>1-p),falta=de(false,p=>p),propia=dentro-ajena+falta;
+ return {s,hab,mm,km2:c=>ZD.km2[s][c]??ZD.km2[ZD.referencia][c],ajena:dentro?100*ajena/dentro:0,falta:propia?100*falta/propia:0}}
+const zVacia=s=>`Ninguna sección del seccionado de ${s} tiene dentro de la zona a la mayoría de su población.`;
 function zFila(k){
- const I=IND[k],f=zF(k),y=ZYA;
- if(!zAnios(f).includes(y))return {k,t:I.t,v:'sin agregado',m:`Solo se agrega en ${rango(MF(f).agregado_propio)}.`};
- if(k==='den'&&Z.l!=='municipio')return {k,t:I.t,v:'no se calcula',m:ZDENS};
- const fal=zFaltanY(y);if(fal.length)return {k,t:I.t,v:'no procede',m:`${fal.length} de las secciones elegidas no existen en los datos de ${y} (${fal.slice(0,4).join(', ')}${fal.length>4?'…':''}); el seccionado de ese año es otro.`};
- if(!ZREGLA)return {k,t:I.t,v:'pendiente',m:'Falta decidir la regla de las cotas (heredar su sentido o dejarlas fuera).'};
- const o=zAgrega(f,Z.c,y,zCelda,ZREGLA,zKm2());
- const ex=o.excluidos.length?` Fuera: ${o.excluidos.length} (${o.excluidos.slice(0,3).map(nm).join(', ')}${o.excluidos.length>3?'…':''}).`:'';
- const cc=o.conCota.length&&ZREGLA==='herencia'?` Con cota: ${o.conCota.length}, el agregado hereda su sentido.`:o.conCota.length?` Con cota, fuera: ${o.conCota.length}.`:'';
- const cob=o.cob!=null?`Cubre el ${nf(pyRound(o.cob,2),2)} % ${ZPESO[f]==='h'?'de los hogares':'de la población'}.`:'';
- const pc=o.pesoCota.length&&ZREGLA==='regla4'?` Con ${ZPESO[f]==='h'?'la población o el tamaño del hogar':'la población'} en cota, fuera: ${o.pesoCota.length}.`:'';
- const sp=o.sinPeso.length?` Sin ${ZPESO[f]==='h'?'hogares':'población'} conocida: ${o.sinPeso.length}.`:'';
- return {k,t:I.t,g:'adrh',v:o.r[0]==null?'sin valor':fmt(I,o.r),m:(o.r[0]==null?may(o.motivo||'sin dato')+'. ':'')+cob+ex+cc+pc+sp}}
-// filas del Censo: fichero y su indicador en la página
-const ZCEN=[['cpob','pob'],['cden','den'],['cext','ext'],['cnx','cnx'],['cm15','cm15'],['cm65','cm65'],['cenv','cenv'],['cdep','cdep'],['cmasc','cmasc']];
-function zFilaC([f,k]){const I=IND[k],y=ZYC,o={k:f,t:I.t,g:'censo'};
- if(ZNOC[f])return {...o,v:'no se agrega',m:ZNOCT};
- const fal=Z.c.filter(c=>{const r=recF('cpob',Z.l,c,y);return !r||r[0]==null});
- if(fal.length)return {...o,v:'sin valor',m:`${fal.length} unidades sin dato en ${y}${Z.l!=='municipio'?' (el seccionado de ese año es otro)':''}.`};
- return {...o,v:fmt(I,[Z.c.reduce((a,c)=>a+recF('cpob',Z.l,c,y)[0],0),'dato']),m:'Suma de los recuentos; el Censo no tiene secreto estadístico.'}}
-const ZNOA=['mduc','gini','p8020','n60e','n60x'];
+ const I=IND[k],f=zF(k),y=ZYA,b={k,t:I.t,g:'adrh'};
+ if(!zAnios(f).includes(y))return {...b,v:'sin agregado',m:`Solo se agrega en ${rango(MF(f).agregado_propio)}.`};
+ const T=zTerr('adrh',y),sk=k==='den'&&Z.l!=='municipio'?T.mm.find(c=>ZD.sin_superficie.adrh?.[y]?.includes(c)):null;
+ if(!T.mm.length)return {...b,v:'sin valor',m:zVacia(T.s)};
+ if(sk)return {...b,v:'sin valor',m:`En ${y} el INE da a ${nm(sk)} también la población de la sección que se separó de ella, y su superficie es solo la suya.`};
+ const h=['h','rb'].includes(ZPESO[f]),o=zAgrega(f,T.mm,(g,c)=>recF(g,Z.l,c,y)||[null,'sin_dato'],T.hab,T.km2);
+ const fuera=o.fuera.length?` Fuera, por cota, oculto o sin dato: ${nf(o.fuera.length)} (${o.fuera.slice(0,3).map(nm).join(', ')}${o.fuera.length>3?'…':''}).`:'';
+ const sp=o.sinPeso.length?` Sin ${h?'población, hogares o renta conocidos':'población conocida'}: ${nf(o.sinPeso.length)}.`:'';
+ return {...b,r:o.r,cob:o.cob,v:o.r[0]==null?'sin valor':fmt(I,o.r),m:`${o.r[0]==null?`No llega al ${ZMIN} % de cobertura. `:''}Cubre el ${nf(zDeclarada(o.cob),2)} % ${ZPESO[f]==='h'?'de los hogares':ZPESO[f]==='rb'?'de la renta':ZPESO[f]==='esp'?'de la población española':ZPESO[f]==='ext'?'de la población extranjera':'de la población'}.${fuera}${sp}`}}
+function zFilaC([f,k,m]){
+ const I=IND[k],y=ZYC,T=zTerr('censo',y),b={k:f,t:I.t,g:'censo'};
+ if(!T.mm.length)return {...b,v:'sin valor',m:zVacia(T.s)};
+ const filas=T.mm.map(c=>ZP.u[c]?.[y]),fal=filas.filter(x=>!x).length;
+ if(fal)return {...b,v:'sin valor',m:`${nf(fal)} unidades sin dato en ${y}.`};
+ const r=zCenso(f,filas,zSum(T.mm.map(T.km2)));return {...b,r,v:fmt(I,r),m}}
 // ---------- pintado
 async function zona(){
  if(!zLeida){zLeer();zLeida=true}
- await Promise.all([...new Set([...ZADRH.map(zF),'thog','cpob'])].map(loadF));
+ [ZD,ZP]=await Promise.all([get('datos/zona.json'),get('datos/perfil.json'),...[...ZADRH.map(zF),'cpob','pdpob'].map(loadF)]);
  const ya=zAnios('pob');if(!ya.includes(ZYA))ZYA=ya[ya.length-1];const yc=MF('cpob').anios.map(String);if(!yc.includes(ZYC))ZYC=yc[yc.length-1];
  const opL=ZLV.map(l=>`<option value="${l}"${l===Z.l?' selected':''}>${esc(LVN[l])}</option>`).join('');
  const grp=Z.l==='municipio'?kids('comarca'):kids('municipio');
@@ -142,12 +146,11 @@ function zRef(){
 function zTabla(){
  const th='<thead><tr><th scope="col">Indicador</th><th scope="col" class="r">Valor</th><th scope="col">Cómo se obtiene</th></tr></thead>';
  if(!Z.c.length){$('zt').innerHTML=th+'<tbody><tr><td colspan="3">Elige unidades en el mapa o en la lista.</td></tr></tbody>';$('znota').textContent='';return}
- const R=[...ZADRH.map(zFila),...ZCEN.map(zFilaC)];
- const N=ZNOA.map(k=>({k,t:IND[k].t,v:'no se agrega',m:IND[k].noagg||(k==='n60e'||k==='n60x'?'En la zona a medida no se agrega: necesita la población española o extranjera de cada unidad. En los ámbitos fijos sí se agrega.':'')}));
- const tab=x=>x.g==='censo'?MF(x.k).tabla:MF(zF(x.k)).tabla;
- const row=x=>`<tr><th scope="row">${esc(x.t)}<br><small class="meta">${x.g==='censo'?'Censo '+ZYC:'Atlas '+ZYA} · tabla ${esc(tab(x))}</small></th><td class="r">${esc(x.v)}</td><td><small>${esc(x.m)}</small></td></tr>`;
- $('zt').innerHTML=th+'<tbody>'+[...R,...N].map(row).join('')+'</tbody>';
- $('znota').textContent=`Reglas: un recuento se suma; un porcentaje o una media por persona se pondera por la población del mismo año; una media por hogar, por el número de hogares del mismo año (población entre tamaño medio del hogar). Las unidades con cota u oculto quedan fuera y el agregado declara la población que cubre; por debajo del ${ZMIN} % no se publica. Un recuento solo se publica si todas las unidades tienen dato. El peso de cada fuente de ingreso se pondera por la renta bruta total (renta bruta media por persona por población). Medianas, Gini y P80/P20 no se agregan.${Z.l!=='municipio'?' Las secciones se eligen sobre el seccionado de 2026; en otros años un mismo código puede tener otro contorno.':''} ${Z.l==='municipio'?'La densidad usa la suma de las superficies municipales: frente a la publicada de una comarca puede diferir en 0,1 hab./km². ':''}Seccionado cedido por el Instituto Nacional de Estadística.`}
+ const R=[...ZADRH.map(zFila),...ZCEN.map(zFilaC),...ZNOA.map(k=>({k,t:IND[k].t,g:'adrh',v:'no se agrega',m:IND[k].noagg}))];
+ const row=x=>{const c=x.g==='censo';return `<tr><th scope="row">${esc(x.t)}<br><small class="meta">${c?'Censo '+ZYC:'Atlas '+ZYA} · tabla ${esc(MF(c?x.k:zF(x.k)).tabla)}</small></th><td class="r">${esc(x.v)}</td><td><small>${esc(x.m)}</small></td></tr>`};
+ $('zt').innerHTML=th+'<tbody>'+R.map(row).join('')+'</tbody>';
+ const de=(t,g,y)=>{const T=zTerr(g,y);return T.mm.length&&Math.max(T.ajena,T.falta)>=.5?`Territorio aproximado en ${t} de ${y}, con el seccionado de ${T.s}: el ${nf(pyRound(T.ajena,1),1)} % de la población contada vive fuera de la zona y falta el ${nf(pyRound(T.falta,1),1)} % de la propia. `:''};
+ $('znota').textContent=`${de('el Atlas','adrh',ZYA)}${de('el Censo','censo',ZYC)}${ZREG}${Z.l==='municipio'?'':` ${zSecT()} La superficie es la de las secciones enteras, que puede incluir monte, puerto, rambla o suelo rústico.`} Medianas, Gini y P80/P20 no se agregan. Seccionado cedido por el Instituto Nacional de Estadística.`}
 async function zMapa(){
  const g=GEN;await LEAF;if(g!==GEN)return;mkMap();const m0=map;
  const f=Z.l==='municipio'?M.geometria.municipio.fichero:geoFile(IND.pob,BASEN,String(MF('cpob').ultimo));
@@ -158,7 +161,7 @@ async function zMapa(){
 function zEstilo(){if(!zLay||!map||!map.hasLayer(zLay))return;const a=css('--acc'),s=new Set(Z.c);zLay.eachLayer(l=>{const on=s.has(l.feature.properties.c);
  l.setStyle(on?{fillColor:a,fillOpacity:.75,color:a,weight:1.5}:{fillColor:css('--na'),fillOpacity:.3,color:edge(),weight:bw(Z.l)})})}
 // ---------- apartado de Método
-const ZDENT='Densidad de una zona de municipios: población agregada entre la suma de las superficies de sus municipios (EPSG:3035). La superficie publicada de una comarca o de la provincia es la de su polígono disuelto y es entre 0,01 y 0,47 km² menor que esa suma, porque los contornos municipales se solapan ligeramente; por eso la densidad de una zona igual a una comarca puede diferir en 0,1 hab./km² de la publicada (4 de 80 cifras de densidad).';
+const ZREG=`Un recuento se suma; un porcentaje o una media por persona se pondera por la población del mismo año, y el de la población española o extranjera, por la de ese grupo; una media por hogar, por el número de hogares (población entre tamaño medio del hogar); el peso de cada fuente de ingreso, por la renta bruta total (renta bruta media por persona por población). Las unidades con cota u oculto quedan fuera y el agregado declara la parte que cubre: por debajo del ${ZMIN} % no hay valor. Los porcentajes del Censo son el cociente de los recuentos sumados.`;
+const zSecT=()=>`Las secciones se eligen sobre el seccionado de ${geoYear({g:'censo'},BASEN,ultC())}; en los demás años se usan las de su seccionado, y la que cruza el límite de la zona entra si la mayoría de su población vive dentro.`;
 function metodoZona(){
- const cot=ZREGLA==='herencia'?'Las cotas entran con su valor y el agregado hereda su sentido; con cotas de los dos sentidos queda sin valor.':ZREGLA==='regla4'?'Las unidades con cota quedan fuera, como los ocultos, también cuando la cota está en su población o en su tamaño del hogar; un recuento solo se publica si todas las unidades tienen dato.':'La regla para las cotas está pendiente de decisión: mientras tanto, la página no muestra los agregados de la zona.';
- return `<section id="m-zona" aria-labelledby="h-m-zona"><h3 id="h-m-zona" tabindex="-1">Zona a medida: agregados calculados por la página, no publicados por el INE</h3><p>El visitante elige hasta ${ZMAX} municipios o ${ZMAX} secciones (un solo tipo de unidad por zona). Los agregados siguen las reglas de los agregados propios de comarca y provincia: un recuento se suma; un porcentaje o una media por persona se pondera por la población del mismo año; una media por hogar, por el número de hogares del mismo año (población entre tamaño medio del hogar). Los ocultos quedan fuera y la zona declara la población que cubre; por debajo del ${ZMIN} % no hay valor. ${cot}</p><p>${esc(ZDENT)} En zonas de secciones la densidad no se calcula. Medianas, Gini y P80/P20 y los porcentajes del Censo no se agregan; las fuentes de ingreso se ponderan por la renta bruta total; la población del Censo se suma.</p><p>La zona se guarda solo en el navegador del visitante y no viaja en la dirección de la página. Las secciones se eligen sobre el seccionado de 2026; en un año cuyo seccionado no tenga alguno de esos códigos, la zona no procede.</p></section>`}
+ return `<section id="m-zona" aria-labelledby="h-m-zona"><h3 id="h-m-zona" tabindex="-1">Zona a medida: agregados calculados por la página, no publicados por el INE</h3><p>El visitante elige hasta ${ZMAX} municipios o ${ZMAX} secciones (un solo tipo de unidad por zona). La página calcula sus agregados con las mismas reglas que los agregados propios. ${esc(ZREG)} Medianas, Gini y P80/P20 no se agregan.</p><p>${esc(zSecT())} Es la regla de los barrios: una zona con las secciones de un barrio, o con los municipios de una comarca, da sus mismas cifras todos los años. Si en un año hay secciones que cruzan el límite, la zona dice qué porcentaje de la población contada vive fuera y qué porcentaje de la propia falta.</p><p>Densidad: población entre la suma de las superficies (EPSG:3035); en una zona de secciones, las de sus secciones enteras en el seccionado de cada año, que pueden incluir monte, puerto, rambla o suelo rústico.</p><p>La zona se guarda solo en el navegador del visitante y no viaja en la dirección de la página.</p></section>`}

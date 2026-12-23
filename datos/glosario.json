@@ -183,7 +183,7 @@
   {
    "id": "densidad",
    "t": "Densidad de población",
-   "c": "Población entre la superficie de la unidad en el seccionado con el que casa el dato, en habitantes por km².",
+   "c": "Población entre la superficie de la unidad en el seccionado con el que casa el dato, en habitantes por km². Es la densidad bruta: cuenta toda la superficie, también el suelo sin viviendas.",
    "f": "pagina"
   },
   {
@@ -231,7 +231,7 @@
   {
    "id": "disimilitud",
    "t": "Índice de disimilitud",
-   "c": "Parte de un grupo que tendría que cambiar de sección para repartirse como el otro, de 0 a 1 (Duncan y Duncan, 1955). Solo en unidades con 5 o más secciones y 100 o más personas del grupo.",
+   "c": "Parte de un grupo que tendría que cambiar de sección para repartirse como el otro, de 0 a 1 (Duncan y Duncan, 1955). Solo en unidades con 2 o más secciones y 100 o más personas del grupo.",
    "f": "pagina"
   },
   {
@@ -267,7 +267,7 @@
   {
    "id": "epabra",
    "t": "EPABRA (IECA)",
-   "c": "Explotación estadística del Padrón y registros administrativos de Andalucía: indicadores por sección a 1 de enero, publicados sin numerador ni denominador. El empleo registrado cuenta afiliaciones, no personas.",
+   "c": "Estadísticas de Población de Andalucía Basadas en Registros Administrativos: indicadores por sección a 1 de enero, publicados sin numerador ni denominador. El empleo registrado cuenta afiliaciones, no personas.",
    "f": "pagina"
   },
   {
@@ -279,7 +279,7 @@
   {
    "id": "trayectoria",
    "t": "Índice de nivel y trayectoria",
-   "c": "Posición de la sección, de 0 a 100, entre las de la provincia en renta neta por persona, población bajo el 60 % de la mediana y desempleo registrado; compara 2015-2017 con 2022-2024. Es una posición relativa.",
+   "c": "Posición de la unidad, de 0 a 100, entre las secciones de la provincia en renta neta por persona, población bajo el 60 % de la mediana y desempleo registrado; compara 2015-2017 con 2022-2024. Es una posición relativa.",
    "f": "pagina"
   },
   {
@@ -351,7 +351,7 @@
   {
    "id": "degurba",
    "t": "Grado de urbanización (DEGURBA)",
-   "c": "Clasificación de Eurostat en malla estadística: celdas de centro urbano, agrupación urbana o rurales según densidad, contigüidad y tamaño. Por sección es clasificación propia; por municipio, la oficial del IECA.",
+   "c": "Clasificación de Eurostat en malla estadística: celdas de centro urbano, agrupación urbana o rurales según densidad, contigüidad y tamaño. Por municipio es la oficial del IECA; en los demás niveles, clasificación propia con la misma regla.",
    "f": "pagina"
   },
   {
@@ -411,7 +411,7 @@
   {
    "id": "no_procede",
    "t": "No procede",
-   "c": "El indicador no se aplica a la unidad: por ejemplo, un índice de segregación con menos de 5 secciones, o plazas por vivienda donde no hay viviendas turísticas. No entra en ordenaciones ni recuentos.",
+   "c": "El indicador no se aplica a la unidad: por ejemplo, un índice de segregación donde solo hay una sección, o plazas por vivienda donde no hay viviendas turísticas. No entra en ordenaciones ni recuentos.",
    "f": "pagina"
   },
   {

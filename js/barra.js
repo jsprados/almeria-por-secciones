@@ -116,7 +116,7 @@ function head(){
   par=res?`<details class="parx"><summary>${esc(res)}</summary>${pp.length?dl(pp):''}${notas}</details>`:'';
  const cells=[`<small>${esc(LVN[u.l])} · ${esc(S.c)}</small><span class="big">${esc(nm(S.c))}</span>${pp.length||S.c===RC?'':`<small class="par">Provincia de Almería</small>`}${par}`,
   `<small>Población ${yP} <span class="srcg"><span class="src">Atlas</span>${AY('f:adrh','Atlas de renta (ADRH)')}</span></small><b>${esc(fmt(IND.pob,P))}</b>`,`<small>Población ${yC} <span class="srcg"><span class="src">Censo</span>${AY('f:censo','Censo Anual de Población')}</span></small><b>${esc(fmt(IND.pob,P26))}</b>`,
-  (LV[u.l].superficie_no_procede?`<small>Superficie</small><b>no procede</b><small>${esc(LV[u.l].superficie_no_procede)}</small>`:`<small>Superficie</small><b>${esc(nf(u.km2,u.km2<10?2:0))} km²</b>`),`<small>Densidad ${yD}</small>${(t=>{const m=/^no procede: */.exec(t);return m?`<b>no procede</b><small>${esc(t.slice(m[0].length))}</small>`:`<b${t.length>24?' class="tx"':''}>${esc(t)}</b><small>hab./km²</small>`})(fmt(IND.den,Dn))}`];
+  `<small>Superficie</small><b>${esc(nf(u.km2,u.km2<10?2:0))} km²</b>${LV[u.l].superficie_nota?`<small>${esc(LV[u.l].superficie_nota)}</small>`:''}`,`<small>Densidad ${yD}</small><b${fmt(IND.den,Dn).length>24?' class="tx"':''}>${esc(fmt(IND.den,Dn))}</b><small>hab./km²${LV[u.l].superficie_nota?', sobre esa superficie':''}</small>`];
  for(const n of NIV)if(n.recuento&&u[n.recuento])cells.push(`<small>${esc(may(n.plural))}</small><b>${esc(u[n.recuento])}</b>`);
  $('head').innerHTML=cells.map(c=>`<div>${c}</div>`).join('');
 }
@@ -165,7 +165,7 @@ function difer0(k,me,r){const I=IND[k];if(k==='pob'||k==='cpob'||IND[k]?.parte)r
  if(r[0]===0||I.src.some(s=>MF(s.f).escala==='divergente')){const x=me[0]-r[0];return {t:`${x>=0?'+':'−'}${I.f(Math.abs(x))}`,x,abs:true}}
  const x=100*(me[0]/r[0]-1);return {t:`${x>=0?'+':'−'}${nf(Math.abs(x),1)} %`,x}}
 // A3: motivo de un «sin dato», el mismo que da la frase del bloque
-const ndMot=(s,lv,c,y)=>{if(!s)return '';if(s.g==='adrh'&&PROP.includes(lv)&&!s.ay.includes(String(y)))return `agregado solo para ${rangoP(s.ay)}`;return bajaCob(s.f,lv,c,y)||cobMot(s.f,lv,c,y)?motivoND(s.f,lv,c,y).replace(/^sin valor: /,''):''};
+const ndMot=(s,lv,c,y)=>{if(!s)return '';if(s.g==='adrh'&&PROP.includes(lv)&&!s.ay.includes(String(y)))return `agregado solo para ${rangoP(s.ay)}`;const m=motivoND(s.f,lv,c,y);return m===SIND?'':m.replace(/^sin valor: /,'')};
 // P6 (auditoría 2): la ficha lee datos/ficha.json, extracto literal de las celdas que muestra, en vez de los ficheros completos.
 // Si falta alguna celda en el extracto, carga los ficheros completos (nunca muestra un «sin dato» por falta de extracto).
 let FXP=null;

@@ -80,7 +80,8 @@
   "vt": {
    "enlaces": [
     {"texto": "«Medición del número de viviendas turísticas en España y su capacidad»", "url": "https://www.ine.es/experimental/viv_turistica/experimental_viv_turistica.htm", "dice": "Medición del número de viviendas turísticas en España y su capacidad"},
-    {"texto": "tabla 5", "url": "https://www.ine.es/experimental/viv_turistica/exp_viv_turistica_tablas.htm", "dice": "Distritos y secciones"}
+    {"texto": "tabla 5", "url": "https://www.ine.es/experimental/viv_turistica/exp_viv_turistica_tablas.htm", "dice": "Distritos y secciones"},
+    {"texto": "tabla 9mun04", "url": "https://www.ine.es/jaxi/Tabla.htm?path=/t20/e244/viviendas/p06/l0/&file=9mun04.px", "dice": "Total viviendas familiares y total viviendas principales por municipios"}
    ]
   },
   "cpv21": {

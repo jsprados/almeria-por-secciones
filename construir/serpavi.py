@@ -34,6 +34,10 @@ MEDIDAS = {'m2': ('ALQM2_LV_M_V{t}', 'Renta mensual mediana por m²', '€/m² a
            'sup': ('SLVM2_M_V{t}', 'Superficie construida mediana', 'm²'),
            'n': ('BI_ALVHEPCO_TV{t}', 'Viviendas en alquiler (base)', 'inmuebles')}
 MINIMO = 10  # la metodología no publica valores con menos inmuebles
+AGREGADO = ('Agregado propio: suma de los inmuebles de los municipios (o de las secciones, en los ámbitos que parten un municipio; '
+            'los centros de servicios sociales de la capital reparten las que comparten y se redondean). '
+            'Una celda en blanco cuenta como cero: así, en todos los años, las secciones suman su distrito, los distritos su '
+            'municipio y los municipios la provincia que publica el Ministerio; se comprueba en cada actualización.')
 OCULTO = [None, 'oculto', 'oculto por la fuente: menos de 10 inmuebles']
 NINGUNO = [None, 'sin_dato', 'ningún inmueble de este tipo en la fuente']
 NO_PUBLICA = [None, 'sin_dato', 'la fuente no la publica']
@@ -149,8 +153,7 @@ def agrega_inmuebles(T, valores, anios):
                 if motivo:
                     fila.append([None, 'no_procede', motivo])
                 else:
-                    n = round(sum(_inmuebles(valores[nv][u][i]) * peso for nv, u, peso in miembros), 9)
-                    fila.append([int(n) if n == int(n) else n, 'dato'])
+                    fila.append([int(round(sum(_inmuebles(valores[nv][u][i]) * peso for nv, u, peso in miembros))), 'dato'])
             out[nivel][c] = fila
     return out
 
@@ -174,9 +177,7 @@ def procedencia(k, anios, niveles, fecha):
          'otra_fuente': 'No se compara con el Atlas de renta ni con el Censo.', 'construido_por': 'construir/serpavi.py'}
     if m == 'n':
         p['uso'] = 'Base de los indicadores de alquiler: sustituye a los habitantes en el mínimo del ranking y en la marca de base pequeña.'
-        p['agregado'] = ('Agregado propio: suma de los inmuebles de los municipios (o de las secciones, en los ámbitos que parten un municipio). '
-                         'Una celda en blanco cuenta como cero: así, en todos los años, las secciones suman su distrito, los distritos su '
-                         'municipio y los municipios la provincia que publica el Ministerio; se comprueba en cada actualización.')
+        p['agregado'] = AGREGADO
     else:
         p['agregado'] = 'No se agrega: la fuente publica la mediana, sin los datos para combinarla. Los cuatro niveles son valores publicados.'
     return p

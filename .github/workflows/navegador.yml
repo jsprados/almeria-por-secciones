@@ -3,8 +3,8 @@ name: Navegador
 # Prueba la página en Chromium sin cabeza en cada cambio (fase P05 del plan de mejora):
 # banco de regresión de pruebas/navegador/direcciones.json y pasada de axe-core (WCAG 2.2 AA) por todas las pestañas.
 # Falla si hay un error de consola, si alguna leyenda no suma las unidades dibujadas,
-# si una vista no se estabiliza, si axe encuentra un fallo o si la página no ofrece un
-# indicador en un nivel para el que hay valores.
+# si una vista no se estabiliza, si axe encuentra un fallo, si la página no ofrece un
+# indicador en un nivel para el que hay valores o si una zona a medida no da las cifras publicadas.
 # La comparación con la versión anterior es informativa: un cambio de datos o de texto
 # legítimo cambia la salida del banco, y se revisa en el resumen del trabajo.
 
@@ -63,6 +63,9 @@ jobs:
       - name: Niveles que ofrece la página y niveles con valor en datos/
         if: always() && steps.dependencias.outcome == 'success'
         run: node niveles.mjs --dir ../.. --out niveles.json
+      - name: Zona a medida frente a los ámbitos publicados
+        if: always() && steps.dependencias.outcome == 'success'
+        run: node zona.mjs --dir ../.. --out zona.json
       - name: Fuentes del pie y sus enlaces
         if: always() && steps.dependencias.outcome == 'success'
         run: node fuentes.mjs --dir ../.. --out fuentes.json
@@ -95,6 +98,7 @@ jobs:
             pruebas/navegador/recorridos.json
             pruebas/navegador/calle.json
             pruebas/navegador/niveles.json
+            pruebas/navegador/zona.json
             pruebas/navegador/fuentes.json
             pruebas/navegador/comparacion.md
           if-no-files-found: ignore

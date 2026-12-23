@@ -11,7 +11,7 @@ y comprueba; lo que sí puede cambiar es la composición de un barrio o de una z
   sumar. En los municipios esa suma es, recuento a recuento, la que publica el INE en sus tablas municipales del Padrón.
 - Berja y Balanegra: hasta 2015 el Padrón da un solo municipio y sus secciones no siguen el límite de 2026: no procede. Los
   ámbitos que reúnen a los dos llevan su suma.
-- Centros de servicios sociales de la capital (SZ01-SZ04): comparten secciones y aquí no se reparten.
+- Centros de servicios sociales de la capital (SZ01-SZ04): suma de los recuentos de sus secciones, con la cuota de cada una.
 - El Padrón no separa a los apátridas de la nacionalidad de Oceanía: en pdnoe entran juntos.
 """
 import collections
@@ -102,14 +102,16 @@ def poblacion(T, R):
         mm, motivo = T.miembros(nivel, c, y)
         if motivo:
             return [None, 'no_procede', motivo]
-        if any(w < 1 for *_, w in mm):
-            return [None, 'no_calculable', cs.SIN_ASIGNAR]
-        codigos = {m for _, m, _ in mm}
-        if not separados and BERJA in codigos and BALANEGRA in codigos:
-            codigos.remove(BALANEGRA)
-        elif not separados and codigos & {BERJA, BALANEGRA}:
+        cuota = {m: w for _, m, w in mm}
+        if not separados and BERJA in cuota and BALANEGRA in cuota:
+            del cuota[BALANEGRA]
+        elif not separados and cuota.keys() & {BERJA, BALANEGRA}:
             return list(SIN_SEPARAR)
-        return [sum(P[y][m] for m in codigos), 'dato'] if codigos and codigos <= set(P[y]) else [None, 'sin_dato']
+        if not cuota:
+            return [None, 'sin_dato']
+        if not cuota.keys() <= P[y].keys():
+            return cs.sin_fuente(cuota, P[y])
+        return [int(round(sum(P[y][m] * w for m, w in cuota.items()))), 'dato']
 
     unidades = {nv: sorted({s[:n] for ss in R.values() for s in ss}) for nv, n in DIRECTOS.items()}
     unidades['municipio'] = T.MUN
@@ -132,12 +134,11 @@ def construye(raiz, insumos, del_censo):
         C, municipios = {s: como_censo(r) for s, r in ss.items()}, collections.defaultdict(list)
         for s in ss:
             municipios[s[:5]].append(s)
-        suma = lambda secciones: como_censo({c: sum(ss[s][c] for s in secciones) for c in next(iter(ss.values()))})
-        por_municipio = {m: suma(x)['66475'] for m, x in municipios.items()}
+        suma = lambda mm: como_censo({c: sum(ss[s][c] * w for s, w in mm) for c in next(iter(ss.values()))})
+        por_municipio = {m: suma([(s, 1) for s in x])['66475'] for m, x in municipios.items()}
         for nv in NIVELES:
-            for c, (mm, celda) in A.enteras(nv, y, ss).items():
-                secciones = [s for s, _ in mm or ()]
-                d = suma(secciones) if mm else None
+            for c, (mm, celda) in A.unidades(nv, y, ss).items():
+                d = suma(mm) if mm else None
                 for k in V:
                     if nv not in V[k]:
                         continue
@@ -148,13 +149,12 @@ def construye(raiz, insumos, del_censo):
                         _, _, _, num, den, factor, decimales, motivo, _ = censo.INDICADORES[como]
                         x = censo.cociente(d['edad'], num, den, factor, decimales, motivo)
                     elif como in cs.INDICES:
-                        x = cs.indice(como, [C[s][cs.INDICES[como][0]] for s in secciones], False)
+                        x = cs.indice(como, [cs.prorratea(C[s][cs.INDICES[como][0]], w) for s, w in mm])
                     elif como == 'clqm':
-                        del_municipio = municipios[secciones[0][:5]]
-                        x = cs.localizacion(d['66475'], por_municipio[secciones[0][:5]], len(del_municipio),
-                                            len({s[:7] for s in del_municipio}) if nv == 'distrito' else None)
+                        municipio = mm[0][0][:5]
+                        x = cs.sin_municipio(mm, municipios[municipio], nv) or cs.localizacion(d['66475'], por_municipio[municipio])
                     else:
-                        tabla, _, formula, _ = cs.INDICADORES[como]
+                        tabla, formula, _ = cs.INDICADORES[como]
                         x = formula(d[tabla])
                     V[k][nv][c].append(x)
     docs.update({k: _documento(k, v, anios, origen) for k, v in V.items()})
@@ -185,7 +185,8 @@ def _documento(k, valores, anios, origen):
                    '0406603001, queda sin dato.',
          'agregados': 'Suma de los recuentos de las secciones de cada unidad; los cocientes y los índices, después de sumar. En el municipio, '
                       'la suma es el recuento que publica el INE (tablas 33645, 33658, 33659 y 33660). En los ámbitos '
-                      'que parten un municipio, las secciones de cada año que componen su territorio; si alguna cruza el límite, no procede.',
+                      'que parten un municipio, las secciones de cada año que componen su territorio; la que cruza el límite va a la unidad '
+                      'donde vive la mayoría de su población. Los centros de servicios sociales de la capital reparten las que comparten.',
          'otra_fuente': 'Fuente distinta del Censo Anual de Población, que la sustituye desde 2021: no se encadena con él.',
          'construido_por': 'construir/padron.py'}
     p['formula'] = (f'La de {como}, con los recuentos del Padrón.' if como else 'La de cden, con la población del Padrón.') + (

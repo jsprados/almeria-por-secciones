@@ -1,6 +1,6 @@
 {
  "presentadas": "2026-12-22, auditoría 5 (hilo «Auditar a fondo el atlas 1.4.0»)",
- "corregidas": "2026-12-22, versión 1.5.0: datos/ se rehízo con la cadena ampliada a 374 de los 440 indicadores de la página (407 series) y la reproduce sin diferencias (1.479.780 celdas). Antes, 2026-12-21, auditoría 4: 176 celdas de u5, u75 y u10 en zona ERACIS rehechas con la regla de barrio (183 indicadores, 455.246 celdas).",
+ "corregidas": "2026-12-23, agregados pendientes: datos/ se rehízo con la cadena ampliada a los ámbitos y años que faltaban y la reproduce sin diferencias (1.562.556 celdas). Antes, 2026-12-22, versión 1.5.0: datos/ se rehízo con la cadena ampliada a 374 de los 440 indicadores de la página (407 series) y la reproduce sin diferencias (1.479.780 celdas). Antes, 2026-12-21, auditoría 4: 176 celdas de u5, u75 y u10 en zona ERACIS rehechas con la regla de barrio (183 indicadores, 455.246 celdas).",
  "tipos": {},
  "manifiesto": {}
 }

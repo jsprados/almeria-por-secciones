@@ -1,25 +1,27 @@
 #!/usr/bin/env python3
 """Ámbitos de los datos que se publican por secciones: nacionalidades por país (IECA, Censo Anual desde 2021 y Padrón
-hasta 2020), establecimientos (IECA, 2024), Censo de 2021 a medida (INE), elecciones y perfil del Padrón (INE, hasta 2020).
-Fase 4 de la cadena.
+hasta 2020), establecimientos (IECA, 2024), grado de urbanización (IECA, 2024), empleo, pensiones y estudios de EPABRA (IECA),
+Censo de 2021 a medida (INE), elecciones y perfil del Padrón (INE, hasta 2020). Fase 4 de la cadena.
 
 Se parte de los recuentos por sección que están en datos/ (los del Censo a medida, en insumos/vivienda_2021.json y en
 insumos/censo_medida_2021.json) para rehacer los niveles que reúnen secciones, con la misma pertenencia que el resto de la
 cadena (agregados.Territorio): si cambia la composición de un barrio o de una zona, todos los indicadores cambian a la vez.
-Los recuentos de nacionalidad del Censo Anual los descarga ieca.py, que usa estas mismas fórmulas; los demás los cargaron
-una sola vez los programas archivados en scripts/.
+Los recuentos de nacionalidad del Censo Anual y las tasas de EPABRA los descarga ieca.py, que usa estas mismas fórmulas; los
+demás los cargaron una sola vez los programas archivados en scripts/.
 
 - np<país>, pp<país>, ppob: recuentos sumados y porcentaje después de sumar, en los catorce niveles.
-- nd<país>, ni<país>: disimilitud y aislamiento, en los niveles que reúnen secciones, con los mínimos de censo_seccion.
-- nq<país>: cociente de localización de la sección, el distrito, el barrio, la zona de la capital y la zona ERACIS
-  respecto a su municipio.
+- nd<país>, ni<país>: disimilitud y aislamiento, en los niveles que reúnen secciones, con las condiciones de censo_seccion.
+- nq<país>: cociente de localización respecto a su municipio, en las unidades que son parte de uno (censo_seccion.PARTES).
 - est, e10p, emil y los establecimientos por actividad: recuentos sumados; las tasas, después de sumar.
+- ideg1, ideg2, idgcu, idgau, idgru y dgmcu, dgmau, dgmru: urbanizacion.py.
+- los catorce indicadores de EPABRA que se agregan: epabra.py.
 - vnp, vprop, valq, votr y los 23 indicadores de censo_medida.py: solo los ámbitos propios; sección, distrito, municipio y
   provincia llevan la consulta del INE.
 - datos/elec/: arciprestazgo, zona de servicios sociales, zona de la capital, barrio y zona ERACIS.
 - perfil_padron: pirámide y nacionalidades del Padrón (INE, 2011 a 2020), suma de los recuentos de las secciones.
 
-Los centros de servicios sociales de la capital (SZ01-SZ04) reparten secciones por superficie: aquí no se calculan.
+Los centros de servicios sociales de la capital (SZ01-SZ04) comparten secciones: cada una aporta la parte de sus recuentos que
+le toca a cada centro (agregados.Territorio), los porcentajes se calculan después de sumar y los recuentos se redondean al final.
 
 Uso: python3 construir/ambitos.py [--raiz CARPETA] [--escribe]
 Sin --escribe solo compara. Códigos de salida: 0 al día (o escritos), 1 desfasados. Lo llama construir/actualiza.py
@@ -38,9 +40,11 @@ sys.path.insert(0, AQUI)
 import agregados as ag  # noqa: E402
 import altas  # noqa: E402
 import censo_medida  # noqa: E402
+import epabra  # noqa: E402
+import grupos  # noqa: E402
 import manifiesto  # noqa: E402
-from censo_seccion import (DISTRITO_UNICO, MIN_PERSONAS, MIN_SECCIONES, PARTES, SECCION_UNICA, SIN_ASIGNAR,  # noqa: E402
-                           Asignacion)
+import urbanizacion  # noqa: E402
+from censo_seccion import PARTES, Asignacion, sin_indice, sin_municipio  # noqa: E402
 
 NIVELES = ['provincia', 'comarca', 'arciprestazgo', 'municipio', 'distrito', 'seccion', 'areass', 'zonass', 'zonacap',
            'pjud', 'dsalud', 'zbs', 'barrio', 'eracis']
@@ -48,11 +52,14 @@ CON_SECCIONES = [nv for nv in NIVELES if nv != 'seccion']
 PROPIOS = [nv for nv in ag.PROPIOS if nv != 'provincia']
 LARGO = {'seccion': 10, 'distrito': 7}  # cifras del código
 SIN_POBLACION = [None, 'no_calculable', 'población 0']
+BALANEGRA = '04904'
+DENTRO_DE_BERJA = [None, 'no_procede', 'hasta 2015 el Padrón la cuenta dentro de Berja, municipio del que se segregó ese año']
 MIN_VIVIENDAS = 100  # viviendas principales para calcular la tenencia (umbral propio)
 
-PERTENENCIA = ('Pertenencia: las secciones de cada año que componen el territorio de la unidad '
-               '(construir/insumos/territorio_anual.json); si alguna cruza su límite, no procede.')
-PARTE_DE = 'Porcentaje del grupo en la unidad (sección, distrito, barrio, zona de la capital o zona ERACIS) entre el de su municipio. '
+PERTENENCIA = ('Pertenencia: las secciones de cada año que componen el territorio de la unidad (construir/insumos/territorio_anual.json); la que '
+               'cruza un límite va a la unidad donde vive la mayoría de su población. Los centros de servicios sociales de la capital '
+               'reparten las que comparten.')
+PARTE_DE = 'Porcentaje del grupo en la unidad entre el de su municipio, en las unidades que son parte de uno. '
 
 
 def _lee(ruta):
@@ -71,7 +78,11 @@ def _celdas(doc, nivel='seccion'):
 
 
 def _suma(mm, recuento):
-    return sum(recuento[s] for s, _ in mm)
+    return sum(recuento[s] * w for s, w in mm)
+
+
+def _entero(x):
+    return int(round(x))
 
 
 class Formador:
@@ -81,10 +92,10 @@ class Formador:
         self.A, self.memoria = Asignacion(T, pob), {}
 
     def unidades(self, nivel, y, presentes):
-        """{unidad: ([secciones], None) o (None, celda)}. presentes: secciones con datos en el año."""
+        """{unidad: ([(sección, cuota)], None) o (None, celda)}. presentes: secciones con datos en el año."""
         clave = nivel, y, frozenset(presentes)
         if clave not in self.memoria:
-            self.memoria[clave] = self.A.enteras(nivel, y, presentes)
+            self.memoria[clave] = self.A.unidades(nivel, y, presentes)
         return self.memoria[clave]
 
     def valores(self, niveles, anios, presentes, formula, vacio, publicado=None):
@@ -118,13 +129,10 @@ def poblacion_padron(T, doc):
     for nv in NIVELES:
         V[nv] = {c: [] for c in unidades[nv]}
         for y in doc['anios']:
-            for c, (mm, celda) in A.cuotas(nv, y, set(pob[y])).items():
-                if mm is None:
-                    V[nv][c].append(list(celda))
-                elif any(w < 1 for _, w in mm):
-                    V[nv][c].append([None, 'no_calculable', SIN_ASIGNAR])
-                else:
-                    V[nv][c].append([int(_suma(mm, pob[y])), 'dato'])
+            for c, (mm, celda) in A.miembros(nv, y, set(pob[y])).items():
+                if nv == 'municipio' and c == BALANEGRA and mm is None:
+                    celda = DENTRO_DE_BERJA
+                V[nv][c].append(list(celda) if mm is None else [_entero(_suma(mm, pob[y])), 'dato'])
     return V
 
 
@@ -138,7 +146,7 @@ def porcentaje(F, doc, pob):
         if not t:
             return list(SIN_POBLACION)
         n = _suma(mm, x[y])
-        return [round(100 * n / t, 2), 'dato', int(n)]
+        return [round(100 * n / t, 2), 'dato', _entero(n)]
     return F.valores(NIVELES, doc['anios'], x, formula, lambda y: list(sin[y]), doc['valores']), x
 
 
@@ -146,28 +154,23 @@ def segregacion(F, anios, x, pob, espanoles, sin, publicados):
     """(nd, ni, nq) de un país. x, pob, espanoles: {año: {sección: personas}}."""
     def indice(calculo):
         def formula(y, nv, c, mm):
-            if len(mm) < MIN_SECCIONES:
-                return [None, 'no_procede', f'{len(mm)} secciones (mínimo {MIN_SECCIONES})']
             X = _suma(mm, x[y])
-            if X < MIN_PERSONAS:
-                return [None, 'no_procede', f'{X:.0f} personas del grupo (mínimo {MIN_PERSONAS})']
-            return [round(calculo(y, [s for s, _ in mm], X), 3), 'dato']
+            return sin_indice(len(mm), X) or [round(calculo(y, mm, X), 3), 'dato']
         return formula
 
-    def disimilitud(y, ss, X):  # Duncan y Duncan: ½ Σ |x_i/X − e_i/E|
-        E = sum(espanoles[y][s] for s in ss)
-        return 0.5 * sum(abs(x[y][s] / X - espanoles[y][s] / E) for s in ss)
+    def disimilitud(y, mm, X):  # Duncan y Duncan: ½ Σ |x_i/X − e_i/E|
+        E = _suma(mm, espanoles[y])
+        return 0.5 * sum(w * abs(x[y][s] / X - espanoles[y][s] / E) for s, w in mm)
 
-    def aislamiento(y, ss, X):  # Lieberson: Σ (x_i/X)(x_i/t_i)
-        return sum(x[y][s] / X * x[y][s] / pob[y][s] for s in ss if pob[y][s])
+    def aislamiento(y, mm, X):  # Lieberson: Σ (x_i/X)(x_i/t_i)
+        return sum(w * x[y][s] / X * x[y][s] / pob[y][s] for s, w in mm if pob[y][s])
 
     def localizacion(y, nv, c, mm):
-        m = mm[0][0][:5] if mm else c[:5]
+        m = mm[0][0][:5]
         municipio = [(s, 1.0) for s in x[y] if s[:5] == m]
-        if len(municipio) < 2:
-            return [None, 'no_procede', SECCION_UNICA]
-        if nv == 'distrito' and len({s[:7] for s, _ in municipio}) < 2:
-            return [None, 'no_procede', DISTRITO_UNICO]
+        fuera = sin_municipio(mm, [s for s, _ in municipio], nv)
+        if fuera:
+            return fuera
         t, X = _suma(mm, pob[y]), _suma(municipio, x[y])
         if not t:
             return list(SIN_POBLACION)
@@ -238,7 +241,7 @@ def establecimientos(raiz, T, claves):
             if k == 'emil':
                 t = _suma(mm, pob[y])
                 return [round(1000 * total / t, 1), 'dato'] if t else [None, 'no_calculable', 'sin población residente']
-            return [int(_suma(mm, n[k][y])), 'dato']
+            return [_entero(_suma(mm, n[k][y])), 'dato']
         return f
     return {k: F.valores(NIVELES, anios, n['est'], formula(k), lambda y: [None, 'sin_dato'], d['valores']) for k, d in docs.items()}
 
@@ -253,7 +256,7 @@ def vivienda(raiz, T):
 
     def formula(k):
         def f(_, nv, c, mm):
-            d = {col: sum(n[s][col] for s, _ in mm) for col in x['columnas']}
+            d = {col: sum(n[s][col] * w for s, w in mm) for col in x['columnas']}
             principales = d['propiedad'] + d['alquiler'] + d['otro']
             if k == 'vnp':
                 return [round(100 * d['no_principal'] / (d['no_principal'] + principales), 1), 'dato']
@@ -269,14 +272,28 @@ def vivienda(raiz, T):
 
 ELECTORALES = ['arciprestazgo', 'zonass', 'zonacap', 'barrio', 'eracis']
 SIN_SECCIONES = 'la convocatoria no tiene resultados por sección y la unidad se compone de secciones'
-SIN_PRORRATEO = 'el centro reparte secciones entre centros por superficie; los votos no se prorratean'
 SIN_FILA = 'alguna unidad miembro no tiene fila en la convocatoria'
+
+
+def suma_votos(campos, filas, cuotas):
+    """Fila de una unidad: la suma de las de sus miembros. Si alguno se reparte, el censo, los votos de cada candidatura, los
+    blancos y los nulos se redondean y los totales se rehacen con ellos, para que la fila siga cuadrando. En el Senado cada
+    elector da hasta tres votos y los válidos no son la suma: se redondean."""
+    v = {k: sum(f[i] * w for f, w in zip(filas, cuotas)) for i, k in enumerate(campos)}
+    r = {k: _entero(x) for k, x in v.items()}
+    if any(w != 1 for w in cuotas):
+        un_voto = abs(v['votos_candidaturas'] + v['blancos'] - v['validos']) < 1e-6
+        r['votos_candidaturas'] = sum(x for k, x in r.items() if k.startswith('v_'))
+        if un_voto:
+            r['validos'] = r['votos_candidaturas'] + r['blancos']
+        r['votantes'] = r['validos'] + r['nulos']
+    return [r[k] for k in campos]
 
 
 def elecciones(D, raiz):
     """La convocatoria D con los recuentos de los ámbitos que parten municipios. No la modifica: devuelve otra."""
     D = copy.deepcopy(D)
-    V, n = D['valores'], len(D['campos'])
+    V = D['valores']
     T = ag.Territorio(raiz, os.path.join(AQUI, 'insumos'), {0: D['procedencia']['casado']['seccionado']})
     for bloque in ('no_procede', 'sin_dato'):
         for nv in ELECTORALES:
@@ -284,9 +301,6 @@ def elecciones(D, raiz):
     for nv in ELECTORALES:
         valores, no_procede, sin_dato = {}, {}, {}
         for c in T.unidades(nv):
-            if nv == 'zonass' and c in ag.CAPITAL:
-                no_procede[c] = SIN_PRORRATEO
-                continue
             mm, motivo = T.miembros(nv, c, 0)
             if motivo is None and not V.get('seccion') and any(nivel == 'seccion' for nivel, *_ in mm):
                 motivo = SIN_SECCIONES
@@ -301,7 +315,7 @@ def elecciones(D, raiz):
             if not filas or None in filas:
                 sin_dato[c] = SIN_FILA
             else:
-                valores[c] = [sum(f[i] for f in filas) for i in range(n)]
+                valores[c] = suma_votos(D['campos'], filas, [w for *_, w in mm])
         V[nv] = valores
         if no_procede:
             D.setdefault('no_procede', {})[nv] = no_procede
@@ -324,13 +338,21 @@ def controles_electorales(D, T):
 
     def igual(a, b):
         return None if a is None or b is None else a == b
-    con_zona = [s for s in V.get('seccion', {}) if s[:5] == capital and T.U.get(s, {}).get('zc')]
+
+    def cerca(a, b):
+        """Los campos que se redondean por separado se desvían como mucho medio voto por centro; sus totales, la suma de ellos."""
+        margen = [2 * (n if k in ('votantes', 'votos_candidaturas', 'validos') else 1) for k in D['campos']]
+        return None if a is None or b is None else all(abs(x - y) <= m for x, y, m in zip(a, b, margen))
+    sin_zona = {s for s in T.SEC if s[:5] == capital and not T.U[s].get('zc')}  # las mismas en todos los seccionados
+    con_zona = [s for s in V.get('seccion', {}) if s[:5] == capital and s not in sin_zona]
     fuera = [m for m in T.MUN if T.U[m].get('z') and T.U[m]['z'] not in ag.CAPITAL]
     return {f'barrio=municipio {capital}': igual(suma('barrio', T.unidades('barrio')), V['municipio'][capital]),
             'zonacap=secciones de la capital con zona': igual(suma('zonacap', T.unidades('zonacap')), suma('seccion', con_zona)),
             'zonass fuera de la capital=sus municipios': igual(
                 suma('zonass', [c for c in T.unidades('zonass') if c not in ag.CAPITAL]), suma('municipio', fuera)),
-            'arciprestazgo=provincia': igual(suma('arciprestazgo', T.unidades('arciprestazgo')), V['provincia']['04'])}
+            'arciprestazgo=provincia': igual(suma('arciprestazgo', T.unidades('arciprestazgo')), V['provincia']['04']),
+            f'centros de servicios sociales de la capital=municipio {capital}, salvo el redondeo': cerca(
+                suma('zonass', ag.CAPITAL), V['municipio'][capital])}
 
 
 # ---------- pirámide y nacionalidades del Padrón
@@ -343,17 +365,14 @@ def perfil_padron(T, pdpob, doc):
     for y in doc['anios']:
         ss = {s: pp[str(y)] for s, pp in de_seccion.items() if str(y) in pp}
         for nv in NIVELES:
-            for c, (mm, _) in A.enteras(nv, y, ss).items():
+            for c, (mm, _) in A.unidades(nv, y, ss).items():
                 if mm:
-                    xx = [ss[s] for s, _ in mm]
-                    u.setdefault(c, {})[str(y)] = {'p': [_por_columnas(x['p'][i] for x in xx) for i in (0, 1)],
-                                                   'n': _por_columnas(x['n'] for x in xx),
-                                                   't': sum(x['t'] for x in xx), 'e': sum(x['e'] for x in xx)}
+                    xx, ww = [ss[s] for s, _ in mm], [w for _, w in mm]
+                    suma = lambda filas: [_entero(sum(v * w for v, w in zip(columna, ww))) for columna in zip(*filas)]
+                    t, e = suma([(x['t'], x['e']) for x in xx])
+                    u.setdefault(c, {})[str(y)] = {'p': [suma(x['p'][i] for x in xx) for i in (0, 1)], 'n': suma(x['n'] for x in xx),
+                                                   't': t, 'e': e}
     return u
-
-
-def _por_columnas(filas):
-    return [sum(v) for v in zip(*filas)]
 
 
 # ---------- procedencia
@@ -370,6 +389,8 @@ def procedencia(k, doc, valores):
         p['agregados'] = 'Recuentos sumados desde las secciones a todos los niveles; los porcentajes, después de sumar. ' + PERTENENCIA
         if k == 'ppob':
             p['derivado'] = 'Total de la jerarquía de nacionalidad de cada sección; los demás niveles, suma de sus secciones.'
+    elif k in urbanizacion.OFICIAL or k in urbanizacion.OFICIAL.values():
+        p['agregados'] = urbanizacion.procedencia(k)
     elif k in ('vnp', 'vprop', 'valq', 'votr'):
         p['agregados'] = ('Sección, distrito y municipio con el valor que da la consulta del INE para cada nivel (una consulta archivada por '
                           'nivel); provincia, la fila Total de la consulta de secciones. Ámbitos propios: suma de los recuentos de sus '
@@ -397,6 +418,8 @@ def documentos(raiz):
     valores = nacionalidades_censo(D, paises(raiz), T_censo)
     valores.update(nacionalidades_padron(D, paises(raiz), T_padron))
     valores.update(establecimientos(raiz, T_censo, [k for k, e in man['ficheros'].items() if e.get('fuente') == 'est']))
+    valores.update(urbanizacion.construye(Formador(T_censo, D('cpob')), NIVELES, urbanizacion.lee_insumo(ins),
+                                          {k: D(k) for par in urbanizacion.OFICIAL.items() for k in par}))
     out = {}
     for k, V in valores.items():
         doc = _lee(os.path.join(datos, k + '.json'))
@@ -418,7 +441,11 @@ def documentos(raiz):
         out['elec/' + n] = elecciones(_lee(os.path.join(datos, 'elec', n)), raiz)
     perfil = D('perfil_padron')
     pdpob = D('padron_poblacion')['indicadores']['pdpob']
-    out['perfil_padron.json'] = {**perfil, 'u': perfil_padron(ag.Territorio(raiz, ins, altas.casados(man, 'padron')), pdpob, perfil)}
+    perfil = {**perfil, 'u': perfil_padron(ag.Territorio(raiz, ins, altas.casados(man, 'padron')), pdpob, perfil)}
+    out['perfil_padron.json'] = perfil
+    tasas = {k: D(k) for k in epabra.INDICADORES}
+    epabra.completa(tasas, ag.Territorio(raiz, ins, altas.casados(man, 'epabra')), grupos.Grupos(grupos.lee_insumo(ins), D('perfil'), perfil))
+    out.update({k + '.json': d for k, d in tasas.items()})
     return out
 
 
@@ -439,7 +466,7 @@ def registra(raiz, docs):
             e['periodos_sin_valor'] = psv
         else:
             e.pop('periodos_sin_valor', None)
-    for f in ('sima', 'simap', 'est'):
+    for f in ('sima', 'simap', 'est', 'epabra', 'degurba', 'degurbam'):
         man['fuentes'][f]['agregado_propio'] = sorted(fuentes[f])
     return man
 

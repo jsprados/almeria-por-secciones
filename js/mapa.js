@@ -200,16 +200,16 @@ async function thematic(k){
  if(TM.m!=='q'&&(TM.i&&TM.i!==S.i||(TM.m==='m'&&tmValida(TM.c,VM,E,I.f))||(E==='divergente'&&TM.m!=='m'))){if(TM.m==='m'||TM.i!==S.i)TMERR=TM.i&&TM.i!==S.i?'':`Los cortes manuales (${TM.c.map(I.f).join('; ')}) no valen para ${perC(S.y)}: ${tmValida(TM.c,VM,E,I.f)}. Se vuelve a los quintiles.`;TM={m:'q',k:5,c:[],i:S.i};try{history.replaceState(null,'','#'+H())}catch(e){}}
  brk=E==='categorica'?null:clasificarTM(VM,E,I.f);mkMap(true);const TON=brk?colores(brk,E):[],K=TON.length,U1=K-1;patrones(TON[0],TON[U1]);SELC=css('--acc');
  const R=c=>recF(s.f,lv,c,S.y),agg=!LOW.includes(lv),cls=x=>brk.clase(x);
- const codes=gj.features.map(f=>f.properties.c),n={ok:Array(K).fill(0),t:Array(K).fill(0),ci:0,cs:0,oc:0,nd:0,nb:0,np:0,nc:{},cat:{}};
+ const codes=gj.features.map(f=>f.properties.c),n={ok:Array(K).fill(0),t:Array(K).fill(0),ci:0,cs:0,oc:0,nd:0,nb:0,np:0,nc:{},sd:{},cat:{}};
  const CAT=E==='categorica'?MF(s.f).categorias||[]:[],POS=Object.fromEntries(CAT.map((c,i)=>[c.id,i])),ran=v=>v==='empate'?'em':POS[v]<8?POS[v]+1:'ot';
  let fill,X={ok:false},xc=()=>null,lab=null;
  if(E==='categorica'){
-  for(const c of codes){const r=R(c),x=st(r);if(x==='ok'){const q=ran(r[0]);n.cat[q]=(n.cat[q]||0)+1}else if(x==='nc'){const m=r[2]||'';n.nc[m]=(n.nc[m]||0)+1}else if(x==='nd'&&bajaCob(s.f,lv,c,S.y))n.nb++;else n[x]++}
+  for(const c of codes){const r=R(c),x=st(r);if(x==='ok'){const q=ran(r[0]);n.cat[q]=(n.cat[q]||0)+1}else if(x==='nc'){const m=r[2]||'';n.nc[m]=(n.nc[m]||0)+1}else if(x==='nd'&&bajaCob(s.f,lv,c,S.y))n.nb++;else if(x==='nd'&&r?.[2])n.sd[r[2]]=(n.sd[r[2]]||0)+1;else n[x]++}
   fill=r=>{const x=st(r);return x==='ok'?`url(#pk${ran(r[0])})`:x==='np'?'url(#pnp)':'url(#pnd)'};
  }else{
   X=extremos(s.f,lv,S.y);
   xc=r=>{const x=st(r);return K>1&&X.ok&&x==='ci'&&cls(r[0])===0?0:K>1&&X.ok&&x==='cs'&&cls(r[0])===U1?U1:null};
-  for(const c of codes){const r=R(c),x=st(r),e=xc(r);if(x==='ok')n.ok[cls(r[0])]++;else if(e!=null){n.ok[e]++;n.t[e]++}else if(x==='nc'){const m=r[2]||'';n.nc[m]=(n.nc[m]||0)+1}else if(x==='nd'&&bajaCob(s.f,lv,c,S.y))n.nb++;else n[x]++}
+  for(const c of codes){const r=R(c),x=st(r),e=xc(r);if(x==='ok')n.ok[cls(r[0])]++;else if(e!=null){n.ok[e]++;n.t[e]++}else if(x==='nc'){const m=r[2]||'';n.nc[m]=(n.nc[m]||0)+1}else if(x==='nd'&&bajaCob(s.f,lv,c,S.y))n.nb++;else if(x==='nd'&&r?.[2])n.sd[r[2]]=(n.sd[r[2]]||0)+1;else n[x]++}
   fill=r=>{const e=xc(r);if(e!=null)return `url(#tr${e?4:0})`;const x=st(r);return x==='ok'?TON[cls(r[0])]:x==='ci'?'url(#pci)':x==='cs'?'url(#pcs)':x==='np'?'url(#pnp)':'url(#pnd)'};
  }
  lay=L.geoJSON(gj,{style:f=>({color:edge(),weight:bw(lv),fillColor:fill(R(f.properties.c)),fillOpacity:opTem()}),
@@ -239,6 +239,7 @@ async function thematic(k){
  if(n.oc)h+=`<li>${swP('pnd')}<span>Oculto por secreto estadístico${AY('g:oculto','Oculto')}</span><small>${n.oc}</small></li>`;
  for(const[m,v]of Object.entries(n.nc))h+=`<li>${swP('pnd')}<span>No calculable${m?': '+esc(m):''}${AY('g:no_calculable','No calculable')}</span><small>${v}</small></li>`;
  if(n.nd)h+=`<li>${swP('pnd')}<span>Sin dato en el fichero${AY('g:sin_dato','Sin dato')}</span><small>${n.nd}</small></li>`;
+ for(const[m,v]of Object.entries(n.sd))h+=`<li>${swP('pnd')}<span>Agregado sin valor: ${esc(m)}${AY('g:sin_dato','Sin dato')}</span><small>${v}</small></li>`;
  if(n.nb)h+=`<li>${swP('pnd')}<span>Agregado sin valor: cubriría menos del 95 % de la población${AY('g:cobertura_95','Agregado sin valor por cobertura')}</span><small>${n.nb}</small></li>`;
  if(n.np)h+=`<li>${swP('pnp')}<span>No procede${AY('g:no_procede','No procede')}</span><small>${n.np}</small></li>`;
  if(sinF.length&&!keep)h+=`<li><span class="sw" style="background:${ink};opacity:.35;outline:1px dashed ${ink}"></span><span>${esc(may(LV[lv].sin_unidad||'fuera de las unidades'))}: ${esc(pal(sinF.reduce((t,f)=>t+(f.properties.ns||0),0),true))} secciones, que no son ${esc(PL[lv])} (no es «sin dato»)</span><small></small></li>`;
@@ -276,7 +277,7 @@ async function thematic(k){
   else if(x==='ok'){const i=cls(r[0]);t=lab(i);o=i;sw=`<span class="sw" style="background:${TON[i]}"></span>`;v=r[0]}
   else if(e!=null){t=`${lab(e)}, con trama (cota en el extremo)`;o=e;sw=`<span class="sw" style="background:${trama(TON[e],contra(TON[e]))}"></span>`;v=e?Infinity:-Infinity}
   const es=x==='ok'?'Dato publicado':x==='ci'||x==='cs'?`Cota ${x==='ci'?'inferior':'superior'} del ${ORG()} (${x==='ci'?'≤':'≥'})${e!=null?', en la clase extrema':', fuera de tramos'}`
-   :x==='oc'?'Oculto por secreto estadístico':x==='nc'?'No calculable'+(r[2]?': '+r[2]:''):x==='np'?'No procede'+(r[2]?': '+r[2]:''):b?'Agregado sin valor: cubriría menos del 95 % de la población':'Sin dato en el fichero';
+   :x==='oc'?'Oculto por secreto estadístico':x==='nc'?'No calculable'+(r[2]?': '+r[2]:''):x==='np'?'No procede'+(r[2]?': '+r[2]:''):b?'Agregado sin valor: cubriría menos del 95 % de la población':x==='nd'&&r?.[2]?'Agregado sin valor: '+r[2]:'Sin dato en el fichero';
   if(t==null){t='Fuera de tramos';o=100+['ci','cs','oc','nc','nd','np'].indexOf(x);sw=x==='ci'?`<span class="sw" style="background:${trama(na,ink)}"></span>`:x==='cs'?`<span class="sw" style="background:repeating-linear-gradient(-45deg,${na} 0 3px,${ink} 3px 5px)"></span>`:swP(x==='np'?'pnp':'pnd')}
   return {c,n:nm(c),val:fmt(I,r),v,x,es,t,o,sw}})};
  if(typeof verTabla==='function')verTabla();

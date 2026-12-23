@@ -9,14 +9,10 @@ Años: los que trae cada tabla y ya tienen seccionado casado en datos/manifiesto
 Las tablas de estudios, actividad y ocupación se publican más tarde que las de población: cuando el INE
 añada un año que la población ya tiene, entra solo, porque su seccionado ya está casado.
 
-Dos formas de reunir las secciones de una unidad, según la fase que creó cada indicador:
-- «cuotas»: los miembros de agregados.Territorio, los mismos que usan cpob y cext. Los centros de servicios
-  sociales de Almería capital (SZ01-SZ04) reparten secciones con los pesos de superficie de la fase P07.
-- «enteras»: los mismos miembros, pero sin repartir secciones: donde habría que hacerlo, [null,
-  "no_calculable", motivo]. Control: la población de las secciones tiene que ser la de cpob para la unidad y el
-  año. Si cpob no es dato, se copia su estado.
-En las dos, municipio y provincia llevan los recuentos que publica el INE, y el cociente se calcula después
-de sumar.
+Las secciones de cada unidad son los miembros de agregados.Territorio, los mismos que usan cpob y cext; los centros
+de servicios sociales de Almería capital (SZ01-SZ04) reparten las que comparten, con sus cuotas. Control: la
+población de las secciones tiene que ser la de cpob para la unidad y el año. Si cpob no es dato, se copia su estado.
+Municipio y provincia llevan los recuentos que publica el INE. El cociente se calcula siempre después de sumar.
 """
 import collections
 import json
@@ -27,18 +23,18 @@ import censo
 
 SECCION_UNICA = 'municipio de una sola sección'
 DISTRITO_UNICO = 'municipio de un solo distrito'
-SIN_ASIGNAR = ('las secciones de la unidad no se pueden asignar en el seccionado de ese año sin prorrateo; '
-               'este indicador no se prorratea')
-CUOTAS = 'la unidad reparte secciones entre centros por superficie; el índice necesita secciones enteras'
-MIN_GRUPO = 50        # personas del denominador en los cruces por sexo o nacionalidad (umbral propio de fiabilidad)
-MIN_SECCIONES = 5     # secciones de la unidad para un índice de segregación
-MIN_PERSONAS = 100    # personas del grupo para un índice de segregación
-PARTES = ['distrito', 'seccion', 'barrio', 'zonacap', 'eracis']  # niveles que son parte de un solo municipio
+NO_ES_PARTE = 'la unidad no es una parte de un municipio'
+OTRA_POBLACION = 'la población de sus secciones no suma la que publica el INE para la unidad'
+UNA_SECCION = 'la unidad tiene una sola sección en el seccionado del año, y el índice compara secciones entre sí'
+MIN_GRUPO = 50        # personas del denominador en los cruces por sexo o país de nacimiento (umbral propio de fiabilidad)
+MIN_PERSONAS = 100    # personas del grupo para un índice de segregación: con menos, lo decide el azar del reparto
+# niveles con unidades que son parte de un municipio; en arciprestazgo y zona de servicios sociales, solo las de la capital
+PARTES = ['distrito', 'seccion', 'arciprestazgo', 'zonass', 'barrio', 'zonacap', 'eracis']
 
-# Grupo de una serie: sexo (T, H, M) o nacionalidad española (E) y extranjera (X) en las tablas que cruzan por ella
+# Grupo de una serie: sexo (T, H, M) o país de nacimiento, España (E) o el extranjero (X), en las tablas que cruzan por él
 GRUPO = {('Total', 'Total'): 'T', ('Hombres', 'Total'): 'H', ('Mujeres', 'Total'): 'M',
          ('Total', 'España'): 'E', ('Total', 'Extranjero'): 'X'}
-NOMBRE_GRUPO = {'H': 'hombres', 'M': 'mujeres', 'E': 'nacionalidad española', 'X': 'nacionalidad extranjera'}
+NOMBRE_GRUPO = {'H': 'hombres', 'M': 'mujeres', 'E': 'nacidos en España', 'X': 'nacidos en el extranjero'}
 
 FORMACION, ACTIVIDAD = 'Nivel de formación alcanzado', 'Relación con la actividad'
 # tabla: (variables que dan la categoría, categoría del total)
@@ -110,7 +106,7 @@ def pct(num, den=('Total',), g='T', dec=1, cero='el denominador es 0', minimo=No
         if not b:
             return [None, 'no_calculable', cero]
         a = sum(d[g, c] for c in num)
-        return [round(100 * a / b, dec), 'dato'] + ([int(a)] if recuento else [])
+        return [round(100 * a / b, dec), 'dato'] + ([int(round(a))] if recuento else [])
     return f
 
 
@@ -151,64 +147,64 @@ def masculinidad_extranjera(d):
     return [round(100 * h / m, 1), 'dato'] if m else [None, 'no_calculable', 'el denominador es 0']
 
 
-# indicador: (tabla, reparto, fórmula, nombre)
+# indicador: (tabla, fórmula, nombre)
 INDICADORES = {
-    'cnoe': ('66475', 'enteras', pct(AFRICA + AMERICA + ASIA + ['Oceanía']), 'Población de nacionalidad no europea'),
-    'cneu': ('66474', 'enteras', pct(EUROPA), 'Población nacida en Europa (sin España)'),
-    'cnaf': ('66474', 'enteras', pct(AFRICA), 'Población nacida en África'),
-    'cnam': ('66474', 'enteras', pct(AMERICA), 'Población nacida en América'),
-    'cnas': ('66474', 'enteras', pct(ASIA), 'Población nacida en Asia'),
-    'cmnx': ('66474', 'enteras', masculinidad_extranjera, 'Razón de masculinidad de la población nacida en el extranjero'),
-    'cmar': ('66475', 'cuotas', pct(['Marruecos'], cero='población 0'), 'Población de nacionalidad marroquí'),
-    'cafr': ('66475', 'cuotas', pct(['Otros países de África'], cero='población 0'), 'Población de nacionalidad de otros países de África'),
-    'clr': ('70513', 'enteras', pct(['Después de 2020']), 'Población llegada a España después de 2020'),
-    'cl1120': ('70513', 'enteras', pct(['2011-2020']), 'Población llegada a España entre 2011 y 2020'),
-    'cl0110': ('70513', 'enteras', pct(['2001-2010']), 'Población llegada a España entre 2001 y 2010'),
-    'cla01': ('70513', 'enteras', pct(['Antes de 2001']), 'Población llegada a España antes de 2001'),
-    'clsv': ('70513', 'enteras', pct(['No aplicable: siempre ha vivido en España']), 'Población que siempre ha vivido en España'),
-    'cedpri': ('66637', 'enteras', formacion(PRIMARIA), 'Población de 15 y más años con educación primaria e inferior'),
-    'ceds1': ('66637', 'enteras', formacion('Primera etapa de Educación Secundaria y similar'),
+    'cnoe': ('66475', pct(AFRICA + AMERICA + ASIA + ['Oceanía']), 'Población de nacionalidad no europea'),
+    'cneu': ('66474', pct(EUROPA), 'Población nacida en Europa (sin España)'),
+    'cnaf': ('66474', pct(AFRICA), 'Población nacida en África'),
+    'cnam': ('66474', pct(AMERICA), 'Población nacida en América'),
+    'cnas': ('66474', pct(ASIA), 'Población nacida en Asia'),
+    'cmnx': ('66474', masculinidad_extranjera, 'Razón de masculinidad de la población nacida en el extranjero'),
+    'cmar': ('66475', pct(['Marruecos'], cero='población 0'), 'Población de nacionalidad marroquí'),
+    'cafr': ('66475', pct(['Otros países de África'], cero='población 0'), 'Población de nacionalidad de otros países de África'),
+    'clr': ('70513', pct(['Después de 2020']), 'Población llegada a España después de 2020'),
+    'cl1120': ('70513', pct(['2011-2020']), 'Población llegada a España entre 2011 y 2020'),
+    'cl0110': ('70513', pct(['2001-2010']), 'Población llegada a España entre 2001 y 2010'),
+    'cla01': ('70513', pct(['Antes de 2001']), 'Población llegada a España antes de 2001'),
+    'clsv': ('70513', pct(['No aplicable: siempre ha vivido en España']), 'Población que siempre ha vivido en España'),
+    'cedpri': ('66637', formacion(PRIMARIA), 'Población de 15 y más años con educación primaria e inferior'),
+    'ceds1': ('66637', formacion('Primera etapa de Educación Secundaria y similar'),
               'Población de 15 y más años con primera etapa de educación secundaria'),
-    'ceds2': ('66637', 'enteras', formacion('Segunda etapa de Educación Secundaria y Educación Postsecundaria no Superior'),
+    'ceds2': ('66637', formacion('Segunda etapa de Educación Secundaria y Educación Postsecundaria no Superior'),
               'Población de 15 y más años con segunda etapa de secundaria o postsecundaria no superior'),
-    'cedsup': ('66637', 'enteras', formacion(SUPERIOR), 'Población de 15 y más años con educación superior'),
-    'cedsupH': ('66637', 'enteras', formacion(SUPERIOR, 'H'), 'Hombres de 15 y más años con educación superior'),
-    'cedsupM': ('66637', 'enteras', formacion(SUPERIOR, 'M'), 'Mujeres de 15 y más años con educación superior'),
-    'cedbg': ('66637', 'enteras', brecha_superior, 'Diferencia entre mujeres y hombres en educación superior'),
-    'cedsupE': ('66638', 'enteras', formacion(SUPERIOR, 'E'), 'Población de nacionalidad española de 15 y más años con educación superior'),
-    'cedsupX': ('66638', 'enteras', formacion(SUPERIOR, 'X'), 'Población de nacionalidad extranjera de 15 y más años con educación superior'),
-    'cedpriX': ('66638', 'enteras', formacion(PRIMARIA, 'X'),
-                'Población de nacionalidad extranjera de 15 y más años con educación primaria e inferior'),
-    'caocu': ('66639', 'enteras', actividad(OCUPADO), 'Población ocupada de 16 y más años'),
-    'caact': ('66639', 'enteras', pct([OCUPADO, PARADO]), 'Tasa de actividad del Censo'),
-    'capar': ('66639', 'enteras', paro(), 'Tasa de paro del Censo'),
-    'capen': ('66639', 'enteras', actividad('Perceptor/a pensión de incapacidad, jubilación, prejubilación'),
+    'cedsup': ('66637', formacion(SUPERIOR), 'Población de 15 y más años con educación superior'),
+    'cedsupH': ('66637', formacion(SUPERIOR, 'H'), 'Hombres de 15 y más años con educación superior'),
+    'cedsupM': ('66637', formacion(SUPERIOR, 'M'), 'Mujeres de 15 y más años con educación superior'),
+    'cedbg': ('66637', brecha_superior, 'Diferencia entre mujeres y hombres en educación superior'),
+    'cedsupE': ('66638', formacion(SUPERIOR, 'E'), 'Población nacida en España de 15 y más años con educación superior'),
+    'cedsupX': ('66638', formacion(SUPERIOR, 'X'), 'Población nacida en el extranjero de 15 y más años con educación superior'),
+    'cedpriX': ('66638', formacion(PRIMARIA, 'X'),
+                'Población nacida en el extranjero de 15 y más años con educación primaria e inferior'),
+    'caocu': ('66639', actividad(OCUPADO), 'Población ocupada de 16 y más años'),
+    'caact': ('66639', pct([OCUPADO, PARADO]), 'Tasa de actividad del Censo'),
+    'capar': ('66639', paro(), 'Tasa de paro del Censo'),
+    'capen': ('66639', actividad('Perceptor/a pensión de incapacidad, jubilación, prejubilación'),
               'Población de 16 y más años perceptora de pensión'),
-    'caest': ('66639', 'enteras', actividad('Estudiante'), 'Población estudiante de 16 y más años'),
-    'caina': ('66639', 'enteras', actividad('Otra situación de inactividad'), 'Población de 16 y más años en otra situación de inactividad'),
-    'caocuH': ('66639', 'enteras', actividad(OCUPADO, 'H'), 'Hombres ocupados de 16 y más años'),
-    'caocuM': ('66639', 'enteras', actividad(OCUPADO, 'M'), 'Mujeres ocupadas de 16 y más años'),
-    'caparH': ('66639', 'enteras', paro('H'), 'Tasa de paro del Censo: hombres'),
-    'caparM': ('66639', 'enteras', paro('M'), 'Tasa de paro del Censo: mujeres'),
-    'caocuE': ('66640', 'enteras', actividad(OCUPADO, 'E'), 'Población ocupada de 16 y más años: nacionalidad española'),
-    'caocuX': ('66640', 'enteras', actividad(OCUPADO, 'X'), 'Población ocupada de 16 y más años: nacionalidad extranjera'),
-    'caparE': ('66640', 'enteras', paro('E'), 'Tasa de paro del Censo: nacionalidad española'),
-    'caparX': ('66640', 'enteras', paro('X'), 'Tasa de paro del Censo: nacionalidad extranjera'),
-    'coprof': ('70022', 'enteras', ocupados('Directores/gerentes y profesionales/técnicos de nivel medio o alto'),
+    'caest': ('66639', actividad('Estudiante'), 'Población estudiante de 16 y más años'),
+    'caina': ('66639', actividad('Otra situación de inactividad'), 'Población de 16 y más años en otra situación de inactividad'),
+    'caocuH': ('66639', actividad(OCUPADO, 'H'), 'Hombres ocupados de 16 y más años'),
+    'caocuM': ('66639', actividad(OCUPADO, 'M'), 'Mujeres ocupadas de 16 y más años'),
+    'caparH': ('66639', paro('H'), 'Tasa de paro del Censo: hombres'),
+    'caparM': ('66639', paro('M'), 'Tasa de paro del Censo: mujeres'),
+    'caocuE': ('66640', actividad(OCUPADO, 'E'), 'Población ocupada de 16 y más años: nacidos en España'),
+    'caocuX': ('66640', actividad(OCUPADO, 'X'), 'Población ocupada de 16 y más años: nacidos en el extranjero'),
+    'caparE': ('66640', paro('E'), 'Tasa de paro del Censo: nacidos en España'),
+    'caparX': ('66640', paro('X'), 'Tasa de paro del Censo: nacidos en el extranjero'),
+    'coprof': ('70022', ocupados('Directores/gerentes y profesionales/técnicos de nivel medio o alto'),
                'Ocupados en dirección, gerencia y ocupaciones profesionales o técnicas de nivel medio o alto'),
-    'coelem': ('70022', 'enteras', ocupados('Ocupaciones elementales'), 'Ocupados en ocupaciones elementales'),
-    'cragr': ('70023', 'enteras', ocupados('Agricultura, ganadería, silvicultura y pesca', 'Total CNAE'),
+    'coelem': ('70022', ocupados('Ocupaciones elementales'), 'Ocupados en ocupaciones elementales'),
+    'cragr': ('70023', ocupados('Agricultura, ganadería, silvicultura y pesca', 'Total CNAE'),
               'Ocupados en agricultura, ganadería, silvicultura y pesca'),
-    'crind': ('70023', 'enteras', ocupados('Industria', 'Total CNAE'), 'Ocupados en la industria'),
-    'crcon': ('70023', 'enteras', ocupados('Construcción', 'Total CNAE'), 'Ocupados en la construcción'),
-    'crser': ('70023', 'enteras', ocupados('Servicios', 'Total CNAE'), 'Ocupados en los servicios'),
-    'cspro': ('70024', 'enteras', ocupados('Trabajador por cuenta propia'), 'Ocupados por cuenta propia'),
+    'crind': ('70023', ocupados('Industria', 'Total CNAE'), 'Ocupados en la industria'),
+    'crcon': ('70023', ocupados('Construcción', 'Total CNAE'), 'Ocupados en la construcción'),
+    'crser': ('70023', ocupados('Servicios', 'Total CNAE'), 'Ocupados en los servicios'),
+    'cspro': ('70024', ocupados('Trabajador por cuenta propia'), 'Ocupados por cuenta propia'),
 }
 for _k, _c, _n in (('lnmm', 'Mismo municipio al de residencia', 'Población nacida en el mismo municipio de residencia'),
                    ('lnmp', 'Distinto municipio de la misma provincia', 'Población nacida en otro municipio de la misma provincia'),
                    ('lnpc', 'Distinta provincia de la misma comunidad', 'Población nacida en otra provincia de Andalucía'),
                    ('lnoc', 'Distinta comunidad', 'Población nacida en otra comunidad autónoma')):
-    INDICADORES[_k] = ('69108', 'enteras', pct([_c], dec=2, cero='población 0', recuento=True), _n)
+    INDICADORES[_k] = ('69108', pct([_c], dec=2, cero='población 0', recuento=True), _n)
 
 # A 1 de enero de 2021 nadie ha llegado «después de 2020»: el tramo vale 0 por definición y el fichero empieza en 2022.
 PRIMER_ANIO = {'clr': 2022}
@@ -222,24 +218,31 @@ def _menos(cat):
     return lambda d: d['T', 'Total'] - d['T', cat]
 
 
-# índice: (tabla, reparto, cálculo, grupo, grupo de contraste, nombre). El contraste None es el resto de la población.
+# índice: (tabla, cálculo, grupo, grupo de contraste, nombre). El contraste None es el resto de la población.
 INDICES = {
-    'cidn': ('66474', 'enteras', 'disimilitud', _menos('España'), None, 'Índice de disimilitud de la población nacida en el extranjero'),
-    'cida': ('66474', 'enteras', 'disimilitud', _de(*AFRICA), None, 'Índice de disimilitud de la población nacida en África'),
-    'cidmn': ('66474', 'enteras', 'disimilitud', _de('Marruecos'), None, 'Índice de disimilitud de la población nacida en Marruecos'),
-    'cidam': ('66474', 'enteras', 'disimilitud', _de(*AMERICA), None, 'Índice de disimilitud de la población nacida en América'),
-    'cidm': ('66475', 'cuotas', 'disimilitud', _de('Marruecos'), _de('Española'),
+    'cidn': ('66474', 'disimilitud', _menos('España'), None, 'Índice de disimilitud de la población nacida en el extranjero'),
+    'cida': ('66474', 'disimilitud', _de(*AFRICA), None, 'Índice de disimilitud de la población nacida en África'),
+    'cidmn': ('66474', 'disimilitud', _de('Marruecos'), None, 'Índice de disimilitud de la población nacida en Marruecos'),
+    'cidam': ('66474', 'disimilitud', _de(*AMERICA), None, 'Índice de disimilitud de la población nacida en América'),
+    'cidm': ('66475', 'disimilitud', _de('Marruecos'), _de('Española'),
              'Índice de disimilitud, nacionalidad marroquí frente a española'),
-    'cidx': ('66475', 'cuotas', 'disimilitud', _menos('Española'), _de('Española'),
+    'cidx': ('66475', 'disimilitud', _menos('Española'), _de('Española'),
              'Índice de disimilitud, nacionalidad extranjera frente a española'),
-    'cism': ('66475', 'cuotas', 'aislamiento', _de('Marruecos'), None, 'Índice de aislamiento de la población marroquí'),
+    'cism': ('66475', 'aislamiento', _de('Marruecos'), None, 'Índice de aislamiento de la población marroquí'),
 }
 
 
 # ---------- secciones de cada unidad
 
+def sin_fuente(secciones, presentes):
+    """Celda de una unidad que tiene secciones sin dato en la fuente."""
+    faltan = sorted({s for s in secciones if s not in presentes})
+    cuales = f'su sección {faltan[0]}' if len(faltan) == 1 else f'{len(faltan)} de sus {len(set(secciones))} secciones'
+    return [None, 'sin_dato', f'la fuente no da ese año el dato de {cuales}']
+
+
 class Asignacion:
-    """Secciones de cada unidad en cada año, con las dos formas de reparto."""
+    """Secciones de cada unidad en cada año, con su cuota."""
     DIRECTO = {'seccion': lambda s: s, 'distrito': lambda s: s[:7], 'municipio': lambda s: s[:5], 'provincia': lambda s: s[:2]}
 
     def __init__(self, T, cpob):
@@ -251,9 +254,8 @@ class Asignacion:
         fila = self.cpob[nivel].get(c)
         return fila[self.anios.index(y)] if fila else [None, 'sin_dato']
 
-    def cuotas(self, nivel, y, presentes):
-        """{unidad: ([(sección, peso)], None) o (None, celda)} para las secciones con datos en el año, con los miembros
-        de agregados.Territorio y sus pesos."""
+    def miembros(self, nivel, y, presentes):
+        """{unidad: ([(sección, cuota)], None) o (None, celda)} para las secciones con datos en el año, sin contrastar."""
         unidad = self.DIRECTO.get(nivel, self.DIRECTO['municipio'])
         secciones, out = collections.defaultdict(list), {}
         for s in presentes:
@@ -266,42 +268,48 @@ class Asignacion:
                 mm = mm and [x for ml, mc, w in mm for x in (secciones[mc] if ml == 'municipio' else [(mc, w)])]
             if motivo:
                 out[c] = None, [None, 'no_procede', motivo]
-            elif not mm or any(s not in presentes for s, _ in mm):
+            elif not mm:
                 out[c] = None, [None, 'sin_dato']
+            elif any(s not in presentes for s, _ in mm):
+                out[c] = None, sin_fuente([s for s, _ in mm], presentes)
             else:
                 out[c] = mm, None
         return out
 
-    def enteras(self, nivel, y, presentes):
-        """Igual que cuotas(), solo con secciones enteras y con la población de cpob como control."""
+    def unidades(self, nivel, y, presentes):
+        """miembros(), con la población de cpob como control."""
         out = {}
-        for c, (mm, celda) in self.cuotas(nivel, y, presentes).items():
+        for c, (mm, celda) in self.miembros(nivel, y, presentes).items():
             ref = self.celda_cpob(nivel, c, y)
             if ref[1] != 'dato':
                 mm, celda = None, list(ref)
             elif mm:
-                pob = [self.celda_cpob('seccion', s, y) for s, _ in mm]
-                if any(w < 1 for _, w in mm) or any(e != 'dato' for _, e in pob) or abs(sum(v for v, _ in pob) - ref[0]) > 0.5:
-                    mm, celda = None, [None, 'no_calculable', SIN_ASIGNAR]
+                pob = [(self.celda_cpob('seccion', s, y), w) for s, w in mm]
+                if any(x[1] != 'dato' for x, _ in pob) or abs(sum(x[0] * w for x, w in pob) - ref[0]) > 0.51:
+                    mm, celda = None, [None, 'no_calculable', OTRA_POBLACION]
             out[c] = mm, celda
         return out
 
 
 # ---------- índices de segregación
 
-def indice(k, dd, prorrateada):
+def sin_indice(secciones, personas):
+    """Celda sin valor de un índice de segregación que no se puede calcular, o None."""
+    if secciones < 2:
+        return [None, 'no_procede', UNA_SECCION]
+    if personas < MIN_PERSONAS:
+        return [None, 'no_procede', f'{personas:.0f} personas del grupo (mínimo {MIN_PERSONAS})']
+    return None
+
+
+def indice(k, dd):
     """Celda del índice k con los recuentos de las secciones dd de la unidad."""
-    _, reparto, calculo, grupo, contraste, _ = INDICES[k]
+    _, calculo, grupo, contraste, _ = INDICES[k]
     g = [grupo(d) for d in dd]
     G = sum(g)
-    if prorrateada:
-        return [None, 'no_procede', CUOTAS]
-    if len(dd) < MIN_SECCIONES:
-        return [None, 'no_procede', 'menos de 5 secciones en el seccionado del año' if reparto == 'enteras'
-                else f'{len(dd)} secciones (mínimo {MIN_SECCIONES})']
-    if G < MIN_PERSONAS:
-        return [None, 'no_procede', 'menos de 100 personas del grupo' if reparto == 'enteras'
-                else f'{G:.0f} {"marroquíes" if calculo == "aislamiento" else "personas del grupo"} (mínimo {MIN_PERSONAS})']
+    sin = sin_indice(len(dd), G)
+    if sin:
+        return sin
     t = [d['T', 'Total'] for d in dd]
     if calculo == 'aislamiento':
         # Lieberson: Σ (g_i/G)(g_i/t_i)
@@ -314,12 +322,20 @@ def indice(k, dd, prorrateada):
     return [round(0.5 * sum(abs(a / G - b / R) for a, b in zip(g, r)), 3), 'dato']
 
 
-def localizacion(d, dm, secciones, distritos):
-    """Cociente de localización de la nacionalidad marroquí: peso en la unidad entre peso en su municipio."""
-    if secciones < 2:
+def sin_municipio(mm, del_municipio, nivel):
+    """Celda de la unidad que no se puede comparar con su municipio; None si se puede. mm: sus [(sección, cuota)]; del_municipio:
+    las secciones que tiene en el año el municipio de la primera."""
+    if len({s[:5] for s, _ in mm}) > 1:
+        return [None, 'no_procede', NO_ES_PARTE]
+    if len(del_municipio) < 2:
         return [None, 'no_procede', SECCION_UNICA]
-    if distritos is not None and distritos < 2:
+    if nivel == 'distrito' and len({s[:7] for s in del_municipio}) < 2:
         return [None, 'no_procede', DISTRITO_UNICO]
+    return None if sum(w for _, w in mm) < len(del_municipio) else [None, 'no_procede', NO_ES_PARTE]
+
+
+def localizacion(d, dm):
+    """Cociente de localización de la nacionalidad marroquí: peso en la unidad entre peso en su municipio."""
     t, tm, x, xm = d['T', 'Total'], dm['T', 'Total'], d['T', 'Marruecos'], dm['T', 'Marruecos']
     if not xm or not t:
         return [None, 'no_calculable', 'sin población marroquí en el municipio']
@@ -327,6 +343,11 @@ def localizacion(d, dm, secciones, distritos):
 
 
 # ---------- construcción
+
+def prorratea(d, w):
+    """Los recuentos de una sección en la parte w que le toca a la unidad."""
+    return d if w == 1 else collections.Counter({k: v * w for k, v in d.items()})
+
 
 def _suma(R, mm, y):
     acc = collections.defaultdict(float)
@@ -353,26 +374,23 @@ def construye(T, crudos, cpob):
         for y in anios:
             presentes = {s for s, pa in R['seccion'].items() if y in pa}
             for nv in A.niveles:
-                for reparto in sorted({x[1] for x in (*propios.values(), *indices.values())}):
-                    for c, (mm, celda) in getattr(A, reparto)(nv, y, presentes).items():
-                        if mm is None:
-                            d = None
-                        elif nv in ('municipio', 'provincia'):
-                            d = R[nv][c][y]
-                        else:
-                            d = _suma(R, mm, y)
-                        for k, x in propios.items():
-                            if x[1] == reparto:
-                                val[k][nv][c].append(x[2](d) if d is not None else celda)
-                        for k, x in indices.items():
-                            if x[1] == reparto and nv != 'seccion':
-                                val[k][nv][c].append(celda if mm is None else indice(
-                                    k, [R['seccion'][s][y] for s, _ in mm], any(w < 1 for _, w in mm)))
-                        if tabla == '66475' and reparto == 'cuotas' and nv in PARTES:
-                            m = mm[0][0][:5] if mm else c[:5]
-                            ss = [s for s in presentes if s[:5] == m]
-                            val['clqm'][nv][c].append(celda if mm is None else localizacion(
-                                d, R['municipio'][m][y], len(ss), len({s[:7] for s in ss}) if nv == 'distrito' else None))
+                for c, (mm, celda) in A.unidades(nv, y, presentes).items():
+                    if mm is None:
+                        d = None
+                    elif nv in ('municipio', 'provincia'):
+                        d = R[nv][c][y]
+                    else:
+                        d = _suma(R, mm, y)
+                    for k, x in propios.items():
+                        val[k][nv][c].append(x[1](d) if d is not None else celda)
+                    if nv != 'seccion':
+                        for k in indices:
+                            val[k][nv][c].append(celda if mm is None else indice(k, [prorratea(R['seccion'][s][y], w) for s, w in mm]))
+                    if tabla == '66475' and nv in PARTES:
+                        if mm is not None:
+                            m = mm[0][0][:5]
+                            celda = sin_municipio(mm, [s for s in presentes if s[:5] == m], nv) or localizacion(d, R['municipio'][m][y])
+                        val['clqm'][nv][c].append(celda)
         for k, V in val.items():
             nombre = 'Cociente de localización de la población marroquí' if k == 'clqm' else {**propios, **indices}[k][-1]
             an = [y for y in anios if y >= PRIMER_ANIO.get(k, 0)]
@@ -389,10 +407,11 @@ EDADES = [f'De {a} a {a + 4} años' for a in range(0, 100, 5)] + ['100 y más a�
 
 
 def perfil(T, crudos, nac):
-    """(años, unidades) de datos/perfil.json: {código: {año: {p: [hombres, mujeres] por edad, n: por nacionalidad,
-    t: total, e: extranjeros}}}. nac: orden de las nacionalidades del perfil publicado."""
+    """(años, unidades de datos/perfil.json, extranjeros por sexo). Unidades: {código: {año: {p: [hombres, mujeres] por edad, n: por
+    nacionalidad, t: total, e: extranjeros, x: nacidos en el extranjero}}}. Extranjeros: {año: {sección o municipio: [hombres,
+    mujeres]}}. nac: orden de las nacionalidades del perfil publicado."""
     P = {'seccion': {}, 'municipio': {}, 'provincia': {}}
-    vacia = lambda: {'p': [[0.0] * len(EDADES), [0.0] * len(EDADES)], 'n': [0.0] * len(nac), 't': 0.0, 'e': 0.0}
+    vacia = lambda: {'p': [[0.0] * len(EDADES), [0.0] * len(EDADES)], 'n': [0.0] * len(nac), 't': 0.0, 'e': 0.0, 'x': 0.0}
     for nv, c, d, fila in censo.series(os.path.join(crudos, '69109.json')):
         g = d.get('Grupos de edad') or d.get('Semiintervalos de edad')
         if d.get('Nacionalidad', 'Total') != 'Total' or d['Sexo'] == 'Total' or g not in EDADES or nv not in P:
@@ -400,10 +419,16 @@ def perfil(T, crudos, nac):
         i, j = ('Hombres', 'Mujeres').index(d['Sexo']), EDADES.index(g)
         for y, v in fila.items():
             P[nv].setdefault(c, {}).setdefault(y, vacia())['p'][i][j] = v
+    extranjeros = {}
     for nv, c, d, fila in censo.series(os.path.join(crudos, '66475.json')):
-        if d['Sexo'] != 'Total' or nv not in P:
+        if nv not in P:
             continue
         n = d['Nacionalidad']
+        if d['Sexo'] != 'Total':
+            if n in ('Total', 'Española'):
+                for y, v in fila.items():
+                    extranjeros.setdefault(y, {}).setdefault(c, [0, 0])[('Hombres', 'Mujeres').index(d['Sexo'])] += v if n == 'Total' else -v
+            continue
         for y, v in fila.items():
             r = P[nv].setdefault(c, {}).setdefault(y, vacia())
             if n == 'Total':
@@ -413,6 +438,10 @@ def perfil(T, crudos, nac):
                 r['e'] -= v
             else:
                 r['n'][nac.index(n)] = v
+    for nv, c, d, fila in censo.series(os.path.join(crudos, '69107.json')):
+        if nv in P and d.get('Sexo') == 'Total' and d.get('Países') == 'Extranjero':
+            for y, v in fila.items():
+                P[nv].setdefault(c, {}).setdefault(y, vacia())['x'] += v
     anios = sorted({y for us in P.values() for pa in us.values() for y in pa} & set(T.casado))
 
     def acumula(mm, y):
@@ -426,8 +455,8 @@ def perfil(T, crudos, nac):
                     acc['p'][i][j] += v * w
             for j, v in enumerate(r['n']):
                 acc['n'][j] += v * w
-            acc['t'] += r['t'] * w
-            acc['e'] += r['e'] * w
+            for k in 'tex':
+                acc[k] += r[k] * w
         return acc
 
     u = {}
@@ -452,4 +481,4 @@ def perfil(T, crudos, nac):
                     u.setdefault(c, {})[str(y)] = r
     entero = lambda x: int(round(x))
     return anios, {c: {y: {'p': [[entero(v) for v in s] for s in r['p']], 'n': [entero(v) for v in r['n']],
-                           't': entero(r['t']), 'e': entero(r['e'])} for y, r in sorted(pa.items())} for c, pa in sorted(u.items())}
+                           **{k: entero(r[k]) for k in 'tex'}} for y, r in sorted(pa.items())} for c, pa in sorted(u.items())}, extranjeros

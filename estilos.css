@@ -175,6 +175,7 @@ th,td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left;white-
 .ftab td.r small.ap{white-space:normal;max-width:24em;margin-left:auto}
 @media(min-width:601px) and (max-width:1180px){.ftab td:nth-child(4),.ftab td.fu{white-space:normal}.ftab td,.ftab th{padding-inline:5px}}
 #inf th,#inf td:nth-last-child(3),#ertab th,#ertab td:nth-child(3),#ertab td:nth-child(6),#ertab td:nth-child(7){white-space:normal}
+#zt th,#zt td:last-child{white-space:normal}@media(min-width:640px){#zt td:last-child{min-width:14em}}
 #inf td:nth-last-child(3),#ertab td:nth-child(6),#ertab td:nth-child(7){min-width:13em}#ertab td:nth-child(3){min-width:10em}
 #ertab td:nth-child(6)::first-letter,#ertab td:nth-child(7)::first-letter{text-transform:uppercase}
 td.r,th.r{text-align:right}

@@ -26,18 +26,15 @@ const ES=f=>({f,anios:[],niv:ENIV,g:'elec',get tabla(){return (ETFU[ETIPO]||ETFU
  get orig(){return (EL.origen_tipo||{})[ETIPO]||null},get per(){return perF(f).filter(p=>convT(ETIPO).includes(p))},get ay(){return this.per}});
 if(EL){
  const DERM={epar:'votantes entre censo',eabs:'censo menos votantes, entre censo',eblc:'votos en blanco entre voto válido (blancos más votos a candidaturas)',enul:'votos nulos entre votantes'};
- const derM=k=>`${EMED[k].t}: ${DERM[k]}, por 100, calculado al pintar desde los recuentos de la fuente de cada convocatoria. Comarcas y demás agrupaciones que no parten municipios: suma de los recuentos de sus municipios y después el porcentaje.`;
+ const derM=k=>`${EMED[k].t}: ${DERM[k]}, por 100, calculado al pintar desde los recuentos de la fuente de cada convocatoria. Comarcas y demás agrupaciones: suma de los recuentos de sus municipios o, si parten alguno, de las secciones que componen su territorio en el seccionado de la convocatoria, y después el porcentaje.`;
  for(const k of Object.keys(EMED))IND[k]={aviso:()=>avisoElec(),t:EMED[k].t,f:pct,u:k==='eblc'?'% del voto válido':k==='enul'?'% de los votantes':'% del censo',src:[ES(k)],der:derM(k),elec:true};
- IND.ecen={aviso:()=>avisoElec(),parte:true,mapa:'epar',t:'Censo electoral',f:v=>nf(v),u:'electores',src:[ES('ecen')],der:'Electores del censo de la convocatoria, sin residentes ausentes (CERA). Agregados: suma.',
+ IND.ecen={aviso:()=>avisoElec(),parte:true,mapa:'epar',t:'Censo electoral',f:v=>nf(v),u:'electores',src:[ES('ecen')],der:'Electores del censo de la convocatoria, sin residentes ausentes (CERA). Agregados: suma de sus municipios o, si parten alguno, de sus secciones.',
   nomap:'Un recuento absoluto no se pinta en coropleta: el mapa muestra la participación.',elec:true};
- IND.efue={aviso:()=>avisoElec(),t:'Fuerza más votada',f:v=>v,u:'candidatura',src:[ES('efue')],elec:true,der:`Candidatura con más votos en la unidad. Si dos o más empatan en el máximo, la unidad se marca como empate. Comarcas y demás agrupaciones: sobre la suma de los votos de sus municipios.`};
+ IND.efue={aviso:()=>avisoElec(),t:'Fuerza más votada',f:v=>v,u:'candidatura',src:[ES('efue')],elec:true,der:`Candidatura con más votos en la unidad. Si dos o más empatan en el máximo, la unidad se marca como empate. Comarcas y demás agrupaciones: sobre la suma de los votos de sus municipios o, si parten alguno, de sus secciones.`};
  for(const fa of EFAM){const k='ep'+fa.id;IND[k]={aviso:()=>avisoElec(),t:`Voto a ${fa.nombre}`,ts:fa.sigla,f:pct,u:'% del voto válido',src:[ES(k)],elec:true,der:`Votos a la candidatura entre voto válido (blancos más votos a candidaturas), por 100. Candidaturas comparadas entre convocatorias por familia: ${[...fa.nombres.map(x=>`${x.nombre} (${perC(x.conv)})`),...Object.entries(fa.estados||{}).map(([cv,e])=>`${perC(cv)}: ${e.nota}`)].join('; ')}. Si no concurrió figura «no concurrió», nunca 0.`};SUJ[k]=[`el voto a ${fa.sigla}`,'m']}
  Object.assign(SUJ,{epar:['la participación','f'],eabs:['la abstención','f'],eblc:['el voto en blanco','m'],enul:['el voto nulo','m'],efue:['la fuerza más votada','f'],
   ecen:['el censo electoral','m']});
  UNF.ecen=1;
- // niveles sin dato electoral: el motivo, para KPI y avisos
- const NOEL=`No se ofrece en este ámbito: ${lista(Object.keys(EL.fuera||{}).map(l=>LV[l]?LV[l].plural_corto:l))} parten municipios con el seccionado de 2026, que no es el de las convocatorias.`;
- for(const k of Object.keys(IND))if(IND[k].elec)IND[k].noagg=NOEL;
  const bi=BLK.findIndex(b=>b.k==='buscar');
  BLK.splice(bi<0?BLK.length:bi,0,{k:'elec',t:'Elecciones',elec:true,ind:['epar','eabs','eblc','enul','efue',...EFAM.map(fa=>'ep'+fa.id),'ecen'],
   grupos:[['Participación y voto',['epar','eabs','eblc','enul','ecen']],['Resultado',['efue']],['Candidaturas',EFAM.map(fa=>'ep'+fa.id)]]});
