@@ -30,6 +30,10 @@ Los cuatro centros de servicios sociales de la capital comparten secciones, y su
 secciones de referencia son las de construir/insumos/asignacion_capital_p07.json, y las de los demás años salen de ellas por el
 mismo camino.
 
+La zona a medida, que el visitante forma con secciones de referencia, necesita lo mismo para cualquier conjunto: el bloque
+«equivalencia» dice, por el mismo camino y desde el seccionado de EQUIVALENCIA, qué parte de la población de cada sección vive en
+cada sección de referencia. Solo lleva las que no son una sección de referencia entera con el mismo código.
+
 Uso: python3 territorio_anual.py CARPETA_DE_ZIPS REPO REFERENCIA AÑO [AÑO…]
 Los años son todos los seccionados anteriores a la referencia que usa algún dato: cada uno se calcula con el siguiente. Escribe
 construir/insumos/territorio_anual.json, que lee construir/agregados.py (así la cadena no necesita shapely), y en
@@ -50,6 +54,7 @@ CLAVE = {'arciprestazgo': 'a', 'barrio': 'ba', 'eracis': 'zd', 'zonacap': 'zc'}
 MENOR = 0.01  # solape que no cuenta: menos de esta parte de las dos secciones
 CENSO = 2021  # seccionado de las viviendas del Censo (construir/insumos/vivienda_2021.json)
 CAPITAL = '04013'
+EQUIVALENCIA = 2016  # primer seccionado que usan los indicadores de la zona a medida (el Atlas de renta de 2015)
 
 
 def solapes(de, con):
@@ -111,23 +116,39 @@ def composicion(S, unidad, partes, habitantes, tolerancia):
     return componen, parten, {u: x for u, x in aproximan.items() if any(x[1:])}
 
 
+def equivalencia(con_ref, con_sig, siguiente, habitantes):
+    """{sección: {sección de referencia: parte de su población}}. Si conserva el contorno de una de referencia, es ella, aunque
+    entre medias cambiara. con_ref y con_sig: solapes() con las de referencia y con las del seccionado siguiente."""
+    out = reparto(con_sig, siguiente, habitantes)
+    for s, partes in con_ref.items():
+        out.update({s: {r: 1.0} for r, (a, b) in partes.items() if min(a, b) >= 1 - MENOR})
+    return out
+
+
 def poligonos(carpeta, y):
     return y, {c: g for c, (g, _) in si.secciones(carpeta, y).items()}
 
 
 def calcula(G, U, cuotas, habitantes):
-    """({seccionado: {nivel: composición}}, {seccionado: {nivel: {unidad: {sección del Censo de 2021: parte}}}}). En el segundo solo
-    están las unidades que no son las mismas secciones enteras que en 2021. G: {seccionado: {sección: polígono}}, con el de
-    referencia; cuotas: {sección de referencia: {centro: cuota}}; habitantes: {seccionado: {sección: personas}}."""
+    """({seccionado: {nivel: composición}}, {seccionado: {nivel: {unidad: {sección del Censo de 2021: parte}}}}, {seccionado:
+    equivalencia()}). En el segundo solo están las unidades que no son las mismas secciones enteras que en 2021; en el tercero, las
+    secciones que no son una de referencia entera con el mismo código. G: {seccionado: {sección: polígono}}, con el de referencia;
+    cuotas: {sección de referencia: {centro: cuota}}; habitantes: {seccionado: {sección: personas}}."""
     referencia, *anteriores = sorted(G, reverse=True)
     municipios = {nv: sorted({c[:5] for c, u in U.items() if u['l'] == 'seccion' and u.get(k) and k not in U[c[:5]]}) for nv, k in CLAVE.items()}
     en = lambda q, m: {c: g for c, g in G[q].items() if c[:5] == m}
     partes = {nv: partes_de_hoy(U, k, G[referencia]) for nv, k in CLAVE.items()}
     partes['zonass'] = cuotas
     todos = sorted({m for mm in municipios.values() for m in mm} | {CAPITAL})
+    provincia = sorted({c[:5] for c in G[referencia]})
+    equivalen, equivale = {}, {c: {c: 1.0} for c in G[referencia]}
     out, siguiente = {}, referencia
     for y in anteriores:
-        con_ref, con_sig = ({m: solapes(en(y, m), en(q, m)) for m in todos} for q in (referencia, siguiente))
+        mm = provincia if y >= EQUIVALENCIA else todos
+        con_ref, con_sig = ({m: solapes(en(y, m), en(q, m)) for m in mm} for q in (referencia, siguiente))
+        if y >= EQUIVALENCIA:
+            equivale = {s: pp for m in mm for s, pp in equivalencia(con_ref[m], con_sig[m], equivale, habitantes[siguiente]).items()}
+            equivalen[y] = {s: {r: round(p, 4) for r, p in pp.items() if p >= 0.0005} for s, pp in sorted(equivale.items()) if pp != {s: 1.0}}
         x = {}
         for nv, k in CLAVE.items():
             nuevas, x[nv] = {}, {'componen': {}, 'parten': {}, 'aproximan': {}}
@@ -167,7 +188,7 @@ def calcula(G, U, cuotas, habitantes):
                         unidades.setdefault(u, {})[s] = round(p, 4)
             viviendas[y][nv] = {u: dict(sorted(ss.items())) for u, ss in sorted(unidades.items())
                                 if ss != dict.fromkeys(out[CENSO][nv]['componen'].get(u, ()), 1.0)}
-    return dict(sorted(out.items())), dict(sorted(viviendas.items()))
+    return dict(sorted(out.items())), dict(sorted(viviendas.items())), dict(sorted(equivalen.items()))
 
 
 def partes_de_hoy(U, clave, secciones):
@@ -221,7 +242,7 @@ def main():
         sin = [c for c in G[y] if c not in habitantes[y]]
         if sin:
             raise SystemExit(f'{y}: secciones sin población: {sin}')
-    por_anio, viviendas = calcula(G, U, cuotas, habitantes)
+    por_anio, viviendas, equivalen = calcula(G, U, cuotas, habitantes)
     otra = con_poblacion_de_hoy(G, U, por_anio, habitantes, referencia)
     doc = {'procedencia': {'contenido': 'Secciones de cada seccionado con las que se calculan barrios, zonas de la capital, zonas ERACIS, arciprestazgos (solo '
                                         'su parte en municipios repartidos) y centros de servicios sociales de Almería capital',
@@ -231,12 +252,14 @@ def main():
                                     'de su población dentro. parten: secciones que cruzan, con la parte de su población en cada unidad; «» es fuera de todas. '
                                     'aproximan: unidades con secciones que cruzan: cuántas, qué porcentaje de la población reunida es de fuera y qué porcentaje '
                                     'de la propia falta. zonass: cuotas de cada sección en los centros de la capital. viviendas: parte de la población de '
-                                    f'cada sección de {CENSO} que cae en las secciones de la unidad en ese seccionado, solo si no son las mismas',
+                                    f'cada sección de {CENSO} que cae en las secciones de la unidad en ese seccionado, solo si no son las mismas. '
+                                    'equivalencia: parte de la población de cada sección en cada sección de referencia, solo si no es una entera '
+                                    f'con el mismo código, desde el seccionado de {EQUIVALENCIA}',
                            'con_poblacion_de_hoy': 'secciones que irían a otra unidad con la población actual de sus partes: nivel, sección, primer y último '
                                                    'seccionado, unidad asignada y su parte, unidad con la población actual y su parte',
                            'script': 'scripts/atlas-auditoria5/territorio_anual.py', 'consulta': datetime.date.today().isoformat()},
            'referencia': referencia, 'censo_viviendas': CENSO, 'tolerancia': TOLERANCIA, 'con_poblacion_de_hoy': otra, 'seccionado': {str(y): x for y, x in por_anio.items()},
-           'viviendas': {str(y): x for y, x in viviendas.items()}}
+           'viviendas': {str(y): x for y, x in viviendas.items()}, 'equivalencia': {str(y): x for y, x in equivalen.items()}}
     with open(salida, 'w', encoding='utf-8') as f:
         json.dump(doc, f, ensure_ascii=False, separators=(',', ':'))
     aproximacion = collections.defaultdict(dict)
@@ -250,6 +273,7 @@ def main():
     for y, x in por_anio.items():
         print(y, {nv: f"{len(x[nv]['componen'])} unidades, {len(x[nv]['parten'])} secciones cruzan, {len(x[nv]['aproximan'])} aproximadas, sin sección "
                       f"{[u for u in x[nv]['aproximan'] if u not in x[nv]['componen']]}" for nv in CLAVE})
+    print('secciones que no son una de referencia con el mismo código:', {y: len(x) for y, x in equivalen.items()})
     print('irían a otra unidad con la población de hoy:', *otra, sep='\n')
 
 

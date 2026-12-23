@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Compendios de datos/ que repiten o resumen celdas de otros ficheros: ficha.json y extremos.json.
+"""Compendios de datos/ que repiten o resumen lo que hay en otros ficheros: ficha.json, extremos.json y zona.json.
 
-Se rehacen enteros a partir de datos/, sin tablas de origen. Hay que rehacerlos cada vez que cambia
-un indicador: si no, la pestaña Ficha sigue enseñando la cifra anterior y Método cuenta mal las cotas.
+Se rehacen enteros a partir de datos/ y de construir/insumos/, sin tablas de origen. Hay que rehacerlos cada vez que
+cambia un indicador: si no, la pestaña Ficha sigue enseñando la cifra anterior y Método cuenta mal las cotas.
 Lo llama construir/actualiza.py al terminar; el comprobador (regla E15) avisa si no están al día.
 
 - ficha.json: copia literal de las celdas del último año de los ficheros que usa la pestaña Ficha, en
@@ -10,6 +10,8 @@ Lo llama construir/actualiza.py al terminar; el comprobador (regla E15) avisa si
 - extremos.json: por fichero, nivel y año con alguna cota del INE o tope del IECA, si todas las cotas
   caen fuera del intervalo publicado (excepción D2). Antes, scripts/atlas-p22-selector/scripts/d2_extremos.py,
   que solo leía ficheros sueltos: aquí entran también los indicadores que van en paquetes.
+- zona.json: para la zona a medida, en cada seccionado con el que casa el Atlas de renta o el Censo Anual, qué parte de la
+  población de cada sección vive en cada sección de hoy y qué superficie tiene.
 
 Uso: python3 construir/compendios.py [--datos datos] [--escribe]
 Sin --escribe solo compara. Códigos de salida: 0 al día (o escritos), 1 desfasados, 2 error.
@@ -20,10 +22,13 @@ import json
 import os
 import sys
 
+import densidad
+
 # Ficheros que lee la pestaña Ficha (constante FICHA de js/barra.js: pob, ext, edad, cm65, rnp, mduc, gini, r60 y u10).
 # Población, extranjeros y 65 y más años se leen del Censo, que llega más lejos que el Atlas.
 FICHA = ['cext', 'cm65', 'cpob', 'edad', 'gini', 'mduc', 'r60', 'rnp', 'u10']
 NIVELES_FUENTE = ['seccion', 'distrito', 'municipio']  # los que publica la fuente; en un agregado propio no hay cotas (regla 4)
+INSUMOS = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'insumos')
 
 
 def _lee(ruta):
@@ -144,7 +149,33 @@ def extremos(datos):
         'combinaciones': [{k: c[k] for k in corto} for c in comb]}
 
 
-COMPENDIOS = {'ficha.json': ficha, 'extremos.json': extremos}
+def zona(datos):
+    """Con qué secciones de cada seccionado se calcula una zona formada por secciones de hoy, y su superficie."""
+    T, S = (_lee(os.path.join(INSUMOS, f)) for f in ('territorio_anual.json', 'superficies.json'))
+    fuentes, hoy, km2 = _lee(os.path.join(datos, 'manifiesto.json'))['fuentes'], str(T['referencia']), S['seccion']
+    usados = sorted({str(x['seccionado']) for f in ('adrh', 'censo') for x in fuentes[f]['casado']['seccion'].values()})
+    faltan = [y for y in usados if y not in km2 or y != hoy and y not in T['equivalencia']]
+    if faltan:
+        raise ValueError(f'faltan los seccionados {faltan} en construir/insumos/: scripts/atlas-auditoria5/superficies.py y territorio_anual.py')
+    return {
+        'procedencia': {
+            'contenido': 'Secciones de otros años con las que se calcula una zona a medida formada por secciones de hoy, y superficie de cada sección en cada '
+                         'seccionado',
+            'fuente': S['procedencia']['fuente'], 'enlace': S['procedencia']['enlace'], 'mencion': S['procedencia']['mencion'],
+            'equivalencia': 'por seccionado, {sección: {sección de hoy: parte de su población que vive en ella}}. La que falta es una sección de hoy '
+                            'entera con el mismo código; la que va vacía es una de hoy cuyo código no existía. Se calcula con el Padrón continuo y el Censo '
+                            'Anual, seccionado a seccionado (scripts/atlas-auditoria5/territorio_anual.py)',
+            'km2': f'superficie en km² del polígono sin simplificar en EPSG:3035. Completa en el seccionado de {hoy}; en los demás, solo las que tienen otra',
+            'sin_superficie': 'por fuente y año, secciones cuya población no corresponde a la superficie del seccionado con el que casa el dato '
+                              '(construir/densidad.py)',
+            'derivado': 'copia de construir/insumos/territorio_anual.json y superficies.json, rehecha con construir/compendios.py'},
+        'referencia': T['referencia'],
+        'equivalencia': {y: {**{c: {} for c in km2[hoy] if c not in km2[y]}, **T['equivalencia'][y]} for y in usados if y != hoy},
+        'km2': {y: {c: v for c, v in km2[y].items() if y == hoy or v != km2[hoy].get(c)} for y in usados},
+        'sin_superficie': {f: {str(y): [c]} for f, c, y in sorted(densidad.SIN_SUPERFICIE) if f == 'adrh'}}
+
+
+COMPENDIOS = {'ficha.json': ficha, 'extremos.json': extremos, 'zona.json': zona}
 
 
 def rehace(datos, escribe):

@@ -399,10 +399,10 @@ EDADES = [f'De {a} a {a + 4} años' for a in range(0, 100, 5)] + ['100 y más a�
 
 def perfil(T, crudos, nac):
     """(años, unidades de datos/perfil.json, extranjeros por sexo). Unidades: {código: {año: {p: [hombres, mujeres] por edad, n: por
-    nacionalidad, t: total, e: extranjeros}}}. Extranjeros: {año: {sección o municipio: [hombres, mujeres]}}. nac: orden de las
-    nacionalidades del perfil publicado."""
+    nacionalidad, t: total, e: extranjeros, x: nacidos en el extranjero}}}. Extranjeros: {año: {sección o municipio: [hombres,
+    mujeres]}}. nac: orden de las nacionalidades del perfil publicado."""
     P = {'seccion': {}, 'municipio': {}, 'provincia': {}}
-    vacia = lambda: {'p': [[0.0] * len(EDADES), [0.0] * len(EDADES)], 'n': [0.0] * len(nac), 't': 0.0, 'e': 0.0}
+    vacia = lambda: {'p': [[0.0] * len(EDADES), [0.0] * len(EDADES)], 'n': [0.0] * len(nac), 't': 0.0, 'e': 0.0, 'x': 0.0}
     for nv, c, d, fila in censo.series(os.path.join(crudos, '69109.json')):
         g = d.get('Grupos de edad') or d.get('Semiintervalos de edad')
         if d.get('Nacionalidad', 'Total') != 'Total' or d['Sexo'] == 'Total' or g not in EDADES or nv not in P:
@@ -429,6 +429,10 @@ def perfil(T, crudos, nac):
                 r['e'] -= v
             else:
                 r['n'][nac.index(n)] = v
+    for nv, c, d, fila in censo.series(os.path.join(crudos, '69107.json')):
+        if nv in P and d.get('Sexo') == 'Total' and d.get('Países') == 'Extranjero':
+            for y, v in fila.items():
+                P[nv].setdefault(c, {}).setdefault(y, vacia())['x'] += v
     anios = sorted({y for us in P.values() for pa in us.values() for y in pa} & set(T.casado))
 
     def acumula(mm, y):
@@ -442,8 +446,8 @@ def perfil(T, crudos, nac):
                     acc['p'][i][j] += v * w
             for j, v in enumerate(r['n']):
                 acc['n'][j] += v * w
-            acc['t'] += r['t'] * w
-            acc['e'] += r['e'] * w
+            for k in 'tex':
+                acc[k] += r[k] * w
         return acc
 
     u = {}
@@ -468,4 +472,4 @@ def perfil(T, crudos, nac):
                     u.setdefault(c, {})[str(y)] = r
     entero = lambda x: int(round(x))
     return anios, {c: {y: {'p': [[entero(v) for v in s] for s in r['p']], 'n': [entero(v) for v in r['n']],
-                           't': entero(r['t']), 'e': entero(r['e'])} for y, r in sorted(pa.items())} for c, pa in sorted(u.items())}, extranjeros
+                           **{k: entero(r[k]) for k in 'tex'}} for y, r in sorted(pa.items())} for c, pa in sorted(u.items())}, extranjeros

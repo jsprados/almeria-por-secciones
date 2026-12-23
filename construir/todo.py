@@ -83,7 +83,7 @@ APARTE = ('ipva', 'alq', 'vt', 'epabra', 'sima')
 
 FUERA = {
     'vnp, vprop, valq, votr': 'Censo 2021 de viviendas: consulta a medida, sin tabla descargable; no cambia',
-    'ficha, extremos': 'compendios de datos/: los rehace construir/compendios.py, que actualiza.py ejecuta siempre',
+    'ficha, extremos, zona': 'compendios de datos/: los rehace construir/compendios.py, que actualiza.py ejecuta siempre',
 }
 
 
@@ -272,7 +272,7 @@ def construye(crudos, registro, faltan, man, anios_ieca):
     propios.update(censo_seccion.construye(TC, crudos, propios['cpob']))
     pub = _publicado('perfil')
     anios, u, extranjeros = censo_seccion.perfil(TC, crudos, pub['nacionalidades'])
-    perfil = {'procedencia': {'fuente': pub['procedencia']['fuente'], 'tabla': '69109, 66475', 'anios': anios},
+    perfil = {'procedencia': {'fuente': pub['procedencia']['fuente'], 'tabla': '69109, 66475, 69107', 'anios': anios},
               'grupos': pub['grupos'], 'nacionalidades': pub['nacionalidades'], 'u': u}
     G = grupos.Grupos(grupos.lee_insumo(ins), perfil, _publicado('perfil_padron'), extranjeros)
     docs, avisos = construye_adrh(TA, crudos, registro, G)

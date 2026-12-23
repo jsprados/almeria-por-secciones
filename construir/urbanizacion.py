@@ -15,6 +15,7 @@ secciones (insumos/degurba_2024.json) y aplicando la misma regla: la que Eurosta
 """
 import json
 import os
+import statistics
 
 ANIO = 2024
 TIPOS = ['10', '21', '22', '23', '31', '32', '33']  # campo tipo_n2 de la malla
@@ -78,6 +79,18 @@ def construye(F, niveles, n, docs):
         out[k] = V
         if k not in CLASES:  # las clases oficiales son solo de municipios
             out[oficial] = {nv: publicados.get(nv) or V[nv] for nv in niveles if nv != 'seccion'}
+    return out
+
+
+def contraste(n, docs):
+    """Los porcentajes por municipio que da la cuenta desde las secciones, frente a los que publica el IECA."""
+    out = {'regla': 'población de la malla de las secciones de cada municipio, sumada por tipo de celda, frente al porcentaje municipal del IECA'}
+    for k, grupo in (('dgmcu', '1'), ('dgmau', '2'), ('dgmru', '3')):
+        i, dif = docs[k]['anios'].index(ANIO), []
+        for m, fila in docs[k]['valores']['municipio'].items():
+            suma = [sum(x) for x in zip(*(x for s, x in n.items() if s[:5] == m))]
+            dif.append(abs(_porcentaje(suma, grupo) - fila[i][0]))
+        out[k] = {'municipios': len(dif), 'dif_mediana_pp': round(statistics.median(dif), 2), 'dif_max_pp': round(max(dif), 2)}
     return out
 
 

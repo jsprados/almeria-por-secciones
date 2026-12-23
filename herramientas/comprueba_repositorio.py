@@ -23,7 +23,7 @@ Errores (salida con código 1):
   E14  control de totales: un recuento de personas de un ámbito propio formado por secciones enteras (comarca,
        arciprestazgo, área de servicios sociales, partido judicial, salud, zona de la capital, barrio, ERACIS)
        publicado como «dato» no es la suma de sus secciones, en los años casados con el seccionado de 2026
-  E15  ficha.json o extremos.json no están al día con los ficheros que repiten o resumen (se rehacen con
+  E15  ficha.json, extremos.json o zona.json no están al día con los ficheros que repiten o resumen (se rehacen con
        python3 construir/compendios.py --escribe)
   E16  los ámbitos propios (barrio, zona ERACIS, comarca…) de los datos cargados una sola vez no salen de sus
        secciones con la pertenencia vigente (se rehacen con python3 construir/ambitos.py --escribe)
@@ -59,7 +59,7 @@ COD_INE = {'provincia': r'04', 'municipio': r'04\d{3}', 'distrito': r'04\d{5}', 
 PROPIOS = {'comarca', 'provincia', 'arciprestazgo', 'areass', 'zonass', 'zonacap', 'pjud', 'dsalud', 'zbs', 'barrio', 'eracis'}
 PROC = ('fuente', 'indicador', 'unidad', 'niveles', 'consulta')
 GLOSARIO = 'scripts/atlas-p14/glosario_fuente.py'
-AUX = {'manifiesto', 'unidades', 'comprobaciones', 'extremos', 'ficha', 'perfil', 'cambios_seccionado', 'agrupaciones_desactivadas', 'glosario', 'callejero'}
+AUX = {'manifiesto', 'unidades', 'comprobaciones', 'extremos', 'ficha', 'zona', 'perfil', 'cambios_seccionado', 'agrupaciones_desactivadas', 'glosario', 'callejero'}
 UMBRAL = 95.0
 
 
@@ -304,7 +304,7 @@ def main():
                                                                       r_, f'{lv} {g} {y}: publicado {x[0]}, suma de secciones {round(suma[g], 1)}')
     info.append(f'{n_tot} controles de totales de recuentos de personas (seccionado de 2026)')
 
-    # E15: la pestaña Ficha y los recuentos de cotas de Método salen de dos ficheros que copian o resumen los demás
+    # E15: la pestaña Ficha, los recuentos de cotas de Método y la zona a medida salen de ficheros que copian o resumen otros
     compendios = lee_modulo('compendios')
     if compendios and os.path.isdir(os.path.join(R, 'datos')):
         try:

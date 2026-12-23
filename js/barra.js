@@ -116,7 +116,7 @@ function head(){
   par=res?`<details class="parx"><summary>${esc(res)}</summary>${pp.length?dl(pp):''}${notas}</details>`:'';
  const cells=[`<small>${esc(LVN[u.l])} · ${esc(S.c)}</small><span class="big">${esc(nm(S.c))}</span>${pp.length||S.c===RC?'':`<small class="par">Provincia de Almería</small>`}${par}`,
   `<small>Población ${yP} <span class="srcg"><span class="src">Atlas</span>${AY('f:adrh','Atlas de renta (ADRH)')}</span></small><b>${esc(fmt(IND.pob,P))}</b>`,`<small>Población ${yC} <span class="srcg"><span class="src">Censo</span>${AY('f:censo','Censo Anual de Población')}</span></small><b>${esc(fmt(IND.pob,P26))}</b>`,
-  (LV[u.l].superficie_no_procede?`<small>Superficie</small><b>no procede</b><small>${esc(LV[u.l].superficie_no_procede)}</small>`:`<small>Superficie</small><b>${esc(nf(u.km2,u.km2<10?2:0))} km²</b>`),`<small>Densidad ${yD}</small>${(t=>{const m=/^no procede: */.exec(t);return m?`<b>no procede</b><small>${esc(t.slice(m[0].length))}</small>`:`<b${t.length>24?' class="tx"':''}>${esc(t)}</b><small>hab./km²</small>`})(fmt(IND.den,Dn))}`];
+  `<small>Superficie</small><b>${esc(nf(u.km2,u.km2<10?2:0))} km²</b>${LV[u.l].superficie_nota?`<small>${esc(LV[u.l].superficie_nota)}</small>`:''}`,`<small>Densidad ${yD}</small><b${fmt(IND.den,Dn).length>24?' class="tx"':''}>${esc(fmt(IND.den,Dn))}</b><small>hab./km²${LV[u.l].superficie_nota?', sobre esa superficie':''}</small>`];
  for(const n of NIV)if(n.recuento&&u[n.recuento])cells.push(`<small>${esc(may(n.plural))}</small><b>${esc(u[n.recuento])}</b>`);
  $('head').innerHTML=cells.map(c=>`<div>${c}</div>`).join('');
 }

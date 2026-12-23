@@ -10,6 +10,8 @@ pone de acuerdo con lo que ahora hace la cadena:
 - el mínimo de secciones de los índices de segregación;
 - las tablas 66638 y 66640 del Censo cruzan por país de nacimiento, no por nacionalidad (título de la tabla en ine.es), y el
   nombre oficial de EPABRA (web del IECA); los dos, comprobados el 23 de diciembre de 2026;
+- la tercera tabla del perfil demográfico: nacidos en el extranjero, para la zona a medida;
+- el contraste del grado de urbanización de los municipios, que ahora se hace con la población de la malla;
 - en datos/comprobaciones.json, los controles de los cálculos de antes, que ya no existen.
 El glosario se cambia en scripts/atlas-p14/glosario_fuente.py, que escribe datos/glosario.json.
 
@@ -32,6 +34,7 @@ import censo_seccion  # noqa: E402
 import compara  # noqa: E402
 import escritura  # noqa: E402
 import serpavi  # noqa: E402
+import urbanizacion  # noqa: E402
 
 DATOS = os.path.join(RAIZ, 'datos')
 CRUZA = 'la que cruza un límite va a la unidad donde vive la mayoría de su población'
@@ -176,8 +179,10 @@ EPABRA = 'Estadísticas de Población de Andalucía Basadas en Registros Adminis
 EPABRA_VIEJA = 'Explotación estadística del Padrón y registros administrativos de Andalucía'
 
 
-def manifiesto(man):
+def manifiesto(man, indicadores):
     F = man['fuentes']
+    F['degurbam']['control']['porcentajes_desde_secciones'] = urbanizacion.contraste(
+        urbanizacion.lee_insumo(os.path.join(RAIZ, 'construir', 'insumos')), indicadores)
     for t in F['censo']['tablas']:
         if t['tabla'] in ('66638', '66640'):
             t['contenido'] = t['contenido'].replace('nacionalidad y ', 'país de nacimiento y ')
@@ -219,6 +224,13 @@ def casado_distritos(man, indicadores):
             print(f'  {fuente} {y}: {len(geo)} distritos dibujados con el seccionado de {x["seccionado"]}, {len(con_fila)} con dato o estado')
 
 
+def perfil(P, man):
+    """Los nacidos en el extranjero, que necesita la zona a medida, vienen de una tabla más."""
+    P['procedencia']['tabla'] = '69109, 66475 y 69107'
+    P['procedencia']['tablas']['nacimiento'] = '69107 (sexo y país de nacimiento): nacidos en el extranjero'
+    man['ficheros']['perfil']['tablas']['nacimiento'] = '69107'
+
+
 def unidades(U):
     """La superficie de barrios, zonas de la capital y zonas ERACIS se muestra, con su nota."""
     nota = {'zonacap': 'la de sus secciones enteras: en varias, el mapa municipal solo zonifica una parte',
@@ -244,6 +256,7 @@ def comprobaciones(C, indicadores):
             C[b].pop(c, None)
     C['llegada_70513']['nota'] = ('Casado sección a sección con el seccionado del año (2025 con el de 2026): 100 % todos los años. Población de los '
                                   'cinco tramos = cpob en cada sección, municipio y provincia.')
+    C['arciprestazgo'].pop('por_anio', None)
     E = C['vivienda_censo2021']['estados']
     for k in E:
         E[k] = {nv: dict(collections.Counter(f[0][1] for f in uu.values())) for nv, uu in indicadores[k]['valores'].items()}
@@ -252,7 +265,7 @@ def comprobaciones(C, indicadores):
 def main():
     escribe = '--escribe' in sys.argv
     L = lambda f: json.load(open(os.path.join(DATOS, f), encoding='utf-8'))
-    sueltos = {'manifiesto.json': L('manifiesto.json'), 'unidades.json': L('unidades.json'), 'comprobaciones.json': L('comprobaciones.json')}
+    sueltos = {f: L(f) for f in ('manifiesto.json', 'unidades.json', 'comprobaciones.json', 'perfil.json')}
     antes = {f: json.dumps(d, ensure_ascii=False) for f, d in sueltos.items()}
     docs = {}
     for f in sorted(os.listdir(DATOS)):
@@ -263,8 +276,9 @@ def main():
                 docs[f] = d
     tocados = procedencias(docs)
     indicadores = compara.indicadores(DATOS)
-    manifiesto(sueltos['manifiesto.json'])
+    manifiesto(sueltos['manifiesto.json'], indicadores)
     casado_distritos(sueltos['manifiesto.json'], indicadores)
+    perfil(sueltos['perfil.json'], sueltos['manifiesto.json'])
     unidades(sueltos['unidades.json'])
     comprobaciones(sueltos['comprobaciones.json'], indicadores)
     otros = [f for f, d in sueltos.items() if json.dumps(d, ensure_ascii=False) != antes[f]]

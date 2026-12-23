@@ -6,6 +6,10 @@
 - control_secciones_atlas: población de las secciones de cada municipio frente a la que publica el INE para él.
 - aceptacion_censo, en barrios y en servicios_sociales: los barrios suman la población de Almería capital; las zonas básicas y las
   áreas de servicios sociales, la de la provincia.
+- aceptacion_adrh, en partidos_judiciales y en salud: con la población del Atlas, los partidos y las zonas básicas suman la de la
+  provincia que publica el INE los años en que todos sus municipios tienen dato; los demás años, qué municipios faltan.
+- control_provincia_atlas: años en que la población de los municipios no suma la de la provincia, que el INE publica en otra tabla, y la
+  diferencia no se explica por los municipios sin dato.
 - territorio: barrios, zonas de la capital, zonas ERACIS y arciprestazgos que en cada seccionado no tienen ninguna sección y
   los que se calculan con alguna que cruza su límite (agregados.Territorio).
 """
@@ -73,6 +77,42 @@ def aceptacion_censo(cpob):
     return barrios, sociales
 
 
+def provincia_atlas(pob, padron, censo):
+    """{año: suma de los municipios, provincia que publica el INE, municipios sin dato y sus habitantes en el Padrón o el Censo a 1 de
+    enero del año siguiente, la fecha de la población del Atlas}, en los años en que lo que falta pasa de esos habitantes: como el
+    Atlas cuenta menos personas que las otras dos fuentes, la diferencia no se explica por los municipios sin dato."""
+    out = {}
+    for i, y in enumerate(pob['anios']):
+        celdas = {m: fila[i] for m, fila in sorted(pob['valores']['municipio'].items())}
+        d = padron if y + 1 in padron['anios'] else censo
+        fuera = [m for m, c in celdas.items() if c[1] != 'dato']
+        habitantes = round(sum(d['valores']['municipio'][m][d['anios'].index(y + 1)][0] for m in fuera))
+        suma, provincia = round(sum(c[0] for c in celdas.values() if c[1] == 'dato')), round(pob['valores']['provincia']['04'][i][0])
+        if abs(provincia - suma) > habitantes:
+            out[str(y)] = {'suma_municipios': suma, 'provincia': provincia, 'municipios_fuera': fuera, 'habitantes_fuera': habitantes,
+                           'fuente_habitantes': d['procedencia']['fuente']}
+    return out
+
+
+def aceptacion_adrh(pob):
+    """({año: control} de los partidos judiciales, {año: control} de las zonas básicas de salud), con la población del Atlas.
+    municipios_fuera: los que tienen la población oculta o con cota, que no entran en la suma."""
+    partidos, zonas = {}, {}
+    for i, y in enumerate(pob['anios']):
+        v_provincia, e_provincia, *_ = pob['valores']['provincia']['04'][i]
+        def nivel(nv):
+            celdas = {c: fila[i] for c, fila in sorted(pob['valores'][nv].items())}
+            fuera = {m for c in celdas for m in pob['cobertura_agregado'][nv].get(c, {}).get(str(y), {}).get('excluidos', ())}
+            return celdas, round(sum(v for v, e, *_ in celdas.values() if e == 'dato')), sorted(fuera)
+        celdas, suma, fuera = nivel('pjud')
+        partidos[str(y)] = {'partidos': {c: x[0] for c, x in celdas.items()}, 'estados': sorted({x[1] for x in celdas.values()}), 'suma': suma,
+                            'provincia_publicada': v_provincia, 'estado_provincia': e_provincia, 'municipios_fuera': fuera}
+        celdas, suma, fuera = nivel('zbs')
+        zonas[str(y)] = {'suma_zonas': suma, 'zonas_sin_dato': [c for c, x in celdas.items() if x[1] != 'dato'],
+                         'provincia_publicada': [v_provincia, e_provincia], 'municipios_fuera': fuera}
+    return partidos, zonas
+
+
 def _territorio():
     return agregados.Territorio(RAIZ, os.path.join(RAIZ, 'construir', 'insumos'), {})
 
@@ -114,6 +154,11 @@ def rehace(comprobaciones, indicadores, man, dibujados, altas):
     comprobaciones['territorio'] = territorio()
     barrios, sociales = aceptacion_censo(indicadores['cpob'])
     comprobaciones['barrios']['aceptacion_censo'], comprobaciones['servicios_sociales']['aceptacion_censo'] = barrios, sociales
+    comprobaciones['control_provincia_atlas'] = provincia_atlas(*(indicadores[k] for k in ('pob', 'pdpob', 'cpob')))
+    partidos, zonas = aceptacion_adrh(indicadores['pob'])
+    comprobaciones['partidos_judiciales']['aceptacion_adrh'], comprobaciones['salud']['aceptacion_adrh'] = partidos, zonas
+    avisos += [f'Atlas de {y}: los partidos judiciales no suman la población de la provincia' for y, z in partidos.items()
+               if not z['municipios_fuera'] and z['suma'] != z['provincia_publicada']]
     avisos += [f'Censo de {y}: los {que} no suman la población del territorio' for que, x in (('barrios', barrios), ('servicios sociales', sociales))
                for y, z in x.items() if not z['cuadra'] or not z.get('areas_suman_provincia', True)]
     return avisos
