@@ -2,6 +2,17 @@
 
 ## Después de la 1.5.0
 
+### Agregados que la fuente solo acota: «≤» y «≥»
+Un agregado cuyas unidades con dato no llegan al 95 % de la población quedaba sin valor. Ahora, si el INE o el IECA acotan las demás hacia el mismo lado y se conoce el peso de todas, lleva la cota que resulta: en 2024, la renta neta media por persona de La Chanca-Pescadería es ≤ 7.326 €. Son 5.252 cotas: 3.364 del Atlas de renta (604 con «≤» y 2.760 con «≥») y 1.888 de empleo y pensiones (1.207 y 681). Por ámbitos, 1.272 en zonas de la capital, 908 en zonas ERACIS, 858 en barrios, 626 en zonas de servicios sociales, 590 en distritos, 465 en municipios y 533 en los demás. Ninguna cifra publicada sin signo cambia.
+
+- No son estimaciones. La cota entra en la suma o en la media como si fuera el valor, de modo que el agregado real queda a ese lado de la cifra, y el resultado se redondea hacia el lado en el que la desigualdad sigue siendo cierta.
+- Sigue sin valor el agregado que tiene alguna unidad oculta o sin dato, cotas de los dos signos o un peso que no se conoce.
+- El tamaño medio del hogar está en su propio peso (los hogares son la población entre ese tamaño). La media sube y baja con él, así que su cota también sirve. Un ámbito de una sola sección lleva la cota de su sección.
+- Se tratan como las cotas de la fuente: van con trama en la clase extrema del mapa y en su extremo del ranking si todas las de ese indicador, nivel y año están con certeza en él; si no, aparte y con aviso. No entran en tramos, medias, diferencias ni filtros de «Buscar». La Ficha, el informe del barrio y la zona a medida dicen qué unidades acota la fuente y qué parte de la población reúnen las demás.
+- Brechas de pobreza relativa: llevan signo si sus dos tasas empujan hacia el mismo lado; con dos cotas del mismo signo, «no calculable».
+- 21 cotas que ya estaban publicadas (15 de densidad de población y 6 de renta relativa al municipio) se redondeaban hacia el lado contrario, por menos de media décima. Cambian en una décima.
+- Comprobador: regla E17, que cada «≤» o «≥» de un agregado propio nombre las unidades acotadas que lo justifican. El banco de regresión pasa a 109 vistas y `zona.mjs` compara también el signo.
+
 ### Superficie, densidad y agregados que faltaban
 Revisión de todo lo que la página dejaba sin agregar. Entre todos los niveles hay 1.527.174 valores publicados donde había 1.417.373, sin contar elecciones: en barrios, de 47.457 a 68.261; en zonas de la capital, de 48.629 a 71.084; en zonas ERACIS, de 12.911 a 18.306; en zonas de servicios sociales, de 27.879 a 38.573; en distritos, de 228.684 a 251.470; en municipios, de 152.146 a 166.870. No falta ninguna cifra de las que había y no cambia ninguna, salvo 28 recuentos de viviendas alquiladas en los cuatro centros de servicios sociales de la capital, que pasan a enteros.
 

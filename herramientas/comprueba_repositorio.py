@@ -27,6 +27,8 @@ Errores (salida con código 1):
        python3 construir/compendios.py --escribe)
   E16  los ámbitos propios (barrio, zona ERACIS, comarca…) de los datos cargados una sola vez no salen de sus
        secciones con la pertenencia vigente (se rehacen con python3 construir/ambitos.py --escribe)
+  E17  «≤» o «≥» de un agregado propio sin justificar: su cobertura no da las unidades acotadas, deja alguna fuera o nombra
+       alguna que no lleva esa misma cota (salvo DE_AGREGADOS, que heredan la de los agregados de los que salen)
 Avisos (no cambian el código de salida):
   A01  fichero de datos/ que el manifiesto no lista (auxiliares conocidos aparte)
   A02  cota sin valor publicado (la cota es el valor publicado: debería traerlo), salvo las de COTAS_SIN_VALOR_EN_ORIGEN,
@@ -55,6 +57,7 @@ COTAS_SIN_VALOR_EN_ORIGEN = {
 ESTADOS = {'dato', 'cota_inferior', 'cota_superior', 'oculto', 'sin_dato', 'no_procede', 'no_calculable'}
 SIN_VALOR = {'oculto', 'sin_dato', 'no_procede', 'no_calculable'}
 COTAS = {'cota_inferior', 'cota_superior'}
+DE_AGREGADOS = {'den', 'rrh', 'bpn', 'bps'}
 COD_INE = {'provincia': r'04', 'municipio': r'04\d{3}', 'distrito': r'04\d{5}', 'seccion': r'04\d{8}'}
 PROPIOS = {'comarca', 'provincia', 'arciprestazgo', 'areass', 'zonass', 'zonacap', 'pjud', 'dsalud', 'zbs', 'barrio', 'eracis'}
 PROC = ('fuente', 'indicador', 'unidad', 'niveles', 'consulta')
@@ -166,7 +169,7 @@ def main():
                     if isinstance(X, dict) and 'valores' in X:
                         X.setdefault('procedencia', D.get('procedencia'))
                         yield f'{r_}#{k}', X
-    n_ind = n_val = n_cob = n_cota_origen = 0
+    n_ind = n_val = n_cob = n_cota_origen = n_acotados = 0
     for r_, D in indicadores():
         n_ind += 1
         P = D.get('procedencia') or {}
@@ -183,6 +186,7 @@ def main():
                     E('E10', r_, f'{lv} {u!r}')
                 if len(fila) != len(ids):
                     E('E11', r_, f'{lv} {u}: {len(fila)} valores para {len(ids)} periodos')
+                miembro = lambda m, i: (D['valores']['municipio' if len(m) == 5 else 'seccion'].get(m) or [[None, None]] * len(ids))[i][1]
                 c_u = cob[lv].get(u) if isinstance(cob.get(lv), dict) and u in cob[lv] else cob.get(u)
                 for i, c in enumerate(fila):
                     n_val += 1
@@ -205,7 +209,13 @@ def main():
                             n_cob += 1
                             if x['pob_cubierta_pct'] < UMBRAL:
                                 E('E12', r_, f'{lv} {u} {y}: publicado con {x["pob_cubierta_pct"]} % de población cubierta')
-    info.append(f'{n_ind} indicadores, {n_val} valores, {n_cob} agregados propios con cobertura declarada')
+                    x = c_u.get(y) if isinstance(c_u, dict) else None
+                    x = x if isinstance(x, dict) else {}
+                    if 'acotados' in x or s in COTAS and (lv in PROPIOS or lv in cob) and r_[6:-5] not in DE_AGREGADOS:
+                        n_acotados += 1
+                        if x.get('estado') != s or x.get('excluidos') or not x.get('acotados') or any(miembro(m, i) != s for m in x['acotados']):
+                            E('E17', r_, f'{lv} {u} {y}: {s} sin unidades acotadas que la justifiquen')
+    info.append(f'{n_ind} indicadores, {n_val} valores, {n_cob} agregados propios con cobertura declarada, {n_acotados} con «≤» o «≥»')
     if n_cota_origen:
         info.append(f'{n_cota_origen} cotas sin valor que el INE publica así (tabla 37680, comprobadas el 15-12-2026)')
 

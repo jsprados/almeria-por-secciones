@@ -36,7 +36,7 @@ T = [
  ('gini', 'Índice de Gini', 'Desigualdad de la renta de 0 a 100: 0 si todos tienen la misma renta, 100 si una persona la concentra toda. El Atlas lo calcula sin el 1,5 % de rentas más bajas y más altas.',
   'Mide la desigualdad de la renta en una escala de 0 a 100: 0 si todos tienen la misma renta y 100 si una persona la concentra toda. El INE lo rotula como porcentaje; en el Atlas se calcula sin el 1,5 % de rentas más bajas y más altas.', 'adrh'),
  ('p8020', 'Razón P80/P20', 'Cociente entre la renta que deja por debajo al 80 % de la población y la que deja por debajo al 20 %.', None, 'adrh'),
- ('cota', 'Cota (≤ o ≥)', 'Límite que publica el INE en lugar del valor: el valor real es igual o menor (≤), o igual o mayor (≥).', None, 'pagina'),
+ ('cota', 'Cota (≤ o ≥)', 'Límite que publica el INE en lugar del valor: el valor real es igual o menor (≤), o igual o mayor (≥). En un agregado propio, la cota se deduce de las de sus unidades.', None, 'pagina'),
  ('oculto', 'Oculto', 'Valor que el INE no publica por secreto estadístico.', None, 'pagina'),
  ('no_calculable', 'No calculable', 'Cociente cuyo denominador es 0.', None, 'pagina'),
  ('base_pequena', 'Base pequeña', 'Unidad de menos de {base} habitantes: su valor puede cambiar mucho de un año a otro.', None, 'pagina'),
@@ -89,7 +89,7 @@ T = [
  ('suma_secciones', 'Suma de secciones', 'Valor que la página obtiene sumando los recuentos de las secciones de la unidad, porque la fuente no lo publica para ese nivel.', None, 'pagina'),
  ('sin_dato', 'Sin dato', 'La fuente no trae valor para esa unidad y ese año en el fichero cargado. No es un cero ni un valor oculto.', None, 'pagina'),
  ('no_procede', 'No procede', 'El indicador no se aplica a la unidad: por ejemplo, un índice de segregación donde solo hay una sección, o plazas por vivienda donde no hay viviendas turísticas. No entra en ordenaciones ni recuentos.', None, 'pagina'),
- ('cobertura_95', 'Agregado sin valor por cobertura', 'Un agregado propio solo se publica si las unidades con valor publicado cubren al menos el 95 % de su población; las cotas y los ocultos no entran.', None, 'pagina'),
+ ('cobertura_95', 'Agregado sin valor por cobertura', 'Un agregado propio solo se publica si las unidades con valor publicado cubren al menos el 95 % de su población; las cotas y los ocultos no entran. Si no llegan, lleva «≤» o «≥» cuando todas tienen valor o una cota del mismo signo.', None, 'pagina'),
  ('ipva', 'Índice de Precios de Vivienda en Alquiler (INE)', 'Índice del INE que mide la evolución del precio de la vivienda alquilada como residencia habitual, con fuentes tributarias; base 2015 = 100. Mide cuánto ha subido el precio desde 2015, no cuál es más caro.', 'Índice del INE (estadística experimental, anual) que mide la evolución del precio de la vivienda alquilada como residencia habitual, a partir de fuentes tributarias; base 2015 = 100, fórmula de Paasche encadenada. Mide cuánto ha cambiado el precio desde 2015, no su nivel: un índice de 120 no indica un alquiler más caro que uno de 110, sino una subida mayor.', 'pagina'),
 ]
 

@@ -169,7 +169,7 @@ def construye_adrh(T, crudos, registro, G):
         espec = adrh.especificacion_agregado(k)
         if espec:
             niv = [nv for nv in ag.PROPIOS if not (nv == 'provincia' and 'provincia' in vals)]
-            o, cob = ag.agrega(T, V[k], an, espec[0], espec[1], P, anios, niv)
+            o, cob = ag.agrega(T, V[k], an, espec[0], espec[1], P, anios, niv, k)
             vals.update(o)
             cobs[k] = cob
         prov = adrh.TABLAS_PROVINCIA.get(sp['tabla']) if 'provincia' in V[k] else None
@@ -189,10 +189,10 @@ def construye_adrh(T, crudos, registro, G):
                 'Renta neta media por hogar de la unidad entre la de su municipio, por 100.'),
         'bpn': ('30849', brecha('n60x', 'n60e', ('la población extranjera', 'la población española')), ac,
                 'Porcentaje bajo el 60 % de la mediana de n60x menos el de n60e, en puntos; en los ámbitos propios, '
-                'diferencia de los dos agregados propios, solo si los dos tienen valor.'),
+                'diferencia de los dos agregados propios, con las mismas reglas de cotas.'),
         'bps': ('30848', brecha('xr60Ma1864', 'xr60Ha1864', ('las mujeres de 18 a 64 años', 'los hombres de 18 a 64 años')), ac,
                 'Porcentaje bajo el 60 % de la mediana de xr60Ma1864 menos el de xr60Ha1864, en puntos; en los ámbitos propios, '
-                'diferencia de los dos agregados propios, solo si los dos tienen valor.'),
+                'diferencia de los dos agregados propios, con las mismas reglas de cotas.'),
     }
     for k, (t, vals, an, txt) in der.items():
         if 'barrio' not in vals:

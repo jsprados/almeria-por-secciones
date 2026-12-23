@@ -80,7 +80,7 @@ const deUnidad=c=>{const l=U[c].l,x=LV[l].frase?unidadT(LV[l].frase,c):LV[l].amb
 const UNF={edad:1,den:1,cenv:1,cdep:1,cmasc:1,thog:1};
 const valF=(k,I,r)=>fmt(I,r).replace(/^([≤≥]) /,'$1\u00a0')+(['ok','ci','cs'].includes(st(r))&&typeof r[0]==='number'?(k==='pob'?' habitantes':UNF[k]?' '+I.u:''):'');
 // orden del ranking: el mismo para la tabla y para la frase (D2: las cotas comprobadas empatan en su extremo, con el rango completo de puestos)
-function ordenar(R,codes,X){const inR=c=>{const x=st(R(c));return x==='ok'||(X.ok&&(x==='ci'||x==='cs'))},
+function ordenar(R,codes,X,s,lv){const inR=c=>{const x=st(R(c));return x==='ok'||(X.ok&&(x==='ci'||x==='cs'))},
  // D2, empate conjunto: con una cota igual al borde, las unidades publicadas con ese mismo valor van al bloque del extremo
  key=c=>{const r=R(c),x=st(r);return x==='ci'?-Infinity:x==='cs'?Infinity:X.bi&&r[0]===X.mn?-Infinity:X.bs&&r[0]===X.mx?Infinity:r[0]};
  const ok=codes.filter(inR).sort((a,b)=>{const ka=key(a),kb=key(b);return kb>ka?1:kb<ka?-1:0});
@@ -91,7 +91,7 @@ function ordenar(R,codes,X){const inR=c=>{const x=st(R(c));return x==='ok'||(X.o
  // compañeros de empate de c: cuántos son cotas del INE y cuántos valores publicados iguales (al borde, en un bloque de cotas)
  const con=c=>{const o=blq(c).filter(x=>x!==c),nc=o.filter(x=>['ci','cs'].includes(st(R(x)))).length,np=o.length-nc;
   if(!cota(c))return np===1?'otra unidad con el mismo valor publicado':`otras ${np} unidades con el mismo valor publicado`;
-  return [nc?(nc===1?'otra unidad acotada por el '+ORG()+'':`otras ${nc} unidades acotadas por el ${ORG()}`):'',np?(np===1?(nc?'una':'otra')+' unidad con el valor publicado igual al borde':`${np} unidades con el valor publicado igual al borde`):''].filter(Boolean).join(' y ')};
+  return [nc?`${nc===1?'otra unidad':`otras ${nc} unidades`} ${cotPor(s,lv,nc)}`:'',np?(np===1?(nc?'una':'otra')+' unidad con el valor publicado igual al borde':`${np} unidades con el valor publicado igual al borde`):''].filter(Boolean).join(' y ')};
  return {ok,pt,emp,inR,key,rg,con,cota}}
 function frase(){
  const I=ind(),el=$('fr');if(!el)return;const [suj,gen]=sujeto(S.i),lv=effLv();
@@ -106,7 +106,7 @@ function frase(){
  if(x==='np'){el.textContent=`En ${perL(S.y)}, ${SD} no procede${r[2]?`: ${r[2]}`:''}.`;return}
  if(typeof r[0]==='string'){el.textContent=`En ${perL(S.y)}, ${SD} es ${r[0]==='empate'?'un ':I.elec?'la candidatura ':''}${fmt(I,r)}.`;return}
  let t=`En ${perL(S.y)}, ${SD} es ${valF(S.i,I,r)}`;
- if(x==='ci'||x==='cs')t+=' (cota del '+ORG()+': no se calcula diferencia)';
+ if(x==='ci'||x==='cs')t+=` (cota ${cotDe(s,S.l)}: no se calcula diferencia)`;
  else if(S.c!==RC){
   if(!okLev(I,RAIZ))t+='; la provincia no tiene valor comparable porque este indicador no se agrega';
   else{const sp=srcFor(I,RAIZ,S.y),rp=sp?recF(sp.f,RAIZ,RC,S.y):null,xp=st(rp);
@@ -114,7 +114,7 @@ function frase(){
    else if(xp==='ok'){const d=difer(S.i,r,rp);if(d.parte)t+=`, el ${d.t} de la provincia`;else if(I.f===pct||I.pp)t+=d.cero?', igual que la provincia':`, ${nf(Math.abs(d.x),I.pp||1)} puntos ${d.x>0?`por encima`:`por debajo`} ${gen==='f'?`de la`:'del'} de la provincia`;else if(d.abs)t+=d.cero?`, igual ${gen==='f'?`que la`:`que el`} de la provincia`:`, ${I.f(Math.abs(d.x))}${I.u==='años'?' años':''} ${d.x>0?`por encima`:`por debajo`} ${gen==='f'?`de la`:'del'} de la provincia`;else t+=d.cero?`, igual ${gen==='f'?`que la`:`que el`} de la provincia`:`, un ${nf(Math.abs(d.x),1)} % ${d.x>0?`superior`:`inferior`} ${gen==='f'?`a la`:'al'} de la provincia`}
    else if(xp==='ci'||xp==='cs')t+=`; la provincia, ${valF(S.i,I,rp)}, es una cota, así que no se calcula diferencia`;
    else t+=sp.g==='adrh'&&!sp.ay.includes(S.y)?`; la provincia no tiene valor ${eseP(S.y)}: su agregado solo se calcula para ${rangoP(sp.ay)}`:`; la provincia no tiene valor comparable ${eseP(S.y)} (${fmt(I,rp).toLowerCase()})`}}
- if(S.c!==RC){const R=c=>recF(s.f,lv,c,S.y),codes=Object.keys(cache['d:'+s.f].valores[lv]||{}).filter(c=>R(c)),O=ordenar(R,codes,extremos(s.f,lv,S.y));
+ if(S.c!==RC){const R=c=>recF(s.f,lv,c,S.y),codes=Object.keys(cache['d:'+s.f].valores[lv]||{}).filter(c=>R(c)),O=ordenar(R,codes,extremos(s.f,lv,S.y),s,lv);
   if(O.pt.has(S.c)){const e=O.emp(S.c);t+=e>1?`; puestos ${O.rg(S.c)} de ${O.ok.length} ${PL[lv]}, ${FEM.includes(lv)?'empatada':'empatado'} con ${O.con(S.c)}`:`; puesto ${O.pt.get(S.c)} de ${O.ok.length} ${PL[lv]}`}}
  el.textContent=t+'.'}
 // E13j: «Provincia: Provincia de Almería» repite el nivel; si el nombre ya lo lleva, va solo
@@ -124,6 +124,9 @@ const AGK={areass:'agregado_servicios_sociales',zonass:'agregado_servicios_socia
 const aggTxt=(pr,lv)=>{let t=AGK[lv]&&pr[AGK[lv]];if(t&&typeof t==='object')t=t[lv];return typeof t==='string'&&t?t:(pr.agregado||pr.agregados||'')};
 // a qué población se refiere la cobertura de un agregado: la del grupo en los cruces y en los umbrales por sexo; la que da el peso, en EPABRA
 const cobDe=s=>/^(x[ru]\d|n60|u\d+[HM]$)/.test(s.f)?' del grupo':s.g==='epabra'?' de referencia':'';
+// un agregado que es una cota: de cuántas de sus unidades solo hay cota y qué parte de la población tiene dato
+const cotaK=(o,s)=>{const a=o.acotados,n=a.length,[l,otro]=new Set(a.map(c=>U[c]?.l)),q=l&&!otro?PL[l]:'unidades',las=q==='unidades'||FEM.includes(l)?'las':'los';
+ return `<small title="${esc('Solo con cota: '+a.map(nm).join(', '))}">${o.miembros===1?`Es la cota del ${ORG()} para su única sección`:`Cota: el ${ORG()} solo acota ${n===o.miembros?`sus ${n} ${esc(q)}`:`${n} de sus ${o.miembros} ${esc(q)}; ${las} demás, con dato, reúnen el ${esc(nf(+o.pob_con_dato_pct,1))} % de la población${cobDe(s)}`}`}</small>`};
 // ---------- KPI (E6): una fila; las diferencias de la unidad, con el nombre de cada referencia
 function kpis(){
  const I=ind(),list=[S.c,...parents(S.c)],lv0=S.l,me=rec(S.i,lv0,S.c,S.y),s0=srcFor(I,lv0,S.y)||srcFor(I,effLv(),S.y);
@@ -138,13 +141,13 @@ function kpis(){
   let dif=mismoT?`<small class="dif">${esc(`Mismo territorio y valor que ${nm(S.c)}: no se compara`)}</small>`:'';if(!mismoT&&j>0&&same&&st(me)==='ok'&&st(r)==='ok'&&typeof me[0]==='number'&&typeof r[0]==='number'){const d=difer(S.i,me,r);
    dif=`<small class="dif">${esc(d.parte?`${nm(S.c)}: ${d.t} de ${I.parteT||(I.parte?'los electores':'la población')}`:(d.cero?`${nm(S.c)}: igual que este valor`:`${nm(S.c)}: ${d.t} respecto a este valor`))}</small>`;dl.push(1)}
   const nota=j>0&&s&&s0&&!same?`<small>Otra fuente que ${esc(nm(S.c))}: no se compara</small>`:'';
-  const cv=cov&&typeof cov.pob_cubierta_pct==='number'&&cov.pob_cubierta_pct<100?(()=>{const ex=(cov.excluidos||[]).map(c=>nm(c)),lv1=ex.length>2?(cov.excluidos||[]).map(c=>U[c]?.l).filter(Boolean):[],mismo=lv1.length===ex.length&&lv1.every(l=>l===lv1[0]);
+  const cv=cov&&cov.acotados?cotaK(cov,s):cov&&typeof cov.pob_cubierta_pct==='number'&&cov.pob_cubierta_pct<100?(()=>{const ex=(cov.excluidos||[]).map(c=>nm(c)),lv1=ex.length>2?(cov.excluidos||[]).map(c=>U[c]?.l).filter(Boolean):[],mismo=lv1.length===ex.length&&lv1.every(l=>l===lv1[0]);
    // E4: con más de 2 unidades fuera, la tarjeta da el número y el title, la lista
    return ex.length>2?`<small title="${esc('Sin '+ex.join(', '))}">Cubre el ${esc(nf(+cov.pob_cubierta_pct,2))} % de la población${cobDe(s)} (sin ${ex.length} ${esc(mismo?PL[lv1[0]]:'unidades')})</small>`:`<small>Cubre el ${esc(nf(+cov.pob_cubierta_pct,2))} % de la población${cobDe(s)} (sin ${ex.map(esc).join(', ')})</small>`})():cov&&cov.pob_cubierta_pct==null&&(cov.excluidos||[]).length&&st(r)!=='ok'?`<small>Fuera por cota u oculto: ${(cov.excluidos||[]).map(c=>esc(nm(c))).join(', ')}</small>`:''; // P09
   const pq=s?pobR(s,lv,c,S.y):null,bq=peq(pq)?`<small>Base pequeña: ${esc(pobTxt(pq,true))} (menos de ${esc(nf(BASEI()))})${AY('g:base_pequena','Base pequeña')}</small>`:'';
   const ax=['ok','ci','cs'].includes(st(r))&&aproxU(s,c,S.y),ct=ax?`<small>Territorio aproximado con el seccionado de ${esc(ax.k)}: ${esc([ax.fuera?`el ${nf(ax.fuera,1)} % de la población contada vive fuera`:'',ax.falta?`falta el ${nf(ax.falta,1)} % de la propia`:''].filter(Boolean).join(' y '))}</small>`:'';
   // E7: en un nivel propio, la marca dice «Agregado propio» y su title, la fórmula y la cobertura del fichero
-  const pr=s&&orig(s,lv)==='propio'?(cache['d:'+s.f]?.procedencia||{}):null,fo=pr?[aggTxt(pr,lv),cov&&typeof cov.pob_cubierta_pct==='number'?`Cubre el ${nf(+cov.pob_cubierta_pct,2)} % de la población${cobDe(s)}.`:''].filter(x=>typeof x==='string'&&x).join(' '):'';
+  const pr=s&&orig(s,lv)==='propio'?(cache['d:'+s.f]?.procedencia||{}):null,fo=pr?[aggTxt(pr,lv),cov&&!cov.acotados&&typeof cov.pob_cubierta_pct==='number'?`Cubre el ${nf(+cov.pob_cubierta_pct,2)} % de la población${cobDe(s)}.`:''].filter(x=>typeof x==='string'&&x).join(' '):'';
   return `<li class="kpi${j?'':' me'}"><small>${esc(kpiT(lv,c,nmLargo(c)))}${s?` <span class="srcg"><span class="src"${fo?` title="${esc(fo)}"`:''}>${esc(fuL(s,lv))}</span>${AY('f:'+selloF(s)+(['propio','suma'].includes(orig(s,lv))?':'+orig(s,lv):''),fuL(s,lv))}</span>`:''}</small><div class="v${['ok','ci','cs'].includes(st(r))?'':' na'}${fmt(I,r).length>24?' tx':''}">${esc(fmt(I,r))}</div>${dif}${nota}${cv}${ct}${bq}</li>`});
  $('kp').innerHTML=tiles.join('');
 }
@@ -167,7 +170,7 @@ function ranking(){
  const PR=c=>pobR(s,lv,c,S.y),fpo=new Set(),fdo=new Set();
  if(PMIN)codes=codes.filter(c=>{const r=PR(c),x=st(r);if((x==='ok'||x==='cs')&&r[0]>=PMIN)return true;((x==='ok'||x==='ci')&&r[0]<PMIN?fpo:fdo).add(c);return false});
  if(escala(s)==='categorica')return rankingCat(I,lv,s,codes,R,PR);
- const X=extremos(s.f,lv,S.y),O=ordenar(R,codes,X),{ok,pt,emp,inR,key,rg,cota}=O;
+ const X=extremos(s.f,lv,S.y),O=ordenar(R,codes,X,s,lv),{ok,pt,emp,inR,key,rg,cota}=O;
  // fuera de la ordenación: las unidades del seccionado actual sin valor ordenable; los códigos de los ficheros que no son unidades actuales y no tienen dato ese año no se listan
  const agg=!LOW.includes(lv),fuera=codes.filter(c=>!inR(c)&&st(R(c))!=='np'&&(st(R(c))!=='nd'||U[c])),npc=codes.filter(c=>st(R(c))==='np');
  const mx=ok.length?Math.max(...ok.map(c=>R(c)[0])):1,pos=ok.indexOf(S.c);
@@ -184,14 +187,14 @@ function ranking(){
  $('rka').innerHTML=(ok.length>20?`<button class="ch" type="button" id="rkv" aria-expanded="${RKALL}" aria-controls="rk">${RKALL?`Ver solo las 10 más altas y las 10 más bajas`:`Ver las ${ok.length}`}</button>`:'')+`<button class="ch" type="button" id="rkc">Copiar</button>`;
  if($('rkv'))$('rkv').onclick=()=>{RKALL=!RKALL;ranking();$('rkv')?.focus()};
  const P=PL[lv],nci=ok.filter(c=>st(R(c))==='ci').length,ncs=ok.filter(c=>st(R(c))==='cs').length;
- const motivo=c=>{const r=R(c),x=st(r);return x==='nc'?fmt(I,r).replace(/^N/,'n'):x==='oc'?'oculto por secreto estadístico':x==='nd'?motivoND(s.f,lv,c,S.y):`${fmt(I,r)}, cota del ${ORG()} fuera de la ordenación por cambio de régimen: alguna cota de este indicador, ámbito y año cae dentro del intervalo de los valores publicados`};
- const av=avisoD2(X,I);$('rkav').textContent=av;$('rkav').hidden=!av;
+ const motivo=c=>{const r=R(c),x=st(r);return x==='nc'?fmt(I,r).replace(/^N/,'n'):x==='oc'?'oculto por secreto estadístico':x==='nd'?motivoND(s.f,lv,c,S.y):`${fmt(I,r)}, cota ${cotDe(s,lv)} fuera de la ordenación por cambio de régimen: alguna cota de este indicador, ámbito y año cae dentro del intervalo de los valores publicados`};
+ const av=avisoD2(X,I,cotDe(s,lv));$('rkav').textContent=av;$('rkav').hidden=!av;
  $('rkc').onclick=async()=>{const t=[`Puesto\tCódigo\tUnidad\t${pobL(s)}\tValor`,...ok.map(c=>[rg(c),c,nm(c),pobTxt(PR(c)),fmt(I,R(c))].join('\t')),...fuera.map(c=>[`fuera de la ordenación`,c,nm(c),pobTxt(PR(c)),motivo(c)].join('\t')),...npc.map(c=>[`no procede`,c,nm(c),pobTxt(PR(c)),fmt(I,R(c))].join('\t'))].join('\n')+`\nFuente: ${fuT(s)}, ${perC(S.y)}. ${I.t} (${I.u}); ${P} ${deX(ambT)}${PMIN?`, con ${nf(PMIN)} ${s.g==='elec'?'electores':BASEU()} o más`:''}. Seccionado cedido por el Instituto Nacional de Estadística.${IEG.includes(s.g)?' Datos del IECA bajo licencia CC BY 4.0: cítese «Instituto de Estadística y Cartografía de Andalucía (IECA)» y la actividad.':''}`;
   await copiar(t,'rkcp',`${ok.length+fuera.length+npc.length} filas copiadas, listas para pegar en una hoja de cálculo.`)};
  let t=`${P[0].toUpperCase()+P.slice(1)} ${deX(ambT)}, ${perC(S.y)} (${fuN(s,lv)}).`;
  if(pos>=0){const e=emp(S.c);t+=e>1?` ${nm(S.c)} comparte los puestos ${rg(S.c)} de ${ok.length} con ${O.con(S.c)}${cota(S.c)?': su orden entre ellas no se conoce':''}.`:` ${nm(S.c)} ocupa el puesto ${pt.get(S.c)} de ${ok.length}.`}
- if(ncs)t+=X.bs?` ${ncs===1?'La unidad acotada por el '+ORG()+' (≥) está':`Las ${ncs} unidades acotadas por el ${ORG()} (≥) están`}, con certeza, en el máximo publicado (${I.f(X.mx)}) o por encima, así que ${ncs===1?'empata':'empatan'} en los puestos ${rg(ok.find(c=>st(R(c))==='cs'))} con ${X.pbs===1?'la unidad':`las ${X.pbs} unidades`} cuyo valor publicado es ese máximo.`:` ${ncs===1?'La unidad acotada por el '+ORG()+' (≥) está':`Las ${ncs} unidades acotadas por el ${ORG()} (≥) están`}, con certeza, por encima del máximo publicado (${I.f(X.mx)}): ${ncs===1?'ocupa el primer puesto':`empatan en los puestos ${rg(ok.find(c=>st(R(c))==='cs'))}`}.`;
- if(nci)t+=X.bi?` ${nci===1?'La unidad acotada por el '+ORG()+' (≤) está':`Las ${nci} unidades acotadas por el ${ORG()} (≤) están`}, con certeza, en el mínimo publicado (${I.f(X.mn)}) o por debajo, así que ${nci===1?'empata':'empatan'} en los puestos ${rg(ok.find(c=>st(R(c))==='ci'))} con ${X.pbi===1?'la unidad':`las ${X.pbi} unidades`} cuyo valor publicado es ese mínimo.`:` ${nci===1?'La unidad acotada por el '+ORG()+' (≤) está':`Las ${nci} unidades acotadas por el ${ORG()} (≤) están`}, con certeza, por debajo del mínimo publicado (${I.f(X.mn)}): ${nci===1?'ocupa el último puesto':`empatan en los puestos ${rg(ok.find(c=>st(R(c))==='ci'))}`}.`;
+ if(ncs)t+=X.bs?` ${ncs===1?'La unidad':`Las ${ncs} unidades`} ${cotPor(s,lv,ncs)} (≥) está${ncs===1?'':'n'}, con certeza, en el máximo publicado (${I.f(X.mx)}) o por encima, así que ${ncs===1?'empata':'empatan'} en los puestos ${rg(ok.find(c=>st(R(c))==='cs'))} con ${X.pbs===1?'la unidad':`las ${X.pbs} unidades`} cuyo valor publicado es ese máximo.`:` ${ncs===1?'La unidad':`Las ${ncs} unidades`} ${cotPor(s,lv,ncs)} (≥) está${ncs===1?'':'n'}, con certeza, por encima del máximo publicado (${I.f(X.mx)}): ${ncs===1?'ocupa el primer puesto':`empatan en los puestos ${rg(ok.find(c=>st(R(c))==='cs'))}`}.`;
+ if(nci)t+=X.bi?` ${nci===1?'La unidad':`Las ${nci} unidades`} ${cotPor(s,lv,nci)} (≤) está${nci===1?'':'n'}, con certeza, en el mínimo publicado (${I.f(X.mn)}) o por debajo, así que ${nci===1?'empata':'empatan'} en los puestos ${rg(ok.find(c=>st(R(c))==='ci'))} con ${X.pbi===1?'la unidad':`las ${X.pbi} unidades`} cuyo valor publicado es ese mínimo.`:` ${nci===1?'La unidad':`Las ${nci} unidades`} ${cotPor(s,lv,nci)} (≤) está${nci===1?'':'n'}, con certeza, por debajo del mínimo publicado (${I.f(X.mn)}): ${nci===1?'ocupa el último puesto':`empatan en los puestos ${rg(ok.find(c=>st(R(c))==='ci'))}`}.`;
  if(fuera.length)t+=` Fuera de la ordenación: ${fuera.length===1?'1 unidad':fuera.length+' unidades'}, con su motivo debajo.`;
  if(npc.length)t+=` No procede en ${npc.length===1?'1 unidad':npc.length+' unidades'}: no entra${npc.length===1?'':'n'} en la ordenación.`;
  const npq=ok.filter(c=>peq(PR(c))).length;

@@ -450,7 +450,7 @@ def documentos(raiz):
 
 
 def registra(raiz, docs):
-    """El manifiesto con los años que tienen algún ámbito propio con dato y los que no tienen ningún valor."""
+    """El manifiesto con los años que tienen algún ámbito propio con valor y los que no tienen ninguno."""
     man = _lee(os.path.join(raiz, 'datos', 'manifiesto.json'))
     sueltos = {n[:-5]: d for n, d in docs.items() if 'valores' in d and '/' not in n}
     for paquete in ('censo_viv21', censo_medida.PAQUETE):
@@ -459,7 +459,7 @@ def registra(raiz, docs):
     for k, d in sueltos.items():
         e = man['ficheros'][k]
         e['agregado_propio'] = [y for i, y in enumerate(d['anios']) if any(
-            fila[i][1] == 'dato' for nv in ag.PROPIOS for fila in d['valores'].get(nv, {}).values())]
+            fila[i][0] is not None for nv in ag.PROPIOS for fila in d['valores'].get(nv, {}).values())]
         fuentes[e['fuente']].update(e['agregado_propio'])
         psv = manifiesto.periodos_sin_valor(d)
         if psv:

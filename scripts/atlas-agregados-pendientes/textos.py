@@ -7,6 +7,7 @@ pone de acuerdo con lo que ahora hace la cadena:
   mayoría de su población (antes, la unidad quedaba en «no procede»);
 - qué superficie entra en la densidad de barrios, zonas de la capital y zonas ERACIS;
 - los agregados que antes no había: cruces por sexo, trayectoria, brecha por sexo;
+- los que solo se pueden acotar, con «≤» o «≥» (cota4, en construir/agregados.py), que antes no tenían valor;
 - el mínimo de secciones de los índices de segregación;
 - las tablas 66638 y 66640 del Censo cruzan por país de nacimiento, no por nacionalidad (título de la tabla en ine.es), y el
   nombre oficial de EPABRA (web del IECA); los dos, comprobados el 23 de diciembre de 2026;
@@ -79,7 +80,7 @@ FRASES = [
      'Anual (desde 2021) a 1 de enero del año siguiente. Calculado con construir/agregados.py.', 15),
     ('Municipio y niveles superiores: superficie del límite de 2026.', SUPERFICIE, 2),
     ('No se agrega: el umbral relativo no se agrega.', 'En los ámbitos propios, diferencia de los dos agregados propios (xr60Ma1864 menos '
-     'xr60Ha1864), solo si los dos tienen valor.', 1),
+     'xr60Ha1864), con las mismas reglas de cotas.', 1),
     ('posición percentil de la sección entre las de la provincia con valor (0, la posición más baja; 100, la más alta).',
      'posición percentil de la sección entre las de la provincia con valor (0, la posición más baja; 100, la más alta). En los demás niveles, '
      'la posición que tendría el valor de la unidad entre esas mismas secciones: no se promedian posiciones.', 3),
@@ -87,6 +88,13 @@ FRASES = [
      'más en 2024; el resto, «no calculable».',
      'Solo unidades que en 2016 ya tenían al menos el 90 % de superficie común con la de 2026 (intersección entre unión) y con 500 habitantes o '
      'más en 2024; el resto, «no calculable». Las que reúnen municipios enteros no han cambiado de contorno.', 3),
+    ('con la población cubierta declarada (mínimo 95 %).', f'con la población cubierta declarada (mínimo 95 %); {escritura.COTA}.', 74),
+    ('con la cobertura del ponderador declarada (mínimo 95 %).', f'con la cobertura del ponderador declarada (mínimo 95 %); {escritura.COTA}.', 96),
+    ('con cobertura mínima del 95 % de la población.', f'con cobertura mínima del 95 % de la población; {escritura.COTA}.', 15),
+    ('y por debajo del 95 % no hay valor.', 'y por debajo del 95 % no hay valor, salvo como «≤» o «≥» si todas las unidades tienen dato o una cota '
+     'del mismo signo (desde el 23 de diciembre de 2026).', 15),
+    ('con dos cotas o un oculto, no se calcula.', 'con dos cotas del mismo signo o un oculto, no se calcula.', 2),
+    ('solo si los dos tienen valor.', 'con las mismas reglas de cotas.', 2),
     ('por nacionalidad española o extranjera (', 'por país de nacimiento, España o extranjero (', 7),
     ('% de la población de la sección en la malla', '% de la población de la unidad en la malla', 3),
 ]

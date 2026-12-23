@@ -105,7 +105,7 @@
   {
    "id": "cota",
    "t": "Cota (≤ o ≥)",
-   "c": "Límite que publica el INE en lugar del valor: el valor real es igual o menor (≤), o igual o mayor (≥).",
+   "c": "Límite que publica el INE en lugar del valor: el valor real es igual o menor (≤), o igual o mayor (≥). En un agregado propio, la cota se deduce de las de sus unidades.",
    "f": "pagina"
   },
   {
@@ -417,7 +417,7 @@
   {
    "id": "cobertura_95",
    "t": "Agregado sin valor por cobertura",
-   "c": "Un agregado propio solo se publica si las unidades con valor publicado cubren al menos el 95 % de su población; las cotas y los ocultos no entran.",
+   "c": "Un agregado propio solo se publica si las unidades con valor publicado cubren al menos el 95 % de su población; las cotas y los ocultos no entran. Si no llegan, lleva «≤» o «≥» cuando todas tienen valor o una cota del mismo signo.",
    "f": "pagina"
   },
   {

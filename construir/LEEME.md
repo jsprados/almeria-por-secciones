@@ -73,7 +73,7 @@ El flujo `.github/workflows/actualiza-datos.yml` hace las dos órdenes con fiche
 | `ine.py` | Descarga con reintentos y huella; lectura de series; los cinco estados desde el campo Notas; códigos como texto |
 | `libro.py` | Lectura de libros xlsx grandes sin cargarlos enteros |
 | `altas.py` | Años ya casados y años nuevos: condiciones para que entren solos |
-| `agregados.py`, `grupos.py` | Ámbitos propios: pertenencia de cada año, regla 4 (cotas y ocultos fuera, 95 % de cobertura) y ponderadores; `grupos.py`, la población de cada grupo de sexo, edad o nacionalidad, del Padrón o del Censo |
+| `agregados.py`, `grupos.py` | Ámbitos propios: pertenencia de cada año, regla 4 (cotas y ocultos fuera, 95 % de cobertura; por debajo, «≤» o «≥» si todas las unidades que pesan tienen dato o una cota del mismo signo) y ponderadores; `grupos.py`, la población de cada grupo de sexo, edad o nacionalidad, del Padrón o del Censo |
 | `adrh.py`, `derivados.py` | ADRH y sus derivados (rrh, bpn, bps) |
 | `censo.py`, `censo_seccion.py` | Censo Anual: población y los demás bloques; perfil demográfico |
 | `padron.py` | Padrón continuo, 2011-2022, con las fórmulas del Censo Anual, y su distancia con el Censo en 2021 |

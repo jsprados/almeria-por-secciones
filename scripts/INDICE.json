@@ -207,8 +207,8 @@
   },
   {
    "ruta": "scripts/atlas-agregados-pendientes/textos.py",
-   "sha256": "c5023938cc7dd219c28ae8f55cffb4964450d4dc75f0b926c6633f6cfc86ec4c",
-   "lineas": 312,
+   "sha256": "db623b70d0c8e0230cc91c22aec0e335079c2416c2d8524dba30da5771d9b1b7",
+   "lineas": 320,
    "descripcion": "Textos de datos/ que cambian al calcular los agregados pendientes (diciembre de 2026).",
    "nombra_datos": [
     "alqc_n",
@@ -2686,7 +2686,7 @@
   {
    "ruta": "scripts/atlas-p14/glosario_fuente.py",
    "origen": "repositorio (fase P14)",
-   "sha256": "4de856a2f1b145652c677f73802dcfa97d06664a46344244567aee1d67f58fc4",
+   "sha256": "75764e051e648cf12cb3452dd9c2f991db0e65103bb86aa3e675b25cb1dc62e1",
    "lineas": 158,
    "descripcion": "Almería por secciones · fase P14 (plan de mejora del 18-12-2026)",
    "nombra_datos": [

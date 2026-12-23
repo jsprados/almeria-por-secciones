@@ -19,17 +19,20 @@ POR_SEXO = ('; {} de cada unidad según el reparto por sexo de ese grupo a 1 de 
             'en 2022) o en el Censo Anual (tablas 69109 y 66475), porque el Atlas no publica la población por sexo')
 
 
+COTA = 'por debajo, «≤» o «≥» si todas las unidades tienen dato o una cota del mismo signo'
+
+
 def texto_agregado(modo, decimales):
     """Cómo se calcula el agregado propio de un indicador del Atlas (adrh.especificacion_agregado)."""
     if modo == 'suma':
         return ('Agregado propio: suma de las unidades miembro del mismo año; las que parten un municipio, con las secciones '
                 'del seccionado de cada año que componen el mismo territorio. Cotas y ocultos fuera (regla 4), con la '
-                'población cubierta declarada: la que tienen los demás miembros en el Padrón de la misma fecha (mínimo 95 %).')
+                f'población cubierta declarada: la que tienen los demás miembros en el Padrón de la misma fecha (mínimo 95 %); {COTA}.')
     grupo, _, sexo = modo.partition(':')
     peso = PONDERADOR[grupo] + (POR_SEXO.format({'H': 'los hombres', 'M': 'las mujeres'}[sexo]) if sexo else '')
     return (f'Agregado propio: media de los municipios (o de las secciones, en las unidades que parten un '
             f'municipio) ponderada por {peso}. Cotas y ocultos fuera (regla 4), con la cobertura '
-            f'del ponderador declarada (mínimo 95 %). Redondeo a {decimales} {"decimal" if decimales == 1 else "decimales"}.')
+            f'del ponderador declarada (mínimo 95 %); {COTA}. Redondeo a {decimales} {"decimal" if decimales == 1 else "decimales"}.')
 
 
 def procedencia(k, sp, niveles, anios, registro, agregado=None, provincia=None, derivado=None):
