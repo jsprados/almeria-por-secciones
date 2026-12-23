@@ -248,8 +248,8 @@ def perfil(P, man):
 
 def unidades(U):
     """La superficie de barrios, zonas de la capital y zonas ERACIS se muestra, con su nota."""
-    nota = {'zonacap': 'la de sus secciones enteras: en varias, el mapa municipal solo zonifica una parte',
-            'barrio': 'la de sus secciones enteras: varias incluyen monte, puerto, rambla o suelo rústico',
+    nota = {'zonacap': 'la de sus secciones enteras, de las que el mapa municipal puede zonificar solo una parte',
+            'barrio': 'la de sus secciones enteras, que pueden incluir monte, puerto, rambla o suelo rústico',
             'eracis': 'la de sus secciones enteras, que pueden incluir suelo rústico o barrios de fuera de la zona'}
     U['esquemas']['campos'] = {('superficie_nota' if k == 'superficie_no_procede' else k): v for k, v in U['esquemas']['campos'].items()}
     U['esquemas']['campos']['superficie_nota'] = 'qué superficie es la de las unidades del nivel: acompaña a la superficie y a la densidad'

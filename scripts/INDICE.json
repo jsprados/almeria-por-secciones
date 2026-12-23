@@ -207,7 +207,7 @@
   },
   {
    "ruta": "scripts/atlas-agregados-pendientes/textos.py",
-   "sha256": "20b3e1cb6c70e13e27f58348e72dac897b50bcdbc1bc3eac9d85fd4f23a27d0e",
+   "sha256": "76b9d69bc00d8be0068d33d6352e174cd745c740345b8061f4b4fa59f2162647",
    "lineas": 310,
    "descripcion": "Textos de datos/ que cambian al calcular los agregados pendientes (diciembre de 2026).",
    "nombra_datos": [
