@@ -10,6 +10,7 @@ Qué servidores consultan `herramientas/vigila_fuentes.py` y `herramientas/compr
 | 18-12-2026, GitHub Actions (`ubuntu-latest`) | 37 de 37 | no se consultaba | 361 de 361; 43 min | 0 |
 | 22-12-2026, entorno de trabajo de Claude, versión 1.5.0 | 220 de 220: 51 de tablas y viviendas turísticas y 169 del catálogo, el seccionado y el callejero | 2 de 2 | 338 de 338, todas con su huella | 0 |
 | 22-12-2026, GitHub Actions, versión 1.5.0 (`9ccd4da` y `108e829`) | Todas respondieron | Todas respondieron | Todas respondieron; 49 y 80 min en total | No consta en la ejecución |
+| 23-12-2026, GitHub Actions, con las ediciones del IECA y las normas del BOJA (`bc34a35`) | 220 de 220 | 2 de 2 | 50 de 50: 43 del IECA (17 de sus 59 consultas, el turno de la semana), 2 de sus páginas y 5 búsquedas en el BOJA; 19 min en total | 0 |
 
 Las 51 peticiones al INE son 4 a `TABLAS_OPERACION`, 33 a `DATOS_TABLA/<tabla>?nult=1` y 14 a la tabla 5 de viviendas turísticas (la página de descarga y las cabeceras de sus 13 libros). El último año publicado y la fecha de última modificación de las 33 tablas cuadran con `datos/`: ninguna se modificó después de su consulta. El catálogo, el seccionado y el callejero del año siguiente se comprueban aparte, en la misma ejecución.
 
@@ -25,14 +26,14 @@ El IECA atiende las peticiones de una en una. Medido el 22 de diciembre: entre 4
 | `www.ine.es/prodyser/` | Seccionado (`cartografia/seccionado_<año>.zip`) y callejero (`callejero/caj_esp/`) del año siguiente: solo la cabecera | Sí | Sí |
 | `www.mivau.gob.es`, `cdn.mivau.gob.es` | Página y fichero de la base SERPAVI. La página responde 404 a los agentes que no llevan la forma habitual de los robots (`Mozilla/5.0 (compatible; …)`) | Sí | Sí |
 | `www.juntadeandalucia.es/institutodeestadisticaycartografia/intranet/admin/rest/v1.0/` | BADEA: `consulta/metainfo/<id>`, `jerarquia/<id>` y `consulta/<id>?<filtros>`. Atiende las peticiones de una en una y rechaza las direcciones de más de 8 KB | Sí | Sí |
-| `www.juntadeandalucia.es/institutodeestadisticaycartografia/badea/informe/anual/json` | Índice de consultas de una actividad: `node=51386`, EPABRA por secciones; `node=43761`, SIMA por secciones censales. De él salen el número de consulta de cada año y las tablas nuevas | Sí | Sin probar |
-| `www.juntadeandalucia.es/institutodeestadisticaycartografia/dega/` | Páginas del directorio de establecimientos y del grado de urbanización: de qué año es la última edición | Sí | Sin probar |
-| `www.juntadeandalucia.es/eboja/buscador/search.do` | Buscador del BOJA (desde mayo de 2012): cinco búsquedas por frase desde la fecha de la referencia | Sí | Sin probar |
+| `www.juntadeandalucia.es/institutodeestadisticaycartografia/badea/informe/anual/json` | Índice de consultas de una actividad: `node=51386`, EPABRA por secciones; `node=43761`, SIMA por secciones censales. De él salen el número de consulta de cada año y las tablas nuevas | Sí | Sí |
+| `www.juntadeandalucia.es/institutodeestadisticaycartografia/dega/` | Páginas del directorio de establecimientos y del grado de urbanización: de qué año es la última edición | Sí | Sí |
+| `www.juntadeandalucia.es/eboja/buscador/search.do` | Buscador del BOJA (desde mayo de 2012): cinco búsquedas por frase desde la fecha de la referencia | Sí | Sí |
 | `servicios.ine.es` | Tempus en su dirección habitual | No: el proxy del entorno lo rechaza (403). No hace falta: `www.ine.es/wstempus` sirve lo mismo | No probado |
 | `www.cert.fnmt.es` | Intermedio FNMT «AC Componentes Informáticos», solo si la verificación TLS de www.ine.es falla por la cadena incompleta | No: bloqueado | No ha hecho falta |
 | `api.github.com` | Abrir o comentar incidencias (solo en la tarea programada o a mano con la casilla marcada) | No se usa | Sin probar hasta la primera ejecución programada |
 
-Las filas «sin probar» se confirman en la primera ejecución del flujo en la *pull request* o en la tarea del lunes: la nota de la ejecución y su informe (`vigilancia.md`) dan las peticiones correctas de cada servidor.
+La fila «sin probar» se confirma en la primera ejecución programada. La nota de cada ejecución y su informe (`vigilancia.md`) dan las peticiones correctas de cada servidor.
 
 ## Enlaces de las fuentes
 
