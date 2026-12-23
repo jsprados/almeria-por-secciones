@@ -11,6 +11,7 @@ Un agregado cuyas unidades con dato no llegan al 95 % de la población quedaba s
 - Se tratan como las cotas de la fuente: van con trama en la clase extrema del mapa y en su extremo del ranking si todas las de ese indicador, nivel y año están con certeza en él; si no, aparte y con aviso. No entran en tramos, medias, diferencias ni filtros de «Buscar». La Ficha, el informe del barrio y la zona a medida dicen qué unidades acota la fuente y qué parte de la población reúnen las demás.
 - Brechas de pobreza relativa: llevan signo si sus dos tasas empujan hacia el mismo lado; con dos cotas del mismo signo, «no calculable».
 - 21 cotas que ya estaban publicadas (15 de densidad de población y 6 de renta relativa al municipio) se redondeaban hacia el lado contrario, por menos de media décima. Cambian en una décima.
+- La fuente que va bajo el mapa, en su tabla, en la imagen que se guarda y en el ranking que se copia añade «agregado propio» cuando lo es. Hasta ahora solo lo decían la tarjeta y la nota del ranking, y una tabla copiada parecía toda del INE.
 - Comprobador: regla E17, que cada «≤» o «≥» de un agregado propio nombre las unidades acotadas que lo justifican. El banco de regresión pasa a 109 vistas y `zona.mjs` compara también el signo.
 
 ### Superficie, densidad y agregados que faltaban
