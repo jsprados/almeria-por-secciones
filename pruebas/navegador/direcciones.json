@@ -1,5 +1,5 @@
 {
-"nota": "Banco de regresión P05. Cada caso: dirección (hash b-i-l-c-y), ancho (d = 1280 px, t = 960 px, m = 390 px), tema (claro u oscuro) y qué cubre. Los casos con «fixture» no usan solo la versión publicada: el banco sustituye un valor por no_procede al servirlo, porque ningún fichero publicado tiene ese estado. Los casos 61 a 67 (P15, 19-12-2026) abren el comparador de dos unidades de la Ficha (~v=código). Los casos 72 a 98 (22-12-2026) cubren los datos y niveles añadidos en la versión 1.5.0; del 85 al 92, el Padrón continuo, y del 93 al 98, las consultas a medida del Censo de 2021. El 99 y el 100 cubren tablas con textos largos.",
+"nota": "Banco de regresión P05. Cada caso: dirección (hash b-i-l-c-y), ancho (d = 1280 px, t = 960 px, m = 390 px), tema (claro u oscuro) y qué cubre. Los casos con «fixture» no usan solo la versión publicada: el banco sustituye un valor por no_procede al servirlo, porque ningún fichero publicado tiene ese estado. Los casos 61 a 67 (P15, 19-12-2026) abren el comparador de dos unidades de la Ficha (~v=código). Los casos 72 a 98 (22-12-2026) cubren los datos y niveles añadidos en la versión 1.5.0; del 85 al 92, el Padrón continuo, y del 93 al 98, las consultas a medida del Censo de 2021. El 99 y el 100 cubren tablas con textos largos. Del 103 al 107 (23-12-2026), agregados propios que son una cota («≤» o «≥»).",
 "casos": [
 {
 "id": "01",
@@ -714,6 +714,41 @@
 "v": "t",
 "t": "oscuro",
 "cubre": "Zonas ERACIS a media pantalla, con nombres largos en el ranking"
+},
+{
+"id": "103",
+"h": "renta-rnp-barrio-BA10-2024",
+"v": "d",
+"t": "claro",
+"cubre": "Barrio cuyo agregado es una cota (≤): fuera de tramos y de la ordenación, con aviso de cambio de régimen"
+},
+{
+"id": "104",
+"h": "renta-rnp-eracis-ZD040134-2024",
+"v": "d",
+"t": "oscuro",
+"cubre": "Zonas ERACIS con agregados que son cota en la clase extrema: trama, signo y empate de puestos, tema oscuro"
+},
+{
+"id": "105",
+"h": "empleo-iact-municipio-04049-2025",
+"v": "d",
+"t": "claro",
+"cubre": "Tasas de EPABRA por municipio: agregado propio con cotas en el extremo del mapa y del ranking"
+},
+{
+"id": "106",
+"h": "poblacion-thog-areass-A05-2016",
+"v": "m",
+"t": "oscuro",
+"cubre": "Agregado que es una cota superior (≥) en una media por hogar, 390 px, tema oscuro"
+},
+{
+"id": "107",
+"h": "ficha-rnp-barrio-BA10-2024",
+"v": "d",
+"t": "claro",
+"cubre": "Ficha e informe de un barrio con cotas en el agregado: las tablas caben en su hueco"
 }
 ],
 "fixtures": [

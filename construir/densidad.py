@@ -10,8 +10,8 @@ del Padrón continuo.
   población en ese seccionado (agregados.Territorio), y lo mismo en el arciprestazgo cuando alguna cruza su límite. Es la
   densidad bruta de secciones enteras: varias incluyen monte, puerto, rambla o suelo rústico, y la densidad del suelo
   habitado es mayor.
-- La densidad de una población publicada como cota es otra cota del mismo sentido. La de una suma sin alguno de sus miembros
-  (regla 4) descuenta también la superficie de esos miembros.
+- La densidad de una población publicada como cota es otra cota del mismo sentido, redondeada hacia su lado
+  (agregados.redondea). La de una suma sin alguno de sus miembros (regla 4) descuenta también la superficie de esos miembros.
 """
 import json
 import os
@@ -63,7 +63,7 @@ def construye(S, pob, casado, fuente):
                     km2 = None if (fuente, c, y) in SIN_SUPERFICIE else S.km2(nv, c, casado[y])
                     for m in declarada.get(nv, {}).get(c, {}).get(str(y), {}).get('excluidos', ()):
                         km2 -= S.km2('municipio' if len(m) == 5 else 'seccion', m, casado[y])
-                    out.append([round(v / km2, 1), estado] if km2 else [None, 'sin_dato'])
+                    out.append([agregados.redondea(v / km2, estado, 1), estado] if km2 else [None, 'sin_dato'])
             V[nv][c] = out
     cobertura = {}
     for nv, us in declarada.items():

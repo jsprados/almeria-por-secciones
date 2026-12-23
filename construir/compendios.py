@@ -7,8 +7,8 @@ Lo llama construir/actualiza.py al terminar; el comprobador (regla E15) avisa si
 
 - ficha.json: copia literal de las celdas del último año de los ficheros que usa la pestaña Ficha, en
   todos sus niveles. No calcula nada. Antes, scripts/atlas-p10-eracis/nivel/e_ficha.py.
-- extremos.json: por fichero, nivel y año con alguna cota del INE o tope del IECA, si todas las cotas
-  caen fuera del intervalo publicado (excepción D2). Antes, scripts/atlas-p22-selector/scripts/d2_extremos.py,
+- extremos.json: por fichero, nivel y año con alguna cota del INE, tope del IECA o agregado propio acotado por ellas, si todas
+  las cotas caen fuera del intervalo publicado (excepción D2). Antes, scripts/atlas-p22-selector/scripts/d2_extremos.py,
   que solo leía ficheros sueltos: aquí entran también los indicadores que van en paquetes.
 - zona.json: para la zona a medida, en cada seccionado con el que casa el Atlas de renta o el Censo Anual, qué parte de la
   población de cada sección vive en cada sección de hoy y qué superficie tiene.
@@ -27,7 +27,7 @@ import densidad
 # Ficheros que lee la pestaña Ficha (constante FICHA de js/barra.js: pob, ext, edad, cm65, rnp, mduc, gini, r60 y u10).
 # Población, extranjeros y 65 y más años se leen del Censo, que llega más lejos que el Atlas.
 FICHA = ['cext', 'cm65', 'cpob', 'edad', 'gini', 'mduc', 'r60', 'rnp', 'u10']
-NIVELES_FUENTE = ['seccion', 'distrito', 'municipio']  # los que publica la fuente; en un agregado propio no hay cotas (regla 4)
+NIVELES_FUENTE = ['seccion', 'distrito', 'municipio']  # los que publica la fuente, salvo que el fichero declare cómo se agregan
 INSUMOS = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'insumos')
 
 
@@ -93,12 +93,13 @@ def _numero(v):
 
 
 def extremos(datos):
-    """Recuento D2 de cotas por fichero, nivel publicado y periodo. Lanza ValueError si un agregado propio lleva cotas."""
-    comb, acotadas, leidos, huella = [], 0, 0, hashlib.sha256()
+    """Recuento D2 de cotas por fichero, nivel y periodo, aparte las que publica la fuente y las de los agregados propios."""
+    comb, acotadas, leidos, huella = [], {False: 0, True: 0}, 0, hashlib.sha256()
     for f, d in _indicadores(datos):
         leidos += 1
         huella.update(f.encode() + b'\0' + json.dumps(d['valores'], ensure_ascii=False, separators=(',', ':')).encode() + b'\0')
         for nv, us in d['valores'].items():
+            propio = nv not in NIVELES_FUENTE or nv in (d.get('cobertura_agregado') or {})
             for i, p in enumerate(_periodos(d)):
                 pub, ci, cs = [], [], []
                 for c, fila in us.items():
@@ -108,13 +109,11 @@ def extremos(datos):
                     {'dato': pub, 'cota_inferior': ci, 'cota_superior': cs}.get(r[1], []).append((c, r[0]))
                 if not ci and not cs:
                     continue
-                if nv not in NIVELES_FUENTE:
-                    raise ValueError(f'{f}, {nv} {p}: {len(ci) + len(cs)} cotas en un agregado propio (regla 4)')
-                acotadas += len(ci) + len(cs)
+                acotadas[propio] += len(ci) + len(cs)
                 vs = [v for _, v in pub]
                 mn, mx = (min(vs), max(vs)) if vs else (None, None)
                 mal = [c for c, v in ci if mn is None or v > mn] + [c for c, v in cs if mx is None or v < mx]
-                comb.append({'fichero': f, 'nivel': nv, 'anio': int(p) if p.isdigit() else p, 'publicados': len(pub),
+                comb.append({'fichero': f, 'nivel': nv, 'propio': propio, 'anio': int(p) if p.isdigit() else p, 'publicados': len(pub),
                              'minimo_publicado': mn, 'maximo_publicado': mx, 'cotas_inferiores': len(ci), 'cotas_superiores': len(cs),
                              'mayor_cota_inferior': max((v for _, v in ci), default=None),
                              'menor_cota_superior': min((v for _, v in cs), default=None),
@@ -123,15 +122,16 @@ def extremos(datos):
                              'publicadas_en_el_borde': (vs.count(mn) if any(v == mn for _, v in ci) else 0)
                              + (vs.count(mx) if any(v == mx for _, v in cs) else 0),
                              'incumplen': mal})
-    no = [c for c in comb if not c['cumple']]
-    si = [c for c in comb if c['cumple']]
-    corto = ('fichero', 'nivel', 'anio', 'publicados', 'cotas_inferiores', 'cotas_superiores', 'cumple', 'cotas_en_el_borde', 'publicadas_en_el_borde')
+    ine, propias = ([c for c in comb if c['propio'] is x] for x in (False, True))
+    si = [c for c in ine if c['cumple']]
+    corto = ('fichero', 'nivel', 'propio', 'anio', 'publicados', 'cotas_inferiores', 'cotas_superiores', 'cumple', 'cotas_en_el_borde', 'publicadas_en_el_borde')
     falla = ('fichero', 'nivel', 'anio', 'minimo_publicado', 'mayor_cota_inferior', 'maximo_publicado', 'menor_cota_superior', 'incumplen')
     return {
         'procedencia': {
             'script': 'construir/compendios.py',
-            'descripcion': 'D2. Comprobación de extremos de las cotas del INE, con empate conjunto en el borde (excepción D2 a la regla 5).',
-            'regla': 'cota inferior <= mínimo publicado y cota superior >= máximo publicado, por fichero, nivel publicado por la fuente y '
+            'descripcion': 'D2. Comprobación de extremos de las cotas del INE, de los topes del IECA y de los agregados propios acotados por '
+                           'ellos, con empate conjunto en el borde (excepción D2 a la regla 5).',
+            'regla': 'cota inferior <= mínimo publicado y cota superior >= máximo publicado, por fichero, nivel y '
                      'periodo; con igualdad, las unidades publicadas con el valor del borde comparten el bloque de empate; si una sola cota '
                      'cae dentro del intervalo publicado, ninguna se coloca en el extremo (cambio de régimen)',
             'decision': 'Excepción D2 aprobada por el usuario el 10 de diciembre de 2026 con desigualdad estricta; el mismo día eligió el '
@@ -140,9 +140,10 @@ def extremos(datos):
             'determinista': 'sin fecha ni reloj: la salida depende solo de los valores de datos/'},
         'resumen': {
             'regla': 'cota inferior <= mínimo publicado y cota superior >= máximo publicado, con empate conjunto en el borde, por fichero, ámbito y año',
-            'combinaciones_con_cotas': len(comb), 'combinaciones_con_cotas_ine': len(comb), 'cumplen_ine': len(si),
-            'no_cumplen_ine': [{k: c[k] for k in falla} for c in no],
-            'combinaciones_con_cotas_agregados': 0, 'unidades_acotadas_ine': acotadas,
+            'combinaciones_con_cotas': len(comb), 'combinaciones_con_cotas_ine': len(ine), 'cumplen_ine': len(si),
+            'no_cumplen_ine': [{k: c[k] for k in falla} for c in ine if not c['cumple']],
+            'combinaciones_con_cotas_agregados': len(propias), 'cumplen_agregados': sum(c['cumple'] for c in propias),
+            'unidades_acotadas_ine': acotadas[False], 'unidades_acotadas_agregados': acotadas[True],
             'empate_en_borde_ine': sum(1 for c in si if c['cotas_en_el_borde']),
             'cotas_en_el_borde_ine': sum(c['cotas_en_el_borde'] for c in si),
             'publicadas_en_el_borde_ine': sum(c['publicadas_en_el_borde'] for c in si)},
