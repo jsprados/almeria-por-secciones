@@ -12,7 +12,7 @@ Revisión de todo lo que la página dejaba sin agregar. Entre todos los niveles 
 - Segregación: el índice se da desde dos secciones (antes, cinco). Se mantiene el mínimo de 100 personas del grupo: con menos, la mitad de los índices por nacionalidad de 2025 no se distingue de un reparto al azar; con 100 o más, el 3 % (`scripts/atlas-agregados-pendientes/umbral_segregacion.py`).
 - Población del Atlas de 2015 a 2019 en los ámbitos con algún municipio sin dato, si los demás reúnen al menos el 95 % de los habitantes.
 - Elecciones: europeas de 2024 por sección y distrito (casan 469 de las 470 secciones con mesa; la que sobra se unió a otra y sus votos van con ella), y las 15 convocatorias completas en barrios, zonas de la capital, zonas de servicios sociales y arciprestazgos.
-- Viviendas turísticas: el porcentaje sobre las viviendas, hasta febrero de 2023, en los ámbitos que reúnen municipios enteros, con las viviendas del Censo de 2011 por municipio (fuente nueva: INE, tabla 9mun04).
+- Viviendas turísticas: el porcentaje sobre las viviendas, hasta febrero de 2023, en los ámbitos que reúnen municipios enteros, con las viviendas del Censo de 2011 por municipio (fuente nueva: INE, tabla 9mun04, con su enlace en el pie).
 - Un ámbito de una sola sección toma el dato de su sección aunque el ponderador sea una cota: no hay nada que ponderar.
 - Lo que sigue sin valor dice por qué: las secciones con dato no llegan al 95 % de la población porque el INE oculta o acota las demás, el indicador no se puede agregar (medianas, Gini, P80/P20), no describe esa unidad o ese año no hay con qué. El motivo sale en la leyenda del mapa, en su tabla y en la Ficha.
 - Balanegra, de 2011 a 2015, pasa de «sin dato» a «no procede»: el Padrón la cuenta dentro de Berja.
@@ -23,6 +23,12 @@ Revisión de todo lo que la página dejaba sin agregar. Entre todos los niveles 
 - `construir/` regenera 1.562.556 celdas (antes, 1.479.780), todas iguales a `datos/`. Módulos nuevos: `epabra.py`, `grupos.py` y `urbanizacion.py`. `compendios.py` escribe además `datos/zona.json`, con lo que necesita la zona a medida.
 - `pruebas/navegador/zona.mjs`, nueva: compara la zona a medida con los ámbitos publicados. Paso nuevo en `navegador.yml`.
 - `scripts/atlas-agregados-pendientes/`, con lo que se ejecuta una sola vez.
+
+### Fuentes del pie: plegadas, una por guion y con sus enlaces
+- El pie de la página era un solo párrafo con 24 fuentes y seis enlaces. Ahora queda a la vista la mención del INE y, debajo, «Fuentes (clic para saber más)», plegado: al abrirlo hay un guion por fuente, en letra pequeña, con el mismo texto de antes y sus enlaces. Las tablas del INE van una a una, y cada número lleva a su tabla. Al imprimir, sale desplegado.
+- 115 enlaces a 107 direcciones, abiertas y comprobadas una a una: 33 tablas del INE, las del Padrón de Almería de 2011 a 2022, las consultas del IECA, las normas en el BOJA y el BOE, los resultados electorales, SERPAVI y los planes locales de la ERACIS que están publicados.
+- Entran tres fuentes que la página usa y el pie no citaba: el índice de precios del alquiler (IPVA), el Callejero del Censo Electoral y el Catálogo de Barrios Vulnerables de 2011.
+- `datos/enlaces.json`, nuevo, guarda los enlaces y lo que tiene que decir cada página de destino. `herramientas/comprueba_enlaces.py`, nuevo, los abre y lo comprueba. `pruebas/navegador/fuentes.mjs`, nueva: que no falte ninguna fuente, que cada texto esté entero y que cada tabla tenga su enlace.
 
 ## 1.5.0, 22 de diciembre de 2026
 

@@ -95,7 +95,7 @@ atlasalmeria.es/
 ├── estilos.css       # estilos
 ├── salida.css        # herramientas de salida y hoja de impresión
 ├── portada*.webp     # el mapa de la portada, para tema claro y para tema oscuro
-├── js/               # lógica: portada de entrada (portada.js), mapa, fichas, rankings, evolución, elecciones, método y salida (imprimir, enlace, CSV, imagen del mapa y de los gráficos), informe de barrio, de zona ERACIS y de sección y versión mínima en inglés (idioma.js)
+├── js/               # lógica: portada de entrada (portada.js), mapa, fichas, rankings, evolución, elecciones, método y salida (imprimir, enlace, CSV, imagen del mapa y de los gráficos), informe de barrio, de zona ERACIS y de sección, fuentes del pie (fuentes.js) y versión mínima en inglés (idioma.js)
 ├── datos/            # un .json por indicador + manifiesto.json
 ├── geo/              # geometrías de cada escala territorial
 ├── fondo/            # índice y 67 teselas .webp de fondo cartográfico
@@ -103,7 +103,7 @@ atlasalmeria.es/
 ├── compartir.png     # imagen de la vista previa al compartir el enlace
 ├── datos-abiertos/   # tablas CSV: series por sección y equivalencias entre seccionados
 ├── construir/        # cadena que regenera los datos desde las fuentes con una orden
-├── herramientas/     # comprobador de integridad, vigilancia de las fuentes y generador de las imágenes de la portada y de compartir
+├── herramientas/     # comprobador de integridad, comprobador de los enlaces a las fuentes, vigilancia de las fuentes y generador de las imágenes de la portada y de compartir
 ├── pruebas/          # pruebas de la página en el navegador
 ├── scripts/          # scripts con los que se hizo cada fase, archivados con su huella
 └── .github/          # comprobaciones, vigilancia semanal y actualización de datos
@@ -130,7 +130,13 @@ python3 -m http.server 8000
 python3 herramientas/comprueba_repositorio.py
 ```
 
-Las pruebas de [`pruebas/navegador/`](pruebas/navegador/LEEME.md) abren la página en Chromium en cada cambio (`.github/workflows/navegador.yml`): 104 vistas fijas cuya leyenda tiene que sumar las unidades dibujadas, portada de entrada, accesibilidad (axe-core, WCAG 2.2 AA), ayuda, tablas, versión en inglés, recorridos guiados, buscador de calles, que cada indicador se ofrece en todos los niveles para los que hay datos y que una zona a medida da las cifras publicadas de los ámbitos que se pueden formar así.
+Las pruebas de [`pruebas/navegador/`](pruebas/navegador/LEEME.md) abren la página en Chromium en cada cambio (`.github/workflows/navegador.yml`): 104 vistas fijas cuya leyenda tiene que sumar las unidades dibujadas, portada de entrada, accesibilidad (axe-core, WCAG 2.2 AA), ayuda, tablas, versión en inglés, recorridos guiados, buscador de calles, fuentes del pie, que cada indicador se ofrece en todos los niveles para los que hay datos y que una zona a medida da las cifras publicadas de los ámbitos que se pueden formar así.
+
+Los enlaces de las fuentes que enseña el pie de la página están en [`datos/enlaces.json`](datos/enlaces.json), con lo que tiene que decir cada página de destino. `herramientas/comprueba_enlaces.py` (Python 3, sin dependencias; lee los PDF si `pdftotext` está instalado) los abre uno a uno y lo comprueba, para detectar tanto el enlace roto como el que ya lleva a otra página:
+
+```bash
+python3 herramientas/comprueba_enlaces.py
+```
 
 ## Actualización de los datos
 

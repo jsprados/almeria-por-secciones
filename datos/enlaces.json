@@ -1,0 +1,259 @@
+{
+ "descripcion": "Enlaces de las fuentes que muestra el pie de la página («Fuentes (clic para saber más)», js/fuentes.js). Cada enlace se pone sobre un fragmento literal («texto») del texto de su fuente, que sale de datos/manifiesto.json, de datos/unidades.json o, si ninguno de los dos la describe, del campo «pie» de este fichero. «dice» es lo que tiene que decir la página de destino: lo comprueba herramientas/comprueba_enlaces.py. Un enlace que no se ha podido abrir no se incluye.",
+ "comprobado": "2026-12-23",
+ "tablas_ine": {
+  "url": "https://www.ine.es/jaxiT3/Tabla.htm?t={tabla}",
+  "titulos": {
+   "30842": "Indicadores de renta media y mediana",
+   "30843": "Distribución por fuente de ingresos",
+   "30844": "Porcentaje de población con ingresos por unidad de consumo por debajo de determinados umbrales fijos por sexo",
+   "30845": "Porcentaje de población con ingresos por unidad de consumo por debajo de determinados umbrales fijos por sexo y tramos de edad",
+   "30846": "Porcentaje de población con ingresos por unidad de consumo por debajo de determinados umbrales fijos por sexo y nacionalidad",
+   "30847": "Porcentaje de población con ingresos por unidad de consumo por debajo/encima de determinados umbrales relativos por sexo",
+   "30848": "Porcentaje de población con ingresos por unidad de consumo por debajo/encima de determinados umbrales relativos por sexo y tramos de edad",
+   "30849": "Porcentaje de población con ingresos por unidad de consumo por debajo/encima de determinados umbrales relativos por sexo y nacionalidad",
+   "30850": "Indicadores demográficos",
+   "37680": "Índice de Gini y Distribución de la renta P80/P20",
+   "53688": "Índice de Gini y Distribución de la renta P80/P20",
+   "53689": "Indicadores de renta media y mediana",
+   "53690": "Porcentaje de población con ingresos por unidad de consumo por debajo de determinados umbrales fijos por sexo",
+   "53776": "Indicadores demográficos",
+   "69106": "Población por sexo y nacionalidad (española/extranjera)",
+   "69107": "Población por sexo y país de nacimiento (España/extranjero)",
+   "69109": "Población por sexo y edad (grupos quinquenales)",
+   "66475": "Población por sexo y país de nacionalidad (principales países)",
+   "66474": "Población por sexo y país de nacimiento (principales países)",
+   "70513": "Población por año de llegada a España (agregado) y sexo",
+   "66637": "Población de 15 y más años por sexo y nivel de estudios (agrupado)",
+   "66638": "Población de 15 y más años por país de nacimiento (España/extranjero) y nivel de estudios (agrupado)",
+   "66639": "Población de 16 y más años por sexo y relación con la actividad (agrupado)",
+   "66640": "Población de 16 y más años por país de nacimiento (España/extranjero) y relación con la actividad (agrupado)",
+   "69108": "Población por sexo y relación entre lugar de nacimiento y lugar de residencia",
+   "70022": "Ocupados de 16 y más años por sexo y ocupación (agregada)",
+   "70023": "Ocupados de 16 y más años por sexo y rama de actividad",
+   "70024": "Ocupados de 16 y más años por sexo y situación profesional (agregada)",
+   "39363": "Viviendas turísticas, plazas y plazas por vivienda turística. Municipios",
+   "39366": "Porcentaje de viviendas turísticas sobre el total de viviendas censadas. Municipios",
+   "59058": "Índices provinciales: general y por tipo de edificación",
+   "59060": "Índices por municipio (municipios mayores de 10.000 habitantes)",
+   "59061": "Índices por distritos de municipios capitales de provincia"
+  }
+ },
+ "fuentes": {
+  "adrh": {
+   "enlaces": [
+    {"texto": "Atlas de distribución de renta de los hogares (ADRH)", "url": "https://www.ine.es/dyngs/INEbase/operacion.htm?c=Estadistica_C&cid=1254736177088&menu=resultados&idp=1254735976608", "dice": "Atlas de distribución de renta de los hogares"}
+   ]
+  },
+  "censo": {
+   "enlaces": [
+    {"texto": "Censo Anual de Población", "url": "https://www.ine.es/dyngs/INEbase/operacion.htm?c=Estadistica_C&cid=1254736176992&menu=resultados&idp=1254735572981", "dice": "Censo anual de población"}
+   ]
+  },
+  "padron": {
+   "enlaces": [
+    {"texto": "Estadística del Padrón continuo", "url": "https://www.ine.es/dyngs/INEbase/operacion.htm?c=Estadistica_C&cid=1254736177012&menu=resultados&idp=1254734710990", "dice": "Estadística del Padrón continuo"}
+   ],
+   "mas": [
+    {"rotulo": "Tablas de las secciones de Almería, población por sexo y edad", "enlaces": [
+     {"texto": "2011", "url": "https://www.ine.es/jaxi/Tabla.htm?path=/t20/e245/p07/a2011/l0/&file=0401.px&L=0", "dice": ["1 de enero de 2011", "04.- Almería", "Población por sexo, Sección y edad"]},
+     {"texto": "2012", "url": "https://www.ine.es/jaxi/Tabla.htm?path=/t20/e245/p07/a2012/l0/&file=0401.px&L=0", "dice": ["1 de enero de 2012", "04.- Almería", "Población por sexo, Sección y edad"]},
+     {"texto": "2013", "url": "https://www.ine.es/jaxi/Tabla.htm?path=/t20/e245/p07/a2013/l0/&file=0401.px&L=0", "dice": ["1 de enero de 2013", "04.- Almería", "Población por sexo, Sección y edad"]},
+     {"texto": "2014", "url": "https://www.ine.es/jaxi/Tabla.htm?path=/t20/e245/p07/a2014/l0/&file=0401.px&L=0", "dice": ["1 de enero de 2014", "04.- Almería", "Población por sexo, Sección y edad"]},
+     {"texto": "2015", "url": "https://www.ine.es/jaxi/Tabla.htm?path=/t20/e245/p07/a2015/l0/&file=0401.px&L=0", "dice": ["1 de enero de 2015", "04.- Almería", "Población por sexo, Sección y edad"]},
+     {"texto": "2016", "url": "https://www.ine.es/jaxi/Tabla.htm?path=/t20/e245/p07/a2016/l0/&file=0401.px&L=0", "dice": ["1 de enero de 2016", "04.- Almería", "Población por sexo, Sección y edad"]},
+     {"texto": "2017", "url": "https://www.ine.es/jaxi/Tabla.htm?path=/t20/e245/p07/a2017/l0/&file=0401.px&L=0", "dice": ["1 de enero de 2017", "04.- Almería", "Población por sexo, Sección y edad"]},
+     {"texto": "2018", "url": "https://www.ine.es/jaxi/Tabla.htm?path=/t20/e245/p07/a2018/l0/&file=0401.px&L=0", "dice": ["1 de enero de 2018", "04.- Almería", "Población por sexo, Sección y edad"]},
+     {"texto": "2019", "url": "https://www.ine.es/jaxi/Tabla.htm?path=/t20/e245/p07/a2019/l0/&file=0401.px&L=0", "dice": ["1 de enero de 2019", "04.- Almería", "Población por sexo, Sección y edad"]},
+     {"texto": "2020", "url": "https://www.ine.es/jaxi/Tabla.htm?path=/t20/e245/p07/a2020/l0/&file=0401.px&L=0", "dice": ["1 de enero de 2020", "04.- Almería", "Población por sexo, Sección y edad"]},
+     {"texto": "2021", "url": "https://www.ine.es/jaxi/Tabla.htm?path=/t20/e245/p07/a2021/l0/&file=0401.px&L=0", "dice": ["1 de enero de 2021", "04.- Almería", "Población por sexo, Sección y edad"]},
+     {"texto": "2022", "url": "https://www.ine.es/jaxi/Tabla.htm?path=/t20/e245/p07/a2022/l0/&file=0401.px&L=0", "dice": ["1 de enero de 2022", "04.- Almería", "Población por sexo, Sección y edad"]}
+    ]},
+    {"rotulo": "Las demás tablas, en su última edición (2022)", "enlaces": [
+     {"texto": "nacionalidad por continente", "url": "https://www.ine.es/jaxi/Tabla.htm?path=/t20/e245/p07/a2022/l0/&file=0402.px&L=0", "dice": ["04.- Almería", "Población por sexo, Sección y nacionalidad (continentes)"]},
+     {"texto": "principales nacionalidades", "url": "https://www.ine.es/jaxi/Tabla.htm?path=/t20/e245/p07/a2022/l0/&file=0403.px&L=0", "dice": ["04.- Almería", "Población por sexo, Sección y nacionalidad (principales nacionalidades)"]},
+     {"texto": "lugar de nacimiento y de residencia", "url": "https://www.ine.es/jaxi/Tabla.htm?path=/t20/e245/p07/a2022/l0/&file=0405.px&L=0", "dice": ["04.- Almería", "Población por sexo, Sección y relación lugar de nacimiento y residencia"]},
+     {"texto": "país de nacimiento", "url": "https://www.ine.es/jaxi/Tabla.htm?path=/t20/e245/p07/a2022/l0/&file=0406.px&L=0", "dice": ["04.- Almería", "Población por sexo, Sección y país de nacimiento"]}
+    ]}
+   ]
+  },
+  "vt": {
+   "enlaces": [
+    {"texto": "«Medición del número de viviendas turísticas en España y su capacidad»", "url": "https://www.ine.es/experimental/viv_turistica/experimental_viv_turistica.htm", "dice": "Medición del número de viviendas turísticas en España y su capacidad"},
+    {"texto": "tabla 5", "url": "https://www.ine.es/experimental/viv_turistica/exp_viv_turistica_tablas.htm", "dice": "Distritos y secciones"},
+    {"texto": "tabla 9mun04", "url": "https://www.ine.es/jaxi/Tabla.htm?path=/t20/e244/viviendas/p06/l0/&file=9mun04.px", "dice": "Total viviendas familiares y total viviendas principales por municipios"}
+   ]
+  },
+  "cpv21": {
+   "enlaces": [
+    {"texto": "Censos de Población y Viviendas 2021", "url": "https://www.ine.es/Censo2021/Inicio.do", "dice": "Censos de Población y Viviendas 2021"}
+   ]
+  },
+  "epabra": {
+   "enlaces": [
+    {"texto": "EPABRA", "url": "https://www.juntadeandalucia.es/institutodeestadisticaycartografia/dega/estadisticas-de-poblacion-de-andalucia-basadas-en-registros-administrativos-epabra", "dice": "Estadísticas de Población de Andalucía Basadas en Registros Administrativos"},
+    {"texto": "indicadores por secciones censales", "url": "https://www.juntadeandalucia.es/institutodeestadisticaycartografia/badea/informe/anual?CodOper=b3_2554&idNode=51386", "dice": "Indicadores estadísticos de población de Andalucía por secciones censales"}
+   ]
+  },
+  "alq": {
+   "enlaces": [
+    {"texto": "Sistema Estatal de Referencia del Precio del Alquiler de Vivienda (SERPAVI)", "url": "https://www.mivau.gob.es/vivienda/alquila-bien-es-tu-derecho/serpavi", "dice": "Sistema Estatal de Referencia del Precio del Alquiler de Vivienda"}
+   ]
+  },
+  "ipva": {
+   "enlaces": [
+    {"texto": "Índice de Precios de Vivienda en Alquiler (IPVA)", "url": "https://www.ine.es/experimental/ipva/experimental_precios_vivienda_alquiler.htm", "dice": "Índice de Precios de la Vivienda en Alquiler (IPVA)"}
+   ]
+  },
+  "sima": {
+   "enlaces": [
+    {"texto": "SIMA", "url": "https://www.juntadeandalucia.es/institutodeestadisticaycartografia/dega/sistema-de-informacion-multiterritorial-de-andalucia-sima", "dice": "Sistema de Información Multiterritorial de Andalucía"}
+   ],
+   "mas": [
+    {"rotulo": "Consulta de cada año", "enlaces": [
+     {"texto": "2021", "url": "https://www.juntadeandalucia.es/institutodeestadisticaycartografia/badea/operaciones/consulta/anual/66698?CodOper=b3_151&codConsulta=66698", "dice": "Población por país de nacionalidad y sexo"},
+     {"texto": "2022", "url": "https://www.juntadeandalucia.es/institutodeestadisticaycartografia/badea/operaciones/consulta/anual/80367?CodOper=b3_151&codConsulta=80367", "dice": "Población por país de nacionalidad y sexo"},
+     {"texto": "2023", "url": "https://www.juntadeandalucia.es/institutodeestadisticaycartografia/badea/operaciones/consulta/anual/112052?CodOper=b3_151&codConsulta=112052", "dice": "Población por nacionalidad y sexo"},
+     {"texto": "2024", "url": "https://www.juntadeandalucia.es/institutodeestadisticaycartografia/badea/operaciones/consulta/anual/120389?CodOper=b3_151&codConsulta=120389", "dice": "Población por nacionalidad y sexo"},
+     {"texto": "2025", "url": "https://www.juntadeandalucia.es/institutodeestadisticaycartografia/badea/operaciones/consulta/anual/120413?CodOper=b3_151&codConsulta=120413", "dice": "Población por nacionalidad y sexo"}
+    ]}
+   ]
+  },
+  "simap": {
+   "enlaces": [
+    {"texto": "SIMA", "url": "https://www.juntadeandalucia.es/institutodeestadisticaycartografia/dega/sistema-de-informacion-multiterritorial-de-andalucia-sima", "dice": "Sistema de Información Multiterritorial de Andalucía"}
+   ],
+   "mas": [
+    {"rotulo": "Consulta de cada año", "enlaces": [
+     {"texto": "2011", "url": "https://www.juntadeandalucia.es/institutodeestadisticaycartografia/badea/operaciones/consulta/anual/37717?CodOper=b3_151&codConsulta=37717", "dice": "Población por país de nacionalidad y sexo"},
+     {"texto": "2012", "url": "https://www.juntadeandalucia.es/institutodeestadisticaycartografia/badea/operaciones/consulta/anual/37689?CodOper=b3_151&codConsulta=37689", "dice": "Población por país de nacionalidad y sexo"},
+     {"texto": "2013", "url": "https://www.juntadeandalucia.es/institutodeestadisticaycartografia/badea/operaciones/consulta/anual/37680?CodOper=b3_151&codConsulta=37680", "dice": "Población por país de nacionalidad y sexo"},
+     {"texto": "2014", "url": "https://www.juntadeandalucia.es/institutodeestadisticaycartografia/badea/operaciones/consulta/anual/37672?CodOper=b3_151&codConsulta=37672", "dice": "Población por país de nacionalidad y sexo"},
+     {"texto": "2015", "url": "https://www.juntadeandalucia.es/institutodeestadisticaycartografia/badea/operaciones/consulta/anual/37651?CodOper=b3_151&codConsulta=37651", "dice": "Población por país de nacionalidad y sexo"},
+     {"texto": "2016", "url": "https://www.juntadeandalucia.es/institutodeestadisticaycartografia/badea/operaciones/consulta/anual/37512?CodOper=b3_151&codConsulta=37512", "dice": "Población por país de nacionalidad y sexo"},
+     {"texto": "2017", "url": "https://www.juntadeandalucia.es/institutodeestadisticaycartografia/badea/operaciones/consulta/anual/37475?CodOper=b3_151&codConsulta=37475", "dice": "Población por país de nacionalidad y sexo"},
+     {"texto": "2018", "url": "https://www.juntadeandalucia.es/institutodeestadisticaycartografia/badea/operaciones/consulta/anual/37446?CodOper=b3_151&codConsulta=37446", "dice": "Población por país de nacionalidad y sexo"},
+     {"texto": "2019", "url": "https://www.juntadeandalucia.es/institutodeestadisticaycartografia/badea/operaciones/consulta/anual/39494?CodOper=b3_151&codConsulta=39494", "dice": "Población por país de nacionalidad y sexo"},
+     {"texto": "2020", "url": "https://www.juntadeandalucia.es/institutodeestadisticaycartografia/badea/operaciones/consulta/anual/51311?CodOper=b3_151&codConsulta=51311", "dice": "Población por país de nacionalidad y sexo"}
+    ]}
+   ]
+  },
+  "est": {
+   "enlaces": [
+    {"texto": "Directorio de empresas y establecimientos con actividad económica en Andalucía", "url": "https://www.juntadeandalucia.es/institutodeestadisticaycartografia/dega/directorio-de-empresas-y-establecimientos-con-actividad-economica-en-andalucia", "dice": "Directorio de empresas y establecimientos con actividad económica en Andalucía"},
+    {"texto": "Secciones_2024", "url": "https://www.ine.es/geoserver/ogc/features/v1/collections/WMS_INE_SECCIONES_G01:Secciones_2024?f=text/html", "dice": "Cartografía Digitalizada de Secciones Censales"}
+   ]
+  },
+  "degurba": {
+   "enlaces": [
+    {"texto": "regla de Eurostat", "url": "https://ec.europa.eu/eurostat/web/products-manuals-and-guidelines/-/ks-02-20-499", "dice": "Applying the Degree of Urbanisation"},
+    {"texto": "malla DEGURBA", "url": "https://www.juntadeandalucia.es/institutodeestadisticaycartografia/dega/clasificacion-del-grado-de-urbanizacion", "dice": "Clasificación del grado de urbanización"},
+    {"texto": "malla de población de 250 m", "url": "https://www.juntadeandalucia.es/institutodeestadisticaycartografia/dega/distribucion-espacial-de-la-poblacion-en-andalucia", "dice": "Distribución espacial de la población en Andalucía"},
+    {"texto": "Secciones_2024", "url": "https://www.ine.es/geoserver/ogc/features/v1/collections/WMS_INE_SECCIONES_G01:Secciones_2024?f=text/html", "dice": "Cartografía Digitalizada de Secciones Censales"}
+   ]
+  },
+  "degurbam": {
+   "enlaces": [
+    {"texto": "Clasificación del grado de urbanización", "url": "https://www.juntadeandalucia.es/institutodeestadisticaycartografia/dega/clasificacion-del-grado-de-urbanizacion", "dice": "Clasificación del grado de urbanización"},
+    {"texto": "6803", "url": "https://www.juntadeandalucia.es/institutodeestadisticaycartografia/badea/operaciones/consulta/anual/6803?CodOper=b3_1154&codConsulta=6803", "dice": "Grado de urbanización de los municipios andaluces"},
+    {"texto": "83338", "url": "https://www.juntadeandalucia.es/institutodeestadisticaycartografia/badea/operaciones/consulta/anual/83338?CodOper=b3_1154&codConsulta=83338", "dice": "Porcentaje de población según tipología de celda y grado de urbanización a nivel 2 por municipio"},
+    {"texto": "19824", "url": "https://www.juntadeandalucia.es/institutodeestadisticaycartografia/badea/operaciones/consulta/anual/19824?CodOper=b3_1154&codConsulta=19824", "dice": "Porcentaje de población según tipología de celda y grado de urbanización por municipio"},
+    {"texto": "19825", "url": "https://www.juntadeandalucia.es/institutodeestadisticaycartografia/badea/operaciones/consulta/anual/19825?CodOper=b3_1154&codConsulta=19825", "dice": "Porcentaje de población según tipología de celda por provincia"}
+   ]
+  },
+  "indice": {
+   "enlaces": [
+    {"texto": "Atlas de renta del INE", "url": "https://www.ine.es/dyngs/INEbase/operacion.htm?c=Estadistica_C&cid=1254736177088&menu=resultados&idp=1254735976608", "dice": "Atlas de distribución de renta de los hogares"},
+    {"texto": "EPABRA del IECA", "url": "https://www.juntadeandalucia.es/institutodeestadisticaycartografia/dega/estadisticas-de-poblacion-de-andalucia-basadas-en-registros-administrativos-epabra", "dice": "Estadísticas de Población de Andalucía Basadas en Registros Administrativos"}
+   ]
+  },
+  "elec": {
+   "enlaces": [
+    {"texto": "Ministerio del Interior", "url": "https://infoelectoral.interior.gob.es/es/elecciones-celebradas/area-de-descargas/", "dice": "descargas"},
+    {"texto": "Junta de Andalucía (SIEL)", "url": "https://resultadoseleccionesandalucia.es", "dice": "Elecciones Parlamento Andalucía"}
+   ],
+   "mas": [
+    {"rotulo": "Autonómicas, resultados generales y por circunscripciones en el BOJA", "enlaces": [
+     {"texto": "2018", "url": "https://www.juntadeandalucia.es/boja/2018/248/BOJA18-248-00008-20949-01_00148173.pdf", "dice": "elecciones al Parlamento de Andalucía"},
+     {"texto": "2022", "url": "https://www.juntadeandalucia.es/boja/2022/132/BOJA22-132-00008-11436-01_00264695.pdf", "dice": "elecciones al Parlamento de Andalucía"},
+     {"texto": "2026", "url": "https://www.juntadeandalucia.es/boja/2026/108/BOJA26-108-00091-7541-01_00338776.pdf", "dice": "elecciones al Parlamento de Andalucía"},
+     {"texto": "corrección de errores de 2026", "url": "https://www.juntadeandalucia.es/boja/2026/115/BOJA26-115-00001-8104-01_00339338.pdf", "dice": "Corrección de errores de la Resolución de 2 de junio de 2026"}
+    ]}
+   ]
+  },
+  "bbvv": {
+   "pie": "Barrios vulnerables, 2011: Ministerio de Vivienda y Agenda Urbana, Observatorio de la Vulnerabilidad Urbana: Catálogo de Barrios Vulnerables de España 2011 y Barrios de Inmigración 2011, Andalucía (Instituto Juan de Herrera, Universidad Politécnica de Madrid), edición 05/2021, consulta del 18 de diciembre de 2026",
+   "enlaces": [
+    {"texto": "Catálogo de Barrios Vulnerables de España 2011", "url": "https://barriosvulnerables.mivau.gob.es/", "dice": "Catálogo de Barrios Vulnerables"}
+   ]
+  },
+  "callejero": {
+   "pie": "Buscar por calle: INE, Callejero del Censo Electoral, fichero nacional de enero de 2026 (referencia 31-12-2025), consulta del 21 de diciembre de 2026",
+   "enlaces": [
+    {"texto": "Callejero del Censo Electoral", "url": "https://www.ine.es/ss/Satellite?L=es_ES&c=Page&cid=1259952026632&p=1259952026632&pagename=ProductosYServicios%2FPYSLayout", "dice": "Callejero de Censo Electoral"}
+   ]
+  },
+  "seccionado": {
+   "pie": "Secciones censales: seccionado cedido por el Instituto Nacional de Estadística",
+   "enlaces": [
+    {"texto": "seccionado cedido por el Instituto Nacional de Estadística", "url": "https://www.ine.es/ss/Satellite?L=es_ES&c=Page&cid=1259952026632&p=1259952026632&pagename=ProductosYServicios%2FPYSLayout", "dice": "Cartografía digitalizada de secciones censales"}
+   ]
+  },
+  "comarca": {
+   "enlaces": [
+    {"texto": "Orden de 14 de marzo de 2003 de la Junta de Andalucía (BOJA 59)", "url": "https://www.juntadeandalucia.es/boja/2003/59/1", "dice": "ORDEN de 14 de marzo de 2003, por la que se aprueba el mapa de comarcas de Andalucía"}
+   ]
+  },
+  "arciprestazgo": {
+   "enlaces": [
+    {"texto": "Diócesis de Almería", "url": "https://www.transparencia.diocesisalmeria.org/organizacion/arciprestazgos/", "dice": "Arciprestazgo"}
+   ]
+  },
+  "pjud": {
+   "enlaces": [
+    {"texto": "Ley 38/1988 de Demarcación y de Planta Judicial, Anexo I", "url": "https://www.boe.es/buscar/doc.php?id=BOE-A-1988-29622", "dice": "Ley 38/1988, de 28 de diciembre, de Demarcación y de Planta Judicial"},
+    {"texto": "Ley 3/1992", "url": "https://www.boe.es/buscar/doc.php?id=BOE-A-1992-6576", "dice": "Ley 3/1992, de 20 de marzo, sobre medidas de corrección de la Ley 38/1988"}
+   ]
+  },
+  "dsalud": {
+   "enlaces": [
+    {"texto": "Orden de 17 de junio de 2020 (BOJA 119, de 23 de junio de 2020)", "url": "https://www.juntadeandalucia.es/boja/2020/119/BOJA20-119-00008-6488-01_00173857.pdf", "dice": "Orden de 17 de junio de 2020, por la que se actualiza el Mapa de Atención Primaria de Salud de Andalucía"}
+   ]
+  },
+  "zonass": {
+   "enlaces": [
+    {"texto": "Orden de 5 de abril de 2019 (BOJA 70, de 11 de abril de 2019)", "url": "https://www.juntadeandalucia.es/eboja/2019/70/BOJA19-070-00032-5178-01_00153553.pdf", "dice": "Orden de 5 de abril de 2019, por la que se regula y aprueba el Mapa de Servicios Sociales de Andalucía"}
+   ]
+  },
+  "zbs": {
+   "enlaces": [
+    {"texto": "Orden de 7 de junio de 2002 (BOJA 70, de 15 de junio de 2002), Anexo I", "url": "https://www.juntadeandalucia.es/boja/2002/70/d6.pdf", "dice": "ORDEN de 7 de junio de 2002"}
+   ]
+  },
+  "barrio": {
+   "enlaces": [
+    {"texto": "plano «Zonas Almería»", "url": "https://commons.wikimedia.org/wiki/File:Zonas_Almer%C3%ADa.svg", "dice": "Plano del núcleo principal de la ciudad de Almería dividido en zonas y barrios"}
+   ]
+  },
+  "eracis": {
+   "enlaces": [],
+   "mas": [
+    {"rotulo": "Normas en el BOJA", "enlaces": [
+     {"texto": "Acuerdo de 28 de agosto de 2018", "url": "https://www.juntadeandalucia.es/boja/2018/172/BOJA18-172-00002-14370-01_00141668.pdf", "dice": "Estrategia Regional Andaluza para la Cohesión e Inclusión Social"},
+     {"texto": "Orden de 15 de noviembre de 2023, anexo I", "url": "https://www.juntadeandalucia.es/boja/2023/525/BOJA23-525-00071-17722-01_00292736.pdf", "dice": "Orden de 15 de noviembre de 2023"}
+    ]},
+    {"rotulo": "Planes publicados", "enlaces": [
+     {"texto": "Almería", "url": "https://almeriaciudad.es/uploads/media/document/plan-local-de-intervencion-en-zonas-desfavorecidas..pdf", "dice": "PLAN LOCAL DE INTERVENCIÓN EN ZONAS DESFAVORECIDAS"},
+     {"texto": "El Ejido", "url": "https://serviciossociales.elejido.es/wp-content/uploads/2024/08/Definitivo-PLZD.pdf", "dice": "PLAN LOCAL DE INTERVENCIÓN EN ZONAS DESFAVORECIDAS DEL AYUNTAMIENTO DE EL EJIDO", "nota": "28 MB"},
+     {"texto": "Níjar", "url": "https://nijar.es/wp-content/uploads/2026/02/PLAN-LOCAL-DE-INTERVENCION-EN-ZONAS-DESFAVORECIDAS.pdf", "dice": "PLAN LOCAL DE INTERVENCIÓN EN ZONAS DESFAVORECIDAS"},
+     {"texto": "Roquetas de Mar", "url": "https://roquetasdemar.es/sites/default/files/2025-05/Anexos.pdf", "dice": "PLAN LOCAL DE INTERVENCIÓN EN ZONAS DESFAVORECIDAS"}
+    ], "nota": "el de Vícar se consultó en fichero y de La Mojonera no se ha localizado ninguno"}
+   ]
+  },
+  "zonacap": {
+   "enlaces": [
+    {"texto": "mapa de centros de servicios sociales comunitarios", "url": "https://almeriaciudad.es/integracion-social/centros-de-servicios-sociales", "dice": "Centros de Servicios Sociales"}
+   ]
+  }
+ }
+}

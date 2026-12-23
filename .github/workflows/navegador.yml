@@ -66,6 +66,9 @@ jobs:
       - name: Zona a medida frente a los ámbitos publicados
         if: always() && steps.dependencias.outcome == 'success'
         run: node zona.mjs --dir ../.. --out zona.json
+      - name: Fuentes del pie y sus enlaces
+        if: always() && steps.dependencias.outcome == 'success'
+        run: node fuentes.mjs --dir ../.. --out fuentes.json
       - name: Comparación con la versión anterior (informativa)
         if: always() && steps.dependencias.outcome == 'success'
         env:
@@ -96,5 +99,6 @@ jobs:
             pruebas/navegador/calle.json
             pruebas/navegador/niveles.json
             pruebas/navegador/zona.json
+            pruebas/navegador/fuentes.json
             pruebas/navegador/comparacion.md
           if-no-files-found: ignore

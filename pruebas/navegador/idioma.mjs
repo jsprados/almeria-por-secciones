@@ -6,7 +6,8 @@
 // 3. Las preguntas y actividades de la portada en inglés abren las mismas vistas que las españolas, y cada pregunta
 //    lleva entre paréntesis el nombre oficial del indicador tal como lo declara su fichero de datos (procedencia.indicador).
 // 4. Método en inglés: el resumen #m-en está abierto, sus enlaces llevan a apartados españoles que existen.
-// 5. El selector ES/EN: EN→ES quita el sufijo y devuelve los textos españoles; un enlace de la portada en inglés conserva el idioma.
+// 5. El selector ES/EN: EN→ES quita el sufijo y devuelve los textos españoles, el rótulo de las fuentes del pie incluido; un enlace de la
+//    portada en inglés conserva el idioma.
 // 6. axe-core (WCAG 2.2 AA) en la portada y en Método en inglés, y sin errores de consola ni peticiones fuera del sitio.
 // Uso: node idioma.mjs --dir ../.. [--out idioma.json]
 import fs from 'fs';
@@ -36,7 +37,7 @@ r.portada = await p.evaluate(() => ({
   hash: location.hash, lang: document.querySelector('#view .inicio')?.getAttribute('lang'), h2: document.querySelector('#view h2')?.textContent,
   grupos: [...document.querySelectorAll('#grupos button')].map(x => [x.textContent, x.getAttribute('lang')]),
   tabs: [...document.querySelectorAll('#tabs [role=tab]')].map(x => [x.textContent, x.getAttribute('lang')]),
-  aviso: document.getElementById('enav')?.textContent || '', pie: document.getElementById('pie-en')?.textContent || '',
+  aviso: document.getElementById('enav')?.textContent || '', pie: document.getElementById('pie-en')?.textContent || '', fuentes: document.querySelector('#fuentes > summary[lang=en]')?.textContent || '',
   cita: document.querySelector('#view .cita')?.textContent || '', doi: JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent).identifier,
   pulsado: document.querySelector('#idio button[aria-pressed=true]')?.dataset.lang, htmlLang: document.documentElement.lang,
   vistas: [...document.querySelectorAll('#view .rec a[href^="#"]')].map(a => a.getAttribute('href')),
@@ -49,6 +50,7 @@ if (P.grupos.some(([, l]) => l !== 'en')) fallos.push('hay grupos sin título in
 if (P.grupos.length !== pestanasES.length) fallos.push('no salen los mismos grupos en los dos idiomas');
 if (!/Minimal English version/.test(P.aviso)) fallos.push('falta el aviso de versión mínima');
 if (!/Seccionado cedido por el Instituto Nacional de Estadística/.test(P.pie)) fallos.push('el pie inglés no conserva la mención del INE');
+if (P.fuentes !== 'Sources (click to learn more)') fallos.push('las fuentes del pie no llevan su rótulo inglés');
 if (!P.cita.includes(P.doi) || !/\[Data set and web application\]/.test(P.cita)) fallos.push(`cita inglesa incompleta: ${P.cita}`);
 if (P.pulsado !== 'en' || P.htmlLang !== 'es') fallos.push('el selector no marca EN o el documento cambió su lang');
 if (JSON.stringify(P.vistas) !== JSON.stringify(vistasES)) fallos.push('las vistas de la portada inglesa no son las de la española');
@@ -86,8 +88,8 @@ await p.click(`#view .rec a[href="${P.vistas[0]}"]`); await estable(p);
 r.enlace = await p.evaluate(() => ({ hash: location.hash, tab: document.querySelector('#tabs [aria-selected=true]')?.textContent }));
 if (!/~lang=en/.test(r.enlace.hash)) fallos.push('un enlace de la portada inglesa pierde el idioma');
 await p.click('#idio button[data-lang="es"]'); await estable(p);
-r.es = await p.evaluate(() => ({ hash: location.hash, search: location.search, tab: document.querySelector('#tabs [aria-selected=true]')?.textContent, lang: document.querySelector('#tabs [aria-selected=true]')?.getAttribute('lang'), aviso: !!document.getElementById('enav'), pie: !!document.getElementById('pie-en'), sum: document.querySelector('#subd summary').textContent }));
-if (/lang=en/.test(r.es.hash + r.es.search) || r.es.lang || r.es.aviso || r.es.pie || r.es.sum !== 'Qué contiene y de qué fuentes') fallos.push(`ES no devuelve la página en español: ${JSON.stringify(r.es)}`);
+r.es = await p.evaluate(() => ({ hash: location.hash, search: location.search, tab: document.querySelector('#tabs [aria-selected=true]')?.textContent, lang: document.querySelector('#tabs [aria-selected=true]')?.getAttribute('lang'), aviso: !!document.getElementById('enav'), pie: !!document.getElementById('pie-en'), fuentes: document.querySelector('#fuentes > summary:not([lang])')?.textContent, sum: document.querySelector('#subd summary').textContent }));
+if (/lang=en/.test(r.es.hash + r.es.search) || r.es.lang || r.es.aviso || r.es.pie || r.es.fuentes !== 'Fuentes (clic para saber más)' || r.es.sum !== 'Qué contiene y de qué fuentes') fallos.push(`ES no devuelve la página en español: ${JSON.stringify(r.es)}`);
 await p.click('#idio button[data-lang="en"]'); await estable(p);
 r.en = await p.evaluate(() => ({ hash: location.hash, sum: document.querySelector('#subd summary').textContent }));
 if (!/~lang=en$/.test(r.en.hash) || r.en.sum !== 'What it contains and its sources') fallos.push('EN desde el selector no cambia la página');
