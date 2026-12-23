@@ -2,7 +2,7 @@
  "fecha": "2026-12-22",
  "generado": "2026-12-22T03:00:18Z",
  "script": "herramientas/vigila_fuentes.py referencia",
- "nota": "Huellas de referencia. INE: estado del servidor el día de «fecha» (la procedencia de datos/ no guarda huella de las descargas del INE); al generarla se comprueba que el último año y la fecha de modificación de cada tabla cuadran con datos/. Una entrada con «fecha» propia se renovó ese día. SERPAVI: enlace, fecha y tamaño de la base del Ministerio. Vivienda turística: ediciones de la tabla 5 y cabeceras de sus libros. IECA: dirección y huella SHA-256 de las respuestas con las que se construyó datos/, por número de consulta. Catálogo y temas_ieca: tablas por sección o distrito del INE y del IECA ya revisadas.",
+ "nota": "Huellas de referencia. INE: estado del servidor el día de «fecha» (la procedencia de datos/ no guarda huella de las descargas del INE); al generarla se comprueba que el último año y la fecha de modificación de cada tabla cuadran con datos/. Una entrada con «fecha» propia se renovó ese día. SERPAVI: enlace, fecha y tamaño de la base del Ministerio. Vivienda turística: ediciones de la tabla 5 y cabeceras de sus libros. IECA: dirección y huella SHA-256 de las respuestas con las que se construyó datos/, por número de consulta. Catálogo y temas_ieca: tablas por sección o distrito del INE y del IECA ya revisadas. BOJA: día hasta el que se han revisado las normas.",
  "ine": {
   "30842": {
    "ultimo_anio": 2024,
@@ -3031,5 +3031,8 @@
    ],
    "fecha": "2026-12-22"
   }
+ },
+ "boja": {
+  "hasta": "2026-12-23"
  }
 }

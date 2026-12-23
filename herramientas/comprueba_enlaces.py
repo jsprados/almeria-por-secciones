@@ -10,12 +10,16 @@ todas), para que falle también el enlace que responde pero ya lleva a otra pág
 
 Cada servidor se consulta de uno en uno, con la pausa de herramientas/vigila_fuentes.py; los servidores, a la vez.
 
-Uso: python3 herramientas/comprueba_enlaces.py [--solo boe.es] [--json informe.json]
-Códigos de salida: 0 todos comprobados; 1 alguno falla; 2 ninguno falla, pero alguno no ha respondido desde aquí.
+Lo ejecuta cada lunes el flujo .github/workflows/enlaces.yml, que abre una incidencia con los que fallan (--md).
+
+Uso: python3 herramientas/comprueba_enlaces.py [--solo boe.es] [--json informe.json] [--md incidencia.md]
+Códigos de salida: 0 todos comprobados; 1 alguno falla; 2 ninguno falla, pero alguno no ha respondido desde aquí (o el
+servidor rechaza a los programas: 401, 403 y 429).
 """
 import argparse
 import html
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -65,7 +69,7 @@ def comprueba(red: Red, url: str, frases: list[str]) -> tuple[str, str]:
     try:
         _, cab, cuerpo = red.get(pide, intentos=2, tiempo=60)
     except RuntimeError as e:
-        return ("falla" if re.match(r"HTTP 4(?!29)", str(e)) else "sin_respuesta"), str(e).split(" en http")[0]
+        return ("falla" if re.match(r"HTTP 4(?!0[13]|29)", str(e)) else "sin_respuesta"), str(e).split(" en http")[0]
     if cuerpo[:5] == b"%PDF-":
         t = texto_pdf(cuerpo)
         if t is None:
@@ -80,10 +84,20 @@ def comprueba(red: Red, url: str, frases: list[str]) -> tuple[str, str]:
     return ("falla", "no dice: " + " | ".join(faltan)) if faltan else ("bien", "")
 
 
+def incidencia_md(fallan: list) -> str:
+    return "\n".join([
+        "Al abrir los enlaces de las fuentes que enseña el pie de la página, estos ya no llevan a donde deben:", "",
+        *(f"- **{'; '.join(r['donde'])}**: {r['detalle']}. <{r['url']}>" for r in fallan), "",
+        "Para arreglarlo: buscar la dirección actual del mismo documento en la web del mismo organismo, cambiarla en "
+        "`datos/enlaces.json` y comprobarla con `herramientas/comprueba_enlaces.py`. Si el documento ya no está publicado, decide "
+        "el autor.", ""])
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--solo", help="solo las direcciones que contengan este texto")
     ap.add_argument("--json", help="fichero en el que se guarda el resultado de cada enlace")
+    ap.add_argument("--md", help="fichero en el que se escribe el aviso, si falla alguno")
     a = ap.parse_args()
     todos = enlaces(json.loads((DATOS / "enlaces.json").read_text(encoding="utf-8")))
     por_host: dict[str, list] = {}
@@ -109,6 +123,16 @@ def main() -> int:
     if a.json:
         with open(a.json, "w", encoding="utf-8") as f:
             json.dump({"recuento": n, "enlaces": res}, f, ensure_ascii=False, indent=1)
+    fallan, mudos = ([r for r in res if r["estado"] == e] for e in ("falla", "sin_respuesta"))
+    if a.md and fallan:
+        with open(a.md, "w", encoding="utf-8") as f:
+            f.write(incidencia_md(fallan))
+    if os.environ.get("GITHUB_ACTIONS"):  # notas en la página de la ejecución
+        print(f"::notice title=Enlaces de las fuentes::Direcciones: {len(res)}. Comprobadas: {n['bien']}. Fallan: {n['falla']}. "
+              f"Sin respuesta: {n['sin_respuesta']}")
+        for r in (fallan + mudos)[:10]:  # las que GitHub enseña por paso
+            nota = "Enlace que falla" if r["estado"] == "falla" else "Enlace sin respuesta desde GitHub"
+            print(f"::warning title={nota}::" + f"{'; '.join(r['donde'])}: {r['detalle']}. {r['url']}".replace("%", "%25"))
     return 1 if n["falla"] else 2 if n["sin_respuesta"] else 0
 
 
