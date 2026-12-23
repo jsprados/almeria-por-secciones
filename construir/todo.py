@@ -182,15 +182,15 @@ def construye_adrh(T, crudos, registro, G):
     # derivados
     UJ = json.load(open(os.path.join(RAIZ, 'datos', 'unidades.json'), encoding='utf-8'))
     ac = docs['n60x']['anios']
-    n60x, n60e = docs['n60x']['valores'], docs['n60e']['valores']
-    mujeres, hombres = docs['xr60Ma1864']['valores'], docs['xr60Ha1864']['valores']
+    brecha = lambda a, b, grupos: {**derivados.brechas(docs[a]['valores'], docs[b]['valores'], ac),
+                                   **derivados.brechas_propias(docs[a]['valores'], docs[b]['valores'], ag.PROPIOS, grupos)}
     der = {
         'rrh': ('30842', derivados.rrh(docs['rnh']['valores'], anios, UJ), anios,
                 'Renta neta media por hogar de la unidad entre la de su municipio, por 100.'),
-        'bpn': ('30849', {**derivados.brechas(n60x, n60e, ac), **derivados.brechas_propias(n60x, n60e, ac, ag.PROPIOS)}, ac,
+        'bpn': ('30849', brecha('n60x', 'n60e', ('la población extranjera', 'la población española')), ac,
                 'Porcentaje bajo el 60 % de la mediana de n60x menos el de n60e, en puntos; en los ámbitos propios, '
                 'diferencia de los dos agregados propios, solo si los dos tienen valor.'),
-        'bps': ('30848', {**derivados.brechas(mujeres, hombres, ac), **derivados.brechas_propias(mujeres, hombres, ac, ag.PROPIOS)}, ac,
+        'bps': ('30848', brecha('xr60Ma1864', 'xr60Ha1864', ('las mujeres de 18 a 64 años', 'los hombres de 18 a 64 años')), ac,
                 'Porcentaje bajo el 60 % de la mediana de xr60Ma1864 menos el de xr60Ha1864, en puntos; en los ámbitos propios, '
                 'diferencia de los dos agregados propios, solo si los dos tienen valor.'),
     }

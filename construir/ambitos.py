@@ -52,6 +52,8 @@ CON_SECCIONES = [nv for nv in NIVELES if nv != 'seccion']
 PROPIOS = [nv for nv in ag.PROPIOS if nv != 'provincia']
 LARGO = {'seccion': 10, 'distrito': 7}  # cifras del código
 SIN_POBLACION = [None, 'no_calculable', 'población 0']
+BALANEGRA = '04904'
+DENTRO_DE_BERJA = [None, 'no_procede', 'hasta 2015 el Padrón la cuenta dentro de Berja, municipio del que se segregó ese año']
 MIN_VIVIENDAS = 100  # viviendas principales para calcular la tenencia (umbral propio)
 
 PERTENENCIA = ('Pertenencia: las secciones de cada año que componen el territorio de la unidad (construir/insumos/territorio_anual.json); la que '
@@ -128,6 +130,8 @@ def poblacion_padron(T, doc):
         V[nv] = {c: [] for c in unidades[nv]}
         for y in doc['anios']:
             for c, (mm, celda) in A.miembros(nv, y, set(pob[y])).items():
+                if nv == 'municipio' and c == BALANEGRA and mm is None:
+                    celda = DENTRO_DE_BERJA
                 V[nv][c].append(list(celda) if mm is None else [_entero(_suma(mm, pob[y])), 'dato'])
     return V
 

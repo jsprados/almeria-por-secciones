@@ -56,7 +56,8 @@ OCULTO = [None, 'oculto', 'el INE protege el porcentaje por secreto estadístico
 SIN_SEPARAR = [None, 'no_procede', 'hasta agosto de 2023 el INE da un solo dato para Berja y Balanegra, segregada de Berja en 2015: no se pueden separar']
 OTRO_CODIGO = [None, 'no_procede', 'el INE divide las viviendas turísticas de la sección o el distrito de 2011 entre las viviendas del '
                'Censo de 2021 del mismo código, que puede ser otro territorio']
-SIN_CENSO_2011 = [None, 'no_calculable', 'el denominador es el Censo de 2011 y el INE no publica sus viviendas por sección, con las que se forma la unidad']
+SIN_CENSO_2011 = [None, 'no_calculable', 'faltan las viviendas del Censo de 2011 por sección, que son su denominador: el INE solo las da en '
+                  'una consulta manual y no están cargadas']
 SIN_SECCION_2021 = [None, 'no_calculable', 'el denominador es el Censo de 2021 y en su seccionado la unidad no tiene ninguna sección']
 SIN_COBERTURA = [None, 'sin_dato', 'alguna de sus unidades tiene el porcentaje oculto y sin ella no se llega al 95 % de la población']
 

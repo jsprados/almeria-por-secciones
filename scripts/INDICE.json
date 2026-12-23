@@ -207,13 +207,14 @@
   },
   {
    "ruta": "scripts/atlas-agregados-pendientes/textos.py",
-   "sha256": "f074f4740db66729f29ae222bc2bdb88af60a20341b57eb1f6528b99744ab957",
-   "lineas": 281,
+   "sha256": "28829c003d0f40bccc1224664cd8e09c93ae137a1a6def55f8e8169616a7bc10",
+   "lineas": 309,
    "descripcion": "Textos de datos/ que cambian al calcular los agregados pendientes (diciembre de 2026).",
    "nombra_datos": [
     "alqc_n",
     "alqu_n",
     "comprobaciones",
+    "dgm1",
     "dgmcu",
     "extremos",
     "ficha",
@@ -225,6 +226,7 @@
     "itniv",
     "ittipo",
     "manifiesto",
+    "perfil",
     "perfil_padron",
     "unidades"
    ],
@@ -232,8 +234,8 @@
   },
   {
    "ruta": "scripts/atlas-agregados-pendientes/viviendas_2011.py",
-   "sha256": "2f49ce93c07896477d398cdc5e9e9686adaeb0b610df374a22f9ba589d492374",
-   "lineas": 46,
+   "sha256": "88e31209fa63034809c34f52f745c06c80afcae502f8633c8fc4aef475cef16c",
+   "lineas": 47,
    "descripcion": "Escribe construir/insumos/viviendas_2011.json: viviendas familiares de cada municipio en el Censo de 2011, el denominador con",
    "nombra_datos": [
     "unidades"
@@ -634,8 +636,8 @@
   },
   {
    "ruta": "scripts/atlas-auditoria5/territorio_anual.py",
-   "sha256": "fb622e3f6a5d5243b68313d1d63c0b6cbc9d810a9096576bfd14d53f9bcae282",
-   "lineas": 257,
+   "sha256": "d3efa8edb1a18419d0457c6d5d5b719da4f2ffdd15194b070e2db982f08d2b59",
+   "lineas": 281,
    "descripcion": "Secciones de cada seccionado anual con las que se calculan los ámbitos propios que parten un municipio: barrio, zona de la",
    "nombra_datos": [
     "cpob",
@@ -1089,7 +1091,7 @@
   {
    "ruta": "scripts/atlas-github/genera_degurba_municipal.py",
    "origen": "escrito en el repositorio el 2026-12-14",
-   "sha256": "9491ef10a18571f5c33627e039a3fc62c6761018e0dca8cd3d5ccc48d24ef08e",
+   "sha256": "f918996213831a697b07f05e4cacc16183e8e6c6e94d561a7346a7b9a12aeebc",
    "lineas": 172,
    "descripcion": "Grado de urbanización oficial del IECA por municipio y provincia (14-12-2026).",
    "nombra_datos": [

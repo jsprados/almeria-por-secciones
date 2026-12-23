@@ -586,7 +586,8 @@ function cobMot(f,lv,c,y){const ca=cache['d:'+f]?.cobertura_agregado;if(!ca)retu
 // territorio aproximado (datos/unidades.json, «aproximacion»): con el seccionado del periodo, alguna sección cruza el límite de la unidad. Porcentaje de
 // la población contada que vive fuera y de la propia que falta; por debajo del 0,5 % no se avisa
 function aproxU(s,c,y){const K=M.fuentes[s?.g]?.casado,k=(K?.seccion||K?.distrito)?.[y]?.seccionado,a=UJ.aproximacion?.[c]?.[k];return a&&a[1]!=null&&Math.max(a[1],a[2])>=.5?{k,fuera:a[1],falta:a[2]}:null}
-const motivoND=(f,lv,c,y)=>{const o=bajaCob(f,lv,c,y);if(!o)return cobMot(f,lv,c,y)||'sin dato en el fichero';const ex=(o.excluidos||[]).map(nm);return `sin valor: el agregado cubriría solo el ${nf(o.pob_cubierta_pct,1)} % de la población${ex.length?` (quedan fuera ${ex.length>3?ex.length+' unidades con cota u oculto':lista(ex)})`:''}, por debajo del 95 % exigido`};
+// motivo de un «sin dato»: el de la cobertura, el que trae la propia celda o ninguno
+const SIND='sin dato en el fichero',motivoND=(f,lv,c,y)=>{const o=bajaCob(f,lv,c,y),r2=recF(f,lv,c,y)?.[2];if(!o)return cobMot(f,lv,c,y)||(r2?`sin valor: ${r2}`:SIND);const ex=(o.excluidos||[]).map(nm);return `sin valor: el agregado cubriría solo el ${nf(o.pob_cubierta_pct,1)} % de la población${ex.length?` (quedan fuera ${ex.length>3?ex.length+' unidades con cota u oculto':lista(ex)})`:''}, por debajo del 95 % exigido`};
 function levOff(I,lv){if(I&&!okLev(I,lv))return I.noagg||'Sin dato en este ámbito.';return null}
 const pre=e=>e==='cota_inferior'?'≤ ':e==='cota_superior'?'≥ ':'';
 // C8: población de la unidad con la misma fuente y año que el indicador; base pequeña si es menor que BASE

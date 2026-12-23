@@ -99,7 +99,7 @@ function frase(){
  const s=srcFor(I,S.l,S.y),r=s?recF(s.f,S.l,S.c,S.y):null,x=st(r),du=deUnidad(S.c);
  // E13e: con un sujeto que acaba en «la mediana», la unidad va entre comas («…de la mediana, en Almería,») para que no se lea como «mediana de Almería»
  const SD=/mediana$/.test(suj)?`${suj}, ${du.replace(/^del /,'en el ').replace(/^de /,'en ')},`:`${suj} ${du}`;
- if(x==='nd'){const ag=s&&s.g==='adrh'&&PROP.includes(S.l)&&!s.ay.includes(S.y);const bc=s&&(bajaCob(s.f,S.l,S.c,S.y)||cobMot(s.f,S.l,S.c,S.y));el.textContent=`En ${perL(S.y)}, ${SD} no tiene ${ag?`dato: el agregado de este indicador solo se calcula para ${rangoP(s.ay)}`:bc?motivoND(s.f,S.l,S.c,S.y).replace(/^sin valor: /,'valor: '):`dato en el fichero`}.`;return}
+ if(x==='nd'){const ag=s&&s.g==='adrh'&&PROP.includes(S.l)&&!s.ay.includes(S.y);const mt=s?motivoND(s.f,S.l,S.c,S.y):SIND;el.textContent=`En ${perL(S.y)}, ${SD} no tiene ${ag?`dato: el agregado de este indicador solo se calcula para ${rangoP(s.ay)}`:mt===SIND?`dato en el fichero`:mt.replace(/^sin valor: /,'valor: ')}.`;return}
  if(x==='oc'){el.textContent=`En ${perL(S.y)}, ${SD} está oculto por secreto estadístico.`;return}
  if(x==='nc'){el.textContent=`En ${perL(S.y)}, ${SD} no es calculable: ${r[2]||'el denominador es 0'}.`;return}
  // P04: lo que no procede se dice como tal (nunca como 0) y una categoría no se compara ni se ordena

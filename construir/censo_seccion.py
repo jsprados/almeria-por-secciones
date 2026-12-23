@@ -234,6 +234,13 @@ INDICES = {
 
 # ---------- secciones de cada unidad
 
+def sin_fuente(secciones, presentes):
+    """Celda de una unidad que tiene secciones sin dato en la fuente."""
+    faltan = sorted({s for s in secciones if s not in presentes})
+    cuales = f'su sección {faltan[0]}' if len(faltan) == 1 else f'{len(faltan)} de sus {len(set(secciones))} secciones'
+    return [None, 'sin_dato', f'la fuente no da ese año el dato de {cuales}']
+
+
 class Asignacion:
     """Secciones de cada unidad en cada año, con su cuota."""
     DIRECTO = {'seccion': lambda s: s, 'distrito': lambda s: s[:7], 'municipio': lambda s: s[:5], 'provincia': lambda s: s[:2]}
@@ -261,8 +268,10 @@ class Asignacion:
                 mm = mm and [x for ml, mc, w in mm for x in (secciones[mc] if ml == 'municipio' else [(mc, w)])]
             if motivo:
                 out[c] = None, [None, 'no_procede', motivo]
-            elif not mm or any(s not in presentes for s, _ in mm):
+            elif not mm:
                 out[c] = None, [None, 'sin_dato']
+            elif any(s not in presentes for s, _ in mm):
+                out[c] = None, sin_fuente([s for s, _ in mm], presentes)
             else:
                 out[c] = mm, None
         return out

@@ -34,7 +34,7 @@ Resultado del 22-12-2026 (versión 1.5.0): 407 series, 1.479.780 celdas comparad
 - El IPVA, SERPAVI, las viviendas turísticas, EPABRA y SIMA van aparte: si una de estas fuentes falla, sus ficheros se quedan como están, se dice en `pendientes.md` y el resto sigue.
 - **Nada se borra.** `actualiza.py` se para sin escribir si lo generado no trae un nivel, una unidad o un año que está publicado, o si trae un indicador que `datos/` no tiene: uno nuevo entra a mano, con su método.
 
-`actualiza.py` conserva la procedencia publicada (método, casado, notas) y cambia solo años, niveles, fechas, huellas, valores y cobertura. Después rehace lo que depende de los datos: el manifiesto, los controles que enseña Método (`datos/comprobaciones.json`), los ámbitos propios de las fuentes que no se vuelven a descargar y los compendios `ficha.json` y `extremos.json`.
+`actualiza.py` conserva la procedencia publicada (método, casado, notas) y cambia solo años, niveles, fechas, huellas, valores y cobertura. Después rehace lo que depende de los datos: el manifiesto, los controles que enseña Método (`datos/comprobaciones.json`), los ámbitos propios de las fuentes que no se vuelven a descargar y los compendios `ficha.json`, `extremos.json` y `zona.json`.
 
 El flujo `.github/workflows/actualiza-datos.yml` hace las dos órdenes con ficheros recién descargados, pasa el comprobador y, si algo cambia, abre una pull request en borrador desde una rama `datos/actualizacion-<fecha>-<huella>` con el informe y lanza sobre ella Comprobaciones, Navegador y Cadena. Una sola a la vez. Lo lanza la vigilancia semanal (`vigila-fuentes.yml`) cuando detecta cambios, a mano o el día 3 de cada mes. Ni el flujo ni la fusión republican la página de claude.ai. `.github/workflows/cadena.yml` ejecuta `todo.py` en cada cambio de `construir/`, `datos/` o `geo/`, con los ficheros de origen en caché.
 
@@ -73,16 +73,18 @@ El flujo `.github/workflows/actualiza-datos.yml` hace las dos órdenes con fiche
 | `ine.py` | Descarga con reintentos y huella; lectura de series; los cinco estados desde el campo Notas; códigos como texto |
 | `libro.py` | Lectura de libros xlsx grandes sin cargarlos enteros |
 | `altas.py` | Años ya casados y años nuevos: condiciones para que entren solos |
-| `agregados.py` | Ámbitos propios: pertenencia de cada año, regla 4 (cotas y ocultos fuera, 95 % de cobertura) y ponderadores |
+| `agregados.py`, `grupos.py` | Ámbitos propios: pertenencia de cada año, regla 4 (cotas y ocultos fuera, 95 % de cobertura) y ponderadores; `grupos.py`, la población de cada grupo de sexo, edad o nacionalidad, del Padrón o del Censo |
 | `adrh.py`, `derivados.py` | ADRH y sus derivados (rrh, bpn, bps) |
 | `censo.py`, `censo_seccion.py` | Censo Anual: población y los demás bloques; perfil demográfico |
 | `padron.py` | Padrón continuo, 2011-2022, con las fórmulas del Censo Anual, y su distancia con el Censo en 2021 |
-| `densidad.py` | den, cden y pdden, con la superficie de cada seccionado |
-| `trayectoria.py` | Índice propio de nivel y trayectoria |
+| `densidad.py` | den, cden y pdden, con la superficie de cada seccionado: en barrios, zonas de la capital y zonas ERACIS, la de sus secciones enteras |
+| `trayectoria.py` | Índice propio de nivel y trayectoria, en todos los niveles |
 | `ipva.py`, `serpavi.py`, `turisticas.py`, `ieca.py` | Las fuentes que van aparte. `ieca.py --fuente epabra --anios 2016-2025 --descargar --crudos <carpeta>` comprueba además que años ya cargados se rehacen sin diferencias |
+| `epabra.py` | Agregados propios de EPABRA, que el IECA publica solo por sección y como tasas: cada una, con la población de su grupo como peso |
+| `urbanizacion.py` | Grado de urbanización en los ámbitos que reúnen secciones, con la población de la malla y la regla de Eurostat |
 | `censo_medida.py` | Consultas a medida del Censo de 2021: umbrales propios y suma de los ámbitos propios |
 | `ambitos.py` | Ámbitos propios de las fuentes que se cargaron una sola vez, a partir de los recuentos por sección de `datos/`: nacionalidad por país y pirámide de población del Padrón, establecimientos, consultas a medida del Censo de 2021 (hogares, residencia, empleo y vivienda) y elecciones |
-| `controles.py`, `compendios.py` | Controles que enseña Método; `ficha.json` y `extremos.json` |
+| `controles.py`, `compendios.py` | Controles que enseña Método; `ficha.json`, `extremos.json` y `zona.json` (lo que necesita la zona a medida: superficies de cada seccionado y equivalencia de sus secciones con las de hoy) |
 | `manifiesto.py` | Entradas del manifiesto de las fuentes de la cadena |
 | `escritura.py`, `compara.py` | Procedencia y paquetes; comparación con `datos/` e informe |
 | `d4_no_calculable.py` | Comprobación suelta del estado `no_calculable` en los cocientes del Censo |
@@ -98,12 +100,15 @@ No salen de las tablas; la cadena los lee del repositorio.
 | `datos/unidades.json` | Pertenencia de cada sección y municipio a los ámbitos propios, con el seccionado de 2026, y superficie | Fases territoriales; superficies, `scripts/atlas-auditoria5/superficies_unidades.py` |
 | `datos/manifiesto.json` | Seccionado con el que casa cada año de cada fuente | La cadena, al dar de alta un año |
 | `geo/seccion_anual.json`, `geo/distrito_anual.json`, `geo/seccion_2026.json` | Códigos y contornos de cada seccionado cargado (2011 a 2024 y 2026) | `scripts/atlas-auditoria5/geometria_anual.py` |
-| `insumos/territorio_anual.json` | Por seccionado, las secciones que componen cada barrio, zona de la capital, zona ERACIS y arciprestazgo partido, o la que cruza su límite | `scripts/atlas-auditoria5/territorio_anual.py` |
+| `insumos/territorio_anual.json` | Por seccionado, las secciones que componen cada barrio, zona de la capital, zona ERACIS, centro de servicios sociales y arciprestazgo partido; las que cruzan un límite, con la población que queda a cada lado, y la equivalencia de cada sección con las de 2026 | `scripts/atlas-auditoria5/territorio_anual.py` |
 | `insumos/superficies.json` | Superficie de secciones y distritos en cada seccionado, sin simplificar | `scripts/atlas-auditoria5/superficies.py` |
-| `insumos/contorno_2016_2026.json` | Superficie común de cada sección de 2026 con la del mismo código en 2016 | `scripts/atlas-auditoria5/contorno_2016_2026.py` |
+| `insumos/contorno_2016_2026.json` | Superficie común de cada unidad de 2026 con la de 2016 | `scripts/atlas-auditoria5/contorno_2016_2026.py` |
 | `insumos/asignacion_capital_p07.json` | Secciones de los cuatro centros de servicios sociales de la capital, con su peso de superficie, y su validez por seccionado (fuente: Ayuntamiento de Almería) | Fase P07 |
+| `insumos/padron_grupos.json` | Población por sexo y grupos quinquenales de edad de cada sección en el Padrón de 2022, el año que no está en `datos/perfil_padron.json` | `scripts/atlas-agregados-pendientes/padron_grupos.py` |
+| `insumos/degurba_2024.json` | Población de cada sección por tipo de celda de la malla DEGURBA de 250 m (IECA) | `scripts/atlas-agregados-pendientes/degurba_secciones.py` |
 | `insumos/padron.json` | Los 22 recuentos por sección y año del Padrón continuo, contrastados con las tablas municipales del INE | `scripts/atlas-auditoria5/padron_recuentos.py` |
 | `insumos/censo_medida_2021.json` | Recuentos por municipio y sección de las consultas a medida del Censo de 2021 (hogares, personas, ocupados y viviendas) | `scripts/atlas-auditoria5/carga_censo_medida.py` |
+| `insumos/viviendas_2011.json` | Viviendas familiares del Censo de 2011 por municipio (tabla 9mun04), denominador de la vivienda turística hasta febrero de 2023 | `scripts/atlas-agregados-pendientes/viviendas_2011.py` |
 | `insumos/vivienda_2021.json` | Viviendas familiares del Censo de 2021 por sección, de la consulta a medida del INE | `scripts/atlas-auditoria5/vivienda_2021.py` |
 
 ## Un seccionado nuevo
@@ -112,7 +117,7 @@ El INE publica un seccionado cada año y la vigilancia avisa cuando está. Las s
 
 1. `geometria_anual.py CARPETA . AÑO`: añade el año a `geo/` y al manifiesto.
 2. `superficies.py CARPETA construir/insumos/superficies.json AÑO`.
-3. `territorio_anual.py CARPETA . 2026 AÑO`: dice qué barrios y zonas se siguen componiendo con secciones enteras y cuáles no. Conserva los años ya calculados, salvo que haya cambiado una delimitación o el seccionado de referencia: entonces pide pasarlos todos.
+3. `territorio_anual.py CARPETA . 2026 AÑO`: dice qué barrios y zonas se siguen componiendo con secciones enteras y, si alguna cruza un límite, a qué unidad va y cuánta población queda del otro lado. Conserva los años ya calculados, salvo que haya cambiado una delimitación o el seccionado de referencia: entonces pide pasarlos todos.
 4. `python3 construir/todo.py …`: los años que esperaban ese seccionado entran con su propio casado.
 
 Los tres scripts están en `scripts/atlas-auditoria5/`. Si además el seccionado nuevo pasa a ser el de referencia del mapa, hay que rehacer `datos/unidades.json` (asignación de las secciones nuevas a barrio, zona de servicios sociales, zona ERACIS y arciprestazgo), los cambios de contorno (`scripts/atlas-series-robustas`) y el callejero (`scripts/atlas-callejero/genera_callejero.py`). Esa asignación es una decisión, no un cálculo.

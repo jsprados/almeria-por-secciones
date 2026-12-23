@@ -37,6 +37,7 @@ function zMedia(vals,pesos,ok){
 // k: indicador del Atlas; mm: unidades; celda(f,c): [valor, estado] del año; hab(c): habitantes en el Padrón o el Censo; km2(c): superficie
 function zAgrega(k,mm,celda,hab,km2){
  const suma=k==='pob'||k==='den',V=(f,c)=>celda(f,c)[0],es=(f,c)=>celda(f,c)[1]==='dato',vals=mm.map(c=>celda(suma?'pob':k,c));
+ if(mm.length===1&&!suma&&vals[0][1]==='dato')return {r:vals[0].slice(0,2),cob:100,fuera:[],sinPeso:[]}; // nada que ponderar: vale aunque su peso sea una cota
  const m=ZPESO[k],otro={h:'thog',rb:'rbp',esp:'ext',ext:'ext'}[m]; // el otro fichero del que sale el ponderador, con la población
  const peso=c=>{const p=V('pob',c),x=otro?V(otro,c):0;return p==null||x==null?null:m==='p'?p:m==='h'?(x?p/x:null):m==='rb'?p*x:p*(m==='ext'?x:100-x)/100};
  const pesos=suma?mm.map(hab):mm.map(peso),ok=vals.map((v,i)=>v[1]==='dato'&&(suma||es('pob',mm[i])&&(!otro||es(otro,mm[i]))));

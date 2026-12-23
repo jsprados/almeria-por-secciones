@@ -12,6 +12,7 @@ pone de acuerdo con lo que ahora hace la cadena:
   nombre oficial de EPABRA (web del IECA); los dos, comprobados el 23 de diciembre de 2026;
 - la tercera tabla del perfil demográfico: nacidos en el extranjero, para la zona a medida;
 - el contraste del grado de urbanización de los municipios, que ahora se hace con la población de la malla;
+- por qué Balanegra no tiene clase de urbanización en 2002;
 - en datos/comprobaciones.json, los controles de los cálculos de antes, que ya no existen.
 El glosario se cambia en scripts/atlas-p14/glosario_fuente.py, que escribe datos/glosario.json.
 
@@ -207,6 +208,19 @@ EUROPEAS = ('Europeas de 2024: el Interior ya usa en ese fichero los códigos de
             'la provincia.')
 
 
+def clase_2002(docs):
+    """Motivo de la clase de 2002 de Balanegra, que no lo decía."""
+    d = docs['dgm1.json']
+    celda = d['valores']['municipio']['04904'][d['anios'].index(2002)]
+    if celda[1] != 'no_procede':
+        raise SystemExit(f'clase de Balanegra en 2002: {celda}')
+    nueva = [None, 'no_procede', 'el municipio se segregó de Berja en 2015']
+    if celda == nueva:
+        return set()
+    celda[:] = nueva
+    return {'dgm1.json'}
+
+
 def casado_distritos(man, indicadores):
     """Las fuentes que hasta ahora solo tenían secciones llevan también distritos: con qué contornos se dibuja cada año."""
     dibujados = altas.dibujados(RAIZ)
@@ -274,7 +288,7 @@ def main():
             if isinstance(d, dict) and ('valores' in d or 'indicadores' in d and isinstance(d['indicadores'], dict)
                                         or f == 'perfil_padron.json'):
                 docs[f] = d
-    tocados = procedencias(docs)
+    tocados = procedencias(docs) | clase_2002(docs)
     indicadores = compara.indicadores(DATOS)
     manifiesto(sueltos['manifiesto.json'], indicadores)
     casado_distritos(sueltos['manifiesto.json'], indicadores)

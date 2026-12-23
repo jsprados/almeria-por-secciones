@@ -77,7 +77,7 @@ def main():
     def cel1(c, y):
         f = n1[c].get(y, '')
         if f == '':
-            return [None, 'no_procede']  # n.e.: el municipio no existía ese año (Balanegra, 2002)
+            return [None, 'no_procede', 'el municipio se segregó de Berja en 2015']  # n.e.: no existía ese año (Balanegra, 2002)
         return [id1[f], 'dato']
 
     base = {'fuente': 'IECA, Clasificación del grado de urbanización (DEGURBA) de los municipios andaluces',

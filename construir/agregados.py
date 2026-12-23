@@ -181,8 +181,10 @@ def agrega(T, V, anios, modo, decimales, ponderador, anios_pob, niveles=PROPIOS)
                 if motivo:
                     fila.append([None, 'no_procede', motivo])
                     continue
-                vals = [_celda(V, ml, mc, i) for ml, mc, _ in mm]
-                if modo == 'suma':
+                vals, sin_peso = [_celda(V, ml, mc, i) for ml, mc, _ in mm], []
+                if len(mm) == 1 and mm[0][2] == 1 and vals[0][1] == 'dato':  # nada que ponderar: vale aunque su peso sea una cota
+                    v, cov, exc = vals[0][0], 100.0, []
+                elif modo == 'suma':
                     v, cov = suma4(vals, [w for *_, w in mm], [ponderador.habitantes(mc, ip) for _, mc, _ in mm])
                     exc = [mc for (ml, mc, _), (vv, s) in zip(mm, vals) if s != 'dato']
                 else:
@@ -196,7 +198,7 @@ def agrega(T, V, anios, modo, decimales, ponderador, anios_pob, niveles=PROPIOS)
                     fila.append([round(v, decimales) if decimales else int(round(v)), 'dato'])
                 cc[str(y)] = {'miembros': len(mm), 'excluidos': exc, 'pob_cubierta_pct': cov,
                               'estado': fila[-1][1], 'regla': REGLA}
-                if modo != 'suma' and sin_peso:  # el porcentaje cubierto se calcula sin ellos: no se sabe cuánto pesan
+                if sin_peso:  # el porcentaje cubierto se calcula sin ellos: no se sabe cuánto pesan
                     cc[str(y)]['sin_poblacion_conocida'] = sin_peso
             out[nivel][c] = fila
             cob[nivel][c] = cc

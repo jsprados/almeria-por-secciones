@@ -107,8 +107,10 @@ def poblacion(T, R):
             del cuota[BALANEGRA]
         elif not separados and cuota.keys() & {BERJA, BALANEGRA}:
             return list(SIN_SEPARAR)
-        if not cuota or not cuota.keys() <= P[y].keys():
+        if not cuota:
             return [None, 'sin_dato']
+        if not cuota.keys() <= P[y].keys():
+            return cs.sin_fuente(cuota, P[y])
         return [int(round(sum(P[y][m] * w for m, w in cuota.items()))), 'dato']
 
     unidades = {nv: sorted({s[:n] for ss in R.values() for s in ss}) for nv, n in DIRECTOS.items()}

@@ -165,7 +165,7 @@ function difer0(k,me,r){const I=IND[k];if(k==='pob'||k==='cpob'||IND[k]?.parte)r
  if(r[0]===0||I.src.some(s=>MF(s.f).escala==='divergente')){const x=me[0]-r[0];return {t:`${x>=0?'+':'−'}${I.f(Math.abs(x))}`,x,abs:true}}
  const x=100*(me[0]/r[0]-1);return {t:`${x>=0?'+':'−'}${nf(Math.abs(x),1)} %`,x}}
 // A3: motivo de un «sin dato», el mismo que da la frase del bloque
-const ndMot=(s,lv,c,y)=>{if(!s)return '';if(s.g==='adrh'&&PROP.includes(lv)&&!s.ay.includes(String(y)))return `agregado solo para ${rangoP(s.ay)}`;return bajaCob(s.f,lv,c,y)||cobMot(s.f,lv,c,y)?motivoND(s.f,lv,c,y).replace(/^sin valor: /,''):''};
+const ndMot=(s,lv,c,y)=>{if(!s)return '';if(s.g==='adrh'&&PROP.includes(lv)&&!s.ay.includes(String(y)))return `agregado solo para ${rangoP(s.ay)}`;const m=motivoND(s.f,lv,c,y);return m===SIND?'':m.replace(/^sin valor: /,'')};
 // P6 (auditoría 2): la ficha lee datos/ficha.json, extracto literal de las celdas que muestra, en vez de los ficheros completos.
 // Si falta alguna celda en el extracto, carga los ficheros completos (nunca muestra un «sin dato» por falta de extracto).
 let FXP=null;

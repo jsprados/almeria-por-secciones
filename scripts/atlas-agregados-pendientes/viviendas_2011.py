@@ -3,8 +3,9 @@
 el que el INE calcula el porcentaje de viviendas turísticas hasta febrero de 2023 (construir/turisticas.py).
 
 Origen: tabla 9mun04 de los Censos de Población y Viviendas 2011 (INE). Balanegra, segregada de Berja en 2015, no tiene fila:
-sus viviendas van en Berja, igual que en las viviendas turísticas de esas ediciones. El INE no publica estas viviendas por
-sección: las del índice del Censo de 2011 por secciones ya no están en su web.
+sus viviendas van en Berja, igual que en las viviendas turísticas de esas ediciones. Por sección, el INE solo las da en su
+consulta a medida (https://www.ine.es/censos2011/tablas/Inicio.do), que pide escribir a mano el número de una imagen: no están
+cargadas. Los ficheros de indicadores por sección del Censo de 2011 ya no están en su web (consultado el 23-12-2026).
 
 Uso: python3 viviendas_2011.py 9mun04.csv_bdsc REPOSITORIO FECHA_DE_CONSULTA
 """
