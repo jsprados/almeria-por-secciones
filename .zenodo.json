@@ -1,7 +1,7 @@
 {
   "title": "ATLAS ALMERÍA: Estadísticas interactivas por sección censal",
   "upload_type": "software",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "description": "<p>Sistema web estático de datos territoriales de la provincia de Almería (España) a escala de sección censal, con sus agregados a distrito, municipio, comarca, provincia y agrupaciones propias (arciprestazgos, zonas de servicios sociales, partidos judiciales, distritos sanitarios y zonas básicas de salud, barrios de la capital y zonas desfavorecidas de la ERACIS).</p><p>Reúne indicadores de renta y desigualdad (INE, Atlas de distribución de renta de los hogares), población (INE, Censo Anual de Población; IECA), empleo, pensiones y nacionalidad (IECA, EPABRA), alquiler (Ministerio de Vivienda, SERPAVI; INE), viviendas turísticas (INE), actividad económica y grado de urbanización (IECA) y resultados electorales (Ministerio del Interior y Junta de Andalucía). Para cada unidad muestra ficha, mapa coroplético, ranking y evolución temporal. Solo usa datos publicados, señala el secreto estadístico y documenta la procedencia de cada indicador en datos/manifiesto.json.</p><p>Página en línea: <a href=\"https://atlasalmeria.es/\">https://atlasalmeria.es/</a></p>",
   "creators": [
     {

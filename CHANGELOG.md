@@ -1,6 +1,8 @@
 # Registro de cambios
 
-## Después de la 1.5.0
+## 1.5.1, 23 de diciembre de 2026
+
+Página pública: versión del artefacto que publica esta entrada (su número va en el mensaje del commit). Recoge lo publicado después de la etiqueta v1.5.0 (commit 087d630), en las PR 45 a 48. Entre todos los niveles hay 1.532.426 valores publicados donde había 1.417.373, sin contar elecciones. No se pierde ninguno, y de los que había cambian 49: 28 recuentos de viviendas alquiladas, que pasan a enteros, y 21 cotas que se redondeaban hacia el lado contrario.
 
 ### Agregados que la fuente solo acota: «≤» y «≥»
 Un agregado cuyas unidades con dato no llegan al 95 % de la población quedaba sin valor. Ahora, si el INE o el IECA acotan las demás hacia el mismo lado y se conoce el peso de todas, lleva la cota que resulta: en 2024, la renta neta media por persona de La Chanca-Pescadería es ≤ 7.326 €. Son 5.252 cotas: 3.364 del Atlas de renta (604 con «≤» y 2.760 con «≥») y 1.888 de empleo y pensiones (1.207 y 681). Por ámbitos, 1.272 en zonas de la capital, 908 en zonas ERACIS, 858 en barrios, 626 en zonas de servicios sociales, 590 en distritos, 465 en municipios y 533 en los demás. Ninguna cifra publicada sin signo cambia.
@@ -15,9 +17,9 @@ Un agregado cuyas unidades con dato no llegan al 95 % de la población quedaba s
 - Comprobador: regla E17, que cada «≤» o «≥» de un agregado propio nombre las unidades acotadas que lo justifican. El banco de regresión pasa a 109 vistas y `zona.mjs` compara también el signo.
 
 ### Superficie, densidad y agregados que faltaban
-Revisión de todo lo que la página dejaba sin agregar. Entre todos los niveles hay 1.527.174 valores publicados donde había 1.417.373, sin contar elecciones: en barrios, de 47.457 a 68.261; en zonas de la capital, de 48.629 a 71.084; en zonas ERACIS, de 12.911 a 18.306; en zonas de servicios sociales, de 27.879 a 38.573; en distritos, de 228.684 a 251.470; en municipios, de 152.146 a 166.870. No falta ninguna cifra de las que había y no cambia ninguna, salvo 28 recuentos de viviendas alquiladas en los cuatro centros de servicios sociales de la capital, que pasan a enteros.
+Revisión de todo lo que la página dejaba sin agregar. Entre todos los niveles hay 1.527.174 valores publicados donde había 1.417.373, sin contar elecciones: en barrios, de 47.457 a 68.261; en zonas de la capital, de 48.629 a 71.084; en zonas ERACIS, de 12.911 a 18.306; en zonas de servicios sociales, de 27.879 a 38.573; en distritos, de 228.684 a 251.470; en municipios, de 152.146 a 166.870. No falta ninguna cifra de las que había y no cambia ninguna, salvo 28 recuentos de viviendas alquiladas en el centro de servicios sociales Rambla Belén-Amatisteros, que pasan a enteros.
 
-- Superficie y densidad: barrios, zonas de la capital y zonas ERACIS las tienen en todos los años, también la densidad de viviendas turísticas. Son las de sus secciones enteras, que pueden incluir monte, puerto, rambla o suelo rústico, y la página lo advierte. Antes ponía «no procede».
+- Superficie y densidad: barrios, zonas de la capital y zonas ERACIS las tienen en todos los años, también la densidad de viviendas turísticas, salvo El Barranquete (Níjar): hasta el seccionado de 2022, ninguna sección tiene dentro de la zona la mayoría de su población. Son las de sus secciones enteras, que pueden incluir monte, puerto, rambla o suelo rústico, y la página lo advierte. Antes ponía «no procede».
 - Años que faltaban: si una sección cruzaba el límite de un barrio o de una zona, la unidad quedaba sin dato ese año. Ahora la sección cuenta entera en la unidad donde vive la mayoría de su población, y la página dice qué parte de la población contada vive fuera y qué parte de la propia falta. Barrios con dato en el Padrón: de 22 a 38 de 38 en 2011, de 29 a 38 en 2016 y de 35 a 38 en 2022. Los cuatro centros de servicios sociales de la capital, que comparten secciones, se reparten las que tienen en común y dan también todos los años.
 - Empleo y pensiones (IECA, EPABRA), que el IECA publica solo por sección y como tasas: llegan a distrito, municipio, provincia y todos los ámbitos propios, cada una ponderada por la población de su denominador. Son agregados del atlas, rotulados como tales.
 - Llegan también a los ámbitos propios los umbrales de renta por sexo y sus cruces con la edad y la nacionalidad, la brecha de riesgo por sexo, el índice de nivel y trayectoria y el grado de urbanización.
@@ -38,7 +40,7 @@ Revisión de todo lo que la página dejaba sin agregar. Entre todos los niveles 
 
 ### Fuentes del pie: plegadas, una por guion y con sus enlaces
 - El pie de la página era un solo párrafo con 24 fuentes y seis enlaces. Ahora queda a la vista la mención del INE y, debajo, «Fuentes (clic para saber más)», plegado: al abrirlo hay un guion por fuente, en letra pequeña, con el mismo texto de antes y sus enlaces. Las tablas del INE van una a una, y cada número lleva a su tabla. Al imprimir, sale desplegado.
-- 115 enlaces a 107 direcciones, abiertas y comprobadas una a una: 33 tablas del INE, las del Padrón de Almería de 2011 a 2022, las consultas del IECA, las normas en el BOJA y el BOE, los resultados electorales, SERPAVI y los planes locales de la ERACIS que están publicados.
+- 116 enlaces a 108 direcciones, abiertas y comprobadas una a una: 33 tablas del INE, las del Padrón de Almería de 2011 a 2022, las consultas del IECA, las normas en el BOJA y el BOE, los resultados electorales, SERPAVI y los planes locales de la ERACIS que están publicados.
 - Entran tres fuentes que la página usa y el pie no citaba: el índice de precios del alquiler (IPVA), el Callejero del Censo Electoral y el Catálogo de Barrios Vulnerables de 2011.
 - `datos/enlaces.json`, nuevo, guarda los enlaces y lo que tiene que decir cada página de destino. `herramientas/comprueba_enlaces.py`, nuevo, los abre y lo comprueba. `pruebas/navegador/fuentes.mjs`, nueva: que no falte ninguna fuente, que cada texto esté entero y que cada tabla tenga su enlace.
 
@@ -46,6 +48,9 @@ Revisión de todo lo que la página dejaba sin agregar. Entre todos los niveles 
 - `enlaces.yml`, flujo nuevo: cada lunes abre los enlaces de las fuentes del pie y, si alguno ya no lleva a su fuente, abre una incidencia con la lista. También se ejecuta en una *pull request* que toque el registro.
 - La vigilancia de datos nuevos mira además si el BOJA publica una norma que pueda cambiar un ámbito (mapas de servicios sociales, de atención primaria y de comarcas, ERACIS, municipio nuevo en Almería) y si el IECA ofrece ya otra edición de los establecimientos geolocalizados o de la malla del grado de urbanización. Antes solo recordaba, al año de la carga, que tocaba mirar los establecimientos.
 - El README explica la revisión de los lunes: lo claro que pasa todas las comprobaciones se publica con aviso al autor; lo demás espera su decisión.
+
+### Metadatos
+- Versión 1.5.1 en `CITATION.cff`, `.zenodo.json` y el JSON-LD de `index.html`.
 
 ## 1.5.0, 22 de diciembre de 2026
 
