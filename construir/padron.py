@@ -150,9 +150,7 @@ def construye(raiz, insumos, del_censo):
                         x = cs.indice(como, [cs.prorratea(C[s][cs.INDICES[como][0]], w) for s, w in mm])
                     elif como == 'clqm':
                         municipio = mm[0][0][:5]
-                        del_municipio = municipios[municipio]
-                        x = cs.localizacion(d['66475'], por_municipio[municipio], len(del_municipio),
-                                            len({s[:7] for s in del_municipio}) if nv == 'distrito' else None)
+                        x = cs.sin_municipio(mm, municipios[municipio], nv) or cs.localizacion(d['66475'], por_municipio[municipio])
                     else:
                         tabla, formula, _ = cs.INDICADORES[como]
                         x = formula(d[tabla])

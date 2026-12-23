@@ -11,8 +11,7 @@ demás los cargaron una sola vez los programas archivados en scripts/.
 
 - np<país>, pp<país>, ppob: recuentos sumados y porcentaje después de sumar, en los catorce niveles.
 - nd<país>, ni<país>: disimilitud y aislamiento, en los niveles que reúnen secciones, con las condiciones de censo_seccion.
-- nq<país>: cociente de localización de la sección, el distrito, el barrio, la zona de la capital y la zona ERACIS
-  respecto a su municipio.
+- nq<país>: cociente de localización respecto a su municipio, en las unidades que son parte de uno (censo_seccion.PARTES).
 - est, e10p, emil y los establecimientos por actividad: recuentos sumados; las tasas, después de sumar.
 - ideg1, ideg2, idgcu, idgau, idgru y dgmcu, dgmau, dgmru: urbanizacion.py.
 - los catorce indicadores de EPABRA que se agregan: epabra.py.
@@ -45,7 +44,7 @@ import epabra  # noqa: E402
 import grupos  # noqa: E402
 import manifiesto  # noqa: E402
 import urbanizacion  # noqa: E402
-from censo_seccion import DISTRITO_UNICO, PARTES, SECCION_UNICA, Asignacion, sin_indice  # noqa: E402
+from censo_seccion import PARTES, Asignacion, sin_indice, sin_municipio  # noqa: E402
 
 NIVELES = ['provincia', 'comarca', 'arciprestazgo', 'municipio', 'distrito', 'seccion', 'areass', 'zonass', 'zonacap',
            'pjud', 'dsalud', 'zbs', 'barrio', 'eracis']
@@ -58,7 +57,7 @@ MIN_VIVIENDAS = 100  # viviendas principales para calcular la tenencia (umbral p
 PERTENENCIA = ('Pertenencia: las secciones de cada año que componen el territorio de la unidad (construir/insumos/territorio_anual.json); la que '
                'cruza un límite va a la unidad donde vive la mayoría de su población. Los centros de servicios sociales de la capital '
                'reparten las que comparten.')
-PARTE_DE = 'Porcentaje del grupo en la unidad (sección, distrito, barrio, zona de la capital o zona ERACIS) entre el de su municipio. '
+PARTE_DE = 'Porcentaje del grupo en la unidad entre el de su municipio, en las unidades que son parte de uno. '
 
 
 def _lee(ruta):
@@ -163,12 +162,11 @@ def segregacion(F, anios, x, pob, espanoles, sin, publicados):
         return sum(w * x[y][s] / X * x[y][s] / pob[y][s] for s, w in mm if pob[y][s])
 
     def localizacion(y, nv, c, mm):
-        m = mm[0][0][:5] if mm else c[:5]
+        m = mm[0][0][:5]
         municipio = [(s, 1.0) for s in x[y] if s[:5] == m]
-        if len(municipio) < 2:
-            return [None, 'no_procede', SECCION_UNICA]
-        if nv == 'distrito' and len({s[:7] for s, _ in municipio}) < 2:
-            return [None, 'no_procede', DISTRITO_UNICO]
+        fuera = sin_municipio(mm, [s for s, _ in municipio], nv)
+        if fuera:
+            return fuera
         t, X = _suma(mm, pob[y]), _suma(municipio, x[y])
         if not t:
             return list(SIN_POBLACION)

@@ -26,6 +26,7 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 RAIZ = next((a for a in sys.argv[1:] if not a.startswith('-')), os.path.dirname(os.path.dirname(AQUI)))
 sys.path.insert(0, os.path.join(RAIZ, 'construir'))
 import adrh  # noqa: E402
+import altas  # noqa: E402
 import ambitos  # noqa: E402
 import censo_seccion  # noqa: E402
 import compara  # noqa: E402
@@ -201,6 +202,23 @@ EUROPEAS = ('Europeas de 2024: el Interior ya usa en ese fichero los códigos de
             'la provincia.')
 
 
+def casado_distritos(man, indicadores):
+    """Las fuentes que hasta ahora solo tenían secciones llevan también distritos: con qué contornos se dibuja cada año."""
+    dibujados = altas.dibujados(RAIZ)
+    for fuente, k in (('epabra', 'iact'), ('degurba', 'idgcu'), ('degurbam', 'dgmcu'), ('indice', 'itniv')):
+        d, F = indicadores[k], man['fuentes']
+        casado = F[fuente].setdefault('casado', {})
+        for y, x in F['degurba' if fuente == 'degurbam' else fuente]['casado']['seccion'].items():
+            i, geo = d['anios'].index(int(y)), dibujados[x['seccionado']]['distrito']
+            con_fila = {c for c, fila in d['valores']['distrito'].items() if fila[i][1] != 'sin_dato'} & geo
+            sin_fila = {c for c in geo if c not in d['valores']['distrito']}
+            if sin_fila:
+                raise ValueError(f'{k} {y}: distritos dibujados sin fila: {sorted(sin_fila)}')
+            casado.setdefault('distrito', {})[y] = {'seccionado': x['seccionado'], 'fichero': altas.fichero_geo('distrito', x['seccionado']),
+                                                    'ratio': 100.0, 'codigos_identicos': True}
+            print(f'  {fuente} {y}: {len(geo)} distritos dibujados con el seccionado de {x["seccionado"]}, {len(con_fila)} con dato o estado')
+
+
 def unidades(U):
     """La superficie de barrios, zonas de la capital y zonas ERACIS se muestra, con su nota."""
     nota = {'zonacap': 'la de sus secciones enteras: en varias, el mapa municipal solo zonifica una parte',
@@ -244,9 +262,11 @@ def main():
                                         or f == 'perfil_padron.json'):
                 docs[f] = d
     tocados = procedencias(docs)
+    indicadores = compara.indicadores(DATOS)
     manifiesto(sueltos['manifiesto.json'])
+    casado_distritos(sueltos['manifiesto.json'], indicadores)
     unidades(sueltos['unidades.json'])
-    comprobaciones(sueltos['comprobaciones.json'], compara.indicadores(DATOS))
+    comprobaciones(sueltos['comprobaciones.json'], indicadores)
     otros = [f for f, d in sueltos.items() if json.dumps(d, ensure_ascii=False) != antes[f]]
     print(f'{len(tocados)} ficheros de indicadores; {", ".join(otros) or "ningún fichero suelto"}')
     if escribe:

@@ -23,11 +23,13 @@ import censo
 
 SECCION_UNICA = 'municipio de una sola sección'
 DISTRITO_UNICO = 'municipio de un solo distrito'
+NO_ES_PARTE = 'la unidad no es una parte de un municipio'
 OTRA_POBLACION = 'la población de sus secciones no suma la que publica el INE para la unidad'
 UNA_SECCION = 'la unidad tiene una sola sección en el seccionado del año, y el índice compara secciones entre sí'
 MIN_GRUPO = 50        # personas del denominador en los cruces por sexo o país de nacimiento (umbral propio de fiabilidad)
 MIN_PERSONAS = 100    # personas del grupo para un índice de segregación: con menos, lo decide el azar del reparto
-PARTES = ['distrito', 'seccion', 'barrio', 'zonacap', 'eracis']  # niveles que son parte de un solo municipio
+# niveles con unidades que son parte de un municipio; en arciprestazgo y zona de servicios sociales, solo las de la capital
+PARTES = ['distrito', 'seccion', 'arciprestazgo', 'zonass', 'barrio', 'zonacap', 'eracis']
 
 # Grupo de una serie: sexo (T, H, M) o país de nacimiento, España (E) o el extranjero (X), en las tablas que cruzan por él
 GRUPO = {('Total', 'Total'): 'T', ('Hombres', 'Total'): 'H', ('Mujeres', 'Total'): 'M',
@@ -311,12 +313,20 @@ def indice(k, dd):
     return [round(0.5 * sum(abs(a / G - b / R) for a, b in zip(g, r)), 3), 'dato']
 
 
-def localizacion(d, dm, secciones, distritos):
-    """Cociente de localización de la nacionalidad marroquí: peso en la unidad entre peso en su municipio."""
-    if secciones < 2:
+def sin_municipio(mm, del_municipio, nivel):
+    """Celda de la unidad que no se puede comparar con su municipio; None si se puede. mm: sus [(sección, cuota)]; del_municipio:
+    las secciones que tiene en el año el municipio de la primera."""
+    if len({s[:5] for s, _ in mm}) > 1:
+        return [None, 'no_procede', NO_ES_PARTE]
+    if len(del_municipio) < 2:
         return [None, 'no_procede', SECCION_UNICA]
-    if distritos is not None and distritos < 2:
+    if nivel == 'distrito' and len({s[:7] for s in del_municipio}) < 2:
         return [None, 'no_procede', DISTRITO_UNICO]
+    return None if sum(w for _, w in mm) < len(del_municipio) else [None, 'no_procede', NO_ES_PARTE]
+
+
+def localizacion(d, dm):
+    """Cociente de localización de la nacionalidad marroquí: peso en la unidad entre peso en su municipio."""
     t, tm, x, xm = d['T', 'Total'], dm['T', 'Total'], d['T', 'Marruecos'], dm['T', 'Marruecos']
     if not xm or not t:
         return [None, 'no_calculable', 'sin población marroquí en el municipio']
@@ -368,10 +378,10 @@ def construye(T, crudos, cpob):
                         for k in indices:
                             val[k][nv][c].append(celda if mm is None else indice(k, [prorratea(R['seccion'][s][y], w) for s, w in mm]))
                     if tabla == '66475' and nv in PARTES:
-                        m = mm[0][0][:5] if mm else c[:5]
-                        ss = [s for s in presentes if s[:5] == m]
-                        val['clqm'][nv][c].append(celda if mm is None else localizacion(
-                            d, R['municipio'][m][y], len(ss), len({s[:7] for s in ss}) if nv == 'distrito' else None))
+                        if mm is not None:
+                            m = mm[0][0][:5]
+                            celda = sin_municipio(mm, [s for s in presentes if s[:5] == m], nv) or localizacion(d, R['municipio'][m][y])
+                        val['clqm'][nv][c].append(celda)
         for k, V in val.items():
             nombre = 'Cociente de localización de la población marroquí' if k == 'clqm' else {**propios, **indices}[k][-1]
             an = [y for y in anios if y >= PRIMER_ANIO.get(k, 0)]
