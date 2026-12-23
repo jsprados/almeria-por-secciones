@@ -1,7 +1,8 @@
 // P16 (plan de mejora 18-12): «Ver como tabla» y Buscar con condiciones.
-// 1. En cada pestaña con mapa, a nivel de sección y de municipio, abre la tabla y comprueba que tiene una fila por unidad
-//    dibujada, que las unidades con valor y las ocultas o sin dato suman lo mismo que la leyenda, y que al ordenar por valor
-//    los valores publicados van en orden y las cotas fuera de tramos, los ocultos y los que no tienen dato van al final.
+// 1. En cada pestaña con mapa, a nivel de sección, de municipio y de zona ERACIS (agregados propios, algunos con cota), abre la
+//    tabla y comprueba que tiene una fila por unidad dibujada, que las unidades con valor y las ocultas o sin dato suman lo
+//    mismo que la leyenda, y que al ordenar por valor los valores publicados van en orden y las cotas fuera de tramos, los
+//    ocultos y los que no tienen dato van al final.
 // 2. En Buscar, aplica tres combinaciones de condiciones y compara los recuentos con los que se calculan aquí, desde los
 //    ficheros, con la misma lógica de tres valores (solo cuentan los valores publicados).
 // Uso: node tabla.mjs --dir ../.. --out tabla.json
@@ -16,7 +17,7 @@ const ctx = await br.newContext({ viewport: { width: 1280, height: 900 } });
 const log = []; await sirve(ctx, DIR, log);
 const page = await ctx.newPage(); const errores = []; escucha(page, errores);
 
-for (const unidad of ['seccion-0401303003', 'municipio-04013']) {
+for (const unidad of ['seccion-0401303003', 'municipio-04013', 'eracis-ZD040134']) {
   await page.goto(`http://atlas.test/index.html#renta-rnp-${unidad}-2024`);
   await estable(page);
   const bloques = await page.evaluate(() => BLK.filter(b => b.ind).map(b => b.k));
