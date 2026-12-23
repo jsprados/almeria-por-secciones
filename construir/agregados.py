@@ -1,5 +1,6 @@
 """Agregados propios con la regla 4: unidades con cota u oculto fuera, cobertura
-mínima del 95 % del ponderador del mismo año. Comarca, provincia (cuando el INE
+mínima del 95 % del ponderador del mismo año y, donde no se llega, la cota del agregado
+si se puede deducir de las del INE. Comarca, provincia (cuando el INE
 no la publica), arciprestazgo, área y zona de servicios sociales, zona de la
 capital, partido judicial, distrito sanitario, zona básica de salud, barrio y
 zona desfavorecida de la ERACIS.
@@ -11,7 +12,11 @@ Reglas (instrucciones del proyecto, <niveles> 3 y 4):
   fuente de ingreso, por la renta bruta total (renta bruta media por persona por
   población); un porcentaje de un grupo, por la población del grupo, que el Atlas da por edad y por nacionalidad; por sexo,
   se reparte como en el Padrón o el Censo de la misma fecha (grupos.py);
-- una mediana, un índice de Gini o un P80/P20 no se agregan.
+- una mediana, un índice de Gini o un P80/P20 no se agregan;
+- si las unidades con dato no llegan al 95 %, el agregado lleva «≤» o «≥» cuando es seguro: todas las unidades que pesan tienen dato o una
+  cota del mismo signo, y se conoce el peso de todas. La cota entra en la media como si fuera el valor, así que el resultado es un tope (o un
+  mínimo) del agregado, no una estimación. Con un oculto, una unidad sin dato, cotas de los dos signos o un peso acotado, sigue sin valor.
+  El tamaño medio del hogar es una excepción: está en su propio peso y la media (población entre hogares) sube y baja con él.
 
 Pertenencia: datos/unidades.json, sobre el seccionado de referencia. Los ámbitos que parten un municipio
 (zonas de Almería capital, barrios, zonas ERACIS y arciprestazgos de municipios repartidos) se forman, en
@@ -23,10 +28,14 @@ servicios sociales de la capital comparten secciones y las prorratean: los recue
 cada sección y los cocientes se calculan después de sumar, así que sus valores son aproximados.
 """
 import json
+import math
 import os
 
 REGLA = 'regla 4: cotas y ocultos fuera'
+REGLA_COTA = 'regla 4: el agregado es una cota, porque alguna unidad solo tiene cota, todas del mismo signo, y ninguna está oculta ni sin dato'
 MINIMO = 95  # cobertura mínima de un agregado, en porcentaje de la población
+HACIA = {'cota_inferior': math.ceil, 'cota_superior': math.floor}  # «≤» y «≥»: hacia dónde se redondea para que la desigualdad siga siendo cierta
+HOLGURA = 1e-6  # error de coma flotante que no cuenta como decimal al redondear una cota
 CLAVE = {'comarca': 'k', 'pjud': 'pj', 'dsalud': 'ds', 'zbs': 'zb', 'areass': 'sa', 'zonass': 'z',
          'arciprestazgo': 'a', 'zonacap': 'zc', 'barrio': 'ba', 'eracis': 'zd'}
 PROPIOS = ['comarca', 'provincia', 'arciprestazgo', 'areass', 'zonass', 'zonacap', 'pjud', 'dsalud', 'zbs', 'barrio', 'eracis']
@@ -134,6 +143,25 @@ def suma4(vals, pesos, habitantes):
     return sum(v * w for (v, _), w, ok in zip(vals, pesos, con_dato) if ok), declarada(cov)
 
 
+def cota4(vals, pesos, suma=False):
+    """(valor, estado) del agregado cuando solo se puede acotar, o None. vals: [(valor, estado)] de los miembros; pesos: [(peso, conocido)].
+    El miembro que no pesa no cuenta."""
+    cuentan = [(v, s, w, ok) for (v, s), (w, ok) in zip(vals, pesos) if w != 0 or not ok]
+    signos = {s for _, s, _, _ in cuentan if s != 'dato'}
+    if len(signos) != 1 or not signos <= set(HACIA) or any(v is None or w is None or not ok for v, _, w, ok in cuentan):
+        return None
+    total = sum(v * w for v, _, w, _ in cuentan)
+    return total if suma else total / sum(w for _, _, w, _ in cuentan), signos.pop()
+
+
+def redondea(v, estado, decimales):
+    """Valor de un agregado con sus decimales. Una cota se redondea hacia el lado en el que sigue siendo cierta."""
+    if estado in HACIA:
+        k = 10 ** decimales
+        v = HACIA[estado](v * k + (HOLGURA if estado == 'cota_superior' else -HOLGURA)) / k
+    return round(v, decimales) if decimales else int(round(v))
+
+
 class Ponderador:
     """Peso de cada unidad miembro en el año: población, hogares, renta bruta total o población de un grupo, entera o de un
     sexo («a18:H»)."""
@@ -145,7 +173,8 @@ class Ponderador:
         """Población de la unidad en el Padrón o el Censo de la fecha a la que se refiere la del Atlas: 1 de enero de t+1."""
         return self.grupos.personas(self.anios[i] + 1, c)
 
-    def __call__(self, modo, nivel, c, i):
+    def __call__(self, modo, nivel, c, i, cota_de=None):
+        """(peso, conocido). cota_de: indicador cuya cota no impide usar el peso."""
         V = self.V
         modo, _, sexo = modo.partition(':')
         if sexo:
@@ -156,7 +185,7 @@ class Ponderador:
             return p[0], p[1] == 'dato'
         if modo == 'h':
             t = _celda(V['thog'], nivel, c, i)
-            return (p[0] / t[0] if p[0] is not None and t[0] else None), p[1] == 'dato' and t[1] == 'dato'
+            return (p[0] / t[0] if p[0] is not None and t[0] else None), p[1] == 'dato' and (t[1] == 'dato' or cota_de == 'thog' and t[1] in HACIA)
         if modo == 'rb':
             r = _celda(V['rbp'], nivel, c, i)
             return (p[0] * r[0] if p[0] is not None and r[0] is not None else None), p[1] == 'dato' and r[1] == 'dato'
@@ -175,7 +204,14 @@ class Ponderador:
         raise ValueError(modo)
 
 
-def agrega(T, V, anios, modo, decimales, ponderador, anios_pob, niveles=PROPIOS):
+def cobertura_cota(miembros, estado, con_dato):
+    """Lo que declara un agregado que es una cota. miembros: [(código, estado)]; con_dato: porcentaje de la población con dato."""
+    return {'miembros': len(miembros), 'excluidos': sorted(c for c, s in miembros if s not in ('dato', estado)),
+            'acotados': sorted(c for c, s in miembros if s == estado), 'pob_cubierta_pct': 100.0, 'pob_con_dato_pct': con_dato or 0.0,
+            'estado': estado, 'regla': REGLA_COTA}
+
+
+def agrega(T, V, anios, modo, decimales, ponderador, anios_pob, niveles=PROPIOS, indicador=None):
     """V: {nivel: {código: fila}} del indicador en sección y municipio. Devuelve (valores, cobertura)."""
     out, cob = {}, {}
     for nivel in niveles:
@@ -189,7 +225,8 @@ def agrega(T, V, anios, modo, decimales, ponderador, anios_pob, niveles=PROPIOS)
                     fila.append([None, 'no_procede', motivo])
                     continue
                 vals, sin_peso = [_celda(V, ml, mc, i) for ml, mc, _ in mm], []
-                if len(mm) == 1 and mm[0][2] == 1 and vals[0][1] == 'dato':  # nada que ponderar: vale aunque su peso sea una cota
+                entera = len(mm) == 1 and mm[0][2] == 1  # nada que ponderar: vale aunque su peso sea una cota
+                if entera and vals[0][1] == 'dato':
                     v, cov, exc = vals[0][0], 100.0, []
                 elif modo == 'suma':
                     v, cov = suma4(vals, [w for *_, w in mm], [ponderador.habitantes(mc, ip) for _, mc, _ in mm])
@@ -199,10 +236,17 @@ def agrega(T, V, anios, modo, decimales, ponderador, anios_pob, niveles=PROPIOS)
                     v, cov = media4(vals, [(a or 0) * w for (a, _), (*_, w) in zip(ww, mm)], [ok for _, ok in ww])
                     exc = [mc for (ml, mc, _), (vv, s), (_, ok) in zip(mm, vals, ww) if vv is None or s != 'dato' or not ok]
                     sin_peso = [mc for (_, mc, _), (a, _) in zip(mm, ww) if not a]
+                acotado = None
                 if v is None:
-                    fila.append([None, 'sin_dato'])
-                else:
-                    fila.append([round(v, decimales) if decimales else int(round(v)), 'dato'])
+                    pesos = ([(1, True)] if entera else [(w, True) for *_, w in mm] if modo == 'suma' else
+                             [(a and a * w, ok) for ml, mc, w in mm for a, ok in [ponderador(modo, ml, mc, ip, indicador)]])
+                    acotado = cota4(vals, pesos, modo == 'suma')
+                if acotado:
+                    v, estado = acotado
+                    fila.append([redondea(v, estado, decimales), estado])
+                    cc[str(y)] = cobertura_cota([(mc, s) for (_, mc, _), (_, s) in zip(mm, vals)], estado, cov)
+                    continue
+                fila.append([None, 'sin_dato'] if v is None else [redondea(v, 'dato', decimales), 'dato'])
                 cc[str(y)] = {'miembros': len(mm), 'excluidos': exc, 'pob_cubierta_pct': cov,
                               'estado': fila[-1][1], 'regla': REGLA}
                 if sin_peso:  # el porcentaje cubierto se calcula sin ellos: no se sabe cuánto pesan

@@ -6,7 +6,7 @@ de las fuentes «adrh», «censo», «ipva», «alq», «vt», «padron», «epa
 otras fuentes) se copia del manifiesto de partida.
 
 Reglas de cada entrada, comprobadas contra el manifiesto de main:
-- agregado_propio: años en que algún ámbito propio tiene un dato;
+- agregado_propio: años en que algún ámbito propio tiene valor, sea dato o cota;
 - periodos_sin_valor: por nivel, años sin ningún valor, salvo que todas las
   celdas del nivel en ese año sean «no_procede» (ausencia estructural); en las
   fuentes por ediciones (viviendas turísticas), las ediciones sin ningún valor
@@ -68,7 +68,7 @@ def entrada(k, d, paquete=None):
     propios = [nv for nv in PROPIOS if nv in d['valores'] and nv not in PUBLICADOS[fuente] and not (nv == 'provincia' and pp)]
     e = {'fuente': fuente, 'consulta': p.get('consulta'), 'tabla': tabla(p),
          'agregado_propio': [y for i, y in enumerate(an)
-                             if any(r[i][1] == 'dato' for nv in propios for r in d['valores'][nv].values())],
+                             if any(r[i][0] is not None for nv in propios for r in d['valores'][nv].values())],
          'anios': an, 'aportado': None}
     if d.get('periodos'):
         e['periodos'] = d['periodos']

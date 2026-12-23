@@ -1,7 +1,7 @@
 // ATLAS ALMERÍA · js/informe.js
 // Informe de barrio, de zona ERACIS y de sección: en la Ficha de un barrio de la capital o de una zona ERACIS, una caja más con su posición
 // entre los demás, su cambio desde el primer año con dato y el tipo de trayectoria de sus secciones; en la de una sección, sus valores
-// frente al distrito, el municipio y la provincia. Solo lee datos ya publicados en la página; no calcula agregados nuevos. Lo carga js/carga.js antes de js/salida.js; si algo falla, la Ficha sigue como estaba.
+// frente al distrito, el municipio y la provincia. Solo lee datos ya publicados en la página; no calcula agregados. Lo carga js/carga.js antes de js/salida.js; si algo falla, la Ficha sigue como estaba.
 try {
  const INFI = ['pob', 'ext', 'edad', 'cm65', 'rnp', 'rnh', 'r60', 'u10', 'capar', 'cedsup'];
  // ámbitos propios con informe y las palabras que cambian entre ellos
@@ -11,9 +11,9 @@ try {
  let infGen = -1;
  // valor con dato de una unidad en un año, con la fuente de ese año
  const infV = (k, lv, c, y) => { const s = srcFor(IND[k], lv, y), r = s ? recF(s.f, lv, c, y) : null; return { s, r, ok: st(r) === 'ok' && typeof r[0] === 'number' } };
- const puesto = (k, lv, c, y) => { const vs = kids(lv).map(b => [b, infV(k, lv, b, y)]).filter(([, x]) => x.ok).map(([b, x]) => [b, x.r[0]]);
-  const v = vs.find(([b]) => b === c); if (!v) return null; const mayores = vs.filter(([, x]) => x > v[1]).length, iguales = vs.filter(([, x]) => x === v[1]).length;
-  return { p: mayores + 1, q: mayores + iguales, n: vs.length } };
+ // puesto de una unidad entre codes, con el mismo orden que el ranking: las cotas entran en su extremo cuando es seguro (D2)
+ const puestoEn = (f, lv, y, codes, c) => { const R = x => recF(f, lv, x, y), cs = codes.filter(x => R(x)), O = ordenar(R, cs, extremos(f, lv, y));
+  if (!O.pt.has(c)) return null; const e = O.emp(c), p = O.pt.get(c); return { t: `${O.rg(c)} de ${O.ok.length}`, p, q: p + e - 1, n: O.ok.length, fuera: cs.length - O.ok.length } };
  // primer año con dato de la unidad en la fuente s, aunque ese año la página enseñe otra: el cambio recorre la serie entera
  const primero = (s, lv, c) => { const v = y => { const r = recF(s.f, lv, c, y); return st(r) === 'ok' && typeof r[0] === 'number' ? r[0] : null }, y = srcYears(s, lv).find(y => v(y) != null); return y == null ? null : { y, v: v(y) } };
  // cambio entre dos años: en puntos para porcentajes, en la unidad para años y edades, en porcentaje para el resto
@@ -26,19 +26,19 @@ try {
   await Promise.all([...ks.map(loadInd), loadInd('ittipo')]); if (g !== GEN || S.b !== 'ficha' || S.c !== c || $('infb')) return;
   const mun = parents(c).find(x => U[x]?.l === 'municipio'), filas = [], extremos = [], sinValor = [];
   const cl = LV[lv].clave, secs = kids('seccion').filter(x => U[x][cl] === c);
-  // indicador sin valor en su último año: se dice por qué, con lo que publica la fuente para cada sección (cotas con su
-  // signo). No se calcula ningún agregado con las cotas: la regla de agregación las deja fuera.
-  for (const k of ks) { const I = IND[k], ys = yearsFor(I, lv), yL = ys[ys.length - 1]; if (!yL || infV(k, lv, c, yL).ok) continue;
+  // indicador sin valor en su último año: se dice por qué, con la cota de la unidad, si la tiene, y lo que publica la fuente para cada sección
+  for (const k of ks) { const I = IND[k], ys = yearsFor(I, lv), yL = ys[ys.length - 1]; if (!yL) continue;
+   const uL = infV(k, lv, c, yL), cotaU = ['ci', 'cs'].includes(st(uL.r)) ? `${fmt(I, uL.r)}; ` : ''; if (uL.ok) continue;
    const sS = srcFor(I, 'seccion', yL); if (!sS) continue;
    const rs = secs.map(x => recF(sS.f, 'seccion', x, yL)), n = { ok: 0, ci: 0, cs: 0, oc: 0, nd: 0 }; rs.forEach(x => { const e = st(x); n[e in n ? e : 'nd']++ });
    const cotas = rs.filter(x => ['ci', 'cs'].includes(st(x))).map(x => fmt(I, x));
    if (!n.ci && !n.cs && !n.oc) continue;
-   sinValor.push(`${I.t}, ${perC(yL)}: de sus ${secs.length} secciones, ${[n.ok ? `${n.ok} con valor publicado` : '', n.ci + n.cs ? `${n.ci + n.cs} solo con cota del INE (${cotas.join('; ')})` : '', n.oc ? `${n.oc} ocultas por secreto estadístico` : '', n.nd ? `${n.nd} sin dato` : ''].filter(Boolean).join(', ')}`) }
+   sinValor.push(`${I.t}, ${perC(yL)}: ${cotaU}de sus ${secs.length} secciones, ${[n.ok ? `${n.ok} con valor publicado` : '', n.ci + n.cs ? `${n.ci + n.cs} solo con cota del INE (${cotas.join('; ')})` : '', n.oc ? `${n.oc} ocultas por secreto estadístico` : '', n.nd ? `${n.nd} sin dato` : ''].filter(Boolean).join(', ')}`) }
   for (const k of ks) { const I = IND[k], ys = yearsFor(I, lv); const yU = [...ys].reverse().find(y => infV(k, lv, c, y).ok); if (!yU) continue;
    const u = infV(k, lv, c, yU), p0 = primero(u.s, lv, c);
-   const m = mun ? infV(k, 'municipio', mun, yU) : null, pr = infV(k, RAIZ, RC, yU), ps = puesto(k, lv, c, yU);
+   const m = mun ? infV(k, 'municipio', mun, yU) : null, pr = infV(k, RAIZ, RC, yU), ps = puestoEn(u.s.f, lv, yU, kids(lv), c);
    const cambio = p0 && p0.y !== yU ? cambioT(I, u.r[0], p0.v) : '';
-   filas.push([I.t, fmt(I, u.r), m && m.ok ? fmt(I, m.r) : 'sin dato', pr.ok ? fmt(I, pr.r) : 'sin dato', ps ? (ps.p === ps.q ? `${ps.p} de ${ps.n}` : `${ps.p}–${ps.q} de ${ps.n}`) : '', cambio ? `${cambio} (desde ${perC(p0.y)})` : '', perC(yU)]);
+   filas.push([I.t, fmt(I, u.r), m && m.ok ? fmt(I, m.r) : 'sin dato', pr.ok ? fmt(I, pr.r) : 'sin dato', ps ? ps.t : '', cambio ? `${cambio} (desde ${perC(p0.y)})` : '', perC(yU)]);
    if (ps && ps.n > 4) extremos.push([Math.min(ps.p - 1, ps.n - ps.q), I.t, ps]) }
   // tipo de trayectoria de sus secciones (índice propio; solo secciones comparables)
   const T = {};
@@ -50,7 +50,7 @@ try {
  ${dest.length ? `<p><b>Donde más se aparta de ${N.otros}.</b> ${esc(dest.join('; '))}.</p>` : ''}
  <div class="scroll" tabindex="0" role="region" aria-label="Tabla del informe, desplazable"><table id="inf"><caption class="meta" style="text-align:left;padding:0 0 6px">${esc(nm(c))}: valores del último año con dato de cada indicador.</caption><thead><tr><th scope="col">Indicador</th><th scope="col" class="r">${N.col}</th><th scope="col" class="r">${esc(mun ? nm(mun) : 'Municipio')}</th><th scope="col" class="r">Provincia</th><th scope="col" class="r">${N.puesto}</th><th scope="col" class="r">Cambio</th><th scope="col" class="r">Año</th></tr></thead>
  <tbody>${filas.map(f => `<tr><th scope="row">${esc(f[0])}</th>${f.slice(1).map(x => `<td class="r">${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
- ${sinValor.length ? `<p class="meta" style="margin-top:8px"><b>Sin valor ${N.del}</b> (alguna de sus secciones solo tiene cota u oculto, y las cotas no entran en un agregado): ${esc(sinValor.join('. '))}. Los valores de cada sección están en su ficha.</p>` : ''}
+ ${sinValor.length ? `<p class="meta" style="margin-top:8px"><b>Sin valor exacto ${N.del}</b> (alguna de sus secciones solo tiene cota o está oculta; si todas tienen valor o una cota del mismo signo, se da la cota ${N.del}, con «≤» o «≥»): ${esc(sinValor.join('. '))}. Los valores de cada sección están en su ficha.</p>` : ''}
  ${secs.length ? `<p class="meta" style="margin-top:8px"><b>Trayectoria de ${secs.length === 1 ? 'su sección' : `sus ${secs.length} secciones`}</b> (índice propio, bloque Trayectoria): ${esc(Object.entries(T).sort((a, b) => b[1] - a[1]).map(([t, n]) => `${t}, ${n}`).join('; '))}.</p>` : ''}</div>`;
   const cajas = v.querySelectorAll('.box'); (cajas.length > 1 ? cajas[cajas.length - 1] : v.lastElementChild || v).insertAdjacentHTML('beforebegin', html) }
  // ---------- informe de la sección: la misma caja en la Ficha de una sección censal. Valores publicados por el INE (o el IECA) para
@@ -59,8 +59,6 @@ try {
  let infsGen = -1;
  const infR = (k, lv, c, y) => { const s = srcFor(IND[k], lv, y); return s ? { s, r: recF(s.f, lv, c, y) } : { s: null, r: null } };
  const vTxt = (I, r) => r ? fmt(I, r) : 'sin dato';
- const rangoS = (f, y, codes, c) => { const R = x => recF(f, 'seccion', x, y), cs = codes.filter(x => R(x)), O = ordenar(R, cs, extremos(f, 'seccion', y));
-  if (!O.pt.has(c)) return null; const e = O.emp(c), fuera = cs.length - O.ok.length; return { t: `${e > 1 ? O.rg(c) : O.pt.get(c)} de ${O.ok.length}`, p: O.pt.get(c), q: O.pt.get(c) + e - 1, n: O.ok.length, fuera } };
  async function informeSeccion() {
   const v = $('view'), c = S.c; if (S.b !== 'ficha' || U[c]?.l !== 'seccion' || !v || $('infb')) return;
   const g = GEN; if (infsGen === g) return; infsGen = g;
@@ -78,7 +76,7 @@ try {
    if ((I.parte || k === 'pob') && x === 'ok' && mun) { const m = infR(k, 'municipio', mun, yL); if (st(m.r) === 'ok' && m.r[0] > 0) val += ` (${nf(100 * u.r[0] / m.r[0], 1)} % del municipio)` }
    let pst = '';
    if (typeof u.r?.[0] === 'number' && ['ok', 'ci', 'cs'].includes(x)) { const D = cache['d:' + u.s.f], todas = Object.keys(D.valores.seccion || {}), delM = clM ? todas.filter(z => U[z]?.[clM] === mun) : [];
-    const rM = delM.length > 1 ? rangoS(u.s.f, yL, delM, c) : null, rP = rangoS(u.s.f, yL, todas, c);
+    const rM = delM.length > 1 ? puestoEn(u.s.f, 'seccion', yL, delM, c) : null, rP = puestoEn(u.s.f, 'seccion', yL, todas, c);
     pst = [rM ? `${rM.t} en el municipio` : '', rP ? `${rP.t} en la provincia` : ''].filter(Boolean).join('; ');
     if (rP && rP.fuera) pst += ` (${nf(rP.fuera)} fuera por cota, oculto o sin dato)`;
     if (rP && rP.n > 4) extremos_.push([Math.min(rP.p - 1, rP.n - rP.q), I.t, rP]) }

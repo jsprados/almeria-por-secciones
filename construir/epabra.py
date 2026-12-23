@@ -6,10 +6,12 @@ del grupo de edad al que se refiere, del INE y a 1 de enero del mismo año (grup
 tasa del mismo indicador. PESOS dice cuál en cada caso. La edad mediana no se agrega: se calcula con la pirámide de la unidad.
 
 - La mediana de las pensiones (ipme) no se agrega: es una mediana y el IECA no publica la distribución de los importes.
-- Regla 4: las secciones con cota u oculto en alguno de los datos que hacen falta no entran, y el agregado no se publica si las
-  demás reúnen menos del 95 % de la población de referencia. La cobertura se declara cuando falta alguna.
-- Una unidad de una sola sección entera lleva el valor de la sección; si es cota u oculto, queda sin dato, como en los demás
-  agregados: el tope se lee en la sección.
+- Regla 4: las secciones con cota u oculto en alguno de los datos que hacen falta no entran, y el agregado no se publica como dato si
+  las demás reúnen menos del 95 % de la población de referencia. La cobertura se declara cuando falta alguna.
+- Donde no se llega al 95 %, el agregado lleva «≤» o «≥» si es seguro: todas las secciones que pesan tienen dato o un tope del mismo
+  signo, y las otras tasas que dan el peso son datos. El tope entra como si fuera el valor. En ipaf, idnh e ifes está también en el peso,
+  y la media sigue subiendo y bajando con él (son cocientes de sumas), así que la desigualdad se mantiene.
+- Una unidad de una sola sección entera lleva el valor de la sección, también si es un tope; si está oculta, queda sin dato.
 - Berja, Balanegra y los ámbitos que parten municipio: agregados.Territorio y censo_seccion.Asignacion, como los demás datos.
 """
 import agregados as ag
@@ -65,12 +67,15 @@ class _Secciones:
             self._personas[clave] = self.G.personas(y, s, *edades)
         return self._personas[clave]
 
-    def peso(self, k, s, y):
-        """Peso de la sección, o None si alguno de los datos que hacen falta no es un dato."""
-        clave = k, s, y
+    def peso(self, k, s, y, con_tope=False):
+        """Peso de la sección, o None si alguno de los datos que hacen falta no es un dato. con_tope: el valor del propio indicador
+        puede ser un tope."""
+        clave = k, s, y, con_tope
         if clave not in self._pesos:
             edades, otras, peso, _ = PESOS[k]
             x = {q: self.dato(q, s, y) for q in (*otras, k)}
+            if con_tope and self.celda(k, s, y)[1] in ag.HACIA:
+                x[k] = self.celda(k, s, y)[0]
             if 0 in (x[q] for q in otras):  # sin denominador no pesa: el indicador puede no ser calculable
                 self._pesos[clave] = 0
             else:
@@ -85,7 +90,9 @@ def _agrega(S, k, y, mm):
     if len(mm) == 1 and mm[0][1] == 1:
         s, sin = mm[0][0], [None, 'sin_dato']
         celda = list(S.celda(k, s, y))
-        return (sin, cobertura(sin, [s], 0.0)) if celda[1] in ('cota_inferior', 'cota_superior', 'oculto') else (celda, None)
+        if celda[1] in ag.HACIA:
+            return celda[:2], ag.cobertura_cota([(s, celda[1])], celda[1], 0.0)
+        return (sin, cobertura(sin, [s], 0.0)) if celda[1] == 'oculto' else (celda, None)
     if k == MEDIANA:
         return [round(grupos.mediana([(S.G.piramide(y, s), w) for s, w in mm]), 1), 'dato'], None
     edades = PESOS[k][0]
@@ -98,6 +105,10 @@ def _agrega(S, k, y, mm):
         cubierta = 100 * (1 - sum(referencia[s] for s in fuera) / total) if total else 0.0
     D = sum(w * p for _, w, p in pp if p)
     if cubierta < ag.MINIMO or not D:
+        acotado = ag.cota4([S.celda(k, s, y)[:2] for s, _ in mm], [(p and p * w, p is not None) for s, w in mm for p in [S.peso(k, s, y, True)]])
+        if acotado:
+            celda = [ag.redondea(*acotado, DECIMALES.get(k, 1)), acotado[1]]
+            return celda, ag.cobertura_cota([(s, S.celda(k, s, y)[1]) for s, _ in mm], celda[1], ag.declarada(cubierta))
         celda = [None, 'sin_dato']
     else:
         celda = [round(sum(w * p * S.dato(k, s, y) for s, w, p in pp if p) / D, DECIMALES.get(k, 1)), 'dato']
@@ -148,4 +159,5 @@ def procedencia(k):
         return (comun + 'Una mediana no se agrega: se calcula con la población de la unidad por grupos quinquenales de edad (INE: Padrón continuo hasta 2020 '
                 'y en 2022, Censo Anual los demás años), interpolando dentro del grupo en el que cae, en años cumplidos.')
     return (comun + f'Media de las secciones ponderada por {PESOS[k][3]} (INE: Padrón continuo hasta 2020 y en 2022, Censo Anual los demás años, a 1 de '
-            'enero). Las secciones con cota u oculto no entran; con menos del 95 % de la población de referencia no se publica.')
+            'enero). Las secciones con tope u oculto no entran; con menos del 95 % de la población de referencia no se publica, salvo como «≤» o '
+            '«≥» cuando todas tienen dato o un tope del mismo signo.')
