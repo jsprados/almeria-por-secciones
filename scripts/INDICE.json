@@ -207,8 +207,8 @@
   },
   {
    "ruta": "scripts/atlas-agregados-pendientes/textos.py",
-   "sha256": "28829c003d0f40bccc1224664cd8e09c93ae137a1a6def55f8e8169616a7bc10",
-   "lineas": 309,
+   "sha256": "20b3e1cb6c70e13e27f58348e72dac897b50bcdbc1bc3eac9d85fd4f23a27d0e",
+   "lineas": 310,
    "descripcion": "Textos de datos/ que cambian al calcular los agregados pendientes (diciembre de 2026).",
    "nombra_datos": [
     "alqc_n",
@@ -229,6 +229,18 @@
     "perfil",
     "perfil_padron",
     "unidades"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-agregados-pendientes/umbral_segregacion.py",
+   "sha256": "836279ddc46e97d0487349180ace2bea5e10e106bd613f0e01b3dc44ec0d015d",
+   "lineas": 68,
+   "descripcion": "Control, sin datos: qué mide el índice de disimilitud de un grupo de menos de 100 personas.",
+   "nombra_datos": [
+    "cpob",
+    "manifiesto",
+    "perfil"
    ],
    "nombra_geo": []
   },

@@ -21,7 +21,7 @@ python3 construir/actualiza.py --salida <carpeta> [--escribe] [--informe <ruta s
 | 3 | No ha podido terminar: falta una tabla, el INE ha cambiado una etiqueta o una estructura. El motivo, en `fallo.txt` | Incidencia y ejecución en rojo |
 | 4 | Nada cambia, pero hay datos nuevos que no entran solos. Qué falta, en `pendientes.md` | Incidencia |
 
-Resultado del 22-12-2026 (versión 1.5.0): 407 series, 1.479.780 celdas comparadas, 1.479.780 iguales.
+Resultado del 23-12-2026: 407 series, 1.562.556 celdas comparadas, 1.562.556 iguales.
 
 ## Qué entra solo y qué no
 

@@ -87,6 +87,7 @@ FRASES = [
      'Solo unidades que en 2016 ya tenían al menos el 90 % de superficie común con la de 2026 (intersección entre unión) y con 500 habitantes o '
      'más en 2024; el resto, «no calculable». Las que reúnen municipios enteros no han cambiado de contorno.', 3),
     ('por nacionalidad española o extranjera (', 'por país de nacimiento, España o extranjero (', 7),
+    ('% de la población de la sección en la malla', '% de la población de la unidad en la malla', 3),
 ]
 
 # {(indicadores, campo): texto}: textos enteros

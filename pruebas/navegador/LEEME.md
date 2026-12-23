@@ -13,6 +13,7 @@ Pruebas que abren la página en Chromium sin cabeza, sin red: todas las peticion
 | `tabla.mjs` | Fase P16: en cada pestaña con mapa, a nivel de sección y de municipio, abre «Ver como tabla» y comprueba que hay una fila por unidad dibujada, que las filas con valor y las ocultas o sin dato suman lo mismo que la leyenda y que, ordenada por valor, las cotas fuera de tramos, los ocultos y los que no tienen dato van al final. En Buscar aplica tres combinaciones de condiciones (todas, alguna y con «entre») y compara los recuentos con los calculados desde los ficheros | Tabla que no cuadra con la leyenda o mal ordenada, recuento de Buscar distinto del calculado, error de consola |
 | `calle.mjs` | Versión 1.4.0, «Buscar la sección de una calle»: con 120 tramos elegidos con semilla fija, la búsqueda por municipio, vía y número ofrece la sección del callejero; sin número, todas las de la vía; el resultado abre la sección, Escape devuelve el foco y axe pasa con el panel abierto | Sección esperada que no sale o que no existe en `datos/unidades.json`, fallo de axe o de foco, petición fuera del sitio, error de consola |
 | `niveles.mjs` | Versión 1.5.0: cada indicador ofrece en la página todos los niveles que su fichero trae con valor, y ninguno que el fichero no traiga | Nivel calculado que la página no enseña, o nivel ofrecido que no está en el fichero |
+| `zona.mjs` | Zona a medida: forma con sus municipios o sus secciones de hoy cada comarca, área de servicios sociales, partido judicial, distrito y zona básica de salud, barrio, zona de la capital y zona ERACIS (130 ámbitos) y comprueba que la pestaña da las cifras publicadas de esa unidad en todos los indicadores y años que ofrece. Quedan fuera los ámbitos que mezclan municipios y secciones y los que reparten secciones entre dos unidades | Cifra de la zona distinta de la publicada, error de consola |
 | `mide_buscar.mjs` | Medida de la fase P16: alto de la página en Buscar y si los filtros y el resultado se ven a la vez, a 1.366, 1.280 y 390 px. No la ejecuta la CI | No falla: escribe la medida en `--out` y en la consola |
 | `mide_cabecera.mjs` | Medida de la fase P13: en cada pestaña, a 1.366, 1.024, 768 y 390 px, dónde empieza el mapa, cuánto se ve en la primera pantalla, alto de la cabecera, de la barra y de la información básica, y ancho desplazable de la tira y de la página. No la ejecuta la CI | No falla: escribe la medida en `--out` y en la consola |
 | `compara.py` | Compara dos ejecuciones del banco campo a campo | En la CI es informativa: compara con la versión anterior (base de la PR o commit previo) y deja el resultado en el resumen del trabajo |
@@ -32,6 +33,7 @@ node idioma.mjs --dir ../.. --out idioma.json
 node recorridos.mjs --dir ../.. --out recorridos.json
 node calle.mjs --dir ../.. --out calle.json
 node niveles.mjs --dir ../.. --out niveles.json
+node zona.mjs --dir ../.. --out zona.json
 python3 compara.py antes.json banco.json
 node mide_cabecera.mjs --dir ../.. --out cabecera.json   # --unidad seccion-0401301001 por defecto
 ```

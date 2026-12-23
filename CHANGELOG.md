@@ -1,5 +1,29 @@
 # Registro de cambios
 
+## Después de la 1.5.0
+
+### Superficie, densidad y agregados que faltaban
+Revisión de todo lo que la página dejaba sin agregar. Entre todos los niveles hay 1.527.174 valores publicados donde había 1.417.373, sin contar elecciones: en barrios, de 47.457 a 68.261; en zonas de la capital, de 48.629 a 71.084; en zonas ERACIS, de 12.911 a 18.306; en zonas de servicios sociales, de 27.879 a 38.573; en distritos, de 228.684 a 251.470; en municipios, de 152.146 a 166.870. No falta ninguna cifra de las que había y no cambia ninguna, salvo 28 recuentos de viviendas alquiladas en los cuatro centros de servicios sociales de la capital, que pasan a enteros.
+
+- Superficie y densidad: barrios, zonas de la capital y zonas ERACIS las tienen en todos los años, también la densidad de viviendas turísticas. Son las de sus secciones enteras, que pueden incluir monte, puerto, rambla o suelo rústico, y la página lo advierte. Antes ponía «no procede».
+- Años que faltaban: si una sección cruzaba el límite de un barrio o de una zona, la unidad quedaba sin dato ese año. Ahora la sección cuenta entera en la unidad donde vive la mayoría de su población, y la página dice qué parte de la población contada vive fuera y qué parte de la propia falta. Barrios con dato en el Padrón: de 22 a 38 de 38 en 2011, de 29 a 38 en 2016 y de 35 a 38 en 2022. Los cuatro centros de servicios sociales de la capital, que comparten secciones, se reparten las que tienen en común y dan también todos los años.
+- Empleo y pensiones (IECA, EPABRA), que el IECA publica solo por sección y como tasas: llegan a distrito, municipio, provincia y todos los ámbitos propios, cada una ponderada por la población de su denominador. Son agregados del atlas, rotulados como tales.
+- Llegan también a los ámbitos propios los umbrales de renta por sexo y sus cruces con la edad y la nacionalidad, la brecha de riesgo por sexo, el índice de nivel y trayectoria y el grado de urbanización.
+- Segregación: el índice se da desde dos secciones (antes, cinco). Se mantiene el mínimo de 100 personas del grupo: con menos, la mitad de los índices por nacionalidad de 2025 no se distingue de un reparto al azar; con 100 o más, el 3 % (`scripts/atlas-agregados-pendientes/umbral_segregacion.py`).
+- Población del Atlas de 2015 a 2019 en los ámbitos con algún municipio sin dato, si los demás reúnen al menos el 95 % de los habitantes.
+- Elecciones: europeas de 2024 por sección y distrito (casan 469 de las 470 secciones con mesa; la que sobra se unió a otra y sus votos van con ella), y las 15 convocatorias completas en barrios, zonas de la capital, zonas de servicios sociales y arciprestazgos.
+- Viviendas turísticas: el porcentaje sobre las viviendas, hasta febrero de 2023, en los ámbitos que reúnen municipios enteros, con las viviendas del Censo de 2011 por municipio (fuente nueva: INE, tabla 9mun04).
+- Un ámbito de una sola sección toma el dato de su sección aunque el ponderador sea una cota: no hay nada que ponderar.
+- Lo que sigue sin valor dice por qué: las secciones con dato no llegan al 95 % de la población porque el INE oculta o acota las demás, el indicador no se puede agregar (medianas, Gini, P80/P20), no describe esa unidad o ese año no hay con qué. El motivo sale en la leyenda del mapa, en su tabla y en la Ficha.
+- Balanegra, de 2011 a 2015, pasa de «sin dato» a «no procede»: el Padrón la cuenta dentro de Berja.
+- Zona a medida: aplica las mismas reglas y añade densidad, porcentajes del Censo y todos los años. Los 130 ámbitos que se pueden formar como zona dan sus 42.380 cifras publicadas. La tabla cabe en el móvil.
+- Las tablas 66638 y 66640 del INE cruzan por país de nacimiento, no por nacionalidad, y EPABRA lleva su nombre oficial.
+
+### Cadena y pruebas de esos agregados
+- `construir/` regenera 1.562.556 celdas (antes, 1.479.780), todas iguales a `datos/`. Módulos nuevos: `epabra.py`, `grupos.py` y `urbanizacion.py`. `compendios.py` escribe además `datos/zona.json`, con lo que necesita la zona a medida.
+- `pruebas/navegador/zona.mjs`, nueva: compara la zona a medida con los ámbitos publicados. Paso nuevo en `navegador.yml`.
+- `scripts/atlas-agregados-pendientes/`, con lo que se ejecuta una sola vez.
+
 ## 1.5.0, 22 de diciembre de 2026
 
 Página pública: versión del artefacto que publica esta entrada (su número va en el mensaje del commit). Recoge la auditoría 5: la cadena automática cubre 374 de los 461 indicadores de la página (antes, 180 de 440), entran el Padrón continuo por secciones de 2011 a 2022 y 21 indicadores del Censo de 2021, los barrios y las zonas ERACIS ganan años e indicadores y se corrigen los fallos que siguen. Entre todos los niveles hay 1.417.373 valores publicados donde había 958.439, sin contar elecciones: en barrios, de 21.965 a 47.457; en zonas ERACIS, de 6.512 a 12.911; en secciones, de 595.979 a 821.342.
