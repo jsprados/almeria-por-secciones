@@ -25,14 +25,14 @@ SECCION_UNICA = 'municipio de una sola sección'
 DISTRITO_UNICO = 'municipio de un solo distrito'
 OTRA_POBLACION = 'la población de sus secciones no suma la que publica el INE para la unidad'
 UNA_SECCION = 'la unidad tiene una sola sección en el seccionado del año, y el índice compara secciones entre sí'
-MIN_GRUPO = 50        # personas del denominador en los cruces por sexo o nacionalidad (umbral propio de fiabilidad)
+MIN_GRUPO = 50        # personas del denominador en los cruces por sexo o país de nacimiento (umbral propio de fiabilidad)
 MIN_PERSONAS = 100    # personas del grupo para un índice de segregación: con menos, lo decide el azar del reparto
 PARTES = ['distrito', 'seccion', 'barrio', 'zonacap', 'eracis']  # niveles que son parte de un solo municipio
 
-# Grupo de una serie: sexo (T, H, M) o nacionalidad española (E) y extranjera (X) en las tablas que cruzan por ella
+# Grupo de una serie: sexo (T, H, M) o país de nacimiento, España (E) o el extranjero (X), en las tablas que cruzan por él
 GRUPO = {('Total', 'Total'): 'T', ('Hombres', 'Total'): 'H', ('Mujeres', 'Total'): 'M',
          ('Total', 'España'): 'E', ('Total', 'Extranjero'): 'X'}
-NOMBRE_GRUPO = {'H': 'hombres', 'M': 'mujeres', 'E': 'nacionalidad española', 'X': 'nacionalidad extranjera'}
+NOMBRE_GRUPO = {'H': 'hombres', 'M': 'mujeres', 'E': 'nacidos en España', 'X': 'nacidos en el extranjero'}
 
 FORMACION, ACTIVIDAD = 'Nivel de formación alcanzado', 'Relación con la actividad'
 # tabla: (variables que dan la categoría, categoría del total)
@@ -169,10 +169,10 @@ INDICADORES = {
     'cedsupH': ('66637', formacion(SUPERIOR, 'H'), 'Hombres de 15 y más años con educación superior'),
     'cedsupM': ('66637', formacion(SUPERIOR, 'M'), 'Mujeres de 15 y más años con educación superior'),
     'cedbg': ('66637', brecha_superior, 'Diferencia entre mujeres y hombres en educación superior'),
-    'cedsupE': ('66638', formacion(SUPERIOR, 'E'), 'Población de nacionalidad española de 15 y más años con educación superior'),
-    'cedsupX': ('66638', formacion(SUPERIOR, 'X'), 'Población de nacionalidad extranjera de 15 y más años con educación superior'),
+    'cedsupE': ('66638', formacion(SUPERIOR, 'E'), 'Población nacida en España de 15 y más años con educación superior'),
+    'cedsupX': ('66638', formacion(SUPERIOR, 'X'), 'Población nacida en el extranjero de 15 y más años con educación superior'),
     'cedpriX': ('66638', formacion(PRIMARIA, 'X'),
-                'Población de nacionalidad extranjera de 15 y más años con educación primaria e inferior'),
+                'Población nacida en el extranjero de 15 y más años con educación primaria e inferior'),
     'caocu': ('66639', actividad(OCUPADO), 'Población ocupada de 16 y más años'),
     'caact': ('66639', pct([OCUPADO, PARADO]), 'Tasa de actividad del Censo'),
     'capar': ('66639', paro(), 'Tasa de paro del Censo'),
@@ -184,10 +184,10 @@ INDICADORES = {
     'caocuM': ('66639', actividad(OCUPADO, 'M'), 'Mujeres ocupadas de 16 y más años'),
     'caparH': ('66639', paro('H'), 'Tasa de paro del Censo: hombres'),
     'caparM': ('66639', paro('M'), 'Tasa de paro del Censo: mujeres'),
-    'caocuE': ('66640', actividad(OCUPADO, 'E'), 'Población ocupada de 16 y más años: nacionalidad española'),
-    'caocuX': ('66640', actividad(OCUPADO, 'X'), 'Población ocupada de 16 y más años: nacionalidad extranjera'),
-    'caparE': ('66640', paro('E'), 'Tasa de paro del Censo: nacionalidad española'),
-    'caparX': ('66640', paro('X'), 'Tasa de paro del Censo: nacionalidad extranjera'),
+    'caocuE': ('66640', actividad(OCUPADO, 'E'), 'Población ocupada de 16 y más años: nacidos en España'),
+    'caocuX': ('66640', actividad(OCUPADO, 'X'), 'Población ocupada de 16 y más años: nacidos en el extranjero'),
+    'caparE': ('66640', paro('E'), 'Tasa de paro del Censo: nacidos en España'),
+    'caparX': ('66640', paro('X'), 'Tasa de paro del Censo: nacidos en el extranjero'),
     'coprof': ('70022', ocupados('Directores/gerentes y profesionales/técnicos de nivel medio o alto'),
                'Ocupados en dirección, gerencia y ocupaciones profesionales o técnicas de nivel medio o alto'),
     'coelem': ('70022', ocupados('Ocupaciones elementales'), 'Ocupados en ocupaciones elementales'),

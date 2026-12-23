@@ -25,6 +25,7 @@ DEL_IECA = {'mciu': 'dciu', 'mint': 'dint', 'mrur': 'drur', 'm2ciu': 'd2ciu', 'm
             'm2ald': 'd2ald', 'm2dis': 'd2dis', 'm2des': 'd2des'}
 OFICIAL = {'ideg1': 'dgm1', 'ideg2': 'dgm2', 'idgcu': 'dgmcu', 'idgau': 'dgmau', 'idgru': 'dgmru'}  # propio: oficial
 PROPIOS, CLASES = list(OFICIAL), ('ideg1', 'ideg2')
+PUBLICA = ('municipio', 'provincia')  # niveles del IECA; de la provincia, solo los porcentajes
 
 
 def _porcentaje(n, grupo):
@@ -71,11 +72,12 @@ def construye(F, niveles, n, docs):
         V = F.valores(niveles, [ANIO], {ANIO: set(n)}, formula(k), None, {'seccion': docs[k]['valores']['seccion']})
         O = docs[oficial]
         i = O['anios'].index(ANIO)
-        for nv, uu in O['valores'].items():  # municipio y, en los porcentajes, provincia
+        publicados = {nv: O['valores'][nv] for nv in PUBLICA if nv in O['valores']}
+        for nv, uu in publicados.items():
             V[nv] = {c: [[del_ieca(k, fila[i][0]), 'dato']] for c, fila in uu.items()}
         out[k] = V
         if k not in CLASES:  # las clases oficiales son solo de municipios
-            out[oficial] = {nv: O['valores'].get(nv) or V[nv] for nv in niveles if nv != 'seccion'}
+            out[oficial] = {nv: publicados.get(nv) or V[nv] for nv in niveles if nv != 'seccion'}
     return out
 
 
