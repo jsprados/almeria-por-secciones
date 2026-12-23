@@ -1,0 +1,60 @@
+name: Enlaces de las fuentes
+
+# Cada lunes abre los enlaces de las fuentes que enseña el pie de la página (datos/enlaces.json) y comprueba que su
+# destino sigue diciendo lo que tiene que decir. Si alguno falla, abre una incidencia con la lista (o comenta la que
+# ya esté abierta; no repite avisos). No cambia datos/ ni la página.
+# En una pull request que toque el registro o el comprobador, un enlace que falla deja la comprobación en rojo.
+# Un servidor que no responde, o que rechaza a los programas, no es un fallo: queda en una nota de la ejecución.
+
+on:
+  schedule:
+    - cron: '47 5 * * 1'   # lunes, 05:47 UTC
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'datos/enlaces.json'
+      - 'herramientas/comprueba_enlaces.py'
+      - '.github/workflows/enlaces.yml'
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  enlaces:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Lector de PDF (pdftotext)
+        run: sudo apt-get update -q && sudo apt-get install -y -q poppler-utils
+      - name: Abrir los enlaces
+        id: enlaces
+        run: |
+          set +e
+          python3 herramientas/comprueba_enlaces.py --json enlaces.json --md enlaces.md
+          codigo=$?
+          echo "codigo=$codigo" >> "$GITHUB_OUTPUT"
+          # 0 todos bien, 1 alguno falla, 2 alguno sin respuesta
+          if [ "$codigo" = 1 ] && [ "$GITHUB_EVENT_NAME" != pull_request ] && [ -s enlaces.md ]; then exit 0; fi
+          if [ "$codigo" = 2 ]; then exit 0; fi
+          exit "$codigo"
+      - name: Informe
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: enlaces
+          path: |
+            enlaces.json
+            enlaces.md
+          if-no-files-found: ignore
+      - name: Incidencia si alguno falla
+        if: steps.enlaces.outcome == 'success' && steps.enlaces.outputs.codigo == '1' && github.event_name != 'pull_request'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: >-
+          python3 herramientas/incidencia.py --insiste --titulo "Enlaces de las fuentes que fallan" --cuerpo enlaces.md
+          --pie "Ejecución: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"

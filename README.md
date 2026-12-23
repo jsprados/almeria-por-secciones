@@ -138,6 +138,8 @@ Los enlaces de las fuentes que enseña el pie de la página están en [`datos/en
 python3 herramientas/comprueba_enlaces.py
 ```
 
+El flujo **Enlaces de las fuentes** (`enlaces.yml`) hace ese repaso cada lunes y, si alguno falla, abre una incidencia con la lista.
+
 ## Actualización de los datos
 
 La cadena de [`construir/`](construir/LEEME.md) descarga las tablas de origen y regenera con una orden 374 de los 461 indicadores: los del Atlas de renta y el Censo Anual, las densidades, el índice de trayectoria, el índice de precios del alquiler, los alquileres, las viviendas turísticas, el empleo y las pensiones, y la nacionalidad por país. Son 407 series, porque hay indicadores con más de una fuente (Atlas, Censo o Padrón). Los 87 restantes no tienen serie que actualizar (elecciones, consultas a medida del Censo de 2021, Padrón por país, grado de urbanización) o llegan como un fichero que hay que tratar aparte (establecimientos). Dos flujos de GitHub la ejecutan sin intervención hasta el momento de revisar:
@@ -145,7 +147,7 @@ La cadena de [`construir/`](construir/LEEME.md) descarga las tablas de origen y 
 1. **Vigilancia de datos nuevos** (cada lunes, `vigila-fuentes.yml`) compara las fuentes con la última referencia y, si algo cambia, abre una incidencia con el motivo, las fechas y los recuentos.
 2. **Actualización de datos** (`actualiza-datos.yml`; la lanza la vigilancia y, por si acaso, el día 3 de cada mes) regenera los ficheros, los comprueba y abre una *pull request* en borrador con el informe de lo que cambia. Un dato revisado o un año nuevo completo entran solos en esa propuesta. Un año incompleto, una etiqueta cambiada o un código que no casa con el mapa se quedan fuera, con una incidencia que dice por qué.
 
-Nada se publica sin revisión: la fusión la hace una persona, y la versión de Claude se republica aparte.
+Nada se publica sin revisión. Cada lunes se repasa lo que han encontrado esos dos flujos y el de los enlaces. Lo claro y sencillo (un año nuevo o un dato revisado que entra solo en la propuesta, un documento que ha cambiado de dirección) se publica si pasa todas las comprobaciones, a la vez en la versión de Claude y en `main`, y el autor recibe el aviso de lo que cambia. Lo complejo, lo dudoso y lo que da algún problema espera su decisión.
 
 Para abrir la *pull request*, el segundo flujo necesita que esté activada, en *Settings → Actions → General → Workflow permissions*, la opción *Allow GitHub Actions to create and approve pull requests* ([documentación](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-github-actions-settings-for-a-repository)). Si no lo está, deja la rama preparada y abre una incidencia que lo dice.
 
@@ -158,7 +160,8 @@ La vigilancia (`herramientas/vigila_fuentes.py`, Python 3 sin dependencias) mira
 - **Ministerio de Vivienda, base SERPAVI**: enlace, fecha y tamaño del fichero.
 - **IECA, índices de consultas** de EPABRA (empleo y pensiones) y de SIMA (nacionalidad por país): cada año es una consulta con otro número; si aparece uno nuevo, lanza la actualización. También avisa de las tablas por sección que no estaban.
 - **IECA, consultas BADEA** que usa la página: repite las peticiones con las que se hicieron los datos y compara sus huellas. Las del último año, cada semana; las de años anteriores, repartidas en turnos de cuatro semanas, porque su servidor las atiende de una en una.
-- **Directorio de establecimientos del IECA**, que se descarga como fichero: avisa cuando hace un año de la última carga.
+- **IECA, ficheros que se descargan** (establecimientos geolocalizados y malla del grado de urbanización): si su página ofrece ya una edición posterior a la cargada.
+- **BOJA**: normas nuevas sobre los mapas de servicios sociales, de atención primaria o de comarcas, sobre las zonas desfavorecidas de la ERACIS o por las que se cree un municipio en Almería, porque pueden cambiar la composición de un ámbito.
 
 El Padrón continuo no se vigila: el INE dejó de publicarlo con los datos de 2022 y sus recuentos por sección están en el repositorio ([`construir/insumos/padron.json`](construir/insumos/)).
 

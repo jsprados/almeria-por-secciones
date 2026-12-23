@@ -42,6 +42,11 @@ Revisión de todo lo que la página dejaba sin agregar. Entre todos los niveles 
 - Entran tres fuentes que la página usa y el pie no citaba: el índice de precios del alquiler (IPVA), el Callejero del Censo Electoral y el Catálogo de Barrios Vulnerables de 2011.
 - `datos/enlaces.json`, nuevo, guarda los enlaces y lo que tiene que decir cada página de destino. `herramientas/comprueba_enlaces.py`, nuevo, los abre y lo comprueba. `pruebas/navegador/fuentes.mjs`, nueva: que no falte ninguna fuente, que cada texto esté entero y que cada tabla tenga su enlace.
 
+### Vigilancia de los lunes: enlaces, normas y ficheros del IECA
+- `enlaces.yml`, flujo nuevo: cada lunes abre los enlaces de las fuentes del pie y, si alguno ya no lleva a su fuente, abre una incidencia con la lista. También se ejecuta en una *pull request* que toque el registro.
+- La vigilancia de datos nuevos mira además si el BOJA publica una norma que pueda cambiar un ámbito (mapas de servicios sociales, de atención primaria y de comarcas, ERACIS, municipio nuevo en Almería) y si el IECA ofrece ya otra edición de los establecimientos geolocalizados o de la malla del grado de urbanización. Antes solo recordaba, al año de la carga, que tocaba mirar los establecimientos.
+- El README explica la revisión de los lunes: lo claro que pasa todas las comprobaciones se publica con aviso al autor; lo demás espera su decisión.
+
 ## 1.5.0, 22 de diciembre de 2026
 
 Página pública: versión del artefacto que publica esta entrada (su número va en el mensaje del commit). Recoge la auditoría 5: la cadena automática cubre 374 de los 461 indicadores de la página (antes, 180 de 440), entran el Padrón continuo por secciones de 2011 a 2022 y 21 indicadores del Censo de 2021, los barrios y las zonas ERACIS ganan años e indicadores y se corrigen los fallos que siguen. Entre todos los niveles hay 1.417.373 valores publicados donde había 958.439, sin contar elecciones: en barrios, de 21.965 a 47.457; en zonas ERACIS, de 6.512 a 12.911; en secciones, de 595.979 a 821.342.

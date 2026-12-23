@@ -22,8 +22,10 @@ revisados de las tablas que usa la página:
 - IECA, consultas BADEA que usa la página (EPABRA, SIMA, DEGURBA): repite las
   peticiones de la referencia y compara la huella SHA-256 de la respuesta. El
   último año, cada semana; los anteriores, por turnos de cuatro semanas.
-- Directorio de empresas del IECA, que se descarga como fichero: si hace un año
-  o más de la última consulta, avisa de que toca mirarlo a mano.
+- IECA, establecimientos y malla del grado de urbanización, que se descargan como
+  fichero: si su página ofrece ya una edición posterior a la cargada.
+- BOJA: normas publicadas desde la última revisión que pueden cambiar un ámbito
+  de la página (servicios sociales, salud, comarcas, ERACIS, municipios).
 
 Uso:
   python3 herramientas/vigila_fuentes.py               # comprueba e informa
@@ -32,7 +34,7 @@ Uso:
   python3 herramientas/vigila_fuentes.py referencia         # regenera la del INE y la de SERPAVI
   python3 herramientas/vigila_fuentes.py referencia-cadena  # pone al día solo la de las tablas de la cadena
   python3 herramientas/vigila_fuentes.py referencia-ieca --crudos DIR  # y la de los años del IECA que ha descargado
-  python3 herramientas/vigila_fuentes.py referencia-catalogo  # da por vistas las tablas por sección de hoy
+  python3 herramientas/vigila_fuentes.py referencia-catalogo  # da por vistas las tablas por sección y las normas de hoy
 
 La referencia de lo que rehace la cadena la renueva el flujo «Actualización de
 datos» en la misma pull request que lleva los cambios a datos/: hasta que se
@@ -49,6 +51,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import html
 import json
 import os
 import re
@@ -89,8 +92,24 @@ AGENTE = "Mozilla/5.0 (compatible; {})".format(
 INE_SECCIONADO = "https://www.ine.es/prodyser/cartografia/seccionado_{anio}.zip"
 INE_CALLEJERO = "https://www.ine.es/prodyser/callejero/caj_esp/caj_esp_01{anio}.zip"
 TURNOS_IECA = 4  # semanas en las que se reparten las consultas del IECA de años anteriores
-# Fuentes que se descargan como fichero y no anuncian su año nuevo.
-REVISION_ANUAL = {"est": ("Directorio de empresas y establecimientos (IECA)", ieca.WEB + "dega/")}
+# Fuentes del IECA que se descargan como fichero: su página y lo que en ella dice de qué año es la edición.
+EDICIONES = {
+    "est": ("Establecimientos con actividad económica, geolocalización",
+            "directorio-de-empresas-y-establecimientos-con-actividad-economica-en-andalucia", r"geolocalizacion-1-enero-(20\d\d)"),
+    "degurba": ("Clasificación del grado de urbanización, malla de 250 m",
+                "clasificacion-del-grado-de-urbanizacion", r"\b1[ -](?:de[ -])?enero[ -](?:de[ -])?(20\d\d)"),
+}
+# Normas que fijan ámbitos de la página: ámbito, frase que se busca en el BOJA y tiene que estar en el título, y qué más
+# tiene que decir el título. El buscador llega hasta mayo de 2012.
+BOJA = "https://www.juntadeandalucia.es/eboja/buscador/search.do?"
+NORMAS = (
+    ("zonas de servicios sociales", "mapa de servicios sociales", ""),
+    ("distritos sanitarios y zonas básicas de salud", "mapa de atención primaria", ""),
+    ("comarcas", "mapa de comarcas", ""),
+    ("zonas desfavorecidas (ERACIS)", "estrategia regional andaluza para la cohesión", ""),
+    ("municipios", "creación del municipio", "almería"),
+)
+RESULTADO_BOJA = re.compile(r'<p class="mb-0">\s*<a href="([^"]+)">([\s\S]*?)</a>[\s\S]*?Boletín número\s+(\d+)\s+de\s+([\d/]+)')
 
 
 def ahora() -> str:
@@ -370,7 +389,7 @@ def comprueba_catalogo(red, ref, cambios, avisos) -> dict:
     return {"tablas": len(cat), "nuevas": sum(map(len, juegos.values())), "estado": "cambio" if juegos else "sin_cambios"}
 
 
-# ------------------------------------------------------------------ ficheros anuales y revisión a mano
+# ------------------------------------------------------------------ ficheros anuales, ediciones y normas
 
 def comprueba_anuales(red, m, cambios, avisos) -> dict:
     """Seccionado y callejero del INE del año siguiente al último cargado."""
@@ -400,24 +419,60 @@ def comprueba_anuales(red, m, cambios, avisos) -> dict:
     return out
 
 
-def comprueba_revision(m, cambios, hoy: str) -> dict:
-    """Fuentes que no anuncian su año nuevo: aviso cuando la última consulta cumple un año."""
+def comprueba_ediciones(red, m, cambios, avisos) -> dict:
+    """Fuentes que se descargan como fichero: última edición que ofrece su página frente a la cargada."""
     out = {}
-    for fuente, (nombre, enlace) in REVISION_ANUAL.items():
-        f = m["fuentes"].get(fuente)
-        consulta = _fecha_max((f or {}).get("consulta"))
-        if not consulta:
+    for fuente, (nombre, pagina, anio) in EDICIONES.items():
+        url, cargada = f"{ieca.WEB}dega/{pagina}", m["fuentes"][fuente]["ultimo"]
+        try:
+            publicada = max(map(int, re.findall(anio, red.get(url)[2].decode("utf-8", "replace"))), default=None)
+        except RuntimeError as e:
+            avisos.append(f"IECA: no responde la página de {nombre} ({e})")
             continue
-        dias = (datetime.fromisoformat(hoy) - datetime.fromisoformat(consulta)).days
-        out[fuente] = {"ultimo": f.get("ultimo"), "consulta": consulta, "dias": dias}
-        if dias >= 365:
-            cambios.append({"titulo": f"Revisión anual: {nombre}", "origen": "IECA", "tabla": fuente, "nombre": nombre,
-                            "motivos": [f"la última consulta es del {consulta} y la página llega a {f.get('ultimo')}"],
-                            "recuentos": ["Se descarga como fichero: la vigilancia no puede saber si hay uno más reciente"],
-                            "siguiente": "Mirar si hay un año más. Si lo hay, cargarlo con su constructor de scripts/; si no, "
-                                         "cerrar esta incidencia.",
-                            "fila": {}, "referencia": {}, "ficheros": [], "enlace": enlace})
+        if publicada is None or publicada < cargada:
+            avisos.append(f"IECA: la página de {nombre} ya no dice de qué año es: puede haber cambiado de forma")
+        out[fuente] = {"nombre": nombre, "publicada": publicada, "cargada": cargada}
+        if publicada and publicada > cargada:
+            cambios.append({"titulo": f"Datos nuevos: {nombre} {publicada}", "origen": "IECA", "tabla": f"{nombre} {publicada}",
+                            "nombre": None, "motivos": [f"su página ofrece ya la edición a 1 de enero de {publicada}"],
+                            "recuentos": [f"Edición cargada en la página: 1 de enero de {cargada}"],
+                            "siguiente": "Se descarga como fichero y la cadena no lo rehace: se carga con su constructor de scripts/, "
+                                         "con el seccionado del mismo año.",
+                            "fila": {}, "referencia": {}, "enlace": url,
+                            "ficheros": sorted(k for k, e in m["ficheros"].items() if e.get("fuente") == fuente)})
     return out
+
+
+def comprueba_normas(red, ref, cambios, avisos) -> dict:
+    """Normas publicadas en el BOJA desde la última revisión que pueden cambiar un ámbito de la página."""
+    desde, nuevas = (ref.get("boja") or {}).get("hasta"), 0
+    if not desde:
+        avisos.append("BOJA: las normas no tienen referencia")
+        return {}
+    for ambito, frase, ademas in NORMAS:
+        pide = {"eboja": "on", "q": f'"{frase}"', "startDate": desde, "ordenacion": "bojaDateNormalized",
+                "sentido_ordenacion": "descendente"}  # diez por página: las más recientes
+        try:
+            t = red.get(BOJA + urllib.parse.urlencode(pide))[2].decode("utf-8", "replace")
+        except RuntimeError as e:
+            avisos.append(f"BOJA: el buscador no responde a «{frase}» ({e})")
+            continue
+        hallado = RESULTADO_BOJA.findall(t)
+        if not hallado and "No se han encontrado resultados" not in t:
+            avisos.append(f"BOJA: no se ha podido leer la búsqueda de «{frase}»: el buscador puede haber cambiado de forma")
+        for enlace, titulo, numero, dia in hallado:
+            titulo = html.unescape(re.sub(r"\s+", " ", titulo)).strip()
+            bajo = titulo.casefold()
+            if frase not in bajo or ademas not in bajo or re.match(r"(corrección de errores del )?extracto", bajo):
+                continue  # el extracto repite la norma
+            nuevas += 1
+            cambios.append({"titulo": f"Norma nueva en el BOJA: {titulo}"[:200], "origen": "BOJA", "tabla": ambito, "nombre": None,
+                            "motivos": [f"BOJA {numero}, de {dia}: {titulo}"],
+                            "recuentos": [f"Normas buscadas desde el {desde} con «{frase}» en el título"],
+                            "siguiente": "Leerla y ver si cambia la composición de este ámbito en Almería. Si no la cambia, basta con "
+                                         "cerrar esta incidencia: no se vuelve a abrir.",
+                            "fila": {}, "referencia": {}, "ficheros": [], "enlace": enlace.replace("http:", "https:", 1)})
+    return {"desde": desde, "nuevas": nuevas}
 
 
 # ------------------------------------------------------------------ vivienda turística
@@ -663,13 +718,14 @@ def renueva_ieca(ref: dict, crudos: Path) -> list:
 
 
 def referencia_catalogo(red: Red) -> dict:
-    """Tablas por sección que hay hoy en el INE y en los índices del IECA."""
+    """Tablas por sección que hay hoy en el INE y en los índices del IECA, y normas del BOJA hasta hoy."""
     avisos = []
     cat = ine_catalogo(red, avisos)
     if avisos:
         raise RuntimeError("; ".join(avisos))
     return {"catalogo": {"fecha": ahora()[:10], "tablas": sorted(map(int, cat))},
-            "temas_ieca": {"fecha": ahora()[:10], **{f: ieca.temas(json.loads(red.get(ieca.INDICE.format(n))[2])) for f, n in ieca.NODO.items()}}}
+            "temas_ieca": {"fecha": ahora()[:10], **{f: ieca.temas(json.loads(red.get(ieca.INDICE.format(n))[2])) for f, n in ieca.NODO.items()}},
+            "boja": {"hasta": ahora()[:10]}}
 
 
 def genera_referencia(red: Red, ref: dict) -> dict:
@@ -682,7 +738,8 @@ def genera_referencia(red: Red, ref: dict) -> dict:
                      "modificación de cada tabla cuadran con datos/. Una entrada con «fecha» propia se renovó ese día. SERPAVI: "
                      "enlace, fecha y tamaño de la base del Ministerio. Vivienda turística: ediciones de la tabla 5 y cabeceras de "
                      "sus libros. IECA: dirección y huella SHA-256 de las respuestas con las que se construyó datos/, por número "
-                     "de consulta. Catálogo y temas_ieca: tablas por sección o distrito del INE y del IECA ya revisadas."),
+                     "de consulta. Catálogo y temas_ieca: tablas por sección o distrito del INE y del IECA ya revisadas. BOJA: día "
+                     "hasta el que se han revisado las normas."),
             "ine": referencia_ine(red, tablas_ine(m)), "serpavi": serpavi_base(red), **referencia_catalogo(red), "vt": vt_estado(red),
             "ieca": ref["ieca"]}
 
@@ -731,9 +788,11 @@ def informe_md(res: dict) -> str:
     for f in res["ieca"]:
         L.append(f"| {f['consulta']} | {', '.join(f['fuentes'] or [])} | {f.get('anio') or ''} | {f['peticiones']} | "
                  f"{f['iguales']} | {f['distintas']} | {f['sin_respuesta']} | {f['filas']} | {f['estado']} |")
-    if res.get("revision"):
-        L += ["", "## Fuentes que se revisan a mano una vez al año", "", "| Fuente | Último año | Última consulta | Días |", "|---|---:|---|---:|"]
-        L += [f"| {k} | {v['ultimo']} | {v['consulta']} | {v['dias']} |" for k, v in res["revision"].items()]
+    if res.get("ediciones"):
+        L += ["", "## IECA, ficheros que se descargan", "", "| Fichero | Edición publicada | Edición cargada |", "|---|---:|---:|"]
+        L += [f"| {v['nombre']} | {v['publicada']} | {v['cargada']} |" for v in res["ediciones"].values()]
+    if res.get("normas"):
+        L += ["", "## BOJA, normas que fijan ámbitos", "", f"Publicadas desde el {res['normas']['desde']}: {res['normas']['nuevas']}."]
     if res["avisos"]:
         L += ["", "## Avisos", ""] + [f"- {a}" for a in res["avisos"]]
     if res["cambios"]:
@@ -795,7 +854,8 @@ def comprueba(args) -> int:
     res["ine"] = comprueba_ine(red, m, ref, cambios, avisos) if "ine" in args.fuentes else []
     res["catalogo"] = comprueba_catalogo(red, ref, cambios, avisos) if "catalogo" in args.fuentes else {}
     res["anuales"] = comprueba_anuales(red, m, cambios, avisos) if "anuales" in args.fuentes else {}
-    res["revision"] = comprueba_revision(m, cambios, res["fecha"]) if "revision" in args.fuentes else {}
+    res["ediciones"] = comprueba_ediciones(red, m, cambios, avisos) if "ediciones" in args.fuentes else {}
+    res["normas"] = comprueba_normas(red, ref, cambios, avisos) if "normas" in args.fuentes else {}
     res["vt"] = comprueba_vt(red, m, ref, cambios, avisos) if "vt" in args.fuentes else {}
     res["serpavi"] = comprueba_serpavi(red, m, ref, cambios, avisos) if "serpavi" in args.fuentes else {}
     res["indices"] = comprueba_indices(red, m, ref, cambios, avisos) if "indices" in args.fuentes else {}
@@ -838,7 +898,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("orden", nargs="?", default="comprueba",
                     choices=["comprueba", "referencia", "referencia-cadena", "referencia-ieca", "referencia-catalogo"])
-    ap.add_argument("--fuentes", default="ine,catalogo,anuales,revision,vt,serpavi,indices,ieca", type=lambda s: set(s.split(",")))
+    ap.add_argument("--fuentes", default="ine,catalogo,anuales,ediciones,normas,vt,serpavi,indices,ieca", type=lambda s: set(s.split(",")))
     ap.add_argument("--destino", type=Path, default=REFERENCIA, help="con las órdenes de la referencia: fichero de salida")
     ap.add_argument("--crudos", type=Path, default=Path("crudos"), help="con referencia-ieca: carpeta de descargas de la cadena")
     ap.add_argument("--completa", action="store_true", help="repite todas las consultas del IECA, no solo las de esta semana")
