@@ -1,19 +1,21 @@
 #!/usr/bin/env python3
 """Ámbitos de los datos que se publican por secciones: nacionalidades por país (IECA, Censo Anual desde 2021 y Padrón
-hasta 2020), establecimientos (IECA, 2024), Censo de 2021 a medida (INE), elecciones y perfil del Padrón (INE, hasta 2020).
-Fase 4 de la cadena.
+hasta 2020), establecimientos (IECA, 2024), grado de urbanización (IECA, 2024), empleo, pensiones y estudios de EPABRA (IECA),
+Censo de 2021 a medida (INE), elecciones y perfil del Padrón (INE, hasta 2020). Fase 4 de la cadena.
 
 Se parte de los recuentos por sección que están en datos/ (los del Censo a medida, en insumos/vivienda_2021.json y en
 insumos/censo_medida_2021.json) para rehacer los niveles que reúnen secciones, con la misma pertenencia que el resto de la
 cadena (agregados.Territorio): si cambia la composición de un barrio o de una zona, todos los indicadores cambian a la vez.
-Los recuentos de nacionalidad del Censo Anual los descarga ieca.py, que usa estas mismas fórmulas; los demás los cargaron
-una sola vez los programas archivados en scripts/.
+Los recuentos de nacionalidad del Censo Anual y las tasas de EPABRA los descarga ieca.py, que usa estas mismas fórmulas; los
+demás los cargaron una sola vez los programas archivados en scripts/.
 
 - np<país>, pp<país>, ppob: recuentos sumados y porcentaje después de sumar, en los catorce niveles.
 - nd<país>, ni<país>: disimilitud y aislamiento, en los niveles que reúnen secciones, con las condiciones de censo_seccion.
 - nq<país>: cociente de localización de la sección, el distrito, el barrio, la zona de la capital y la zona ERACIS
   respecto a su municipio.
 - est, e10p, emil y los establecimientos por actividad: recuentos sumados; las tasas, después de sumar.
+- ideg1, ideg2, idgcu, idgau, idgru y dgmcu, dgmau, dgmru: urbanizacion.py.
+- los catorce indicadores de EPABRA que se agregan: epabra.py.
 - vnp, vprop, valq, votr y los 23 indicadores de censo_medida.py: solo los ámbitos propios; sección, distrito, municipio y
   provincia llevan la consulta del INE.
 - datos/elec/: arciprestazgo, zona de servicios sociales, zona de la capital, barrio y zona ERACIS.
@@ -39,7 +41,10 @@ sys.path.insert(0, AQUI)
 import agregados as ag  # noqa: E402
 import altas  # noqa: E402
 import censo_medida  # noqa: E402
+import epabra  # noqa: E402
+import grupos  # noqa: E402
 import manifiesto  # noqa: E402
+import urbanizacion  # noqa: E402
 from censo_seccion import DISTRITO_UNICO, PARTES, SECCION_UNICA, Asignacion, sin_indice  # noqa: E402
 
 NIVELES = ['provincia', 'comarca', 'arciprestazgo', 'municipio', 'distrito', 'seccion', 'areass', 'zonass', 'zonacap',
@@ -381,6 +386,8 @@ def procedencia(k, doc, valores):
         p['agregados'] = 'Recuentos sumados desde las secciones a todos los niveles; los porcentajes, después de sumar. ' + PERTENENCIA
         if k == 'ppob':
             p['derivado'] = 'Total de la jerarquía de nacionalidad de cada sección; los demás niveles, suma de sus secciones.'
+    elif k in urbanizacion.OFICIAL or k in urbanizacion.OFICIAL.values():
+        p['agregados'] = urbanizacion.procedencia(k)
     elif k in ('vnp', 'vprop', 'valq', 'votr'):
         p['agregados'] = ('Sección, distrito y municipio con el valor que da la consulta del INE para cada nivel (una consulta archivada por '
                           'nivel); provincia, la fila Total de la consulta de secciones. Ámbitos propios: suma de los recuentos de sus '
@@ -408,6 +415,8 @@ def documentos(raiz):
     valores = nacionalidades_censo(D, paises(raiz), T_censo)
     valores.update(nacionalidades_padron(D, paises(raiz), T_padron))
     valores.update(establecimientos(raiz, T_censo, [k for k, e in man['ficheros'].items() if e.get('fuente') == 'est']))
+    valores.update(urbanizacion.construye(Formador(T_censo, D('cpob')), NIVELES, urbanizacion.lee_insumo(ins),
+                                          {k: D(k) for par in urbanizacion.OFICIAL.items() for k in par}))
     out = {}
     for k, V in valores.items():
         doc = _lee(os.path.join(datos, k + '.json'))
@@ -429,7 +438,11 @@ def documentos(raiz):
         out['elec/' + n] = elecciones(_lee(os.path.join(datos, 'elec', n)), raiz)
     perfil = D('perfil_padron')
     pdpob = D('padron_poblacion')['indicadores']['pdpob']
-    out['perfil_padron.json'] = {**perfil, 'u': perfil_padron(ag.Territorio(raiz, ins, altas.casados(man, 'padron')), pdpob, perfil)}
+    perfil = {**perfil, 'u': perfil_padron(ag.Territorio(raiz, ins, altas.casados(man, 'padron')), pdpob, perfil)}
+    out['perfil_padron.json'] = perfil
+    tasas = {k: D(k) for k in epabra.INDICADORES}
+    epabra.completa(tasas, ag.Territorio(raiz, ins, altas.casados(man, 'epabra')), grupos.Grupos(grupos.lee_insumo(ins), D('perfil'), perfil))
+    out.update({k + '.json': d for k, d in tasas.items()})
     return out
 
 
@@ -450,7 +463,7 @@ def registra(raiz, docs):
             e['periodos_sin_valor'] = psv
         else:
             e.pop('periodos_sin_valor', None)
-    for f in ('sima', 'simap', 'est'):
+    for f in ('sima', 'simap', 'est', 'epabra', 'degurba', 'degurbam'):
         man['fuentes'][f]['agregado_propio'] = sorted(fuentes[f])
     return man
 

@@ -5,11 +5,12 @@ capital, partido judicial, distrito sanitario, zona básica de salud, barrio y
 zona desfavorecida de la ERACIS.
 
 Reglas (instrucciones del proyecto, <niveles> 3 y 4):
-- un recuento se suma, y solo si todas sus unidades son dato;
+- un recuento se suma; la población cubierta se mide con la del Padrón o el Censo de la misma fecha;
 - una media por persona se pondera por la población del mismo año; una media por
   hogar, por los hogares (población / tamaño medio del hogar); un peso de una
   fuente de ingreso, por la renta bruta total (renta bruta media por persona por
-  población); un porcentaje de un grupo, por la población del grupo;
+  población); un porcentaje de un grupo, por la población del grupo, que el Atlas da por edad y por nacionalidad; por sexo,
+  se reparte como en el Padrón o el Censo de la misma fecha (grupos.py);
 - una mediana, un índice de Gini o un P80/P20 no se agregan.
 
 Pertenencia: datos/unidades.json, sobre el seccionado de referencia. Los ámbitos que parten un municipio
@@ -113,19 +114,36 @@ def media4(vals, pesos, pesos_ok):
     return sum(v * w for v, w in inc) / wi, round(cov, 2)
 
 
-def suma4(vals, pesos):
-    if vals and all(s == 'dato' for _, s in vals):
-        return sum(v * p for (v, _), p in zip(vals, pesos)), 100.0
-    return None, None
+def suma4(vals, pesos, habitantes):
+    """Suma de las unidades con dato. habitantes: población de cada miembro en otra fuente de la misma fecha, para saber qué
+    parte cubren; solo se mira si falta alguno."""
+    con_dato = [s == 'dato' for _, s in vals]
+    cov = 100.0
+    if not all(con_dato):
+        hh = [(h or 0) * w for h, w in zip(habitantes, pesos)]
+        cov = 100 * sum(h for h, ok in zip(hh, con_dato) if ok) / sum(hh) if sum(hh) else None
+    if not vals or cov is None or cov < 95:
+        return None, cov and round(cov, 2)
+    return sum(v * w for (v, _), w, ok in zip(vals, pesos, con_dato) if ok), round(cov, 2)
 
 
 class Ponderador:
-    """Peso de cada unidad miembro en el año: población, hogares, renta bruta total o población de un grupo."""
-    def __init__(self, V):
-        self.V = V  # {fichero: {nivel: {código: fila}}} con pob, thog, rbp, ext, m18, m65a
+    """Peso de cada unidad miembro en el año: población, hogares, renta bruta total o población de un grupo, entera o de un
+    sexo («a18:H»)."""
+    def __init__(self, V, grupos, anios):
+        """V: {fichero: {nivel: {código: fila}}} con pob, thog, rbp, ext, m18 y m65a, de los años dados. grupos: grupos.Grupos."""
+        self.V, self.grupos, self.anios = V, grupos, anios
+
+    def habitantes(self, c, i):
+        """Población de la unidad en el Padrón o el Censo de la fecha a la que se refiere la del Atlas: 1 de enero de t+1."""
+        return self.grupos.personas(self.anios[i] + 1, c)
 
     def __call__(self, modo, nivel, c, i):
         V = self.V
+        modo, _, sexo = modo.partition(':')
+        if sexo:
+            (peso, ok), parte = self(modo, nivel, c, i), self.grupos.parte(self.anios[i] + 1, c, modo, sexo)
+            return (None, False) if peso is None or parte is None else (peso * parte, ok)
         p = _celda(V['pob'], nivel, c, i)
         if modo == 'p':
             return p[0], p[1] == 'dato'
@@ -165,7 +183,7 @@ def agrega(T, V, anios, modo, decimales, ponderador, anios_pob, niveles=PROPIOS)
                     continue
                 vals = [_celda(V, ml, mc, i) for ml, mc, _ in mm]
                 if modo == 'suma':
-                    v, cov = suma4(vals, [w for *_, w in mm])
+                    v, cov = suma4(vals, [w for *_, w in mm], [ponderador.habitantes(mc, ip) for _, mc, _ in mm])
                     exc = [mc for (ml, mc, _), (vv, s) in zip(mm, vals) if s != 'dato']
                 else:
                     ww = [ponderador(modo, ml, mc, ip) for ml, mc, _ in mm]

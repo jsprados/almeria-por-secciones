@@ -15,8 +15,9 @@ import agregados as ag
 import grupos
 from censo_seccion import Asignacion
 
-NIVELES = ['provincia', 'comarca', 'arciprestazgo', 'municipio', 'distrito', 'areass', 'zonass', 'zonacap', 'pjud', 'dsalud', 'zbs',
-           'barrio', 'eracis']
+NIVELES = ['provincia', 'comarca', 'arciprestazgo', 'municipio', 'distrito', 'seccion', 'areass', 'zonass', 'zonacap', 'pjud',
+           'dsalud', 'zbs', 'barrio', 'eracis']
+AGREGADOS = [nv for nv in NIVELES if nv != 'seccion']
 MINIMO = 95  # cobertura mínima, en porcentaje de la población de referencia
 
 LABORAL, MAYORES, TODOS, ADULTOS = (16, 64), (65, None), (0, None), (25, 64)
@@ -108,11 +109,11 @@ def agrega(T, docs, G):
     presentes = {y: sorted({s for k in INDICADORES if y in S.anios[k] for s in S.V[k] if S.celda(k, s, y)[1] != 'sin_dato'}) for y in anios}
     todas = {s for ss in presentes.values() for s in ss}
     unidades = {nv: ['04'] if nv == 'provincia' else T.MUN if nv == 'municipio' else sorted({s[:7] for s in todas}) if nv == 'distrito' else T.unidades(nv)
-                for nv in NIVELES}
+                for nv in AGREGADOS}
     A = Asignacion(T, {'valores': unidades, 'anios': anios})
     valores = {k: {nv: {c: [] for c in cc} for nv, cc in unidades.items()} for k in INDICADORES}
     cobertura = {k: {} for k in INDICADORES}
-    for nv in NIVELES:
+    for nv in AGREGADOS:
         for y in anios:
             for c, (mm, celda) in A.miembros(nv, y, set(presentes[y])).items():
                 for k in INDICADORES:
@@ -125,9 +126,21 @@ def agrega(T, docs, G):
     return valores, cobertura
 
 
+def completa(docs, T, G):
+    """Pone en los documentos los niveles que reúnen secciones, la cobertura de los que no las cubren todas y cómo se calculan."""
+    valores, cobertura = agrega(T, docs, G)
+    for k in INDICADORES:
+        d = docs[k]
+        d['valores'] = {nv: d['valores'][nv] if nv == 'seccion' else valores[k][nv] for nv in NIVELES}
+        d.pop('cobertura_agregado', None)
+        if cobertura[k]:
+            d['cobertura_agregado'] = cobertura[k]
+        d['procedencia'].update({'niveles': NIVELES, 'agregados': procedencia(k)})
+
+
 def procedencia(k):
     """Texto de los agregados para la procedencia del indicador."""
-    comun = ('El IECA publica el indicador solo por sección. Distrito, municipio, provincia y ámbitos propios: agregado propio y aproximado. ')
+    comun = 'El IECA publica el indicador solo por sección. Distrito, municipio, provincia y ámbitos propios: agregado propio y aproximado. '
     if k == MEDIANA:
         return (comun + 'Una mediana no se agrega: se calcula con la población de la unidad por grupos quinquenales de edad (INE: Padrón continuo hasta 2020 '
                 'y en 2022, Censo Anual los demás años), interpolando dentro del grupo en el que cae, en años cumplidos.')

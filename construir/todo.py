@@ -61,6 +61,7 @@ import compara  # noqa: E402
 import densidad  # noqa: E402
 import derivados  # noqa: E402
 import escritura  # noqa: E402
+import grupos  # noqa: E402
 import ieca  # noqa: E402
 import ine  # noqa: E402
 import ipva  # noqa: E402
@@ -150,8 +151,9 @@ def registro_de(crudos, P, descargar, forzar):
     return reg, faltan
 
 
-def construye_adrh(T, crudos, registro):
-    """Documentos del ADRH: niveles del INE, agregados propios y derivados. Devuelve (documentos, avisos de unidad)."""
+def construye_adrh(T, crudos, registro, G):
+    """Documentos del ADRH: niveles del INE, agregados propios y derivados. G: grupos.Grupos, para los pesos por sexo. Devuelve
+    (documentos, avisos de unidad)."""
     anios = sorted(T.casado)
     S = {t: ine.leer(os.path.join(crudos, f'{t}.json')) for t in adrh.TABLAS}
     S.update({t: ine.leer(os.path.join(crudos, f'{t}.json'), solo_provincia=adrh.PROVINCIA)
@@ -159,7 +161,7 @@ def construye_adrh(T, crudos, registro):
     G = lambda n: {f['properties']['c'] for f in json.load(open(os.path.join(RAIZ, 'geo', n), encoding='utf-8'))['features']}
     dib = {'seccion': G('seccion_2026.json'), 'distrito': G('distrito_2026.json'), 'municipio': G('municipio_lim2026.json')}
     V, avisos = adrh.niveles_ine(S, anios, dib)
-    P = ag.Ponderador(V)
+    P = ag.Ponderador(V, G, anios)
     docs, cobs = {}, {}
     for k, sp in adrh.catalogo(anios).items():
         an = sp['anios']
@@ -181,14 +183,16 @@ def construye_adrh(T, crudos, registro):
     UJ = json.load(open(os.path.join(RAIZ, 'datos', 'unidades.json'), encoding='utf-8'))
     ac = docs['n60x']['anios']
     n60x, n60e = docs['n60x']['valores'], docs['n60e']['valores']
+    mujeres, hombres = docs['xr60Ma1864']['valores'], docs['xr60Ha1864']['valores']
     der = {
         'rrh': ('30842', derivados.rrh(docs['rnh']['valores'], anios, UJ), anios,
                 'Renta neta media por hogar de la unidad entre la de su municipio, por 100.'),
         'bpn': ('30849', {**derivados.brechas(n60x, n60e, ac), **derivados.brechas_propias(n60x, n60e, ac, ag.PROPIOS)}, ac,
                 'Porcentaje bajo el 60 % de la mediana de n60x menos el de n60e, en puntos; en los ámbitos propios, '
                 'diferencia de los dos agregados propios, solo si los dos tienen valor.'),
-        'bps': ('30848', derivados.brechas(docs['xr60Ma1864']['valores'], docs['xr60Ha1864']['valores'], ac), ac,
-                'Porcentaje bajo el 60 % de la mediana de xr60Ma1864 menos el de xr60Ha1864, en puntos. No se agrega.'),
+        'bps': ('30848', {**derivados.brechas(mujeres, hombres, ac), **derivados.brechas_propias(mujeres, hombres, ac, ag.PROPIOS)}, ac,
+                'Porcentaje bajo el 60 % de la mediana de xr60Ma1864 menos el de xr60Ha1864, en puntos; en los ámbitos propios, '
+                'diferencia de los dos agregados propios, solo si los dos tienen valor.'),
     }
     for k, (t, vals, an, txt) in der.items():
         if 'barrio' not in vals:
@@ -207,7 +211,7 @@ def anota_origen(d, registro, tablas=None):
     return d
 
 
-def construye_aparte(crudos, registro, faltan, man, TC, cpob, perfil, anios_ieca):
+def construye_aparte(crudos, registro, faltan, man, TC, cpob, perfil, G, anios_ieca):
     """Las fuentes de APARTE, cada una por su lado. faltan: las que no se han podido descargar, con su motivo.
     Devuelve (documentos, controles para datos/comprobaciones.json, {fuente: {año nuevo: unión}}, pendientes,
     {fuente del IECA: {año rehecho: consultas}})."""
@@ -231,7 +235,7 @@ def construye_aparte(crudos, registro, faltan, man, TC, cpob, perfil, anios_ieca
     def de_ieca(fuente):
         rehacer, casado = sorted(anios_ieca[fuente]), altas.casados(man, fuente)
         dd, uniones, sin_entrar, control = (
-            ieca.construye_epabra(RAIZ, crudos, rehacer, casado, altas.dibujados(RAIZ)) if fuente == 'epabra'
+            ieca.construye_epabra(RAIZ, crudos, rehacer, casado, altas.dibujados(RAIZ), G) if fuente == 'epabra'
             else ieca.construye_sima(RAIZ, crudos, rehacer, casado, TC, cpob, perfil))
         for d in dd.values():
             d['procedencia']['consulta'] = max(registro[f'{fuente} {y}']['fecha'] for y in rehacer)[:10]
@@ -264,24 +268,26 @@ def construye(crudos, registro, faltan, man, anios_ieca):
     ins = os.path.join(AQUI, 'insumos')
     TA = ag.Territorio(RAIZ, ins, altas.casados(man, 'adrh'))
     TC = ag.Territorio(RAIZ, ins, altas.casados(man, 'censo'))
-    docs, avisos = construye_adrh(TA, crudos, registro)
     propios = censo.construye(TC, crudos, ag.PROPIOS)
     propios.update(censo_seccion.construye(TC, crudos, propios['cpob']))
-    for k, d in propios.items():
-        docs[k] = anota_origen(d, registro)
     pub = _publicado('perfil')
-    anios, u = censo_seccion.perfil(TC, crudos, pub['nacionalidades'])
+    anios, u, extranjeros = censo_seccion.perfil(TC, crudos, pub['nacionalidades'])
     perfil = {'procedencia': {'fuente': pub['procedencia']['fuente'], 'tabla': '69109, 66475', 'anios': anios},
               'grupos': pub['grupos'], 'nacionalidades': pub['nacionalidades'], 'u': u}
-    aparte, controles, nuevas, pendientes, hechas = construye_aparte(crudos, registro, faltan, man, TC, docs['cpob'], perfil, anios_ieca)
+    G = grupos.Grupos(grupos.lee_insumo(ins), perfil, _publicado('perfil_padron'), extranjeros)
+    docs, avisos = construye_adrh(TA, crudos, registro, G)
+    for k, d in propios.items():
+        docs[k] = anota_origen(d, registro)
+    aparte, controles, nuevas, pendientes, hechas = construye_aparte(crudos, registro, faltan, man, TC, docs['cpob'], perfil, G, anios_ieca)
     docs.update(aparte)
     S = densidad.Superficies(RAIZ, ins)
     docs['den'] = densidad.construye(S, docs['pob'], TA.casado, 'adrh')
     docs['cden'] = densidad.construye(S, docs['cpob'], TC.casado, 'censo')
     del_padron, controles['padron'] = padron.construye(RAIZ, ins, docs)
     docs.update(del_padron)
+    unidades = {'seccion': TA.SEC, 'distrito': {s[:7] for s in TA.SEC}, 'municipio': TA.MUN, **{nv: TA.unidades(nv) for nv in ag.PROPIOS}}
     tray, sensibilidad = trayectoria.construye(ins, {'ides': docs.get('ides') or _publicado('ides'),
-                                                     **{k: docs[k] for k in ('rnp', 'r60', 'pob')}}, TA.SEC)
+                                                     **{k: docs[k] for k in ('rnp', 'r60', 'pob')}}, unidades)
     docs.update(tray)
     return docs, anota_origen(perfil, registro), sensibilidad, avisos, controles, nuevas, pendientes, hechas
 

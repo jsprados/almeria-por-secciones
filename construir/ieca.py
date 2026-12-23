@@ -7,7 +7,8 @@ pensiones y estructura de la población) y la población por país de nacionalid
 - Qué se rehace. El último año cargado, para comprobar en cada ejecución que el programa reproduce lo publicado; los que
   falten en datos/, y los que se pidan. Los demás se conservan como están: la vigilancia repite sus peticiones.
 - EPABRA. El IECA sustituye los valores extremos por los percentiles 0,5 y 99,5 de Andalucía y no los marca. Para
-  reconocerlos se piden todas las secciones andaluzas: topes(). Son tasas sin numerador ni denominador y no se agregan.
+  reconocerlos se piden todas las secciones andaluzas: topes(). Solo las publica por sección y sin numerador ni denominador:
+  los demás niveles son agregados propios, con pesos del INE (epabra.py).
 - SIMA. Se toman los recuentos por sección de los países que ya están en datos/ (np*). Los porcentajes, los índices de
   segregación y los demás niveles los calcula ambitos.py. Una celda vacía o que falta es 0 personas: se comprueba que los
   países suman el total de cada sección y que ese total es el del Censo Anual.
@@ -38,7 +39,9 @@ import agregados  # noqa: E402
 import altas  # noqa: E402
 import ambitos  # noqa: E402
 import compara  # noqa: E402
+import epabra  # noqa: E402
 import escritura  # noqa: E402
+import grupos  # noqa: E402
 import ine  # noqa: E402
 
 WEB = 'https://www.juntadeandalucia.es/institutodeestadisticaycartografia/'
@@ -372,14 +375,17 @@ def _definicion(meta, clave):
     return [p.strip() for p in notas.split('\n\n') if clave.lower() in p.lower()]
 
 
-def construye_epabra(raiz, crudos, rehacer, casado, dibujados):
-    """rehacer: años; casado: {año: seccionado} de los cargados. Devuelve ({indicador: documento}, {año nuevo: unión},
-    pendientes, control)."""
+def construye_epabra(raiz, crudos, rehacer, casado, dibujados, G):
+    """rehacer: años; casado: {año: seccionado} de los cargados; G: grupos.Grupos, para agregar. Devuelve ({indicador: documento},
+    {año nuevo: unión}, pendientes, control)."""
     docs, uniones, pendientes, control = {k: _lee(raiz, k) for k in MEDIDAS}, {}, [], {}
     for anio in rehacer:
         nuevo, seccionado = anio not in casado, casado.get(anio, anio)
         if seccionado not in dibujados:
             pendientes.append({'fuente': 'epabra', 'anio': anio, 'seccionado': seccionado, 'motivo': altas.SIN_SECCIONADO.format(seccionado)})
+            continue
+        if not G.hay(anio):
+            pendientes.append({'fuente': 'epabra', 'anio': anio, 'motivo': f'la población por edades de {anio}, con la que se agrega, no está cargada'})
             continue
         crudo = _crudo(crudos, 'epabra', anio)
         M, dibujadas = medidas(crudo), dibujados[seccionado]['seccion']
@@ -410,6 +416,8 @@ def construye_epabra(raiz, crudos, rehacer, casado, dibujados):
                 if k == 'ipme' and extremos[0]:
                     p['nota_tope'] = (f'El mínimo de {anio} ({escritura.numero(extremos[0][0], 2)} €) lo comparten {extremos[0][1]} secciones andaluzas: '
                                       'algunas pueden tener ese importe, pero la cota inferior es cierta en todos los casos.')
+    con_nuevos = {**casado, **{y: u['seccion']['geometria'] for y, u in uniones.items()}}
+    epabra.completa(docs, agregados.Territorio(raiz, os.path.join(AQUI, 'insumos'), con_nuevos), G)
     return docs, uniones, pendientes, control
 
 
@@ -528,7 +536,8 @@ def main():
                 r = descargar(a.fuente, anio, publicadas[anio], a.crudos)
                 print(f'{r["tabla"]}: {r["bytes"]} B en {time.monotonic() - t:.0f} s', flush=True)
     if a.fuente == 'epabra':
-        docs, uniones, pendientes, control = construye_epabra(raiz, a.crudos, pedidos, casado, altas.dibujados(raiz))
+        G = grupos.Grupos(grupos.lee_insumo(os.path.join(AQUI, 'insumos')), _lee(raiz, 'perfil'), _lee(raiz, 'perfil_padron'))
+        docs, uniones, pendientes, control = construye_epabra(raiz, a.crudos, pedidos, casado, altas.dibujados(raiz), G)
     else:
         T = agregados.Territorio(raiz, os.path.join(AQUI, 'insumos'), altas.casados(man, 'censo'))
         docs, uniones, pendientes, control = construye_sima(raiz, a.crudos, pedidos, casado, T, _lee(raiz, 'cpob'), _lee(raiz, 'perfil'))

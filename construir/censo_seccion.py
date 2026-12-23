@@ -388,8 +388,9 @@ EDADES = [f'De {a} a {a + 4} años' for a in range(0, 100, 5)] + ['100 y más a�
 
 
 def perfil(T, crudos, nac):
-    """(años, unidades) de datos/perfil.json: {código: {año: {p: [hombres, mujeres] por edad, n: por nacionalidad,
-    t: total, e: extranjeros}}}. nac: orden de las nacionalidades del perfil publicado."""
+    """(años, unidades de datos/perfil.json, extranjeros por sexo). Unidades: {código: {año: {p: [hombres, mujeres] por edad, n: por
+    nacionalidad, t: total, e: extranjeros}}}. Extranjeros: {año: {sección o municipio: [hombres, mujeres]}}. nac: orden de las
+    nacionalidades del perfil publicado."""
     P = {'seccion': {}, 'municipio': {}, 'provincia': {}}
     vacia = lambda: {'p': [[0.0] * len(EDADES), [0.0] * len(EDADES)], 'n': [0.0] * len(nac), 't': 0.0, 'e': 0.0}
     for nv, c, d, fila in censo.series(os.path.join(crudos, '69109.json')):
@@ -399,10 +400,16 @@ def perfil(T, crudos, nac):
         i, j = ('Hombres', 'Mujeres').index(d['Sexo']), EDADES.index(g)
         for y, v in fila.items():
             P[nv].setdefault(c, {}).setdefault(y, vacia())['p'][i][j] = v
+    extranjeros = {}
     for nv, c, d, fila in censo.series(os.path.join(crudos, '66475.json')):
-        if d['Sexo'] != 'Total' or nv not in P:
+        if nv not in P:
             continue
         n = d['Nacionalidad']
+        if d['Sexo'] != 'Total':
+            if n in ('Total', 'Española'):
+                for y, v in fila.items():
+                    extranjeros.setdefault(y, {}).setdefault(c, [0, 0])[('Hombres', 'Mujeres').index(d['Sexo'])] += v if n == 'Total' else -v
+            continue
         for y, v in fila.items():
             r = P[nv].setdefault(c, {}).setdefault(y, vacia())
             if n == 'Total':
@@ -451,4 +458,4 @@ def perfil(T, crudos, nac):
                     u.setdefault(c, {})[str(y)] = r
     entero = lambda x: int(round(x))
     return anios, {c: {y: {'p': [[entero(v) for v in s] for s in r['p']], 'n': [entero(v) for v in r['n']],
-                           't': entero(r['t']), 'e': entero(r['e'])} for y, r in sorted(pa.items())} for c, pa in sorted(u.items())}
+                           't': entero(r['t']), 'e': entero(r['e'])} for y, r in sorted(pa.items())} for c, pa in sorted(u.items())}, extranjeros

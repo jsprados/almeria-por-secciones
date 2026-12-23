@@ -10,7 +10,8 @@ del Padrón continuo.
   población en ese seccionado (agregados.Territorio), y lo mismo en el arciprestazgo cuando alguna cruza su límite. Es la
   densidad bruta de secciones enteras: varias incluyen monte, puerto, rambla o suelo rústico, y la densidad del suelo
   habitado es mayor.
-- La densidad de una población publicada como cota es otra cota del mismo sentido.
+- La densidad de una población publicada como cota es otra cota del mismo sentido. La de una suma sin alguno de sus miembros
+  (regla 4) descuenta también la superficie de esos miembros.
 """
 import json
 import os
@@ -49,7 +50,7 @@ class Superficies:
 
 def construye(S, pob, casado, fuente):
     """pob: documento de población (pob o cpob) generado en la misma ejecución. casado: {año: seccionado}."""
-    anios, V = pob['anios'], {}
+    anios, V, declarada = pob['anios'], {}, pob.get('cobertura_agregado') or {}
     for nv, us in pob['valores'].items():
         V[nv] = {}
         for c, fila in us.items():
@@ -60,13 +61,14 @@ def construye(S, pob, casado, fuente):
                     out.append(list(celda))
                 else:
                     km2 = None if (fuente, c, y) in SIN_SUPERFICIE else S.km2(nv, c, casado[y])
+                    for m in declarada.get(nv, {}).get(c, {}).get(str(y), {}).get('excluidos', ()):
+                        km2 -= S.km2('municipio' if len(m) == 5 else 'seccion', m, casado[y])
                     out.append([round(v / km2, 1), estado] if km2 else [None, 'sin_dato'])
             V[nv][c] = out
-    # una suma sin valor lo está por la población de alguno de sus miembros, que la cobertura nombra
     cobertura = {}
-    for nv, us in (pob.get('cobertura_agregado') or {}).items():
+    for nv, us in declarada.items():
         for c, por_anio in us.items():
-            sin = {y: x for y, x in por_anio.items() if x['estado'] == 'sin_dato'}
+            sin = {y: x for y, x in por_anio.items() if x['excluidos']}
             if sin:
                 cobertura.setdefault(nv, {})[c] = sin
     p = pob['procedencia']

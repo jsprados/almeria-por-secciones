@@ -141,7 +141,8 @@ def niveles_ine(series_por_tabla, todos, dibujadas=None):
 
 def especificacion_agregado(k):
     """(modo, decimales) del agregado propio del fichero k, o None si no se agrega.
-    modo: 'suma' (recuento) o el ponderador de la media (ver agregados.Ponderador)."""
+    modo: 'suma' (recuento) o el ponderador de la media (ver agregados.Ponderador). No se agregan la mediana de la renta, el
+    índice de Gini ni el P80/P20."""
     if k in ('rnp', 'rbp', 'ruc'):
         return 'p', 0
     if k in ('rnh', 'rbh'):
@@ -150,14 +151,15 @@ def especificacion_agregado(k):
         return 'rb', 1
     if k in UMBRAL_FIJO or k in UMBRAL_REL:
         return 'p', 1
+    if k[:-1] in UMBRAL_FIJO:
+        return 'p:' + k[-1], 1
     if k == 'n60e':
         return 'esp', 1
     if k == 'n60x':
         return 'ext', 1
     sp = catalogo().get(k, {})
     if 'grupo' in sp:
-        # cruces: solo el total de sexos, ponderado por la población del grupo
-        return (sp['grupo'], 1) if sp['sexo'] == 'T' else None
+        return sp['grupo'] + ('' if sp['sexo'] == 'T' else ':' + sp['sexo']), 1
     if k == 'pob':
         return 'suma', 0
     if k in ('edad', 'm18', 'm65a', 'ext'):
