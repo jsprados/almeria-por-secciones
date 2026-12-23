@@ -8,7 +8,8 @@ tasa del mismo indicador. PESOS dice cuál en cada caso. La edad mediana no se a
 - La mediana de las pensiones (ipme) no se agrega: es una mediana y el IECA no publica la distribución de los importes.
 - Regla 4: las secciones con cota u oculto en alguno de los datos que hacen falta no entran, y el agregado no se publica si las
   demás reúnen menos del 95 % de la población de referencia. La cobertura se declara cuando falta alguna.
-- Una unidad de una sola sección entera lleva la celda de la sección, también si es cota u oculto.
+- Una unidad de una sola sección entera lleva el valor de la sección; si es cota u oculto, queda sin dato, como en los demás
+  agregados: el tope se lee en la sección.
 - Berja, Balanegra y los ámbitos que parten municipio: agregados.Territorio y censo_seccion.Asignacion, como los demás datos.
 """
 import agregados as ag
@@ -81,8 +82,12 @@ class _Secciones:
 
 def _agrega(S, k, y, mm):
     """(celda, cobertura o None) de una unidad. mm: [(sección, cuota)]."""
+    cobertura = lambda celda, fuera, cubierta: {'miembros': len(mm), 'excluidos': fuera, 'pob_cubierta_pct': cubierta, 'estado': celda[1],
+                                                'regla': ag.REGLA}
     if len(mm) == 1 and mm[0][1] == 1:
-        return list(S.celda(k, mm[0][0], y)), None
+        s, sin = mm[0][0], [None, 'sin_dato']
+        celda = list(S.celda(k, s, y))
+        return (sin, cobertura(sin, [s], 0.0)) if celda[1] in ('cota_inferior', 'cota_superior', 'oculto') else (celda, None)
     if k == MEDIANA:
         return [round(grupos.mediana([(S.G.piramide(y, s), w) for s, w in mm]), 1), 'dato'], None
     edades = PESOS[k][0]
@@ -98,7 +103,7 @@ def _agrega(S, k, y, mm):
         celda = [None, 'sin_dato']
     else:
         celda = [round(sum(w * p * S.dato(k, s, y) for s, w, p in pp if p) / D, DECIMALES.get(k, 1)), 'dato']
-    return celda, {'miembros': len(mm), 'excluidos': fuera, 'pob_cubierta_pct': cubierta, 'estado': celda[1], 'regla': ag.REGLA} if fuera else None
+    return celda, cobertura(celda, fuera, cubierta) if fuera else None
 
 
 def agrega(T, docs, G):
