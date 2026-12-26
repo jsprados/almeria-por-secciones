@@ -138,7 +138,7 @@ svg.sw{display:block}svg.sw.tz{border:0}
 .rk li.hd{cursor:default;font-size:13px;color:var(--mute);border-bottom:1px solid var(--line);margin-bottom:2px;min-height:0}.rk li.hd .t{background:none}
 .rk .h{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--mute)}.rk .mk{color:var(--ink);font-weight:700;margin-left:2px}
 .rk li button:focus-visible{outline:3px solid var(--acc);outline-offset:-1px}
-.rk .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rk .p{color:var(--mute);text-align:right}.rk .v{text-align:right;white-space:nowrap}
+.rk .n{overflow-wrap:anywhere;line-height:1.25}.rk .p{color:var(--mute);text-align:right}.rk .v{text-align:right;white-space:nowrap}
 .rk .t{height:10px;background:light-dark(#efebe6,#2c2824)}.rk .t i{display:block;height:100%;background:var(--ink);opacity:.72}
 .rk li.on .n{font-weight:700;color:var(--acc)}.rk li.on .t i{background:var(--acc);opacity:1}
 .rk .t i.c{background:repeating-linear-gradient(45deg,var(--ink) 0 3px,transparent 3px 5px)}.rk li.on .t i.c{background:repeating-linear-gradient(45deg,var(--acc) 0 3px,transparent 3px 5px)}
@@ -232,10 +232,9 @@ footer{padding-top:8px;padding-bottom:16px}footer p{margin:0;max-width:110ch;fon
 .notes p,.notes dd,.notes li,.notes td,.notes caption,.meta{overflow-wrap:break-word}
 /* T03b: en pantallas estrechas, las filas que se desplazan en horizontal enseñan una barra fina */
 @media(max-width:899px){nav.tabs,.head,.kpis{scrollbar-width:thin}nav.tabs::-webkit-scrollbar,.head::-webkit-scrollbar,.kpis::-webkit-scrollbar{display:block;height:4px}nav.tabs::-webkit-scrollbar-thumb,.head::-webkit-scrollbar-thumb,.kpis::-webkit-scrollbar-thumb{background:var(--line);border-radius:2px}}
-/* T03c: en móvil, el nombre del ranking ocupa dos líneas en lugar de cortarse */
-@media(max-width:600px){.rk .n{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.25}}
-/* T03d: entre 861 y 1023 px, mapa y ranking a partes iguales y el nombre en dos líneas; con menos sitio, la columna del valor se salía de la página */
-@media(min-width:861px) and (max-width:1023px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.rk li button,.rk li.hd{grid-template-columns:4.2em minmax(0,1fr) 5.6em 6.6em}.rk .t{display:none}.rk .n{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.25}}
+/* T03c y H25 (Auditoría 6): el nombre del ranking ocupa dos líneas en lugar de cortarse, en cualquier ancho (.rk .n) */
+/* T03d: entre 861 y 1023 px, mapa y ranking a partes iguales; con menos sitio, la columna del valor se salía de la página */
+@media(min-width:861px) and (max-width:1023px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.rk li button,.rk li.hd{grid-template-columns:4.2em minmax(0,1fr) 5.6em 6.6em}.rk .t{display:none}}
 /* T04d: controles del panel de tramos con 44 px, como el resto */
 .tramos summary,.trf select,.trf input,.trf button{min-height:44px}
 /* T07a: cifras proporcionales en cabecera, tarjetas y leyenda, para que el punto de millares y la coma no se separen */

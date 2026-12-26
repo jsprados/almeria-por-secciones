@@ -183,6 +183,18 @@ PRUEBAS.H18 = { t: 'Las vistas de categorías caben en la pantalla', f: async ()
   return r;
 } };
 
+// ---------- H25: los nombres del ranking se leen enteros en escritorio
+PRUEBAS.H25 = { t: 'Los nombres del ranking no se cortan en ningún ancho', f: async () => {
+  const r = {};
+  const casos = await con('#renta-rnp-provincia-04-2024', p => p.evaluate(() => NIV.map(n => n.id).filter(l => !levOff(IND.rnp, l)).map(l => { const c = Object.keys(U).find(k => U[k].l === l); return c && `#renta-rnp-${l}-${c}-${yearsFor(IND.rnp, l).at(-1)}`; }).filter(Boolean)));
+  await Promise.all([1100, 1280, 1440].map(async w => { r[w] = await con(casos[0], async p => { let filas = 0; const mal = [];
+    for (const v of casos) { await p.evaluate(h => { location.hash = h; }, v); await p.waitForFunction(h => location.hash === h && S.l === h.split('-')[2], v); await estable(p);
+      const x = await p.evaluate(() => { const n = [...document.querySelectorAll('#rk button .n')]; return [n.length, n.filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent)]; }); filas += x[0]; mal.push(...x[1]); }
+    return { filas, cortados: mal.length, ejemplo: mal[0] }; }, { ancho: w }); }));
+  for (const [w, x] of Object.entries(r)) debe(x.filas > 100 && !x.cortados, `a ${w} px se cortan ${x.cortados} de ${x.filas} nombres, como «${x.ejemplo}»`);
+  return r;
+} };
+
 // ---------- ejecución: de dos en dos, para no cargar la máquina
 const otras = SOLO.filter(k => !PRUEBAS[k]); if (otras.length) { console.error(`No hay ninguna prueba ${otras.join(', ')}.`); process.exit(2); }
 const lista = Object.entries(PRUEBAS).filter(([k]) => !SOLO.length || SOLO.includes(k)), res = {}; let i = 0;
