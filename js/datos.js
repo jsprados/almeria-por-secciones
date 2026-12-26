@@ -50,8 +50,10 @@ const nU=l=>Object.values(UJ.unidades).filter(x=>x.l===l).length;
 const fuenteT=(l,t)=>t.replace(/\{(\w+)\}/g,(m,k)=>{const f=LV[l].fuente,v=k==='fecha'&&f.fecha?fechas([f.fecha]):k==='N'?pal(nU(l),LV[l].genero==='f'):k==='Plural'?may(
  LV[l].plural_corto):typeof f[k]===`string`?f[k]:null;if(v==null)throw new Error(`registro de esquemas: ${l} no da valor a ${m}`);return v});
 // plantillas de unidad: {n}, {n_min}, {sup:clave} (nombre de la unidad que la contiene) y {resto:clave} (su código sin el de esa unidad)
+// una cuenta de uno: «el único barrio», «la única sección censal»
+const solo=l=>`${LV[l].genero==='f'?'la única':'el único'} ${min(LV[l].nombre.replace(/\s*\([^)]*\)/,''))}`;
 const unidadT=(t,c)=>t.replace(/\{(n|n_min|sup|resto)(?::(\w+))?\}/g,(m,k,q)=>{const u=U[c],v=k==='n'?nm(c):k==='n_min'?min(nm(c)):!u[q]?null:k==='sup'?nm(u[q]):c.slice(
- u[q].length);if(v==null)throw new Error(`registro de esquemas: ${c} no da valor a ${m}`);return v});
+ u[q].length);if(v==null)throw new Error(`registro de esquemas: ${c} no da valor a ${m}`);return v}).replace(/\bbarrio (?=Barrio )/,'');
 // el pie, con las fuentes plegadas y sus enlaces, lo escribe js/fuentes.js
 // I02: la fecha de la versión es la más reciente entre la del manifiesto y las de consulta, aportación y decisión que declaran sus fuentes
 const FECHA_V=(()=>{const f=[String(M.pagina.fecha)],ve=(x,k)=>{if(Array.isArray(x))x.forEach(y=>ve(y,k));else if(x&&typeof x==='object')for(const[kk,v]of Object.entries(x))ve(v,kk);else if(['consulta','aportado','decision','fecha_version'].includes(k)&&/^\d{4}-\d{2}-\d{2}$/.test(String(x)))f.push(String(x))};ve(M.fuentes,'');ve(UJ.esquemas,'');return f.sort().pop()})();
@@ -603,13 +605,15 @@ const selloF=s=>s.sello||s.g,fuC=s=>s.g==='epabra'?'IECA, EPABRA':s.g==='alq'?'S
  // E08: «tabla N» solo cuando la fuente tiene tabla numerada (las elecciones no la tienen)
  tabN=t=>{const a=t.split(/, | y /);return a.length>1?'tablas '+lista(a):'tabla '+t},
  tabT=s=>s&&s.g!=='elec'&&s.tabla?(s.g==='est'||s.g==='degurba'?', a 1 de enero de 2024':s.g==='alq'?', Ministerio de Vivienda y Agenda Urbana':IEG.includes(s.g)?`, consultas ${s.tabla}`:`, ${tabN(s.tabla)}`):'';
-const pobTxt=(r,larga,u=BASEU())=>{const x=st(r);return x==='ok'||x==='ci'||x==='cs'?pre(r[1])+nf(r[0])+(larga?' '+u:''):x==='oc'?(larga?`${u==='habitantes'?'población':u} oculta`:'oculta'):(larga?`${u==='habitantes'?'población':u} sin dato`:`sin dato`)};
+const UNO={habitantes:'habitante',inmuebles:'inmueble',electores:'elector'};
+const pobTxt=(r,larga,u=BASEU())=>{const x=st(r);return x==='ok'||x==='ci'||x==='cs'?pre(r[1])+nf(r[0])+(larga?' '+(r[0]===1&&UNO[u]||u):''):x==='oc'?(larga?`${u==='habitantes'?'población':u} oculta`:'oculta'):(larga?`${u==='habitantes'?'población':u} sin dato`:`sin dato`)};
 const peq=r=>{const x=st(r);return (x==='ok'||x==='ci')&&r[0]<BASEI()};
 let PMIN=0;
 function recF(f,lv,c,y){const D=cache['d:'+f];if(!D)return null;const i=D.ids.indexOf(String(y));const a=D.valores[lv]?.[c];return a&&i>=0?a[i]:null}
 function rec(k,lv,c,y){const s=srcFor(IND[k],lv,y);return s?recF(s.f,lv,c,y):null}
 const st=r=>!r||r[1]==='sin_dato'?'nd':r[1]==='no_calculable'?'nc':r[1]==='no_procede'?'np':r[1]==='oculto'||r[0]==null?'oc':r[1]==='cota_inferior'?'ci':r[1]==='cota_superior'?'cs':'ok';
-function fmt(I,r){const s=st(r);return s==='nd'?'sin dato':s==='nc'?'No calculable: '+(r[2]||'el denominador es 0'):s==='np'?'no procede'+(r[2]?': '+r[2]:''):s==='oc'?`oculto (secreto)`:typeof r[0]===`string`?catT(r):pre(r[1])+I.f(r[0])}
+const motNP=r=>r[2].replace(/^1 personas\b/,'1 persona');
+function fmt(I,r){const s=st(r);return s==='nd'?'sin dato':s==='nc'?'No calculable: '+(r[2]||'el denominador es 0'):s==='np'?'no procede'+(r[2]?': '+motNP(r):''):s==='oc'?`oculto (secreto)`:typeof r[0]===`string`?catT(r):pre(r[1])+I.f(r[0])}
 // de quién es la cota: de la fuente o, en un agregado propio, del cálculo (cota4, en construir/agregados.py); nunca «del INE» si el INE no la da
 const cotDe=(s,lv)=>s&&orig(s,lv)==='propio'?'del agregado':'del '+ORG(),cotPor=(s,lv,n)=>s&&orig(s,lv)==='propio'?'con cota':`acotada${n===1?'':'s'} por el ${ORG()}`;
 // D2 (excepción a la regla 5; desigualdad estricta el 10-12-2026, empate conjunto en el borde el mismo día): en todos los ámbitos,
@@ -631,7 +635,8 @@ function avisoD2(X,I,de){if(!X.hay||X.ok)return '';const n=X.nci+X.ncs,[t,v]=X.m
 // ids de periodo de cada fichero, en el orden de sus valores: los de «periodos» o, en los ficheros anuales, sus años
 // P8 (auditoría 2): copiar con alternativa. Si el navegador no deja escribir en el portapapeles, la misma tabla aparece en un
 // cuadro de texto, ya seleccionada, para copiarla a mano; nunca se pierde la tabla.
-async function copiar(t,msg,ok){const el=$(msg);if(!el)return;const prev=el.nextElementSibling;if(prev&&prev.classList.contains('cpx'))prev.remove();
+const hoja=t=>t.replace(/−(?=\d)/g,'-'),filasC=n=>`${n===1?'1 fila copiada, lista':n+' filas copiadas, listas'} para pegar en una hoja de cálculo.`; // una hoja de cálculo solo lee «-3,5» como número
+async function copiar(t,msg,ok){const el=$(msg);if(!el)return;t=hoja(t);const prev=el.nextElementSibling;if(prev&&prev.classList.contains('cpx'))prev.remove();
  try{await navigator.clipboard.writeText(t);el.textContent=ok}catch(e){el.textContent=`El navegador no permitió copiar: la tabla está en el cuadro de abajo, ya seleccionada; cópiala con Ctrl+C (⌘C en Mac).`;
   const x=document.createElement('textarea');x.className='cpx';x.readOnly=true;x.rows=Math.min(12,t.split('\n').length+1);x.value=t;x.setAttribute('aria-label','Tabla para copiar');x.spellcheck=false;el.after(x);x.focus({preventScroll:true});x.select()}}
 async function loadF(f){if(!cache['d:'+f]){const D=await get('datos/'+f+'.json');D.ids=D.periodos?D.periodos.map(p=>String(p.id)):D.anios.map(String);cache['d:'+f]=D}return cache['d:'+f]}

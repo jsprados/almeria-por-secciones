@@ -167,7 +167,7 @@ details.mas>summary{font-weight:600;font-size:14px}
 .nac{list-style:none;margin:0;padding:0;font-size:14px}.nac li{display:grid;grid-template-columns:1.6em minmax(0,1.4fr) minmax(0,1fr) 5em;gap:8px;align-items:center;padding:2px 0}
 .nac .t{height:10px;background:light-dark(#efebe6,#2c2824)}.nac .t i{display:block;height:100%;background:var(--ink);opacity:.72}.nac .v{text-align:right}.nac .p{color:var(--mute);text-align:right}
 /* ficha */
-.ftab td,.ftab th{white-space:normal;vertical-align:middle}.ftab td.r,.ftab th.r,.ftab td.fu{white-space:nowrap}
+.ftab td,.ftab th{white-space:normal;vertical-align:middle}.ftab td.r,.ftab th.r,.ftab td.fu{white-space:nowrap}.ftab td.lg{white-space:normal}
 /* ficha en pantallas estrechas: cada indicador en un bloque, con el nombre de cada columna encima de su valor */
 @media(max-width:600px){.ftab thead tr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.ftab tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 10px;padding:4px 0 8px;border-bottom:1px solid var(--line)}.ftab tbody th{grid-column:1/-1;border:0;padding:0}.ftab td{border:0;padding:0;text-align:left!important;white-space:normal!important}.ftab td::before{content:attr(data-l);display:block;font-size:13px;color:var(--mute)}.ftab td:empty{display:none}}
 button.lnk{all:unset;cursor:pointer;font-weight:600;min-height:44px;display:inline-flex;align-items:center;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}

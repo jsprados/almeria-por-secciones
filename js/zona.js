@@ -114,7 +114,7 @@ function zFilaC([f,k,m]){
  const I=IND[k],y=ZYC,T=zTerr('censo',y),b={k:f,t:I.t,g:'censo'};
  if(!T.mm.length)return {...b,v:'sin valor',m:zVacia(T.s)};
  const filas=T.mm.map(c=>ZP.u[c]?.[y]),fal=filas.filter(x=>!x).length;
- if(fal)return {...b,v:'sin valor',m:`${nf(fal)} unidades sin dato en ${y}.`};
+ if(fal)return {...b,v:'sin valor',m:`${fal===1?'1 unidad':nf(fal)+' unidades'} sin dato en ${y}.`};
  const r=zCenso(f,filas,zSum(T.mm.map(T.km2)));return {...b,r,v:fmt(I,r),m}}
 // ---------- pintado
 async function zona(){
@@ -139,18 +139,18 @@ async function zona(){
  <div><label class="lbl" for="zyc">Año del Censo</label><select id="zyc">${yc.map(y=>`<option${y===ZYC?' selected':''}>${y}</option>`).join('')}</select></div></div>
  <div class="scroll" tabindex="0" role="region" aria-label="Tabla de agregados de la zona"><table id="zt"></table></div>
  <p class="meta" id="znota"></p></div>`;
- $('zl').onchange=()=>{const l=$('zl').value;if(Z.c.length)ZMSG=`Se vació la zona: una zona usa un solo tipo de unidad (tenía ${Z.c.length} ${PL[Z.l]}).`;Z={l,c:[]};zGuardar();zona()};
+ $('zl').onchange=()=>{const l=$('zl').value;if(Z.c.length)ZMSG=`Se vació la zona: una zona usa un solo tipo de unidad (tenía ${Z.c.length===1?`${uno(Z.l)} ${min(LVN[Z.l])}`:`${Z.c.length} ${PL[Z.l]}`}).`;Z={l,c:[]};zGuardar();zona()};
  $('zq').onchange=()=>{const v=$('zq').value.trim();const c=U[v]&&U[v].l===Z.l?v:kids(Z.l).find(x=>sinT(nm(x))===sinT(v));if(c)zAdd([c]);else ZMSG=`No hay ${uno(Z.l)} ${min(LVN[Z.l])} con ese nombre o código.`;$('zq').value='';zRef()};
  $('zg').onchange=()=>{const g=$('zg').value;if(!g)return;zAdd(kids(Z.l).filter(c=>Z.l==='municipio'?U[c].k===g:U[c].m===g));$('zg').value='';zRef()};
  $('zvac').onclick=()=>{Z.c=[];ZMSG='Zona vacía.';zGuardar();zRef()};
- $('zcp').onclick=async()=>{const t=Z.c.join('\n');try{await navigator.clipboard.writeText(t);ZMSG=`${Z.c.length} códigos copiados.`}catch(e){ZMSG='El navegador no permitió copiar: estos son los códigos, selecciónalos a mano: '+Z.c.join(' ')}zRef()};
- $('zpb').onclick=()=>{const t=$('zpeg').value.split(/[\s,;]+/).filter(Boolean),ok=t.filter(c=>U[c]&&U[c].l===Z.l),no=t.filter(c=>!(U[c]&&U[c].l===Z.l));zAdd(ok);if(no.length)ZMSG+=` No se añaden ${no.length} códigos que no son ${PL[Z.l]} (${no.slice(0,4).join(', ')}${no.length>4?'…':''}).`;zRef()};
+ $('zcp').onclick=async()=>{const t=Z.c.join('\n');try{await navigator.clipboard.writeText(t);ZMSG=Z.c.length===1?'1 código copiado.':`${Z.c.length} códigos copiados.`}catch(e){ZMSG='El navegador no permitió copiar: estos son los códigos, selecciónalos a mano: '+Z.c.join(' ')}zRef()};
+ $('zpb').onclick=()=>{const t=$('zpeg').value.split(/[\s,;]+/).filter(Boolean),ok=t.filter(c=>U[c]&&U[c].l===Z.l),no=t.filter(c=>!(U[c]&&U[c].l===Z.l));zAdd(ok);if(no.length)ZMSG+=` ${no.length===1?`No se añade 1 código que no es ${uno(Z.l)} ${min(LVN[Z.l])}`:`No se añaden ${no.length} códigos que no son ${PL[Z.l]}`} (${no.slice(0,4).join(', ')}${no.length>4?'…':''}).`;zRef()};
  $('zsel').onclick=e=>{const b=e.target.closest('button[data-c]');if(b){Z.c=Z.c.filter(c=>c!==b.dataset.c);zGuardar();zRef()}};
  $('zya').onchange=()=>{ZYA=$('zya').value;zTabla()};$('zyc').onchange=()=>{ZYC=$('zyc').value;zTabla()};
  zRef();await zMapa();
 }
 function zAdd(cs){let n=0,tope=0;for(const c of cs){if(Z.c.includes(c))continue;if(Z.c.length>=ZMAX){tope++;continue}Z.c.push(c);n++}
- ZMSG=(n?`${n===1?'1 unidad añadida':n+' unidades añadidas'}.`:'Nada nuevo que añadir.')+(tope?` ${tope} no caben: el máximo es ${ZMAX} unidades.`:'');zGuardar()}
+ ZMSG=(n?`${n===1?'1 unidad añadida':n+' unidades añadidas'}.`:'Nada nuevo que añadir.')+(tope?` ${tope===1?'1 no cabe':tope+' no caben'}: el máximo es ${ZMAX} unidades.`:'');zGuardar()}
 function zRef(){
  const y=MF('cpob').ultimo;let p=0,nd=0;for(const c of Z.c){const r=recF('cpob',Z.l,c,y);if(r&&r[0]!=null)p+=r[0];else nd++}
  $('zcnt').textContent=`${Z.c.length} de ${ZMAX} ${PL[Z.l]} · ${nf(p)} habitantes según el Censo a 1 de enero de ${y}${nd?` (${nd} sin dato ese año, fuera de la suma)`:''}.`;

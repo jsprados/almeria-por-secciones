@@ -76,7 +76,7 @@ try {
 
  // ---------- CSV: punto y coma como separador (el mismo que ofrece el INE en sus descargas), comillas dobles donde hacen
  // falta y marca BOM, para que una hoja de cálculo en español lo abra sin asistente y con las tildes bien
- const aCSV = t => '\uFEFF' + t.split('\n').map(l => l.split('\t').map(c => /[";\r\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c).join(';')).join('\r\n') + '\r\n';
+ const aCSV = t => '\uFEFF' + hoja(t).split('\n').map(l => l.split('\t').map(c => /[";\r\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c).join(';')).join('\r\n') + '\r\n';
  // nombre del fichero: el estado de la dirección (bloque-indicador-ámbito-unidad-periodo), sin los sufijos de ajustes
  const nombre = suf => 'atlas-almeria_' + (location.hash.slice(1).split('~')[0].replace(/[^A-Za-z0-9_-]+/g, '_') || 'vista') + suf + '.csv';
  const baja = (texto, fichero) => { const u = URL.createObjectURL(new Blob([texto], {type: 'text/csv;charset=utf-8'})), a = DOC.createElement('a');
@@ -103,7 +103,7 @@ try {
   const p = DOC.createElement('p'); p.className = 'salt';
   p.innerHTML = (copiarBase ? `<button type="button" class="ch" id="${pre}c">Copiar tabla</button>` : '') + (ENMARCO ? '' : `<button type="button" class="ch" id="${pre}d">Descargar CSV</button>`) + `<span class="meta" id="${pre}m" aria-live="polite"></span>`;
   if (d.matches('details')) d.appendChild(p); else (tb0.closest('.scroll') || tb0).after(p);
-  if (copiarBase) p.querySelector(`#${pre}c`).onclick = () => { const tb = tabla(); if (tb) copiarBase(tablaTexto(tb), pre + 'm', `${tb.tBodies[0]?.rows.length || 0} filas copiadas, listas para pegar en una hoja de cálculo.`) };
+  if (copiarBase) p.querySelector(`#${pre}c`).onclick = () => { const tb = tabla(); if (tb) copiarBase(tablaTexto(tb), pre + 'm', filasC(tb.tBodies[0]?.rows.length || 0)) };
   if (!ENMARCO) p.querySelector(`#${pre}d`).onclick = () => { const tb = tabla(), m = p.querySelector(`#${pre}m`), f = nombre(suf); if (!tb) return; try { baja(aCSV(tablaTexto(tb)), f); m.textContent = `Descarga iniciada: ${f}` } catch (e) { m.textContent = NOBAJA } } };
  const ponEv = () => { ponT('#evb details.mas', 'ev', '_evolucion'); ponT('#zt', 'zt', '_zona'); ponT('#inf', 'inf', '_informe'); ponT('#mtw', 'mt', '_tabla_mapa') };
  // ---------- mapa en JPG: el mapa tal como se ve (fondo, relleno, rótulos), con título, leyenda y fuente debajo. Se dibuja en un

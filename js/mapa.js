@@ -251,7 +251,7 @@ async function thematic(k){
  $('legm').innerHTML=`${esc(s.fu+tabT(s)+orT(s,lv))}${gy?`, seccionado de ${gy}`:''}. Con valor: ${cob}${npT}.${found||S.c===RC?'':` ${esc(nm(S.c))} no figura en el seccionado de este año.`}${E!==`categorica`&&sy.length>1?`<label class="lbl" for="cl" style="margin-top:6px">Tramos</label><select id="cl"><option value="anio"${CL===`anio`?` selected`:''}>Quintiles del ${esAnio(S.y)?'año':`periodo`} elegido</option><option value="fija"${CL===`fija`?` selected`:''}>Tramos fijos ${perC(sy[0])}-${perC(sy[sy.length-1])}, para comparar ${todosAnios(sy)?`años`:`periodos`}</option></select>`:''}`;
  if($('cl'))$('cl').onchange=e=>{const f=foco();CL=e.target.value;thematic(k).then(()=>reFoco(f))};
  tmPanel(k,E,VM,I.f);
- const perT=bys.length>1?`de ${esc(perC(bys[0]))} a ${esc(perC(bys[bys.length-1]))}`:`en ${esc(perC(bys[0]))}`,fijT=bys.length>1?`; tramos fijos, iguales para todos los años de esta fuente`:'',nv=brk?`los ${nf(brk.n)} valores publicados ${perT} en este ámbito${fijT}`:'';
+ const perT=bys.length>1?`de ${esc(perC(bys[0]))} a ${esc(perC(bys[bys.length-1]))}`:`en ${esc(perC(bys[0]))}`,fijT=bys.length>1?`; tramos fijos, iguales para todos los años de esta fuente`:'',nv=brk?(brk.n===1?`el único valor publicado ${perT} en este ámbito${fijT}`:`los ${nf(brk.n)} valores publicados ${perT} en este ámbito${fijT}`):'';
  const clasT=E==='categorica'?`categorías del fichero: las ocho primeras, en el orden del fichero, llevan cada una su color y su trama; el resto se junta en «otras» y los empates van aparte, con su propia trama`
   :brk.modo==='manual'?`cortes manuales elegidos por quien consulta (${esc(brk.cortes.map(I.f).join('; '))}) sobre ${nv}; las clases pueden quedar vacías o desequilibradas`
   :brk.modo==='cuantiles'?`cuantiles de ${brk.clases.length} clases de ${nv}`
@@ -262,7 +262,7 @@ async function thematic(k){
   :brk.modo==='quintiles'?`quintiles de ${nv}`
   :brk.modo==='empates'?`quintiles ajustados a los empates de ${nv}: los cortes de los quintiles se repetían o dejaban vacía la clase más baja, así que cada corte va entre dos valores distintos y las clases quedan lo más parejas posible`
   :brk.modo==='valores'?`una clase por valor: ${nv} solo toman ${brk.clases.length} valores distintos`
-  :brk.modo==='constante'?`una sola clase: ${nv} valen todos ${esc(I.f(brk.min))}`
+  :brk.modo==='constante'?brk.n===1?`una sola clase, con ${nv}: ${esc(I.f(brk.min))}`:`una sola clase: ${nv} valen todos ${esc(I.f(brk.min))}`
   :brk.modo==='divergente'?`escala divergente simétrica sobre ${nv}: neutro ${brk.t1>0?`por debajo de ${esc(I.f(brk.t1))} en valor absoluto`:'en 0'}, tono débil ${brk.t1>0?`desde ${esc(I.f(brk.t1))}`:`por encima de 0`} y tono fuerte desde ${esc(I.f(brk.t2))} en valor absoluto, umbrales que son los valores de las posiciones n/5 y 3n/5 de las magnitudes ordenadas`
   :'sin valores publicados';
  const escT=E==='divergente'?`Escala divergente: ocre para los valores negativos y azul para los positivos, con un gris neutro en 0; cuanto mayor la diferencia, más contraste con el fondo, en tema claro y oscuro.`
@@ -277,7 +277,7 @@ async function thematic(k){
   else if(x==='ok'){const i=cls(r[0]);t=lab(i);o=i;sw=`<span class="sw" style="background:${TON[i]}"></span>`;v=r[0]}
   else if(e!=null){t=`${lab(e)}, con trama (cota en el extremo)`;o=e;sw=`<span class="sw" style="background:${trama(TON[e],contra(TON[e]))}"></span>`;v=e?Infinity:-Infinity}
   const es=x==='ok'?'Dato publicado':x==='ci'||x==='cs'?`Cota ${x==='ci'?'inferior':'superior'} ${cotDe(s,lv)} (${x==='ci'?'≤':'≥'})${e!=null?', en la clase extrema':', fuera de tramos'}`
-   :x==='oc'?'Oculto por secreto estadístico':x==='nc'?'No calculable'+(r[2]?': '+r[2]:''):x==='np'?'No procede'+(r[2]?': '+r[2]:''):b?'Agregado sin valor: cubriría menos del 95 % de la población':x==='nd'&&r?.[2]?'Agregado sin valor: '+r[2]:'Sin dato en el fichero';
+   :x==='oc'?'Oculto por secreto estadístico':x==='nc'?'No calculable'+(r[2]?': '+r[2]:''):x==='np'?'No procede'+(r[2]?': '+motNP(r):''):b?'Agregado sin valor: cubriría menos del 95 % de la población':x==='nd'&&r?.[2]?'Agregado sin valor: '+r[2]:'Sin dato en el fichero';
   if(t==null){t='Fuera de tramos';o=100+['ci','cs','oc','nc','nd','np'].indexOf(x);sw=x==='ci'?`<span class="sw" style="background:${trama(na,ink)}"></span>`:x==='cs'?`<span class="sw" style="background:repeating-linear-gradient(-45deg,${na} 0 3px,${ink} 3px 5px)"></span>`:swP(x==='np'?'pnp':'pnd')}
   return {c,n:nm(c),val:fmt(I,r),v,x,es,t,o,sw}})};
  if(typeof verTabla==='function')verTabla();

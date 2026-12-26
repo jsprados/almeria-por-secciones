@@ -148,7 +148,7 @@ function setF(){F=FB.slice();FI={...FI0};FF={...FF0};FS.xo=[];const xs=[...new S
  for(const q of xs){const k=q.slice(2),o=FXK(k);if(!o){FS.xo.push(k);continue}F.push([q,o.y,o.t]);FI[q]=IND[k];FF[q]=o.f}FY=Object.fromEntries(F.map(([k,y])=>[k,y]))}
 // filtros de Buscar: uno por nivel marcado «filtro» en el registro, con su clave de pertenencia
 let FS={l:'municipio',fx:Object.fromEntries(NIV.filter(n=>n.filtro).map(n=>[n.clave,''])),q:[{k:'',op:'ge',a:null,b:null}],y:'y',sort:'rnp',dir:-1,xo:[]};
-const fnum=v=>v==null?'':nf(v,v%1?2:0);
+const fnum=v=>v==null?'':hoja(nf(v,v%1?2:0));
 async function buscar(foco){
  // E8: el ámbito de Buscar sigue al de la barra hasta que se aplica uno propio
  if(!FS.propio&&S.l!==RAIZ&&ALL.includes(S.l))FS.l=S.l;
@@ -206,9 +206,9 @@ function res(){
  const qk=[...new Set(qs.map(q=>q.k))],COL=[...qk.map(k=>F.find(f=>f[0]===k)),...F.filter(f=>!qk.includes(f[0]))];
  const th=(k,t,r)=>`<th scope="col" class="${r?'r':''}" aria-sort="${FS.sort===k?(FS.dir>0?'ascending':'descending'):'none'}"><button type="button" data-s="${k}">${esc(t)}${FS.sort===k?(FS.dir>0?' ▲':' ▼'):''}</button></th>`;
  $('ft').innerHTML=`<thead><tr><th scope="col">Código</th>${th('n','Unidad')}${COL.map(([k,y,t])=>th(k,t,1)).join('')}</tr></thead><tbody>${FR.map(c=>`<tr><td>${esc(c)}</td><td><button type="button" class="ch" data-c="${esc(c)}">${esc(nm(c))}</button></td>${COL.map(([k])=>`<td class="r">${esc(fmt(FI[k],fr(k,lv,c)))}</td>`).join('')}</tr>`).join('')}</tbody>`;
- const ent=qs.map(q=>{const t=F.find(f=>f[0]===q.k)[2];return `${t} ${q.op==='bt'?`entre ${fnum(Math.min(q.a,q.b))} y ${fnum(Math.max(q.a,q.b))}`:`${FOPT[q.op]} ${fnum(q.a)}`}`});
+ const ent=qs.map(q=>{const t=F.find(f=>f[0]===q.k)[2],v=x=>fnum(x).replace('-','−');return `${t} ${q.op==='bt'?`entre ${v(Math.min(q.a,q.b))} y ${v(Math.max(q.a,q.b))}`:`${FOPT[q.op]} ${v(q.a)}`}`});
  const inc=FS.q.filter(q=>(q.k||q.a!=null)&&!fcomp(q)).length;
- $('fm').textContent=`${FR.length} de ${cs.length} ${PL[lv]} ${qs.length?'cumplen las condiciones':'en el ámbito (sin condiciones aplicadas)'}${ne?`; ${ne} no se ${ne===1?'puede':'pueden'} evaluar (${[[NE.cota,'con cota'],[NE.oculto,'con valor oculto por secreto estadístico'],[NE.otro,'sin dato (o no calculable, o no procede)']].filter(x=>x[0]).map(([n,t])=>`${n} ${t}`).join('; ')})`:''}.${ent.length?` Condiciones aplicadas${ent.length>1?(Y?', todas a la vez':', basta una'):''}: ${ent.join(Y?'; y ':'; o ')}.`:''}${inc?` ${inc===1?'Una condición está incompleta y no se aplica':inc+' condiciones están incompletas y no se aplican'}.`:''}`;
+ $('fm').textContent=`${FR.length} de ${cs.length} ${PL[lv]} ${qs.length?`${FR.length===1?'cumple':'cumplen'} las condiciones`:'en el ámbito (sin condiciones aplicadas)'}${ne?`; ${ne} no se ${ne===1?'puede':'pueden'} evaluar (${[[NE.cota,'con cota'],[NE.oculto,'con valor oculto por secreto estadístico'],[NE.otro,'sin dato (o no calculable, o no procede)']].filter(x=>x[0]).map(([n,t])=>`${n} ${t}`).join('; ')})`:''}.${ent.length?` Condiciones aplicadas${ent.length>1?(Y?', todas a la vez':', basta una'):''}: ${ent.join(Y?'; y ':'; o ')}.`:''}${inc?` ${inc===1?'Una condición está incompleta y no se aplica':inc+' condiciones están incompletas y no se aplican'}.`:''}`;
  $('ft').querySelector('thead').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.s;if(FS.sort===k)FS.dir=-FS.dir;else{FS.sort=k;FS.dir=k==='n'?1:-1}res();$('ft').querySelector(`button[data-s="${k}"]`)?.focus()};
  // T06c: el resultado abre el bloque de la primera condición aplicada (o de la columna ordenada), no siempre Renta
  $('ft').querySelector('tbody').onclick=e=>{const b=e.target.closest('button');if(b){const k0=qs[0]?.k||(FS.sort!=='n'&&FY[FS.sort]?FS.sort:'rnp'),ki=k0==='cpob'?'pob':k0.replace(/^x:/,''),B=BLK.find(x=>x.ind&&x.ind.includes(ki))||BLK.find(x=>x.k==='renta');S.c=b.dataset.c;S.l=lv;S.b=B.k;S.i=B.ind.includes(ki)?ki:'rnp';go()}};
@@ -218,4 +218,4 @@ const fuF=g=>{const fs=F.filter(([k])=>MF(FF[k]).fuente===g);return `(${[...new 
 const FUN={adrh:'INE, Atlas de distribución de renta de los hogares',censo:'INE, Censo Anual de Población',vt:'INE, estadística experimental de viviendas turísticas'};
 const fuentesF=()=>Object.keys(FUN).filter(g=>F.some(([k])=>MF(FF[k]).fuente===g)).map(g=>`${FUN[g]} ${fuF(g)}`).join('; ');
 async function copy(){const lv=FS.l,t=['Código\tUnidad\t'+F.map(f=>f[2]).join('\t'),...FR.map(c=>[c,nm(c),...F.map(([k])=>fmt(FI[k],fr(k,lv,c)))].join('\t'))].join('\n')+`\nFuentes: ${fuentesF()}. Seccionado cedido por el Instituto Nacional de Estadística.`;
- await copiar(t,'fm',FR.length+' filas copiadas, listas para pegar en una hoja de cálculo.')}
+ await copiar(t,'fm',filasC(FR.length))}

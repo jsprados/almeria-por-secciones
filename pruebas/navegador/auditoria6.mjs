@@ -250,6 +250,40 @@ PRUEBAS.H15 = { t: 'Cada mapa temático lleva el aviso de lectura, con sus dos t
   debe(r.metodo.lectura && r.metodo.glosario === 2, 'faltan en «Lectura» de Método o en el Glosario'); return r;
 }) };
 
+// ---------- H16: las frases que escribe la página: números, singulares, género y signos
+PRUEBAS.H16 = { t: 'Las frases generadas no traen erratas de número, género ni signo', f: async () => con('#activ-eserv-distrito-0400801-2024', async p => {
+  const r = {}, MAL = [/NaN|undefined/, /barrio Barrio/, /(?<![\d\p{L}–-])-\d/u, /(?<![\d.,–-])1 (?:personas|inmuebles|electores|habitantes|unidades|filas|códigos|valores|secciones|municipios|barrios|distritos|zonas|áreas|comarcas|arciprestazgos)\b/, /[−+-]0(?:,0+)? [%€p]/, /\blas [\d.]+ (?:municipios|distritos|barrios|partidos|arciprestazgos)\b/, /Clasificación\. [a-z]/, /^En [^,]+, la [^:;]* está oculto/];
+  const abre = async v => { await p.evaluate(h => { location.hash = h; }, v); await p.waitForFunction(h => location.hash.split('~')[0] === h && (S.b === 'ficha' ? document.querySelector('#view table') : $('fr')?.textContent && $('kp')?.children.length && !document.querySelector('#view.espera')), v); };
+  // cada vista, con lo que tiene que decir
+  for (const [v, sel, dice] of [
+    ['#activ-eserv-distrito-0400801-2024', '#kp', 'sin peso que calcular, porque el total es 0'],
+    ['#activ-est-barrio-BA15-2024', '#fr', 'es 8, menos del 0,1 % de la provincia'],
+    ['#activ-eagr-barrio-BA13-2024', '#fr', 'del Barrio Alto es 2'],
+    ['#nacion-nd125-barrio-BA30-2021', '#fr', 'no procede: 1 persona del grupo'],
+    ['#nacion-nd343-barrio-BA06-2021', '#fr', 'es el único barrio de la capital con valor'],
+    ['#estudios-octem-areass-SA2-2021', '#rkm', 'es la única área de servicios sociales con valor'],
+    ['#estudios-octem-areass-SA2-2021', '#calc-m', 'una sola clase, con el único valor publicado en 2021 en este ámbito'],
+    ['#alquiler-alqc_m2-municipio-04057-2011', '#kp', 'Base pequeña: 1 inmueble (menos de 25)'],
+    ['#alquiler-ipvav-provincia-04-2015', '#fr', 'es −0,6 %'],
+    ['#poblacion-pob-municipio-04026-2019', '#fr', 'la población de Benitagla está oculta por secreto estadístico']]) {
+    await abre(v); const t = await p.evaluate(s => $('view') && document.querySelector(s).textContent, sel), todo = await p.evaluate(() => ['fr', 'kp', 'rkm', 'calc-m', 'legm'].map(i => $(i)?.textContent || '').join('\n'));
+    debe(t.replace(/\u00a0/g, ' ').includes(dice), `${v}: ${sel} no dice «${dice}» sino «${t.slice(0, 220)}»`);
+    const m = MAL.map(x => x.exec(todo)).find(Boolean); debe(!m, `${v}: «${m && todo.slice(Math.max(0, m.index - 40), m.index + 60).replace(/\n/g, ' ')}»`); r[v] = dice;
+  }
+  // la frase no separa la cifra de su unidad
+  await abre('#renta-rnp-municipio-04013-2024'); r.junto = await p.evaluate(() => $('fr').textContent); debe(!/\d [%€]/.test(r.junto), `cifra y unidad pueden partirse: «${r.junto}»`);
+  // la tabla del mapa
+  await p.waitForSelector('#mtb'); await p.click('#mtb'); await p.waitForSelector('#mtcap'); r.tabla = await p.evaluate(() => $('mtcap').textContent + ' | ' + $('mtw').textContent.match(/Clasificación\.[^.]*/)[0]);
+  debe(/los 103 municipios dibujados en el mapa/.test(r.tabla) && /Clasificación\. [A-Z]/.test(r.tabla), `la tabla del mapa dice «${r.tabla}»`);
+  // a la hoja de cálculo va el guion, que es lo que lee como número; una fila, en singular
+  await abre('#alquiler-ipvav-provincia-04-2015'); r.copia = await p.evaluate(async () => { await $('rkc').onclick(); const t = document.querySelector('textarea.cpx').value; return [t.split('\n').filter(l => /[-−]\d/.test(l)).slice(0, 2), /−\d/.test(t), filasC(1), nf(-0.04, 1), nf(-1234.5, 1)]; });
+  debe(r.copia[0].length && !r.copia[1], `la copia lleva «−» en vez de «-»: ${r.copia[0]}`); debe(r.copia[2].startsWith('1 fila copiada, lista') && r.copia[3] === '0,0' && r.copia[4] === '−1.234,5', `números: ${r.copia.slice(2).join(' | ')}`);
+  // Buscar: una sola unidad «cumple», y la condición repite el número con su signo
+  r.buscar = await p.evaluate(async () => { S = { ...S, b: 'buscar' }; await go(); FS.l = 'arciprestazgo'; FS.y = 'y'; FS.xo = ['bps']; FS.q = [{ k: 'x:bps', op: 'eq', a: -0.9, b: null }]; await buscar(); return $('fm').textContent; });
+  debe(/^1 de 8 arciprestazgos cumple las condiciones;/.test(r.buscar) && / igual a −0,90\.$/.test(r.buscar), `Buscar dice «${r.buscar}»`);
+  return r;
+}) };
+
 // ---------- ejecución: de dos en dos, para no cargar la máquina
 const otras = SOLO.filter(k => !PRUEBAS[k]); if (otras.length) { console.error(`No hay ninguna prueba ${otras.join(', ')}.`); process.exit(2); }
 const lista = Object.entries(PRUEBAS).filter(([k]) => !SOLO.length || SOLO.includes(k)), res = {}; let i = 0;
