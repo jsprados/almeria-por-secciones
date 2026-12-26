@@ -223,6 +223,15 @@ PRUEBAS.H26 = { t: 'El resumen en inglés dice cuándo entra una cota en un agre
   return { es: true, en: true };
 } };
 
+// ---------- H13: README, página y datos/ cuentan lo mismo
+PRUEBAS.H13 = { t: 'Los recuentos de indicadores y de series de README son los de la página', f: async () => {
+  const r = await con('#ficha-rnp-provincia-04-2024', p => p.evaluate(() => { const K = [...new Set(BLK.flatMap(b => b.ind || []))], S_ = k => [...new Set(IND[k].src.map(s => s.f))], elec = K.filter(k => IND[k].elec), F = Object.keys(M.ficheros).filter(f => !M.ficheros[f].virtual && !['perfil', 'perfil_padron'].includes(f)), usados = new Set(K.flatMap(S_));
+    return { indicadores: K.length, elecciones: elec.length, con_fichero: K.length - elec.length, varias_fuentes: K.filter(k => S_(k).length > 1).length, series_de_mas: K.reduce((a, k) => a + S_(k).length - 1, 0), series: F.length, sin_ensenar: F.filter(f => !usados.has(f)) }; }));
+  const t = fs.readFileSync(path.join(DIR, 'README.md'), 'utf8'), frase = `cuenta ${r.series} series y la página ofrece ${r.indicadores} indicadores. Las dos cifras cuadran: ${r.con_fichero} indicadores tienen fichero propio, ${r.varias_fuentes} de ellos con dos o tres fuentes (${r.series_de_mas} series más), y \`${r.sin_ensenar}\` es`;
+  debe(t.includes(frase), `README no dice «${frase}»`); debe(r.con_fichero + r.series_de_mas + r.sin_ensenar.length === r.series, 'las series no cuadran con los indicadores');
+  return r;
+} };
+
 // ---------- ejecución: de dos en dos, para no cargar la máquina
 const otras = SOLO.filter(k => !PRUEBAS[k]); if (otras.length) { console.error(`No hay ninguna prueba ${otras.join(', ')}.`); process.exit(2); }
 const lista = Object.entries(PRUEBAS).filter(([k]) => !SOLO.length || SOLO.includes(k)), res = {}; let i = 0;

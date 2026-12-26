@@ -130,6 +130,8 @@ python3 -m http.server 8000
 python3 herramientas/comprueba_repositorio.py
 ```
 
+El comprobador cuenta 482 series y la página ofrece 461 indicadores. Las dos cifras cuadran: 448 indicadores tienen fichero propio, 29 de ellos con dos o tres fuentes (33 series más), y `ppob` es un denominador del Padrón que no se enseña (448 + 33 + 1 = 482). Los otros 13 son los de elecciones, que se calculan en el navegador desde los recuentos de `datos/elec/` (448 + 13 = 461).
+
 Las pruebas de [`pruebas/navegador/`](pruebas/navegador/LEEME.md) abren la página en Chromium en cada cambio (`.github/workflows/navegador.yml`): 109 vistas fijas cuya leyenda tiene que sumar las unidades dibujadas, portada de entrada, accesibilidad (axe-core, WCAG 2.2 AA), ayuda, tablas, versión en inglés, recorridos guiados, buscador de calles, fuentes del pie, que cada indicador se ofrece en todos los niveles para los que hay datos y que una zona a medida da las cifras publicadas de los ámbitos que se pueden formar así.
 
 Las de [`pruebas/cadena/`](pruebas/cadena/pruebas.py) (Python 3, sin dependencias, menos de un segundo) comprueban con tablas de ejemplo que la cadena se para, y no da una cifra falsa, si el INE cambia una etiqueta, una nota o una unidad o publica un año a medias, y que la vigilancia sigue con las demás fuentes si una contesta mal:
