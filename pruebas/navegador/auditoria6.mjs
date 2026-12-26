@@ -71,6 +71,20 @@ PRUEBAS.H03 = { t: 'El tabulador sale del mapa y hay un enlace para saltar al co
   return r;
 } };
 
+// ---------- H08: cada vista tiene su título de pestaña, y la portada conserva el suyo
+PRUEBAS.H08 = { t: 'El título de la pestaña dice el indicador, el periodo y la unidad de la vista', f: async () => {
+  const base = 'ATLAS ALMERÍA: Estadísticas interactivas por sección censal', r = {}, tit = p => p.evaluate(() => document.title);
+  const casos = { '': base, '?lang=en': 'ATLAS ALMERÍA: Interactive statistics by census tract', '#renta-rnp-seccion-0401301001-2024': 'Renta neta media por persona, 2024 · Almería 01-001 · ATLAS ALMERÍA',
+    '#elec-efue-municipio-04013-g20230723': 'Fuerza más votada, Generales 2023 · Almería · ATLAS ALMERÍA', '#ficha-rnp-municipio-04902-2024': 'Ficha · El Ejido · ATLAS ALMERÍA', '#metodo-rnp-provincia-04-2024': 'Método · ATLAS ALMERÍA', '#metodo-rnp-provincia-04-2024~lang=en': 'Method · ATLAS ALMERÍA' };
+  await Promise.all(Object.entries(casos).map(async ([v, t]) => { r[v || '(portada)'] = await con(v, tit); debe(r[v || '(portada)'] === t, `«${v || 'portada'}» se titula «${r[v || '(portada)']}», no «${t}»`); }));
+  // el título sigue a la vista: de la portada al atlas, cambio de unidad, y de vuelta a la portada
+  r.recorrido = await con('', async p => { const o = [await tit(p)]; await p.click('#entrar'); await p.waitForFunction(b => document.title !== b, base); o.push(await tit(p));
+    await p.evaluate(() => { location.hash = '#renta-rnp-municipio-04079-2024'; }); await p.waitForFunction(() => document.title.includes('Roquetas')); o.push(await tit(p));
+    debe(await p.evaluate(() => document.querySelector('meta[property="og:title"]').content === document.title), 'og:title no sigue al título');
+    await p.evaluate(() => { location.hash = ''; }); await p.waitForFunction(b => document.title === b, base); o.push(await tit(p)); return o; });
+  return r;
+} };
+
 // ---------- ejecución: de dos en dos, para no cargar la máquina
 const otras = SOLO.filter(k => !PRUEBAS[k]); if (otras.length) { console.error(`No hay ninguna prueba ${otras.join(', ')}.`); process.exit(2); }
 const lista = Object.entries(PRUEBAS).filter(([k]) => !SOLO.length || SOLO.includes(k)), res = {}; let i = 0;

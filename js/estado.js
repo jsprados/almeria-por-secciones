@@ -15,6 +15,8 @@ const H=()=>[S.b,S.i,S.l,S.c,S.y].join('-')+tmSuf()+rkSuf()+cvSuf()+langSuf();
 // con la portada a la vista (js/portada.js) la dirección se queda sin vista
 const marcaH=()=>{try{if(!enPortada()&&location.hash.slice(1)!==H())history.replaceState(null,'','#'+H())}catch(e){}};
 function rkLee(sufs){S.a=RAIZ;PMIN=0;const r=sufs.find(x=>x.startsWith('r='));if(!r)return;const m=/^r=([a-z]+)\.(\d+)$/.exec(r);if(!m)return;if(LV[m[1]])S.a=m[1];if([0,BASE,2*BASE,10*BASE,25,50,250].includes(+m[2]))PMIN=+m[2]}
+// H08 (Auditoría 6): título de la vista, de lo particular a lo general: indicador y periodo (o pestaña), unidad y nombre del atlas
+const tituloVista=()=>{const B=BLK.find(b=>b.k===S.b),u=['inicio','buscar','zona','metodo'].includes(S.b)?'':nm(S.c)+' · ';return `${B.ind?`${ind().t}, ${perC(S.y)}`:tB(B)} · ${u}ATLAS ALMERÍA`};
 let GEN=0;
 // D1 c): el estado se normaliza antes de pintar; devuelve los avisos para #wl
 function norm(){
@@ -33,7 +35,7 @@ async function go(aviso){
  if(GEN&&enPortada())return; // detrás de la portada se pinta una sola vez, al cargar; al entrar se repinta, ya con medidas
  const f=foco(),g=++GEN,av=norm();if(aviso)av.unshift(aviso);
  const B=BLK.find(b=>b.k===S.b);tabs();head();bar();$('wl').textContent=av.join(' ');$('status').textContent='';
- marcaH();
+ marcaH();if(!enPortada())titula(tituloVista());
  reFoco(f);
  try{if(S.b==='inicio')await inicio();else if(S.b==='ficha')await ficha();else if(S.b==='buscar')await buscar();else if(S.b==='zona')await zona();else if(S.b==='metodo')await metodo();else await bloque(B)}
  catch(e){if(g===GEN)$('status').textContent='No se pudo cargar ('+e.message+').'}
