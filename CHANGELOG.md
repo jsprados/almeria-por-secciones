@@ -9,6 +9,7 @@ Correcciones de la Auditoría 6 (25 y 26 de diciembre de 2026), cada una en su c
 - **Porcentajes de nacionalidad en puntos (H39).** La página dice que los porcentajes se comparan en puntos, y 52 de 304 se comparaban en porcentaje: «20,07 %, un 131,2 % superior al de la provincia». Ahora dice «11,39 puntos por encima del de la provincia».
 - **Signo doble (H37).** La diferencia entre dos trayectorias se escribía con dos signos, «−+8,5 puntos», en 5.195 comparaciones.
 - **Barras del ranking con valores negativos (H38).** Salían enteras: −4,7 puntos se veía como 1,9. Ahora la barra parte del cero, marcado con una raya. Eran 906 filas de 53 clasificaciones.
+- **Electores, no habitantes (H40).** En Elecciones, el rótulo del mapa y la tarjeta de base pequeña llamaban habitantes a los electores: «Almería · 66,9 % · 144.881 habitantes». Ahora dicen «144.881 electores». Eran 13 indicadores y 44.785 rótulos.
 - **Imagen del mapa (H02).** Las categorías, las cotas y los ocultos salían sin color al guardar el mapa como imagen, y su leyenda en gris. Ahora llevan su trama.
 - **Teclado y lectores de pantalla (H03, H10, H19).** Hacían falta 473 pulsaciones del tabulador para salir de un mapa por sección; ahora, 4. Hay un enlace «Saltar al contenido», los botones dicen a un lector de pantalla lo mismo que se ve y las tablas que no caben se desplazan con las flechas.
 - **Saltos al cargar (H07).** La página reserva el alto de lo que va a llegar: el desplazamiento acumulado (CLS) baja de 1,26 a menos de 0,05 en la peor vista medida.

@@ -60,7 +60,7 @@ const FECHA_V=(()=>{const f=[String(M.pagina.fecha)],ve=(x,k)=>{if(Array.isArray
 // C8: umbral de «base pequeña» (habitantes de la unidad, misma fuente y año que el indicador), declarado en Método
 const BASE=500;
 // alquiler: la base son los inmuebles (P3); base pequeña, menos de 25
-const ESALQ=()=>IND[S.i]?.src?.[0]?.g==='alq',BASEI=()=>ESALQ()?25:BASE,BASEU=()=>ESALQ()?'inmuebles':'habitantes',BASEO=()=>ESALQ()?[0,25,50,250]:[0,BASE,2*BASE,10*BASE];
+const ESALQ=()=>IND[S.i]?.src?.[0]?.g==='alq',BASEI=()=>ESALQ()?25:BASE,BASEU=()=>ESALQ()?'inmuebles':IND[S.i]?.elec?'electores':'habitantes',BASEO=()=>ESALQ()?[0,25,50,250]:[0,BASE,2*BASE,10*BASE];
 const LEV=NIV.map(n=>[n.id,n.nombre]);
 const LVN=Object.fromEntries(LEV);
 const PL=Object.fromEntries(NIV.map(n=>[n.id,n.id===RAIZ?cto(n.id):n.plural]));
@@ -612,7 +612,7 @@ const selloF=s=>s.sello||s.g,fuC=s=>s.g==='epabra'?'IECA, EPABRA':s.g==='alq'?'S
  tabN=t=>{const a=t.split(/, | y /);return a.length>1?'tablas '+lista(a):'tabla '+t},
  tabT=s=>s&&s.g!=='elec'&&s.tabla?(s.g==='est'||s.g==='degurba'?', a 1 de enero de 2024':s.g==='alq'?', Ministerio de Vivienda y Agenda Urbana':IEG.includes(s.g)?`, consultas ${s.tabla}`:`, ${tabN(s.tabla)}`):'';
 const UNO={habitantes:'habitante',inmuebles:'inmueble',electores:'elector'};
-const pobTxt=(r,larga,u=BASEU())=>{const x=st(r);return x==='ok'||x==='ci'||x==='cs'?pre(r[1])+nf(r[0])+(larga?' '+(r[0]===1&&UNO[u]||u):''):x==='oc'?(larga?`${u==='habitantes'?'población':u} oculta`:'oculta'):(larga?`${u==='habitantes'?'población':u} sin dato`:`sin dato`)};
+const pobTxt=(r,larga,u=BASEU())=>{const x=st(r);return x==='ok'||x==='ci'||x==='cs'?pre(r[1])+nf(r[0])+(larga?' '+(r[0]===1&&UNO[u]||u):''):x==='oc'?(larga?(u==='habitantes'?'población oculta':`${u} ocultos`):'oculta'):(larga?`${u==='habitantes'?'población':u} sin dato`:`sin dato`)};
 const peq=r=>{const x=st(r);return (x==='ok'||x==='ci')&&r[0]<BASEI()};
 let PMIN=0;
 function recF(f,lv,c,y){const D=cache['d:'+f];if(!D)return null;const i=D.ids.indexOf(String(y));const a=D.valores[lv]?.[c];return a&&i>=0?a[i]:null}

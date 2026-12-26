@@ -381,6 +381,18 @@ PRUEBAS.H39 = { t: 'Todos los indicadores en porcentaje se comparan en puntos', 
   debe(r.todos[0] > 250 && !r.todos[1].length, `${r.todos[1].length} de ${r.todos[0]} indicadores en porcentaje se comparan de otra forma: ${r.todos[1].slice(0, 6).join(', ')}…`); return r;
 }) };
 
+// ---------- H40: en Elecciones la cifra que acompaña al dato son electores, no habitantes: Almería, 144.881 en las generales de 2023
+PRUEBAS.H40 = { t: 'El rótulo del mapa, la tarjeta y el ranking llaman electores a los electores', f: async () => {
+  const r = {}, V = [['#elec-epar-municipio-04077-g20230723', 'electores', /habitante|inmueble/], ['#renta-rnp-municipio-04077-2024', 'habitantes', /elector|inmueble/], ['#alquiler-alqc_m2-municipio-04001-2021', 'inmuebles?', /habitante|elector/]];
+  await Promise.all(V.map(async ([v, base, no]) => { r[v] = await con(v, async p => {
+    await p.waitForFunction(() => document.querySelectorAll('#map path.leaflet-interactive').length > 100); const x = await p.evaluate(() => { const T = []; map.eachLayer(l => { const t = l.feature && l.getTooltip?.()?._content; if (t) T.push(typeof t === 'function' ? t(l) : t); });
+      return { rotulos: T, tarjeta: [...document.querySelectorAll('#kp small')].map(e => e.textContent).filter(t => t.startsWith('Base pequeña')), filas: [...document.querySelectorAll('#rk li button')].map(e => e.getAttribute('aria-label') || e.textContent) }; });
+    await p.locator('#map').scrollIntoViewIfNeeded(); const q = await p.locator('#map').boundingBox(); await p.mouse.move(q.x + q.width / 2, q.y + q.height / 2, { steps: 4 }); const visto = await p.waitForSelector('#map .leaflet-tooltip').then(e => e.textContent());
+    const todo = [visto, ...x.rotulos, ...x.tarjeta, ...x.filas], mal = todo.filter(t => no.test(t)); debe(x.rotulos.length > 100 && x.filas.length > 10 && x.tarjeta.length, `${v}: ${x.rotulos.length} rótulos, ${x.filas.length} filas y ${x.tarjeta.length} tarjetas de base pequeña`);
+    debe(!mal.length, `${v}: ${mal.length} de ${todo.length} textos nombran mal la base: «${mal[0]}»`); const sin = todo.filter(t => !new RegExp(base).test(t) && !/sin dato/.test(t)); debe(!sin.length, `${v}: ${sin.length} textos no nombran la base: «${sin[0]}»`); return { visto, tarjeta: x.tarjeta[0], fila: x.filas[0] }; }); }));
+  return r;
+} };
+
 // ---------- H09: buscadores y direcciones que no existen
 PRUEBAS.H09 = { t: 'robots.txt, sitemap.xml, hreflang y página 404 propia, coherentes entre sí', f: async () => {
   const r = {}, lee = f => { debe(fs.existsSync(path.join(DIR, f)), `falta ${f}`); return fs.readFileSync(path.join(DIR, f), 'utf8'); }, rob = lee('robots.txt'), map = lee('sitemap.xml'), nf = lee('404.html');
