@@ -7,6 +7,8 @@
 // El mapa y las cifras de la portada los escribe herramientas/compartir/genera_imagen.mjs; pruebas/navegador/portada.mjs los
 // compara con la leyenda del atlas.
 const enPortada=()=>document.documentElement.classList.contains('en-portada');
+// «Saltar al contenido» (H03, Auditoría 6): lleva el foco a <main> sin tocar la dirección, que es la de la vista
+document.querySelector('.saltar').onclick=e=>{e.preventDefault();const m=document.getElementById('main');m.focus({preventScroll:true});m.scrollIntoView()};
 // ?lang en la dirección: en la portada no hay vista que lleve el sufijo ~lang=en y el idioma va aquí; dentro del atlas solo se toca
 // si ya estaba, para que no contradiga al selector al recargar
 function urlLang(l){try{const u=new URL(location.href);if(!enPortada()&&!u.searchParams.has('lang'))return;

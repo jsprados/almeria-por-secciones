@@ -542,7 +542,10 @@ const mb=n=>n<1e6?nf(Math.max(1,Math.round(n/1e3)))+' kB':nf(n/1e6,1)+' MB';
 function prog(el,txt){if(!el)return null;return (n,t,fin)=>{const m=`${txt}: ${mb(n)} recibidos${t&&n<=t?' de '+mb(t):''}`;el.textContent=m;el.dataset.ultimo=m;if(
  fin)el.dataset.registro=[...(el.dataset.registro?el.dataset.registro.split(' | '):[]),m].slice(-6).join(' | ')}}
 // E14: Leaflet se carga después del primer texto; los mapas lo esperan
-const LEAF=new Promise((ok,ko)=>{const s=document.createElement('script');s.src=`vendor/leaflet/leaflet.min.js`;s.onload=ok;s.onerror=()=>ko(new Error(`no cargó la biblioteca de mapas Leaflet`));document.head.appendChild(s)});
+// H03 (Auditoría 6): Leaflet pone un oyente de foco en cada polígono con rótulo y el navegador lo convierte en una parada del tabulador
+// sin nombre: 473 pulsaciones para salir de un mapa por sección. Se quita el oyente; con el teclado, las mismas cifras están en «Ver como
+// tabla», en el ranking y en el buscador, y el mapa se sigue moviendo con las flechas y los botones + y −
+const LEAF=new Promise((ok,ko)=>{const s=document.createElement('script');s.src=`vendor/leaflet/leaflet.min.js`;s.onload=()=>{L.Layer.include({_addFocusListenersOnLayer(){}});ok()};s.onerror=()=>ko(new Error(`no cargó la biblioteca de mapas Leaflet`));document.head.appendChild(s)});
 let U={},UP={},CMP=null,CMPV=null,CL='anio',RKALL=false,S={b:'inicio',i:'rnp',l:RAIZ,c:RC,y:UA,a:RAIZ,fb:null};
 const ind=()=>IND[S.i];
 // ---------- unidades

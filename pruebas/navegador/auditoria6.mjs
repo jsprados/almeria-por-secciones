@@ -41,7 +41,38 @@ PRUEBAS.H02 = { t: 'La imagen del mapa pinta los polígonos y las muestras con t
   return r;
 } };
 
+// ---------- H03: el tabulador sale del mapa y el contenido se alcanza sin recorrer la cabecera
+PRUEBAS.H03 = { t: 'El tabulador sale del mapa y hay un enlace para saltar al contenido', f: async () => {
+  const r = {}, TOPE = 40;
+  for (const v of ['#renta-rnp-seccion-0401301001-2024', '#vulner-r60-municipio-04013-2024']) {
+    r[v] = await con(v, async p => {
+      await p.waitForFunction(() => document.querySelectorAll('#map path.leaflet-interactive').length > 50);
+      await p.locator('#map').scrollIntoViewIfNeeded(); const q = await p.locator('#map').boundingBox(); await p.mouse.move(q.x + q.width / 2, q.y + q.height / 2, { steps: 4 });
+      await p.waitForSelector('#map .leaflet-tooltip', { timeout: 5000 }).catch(() => { throw new Error(`${v}: el rótulo ya no sale al pasar el ratón`); }); // el arreglo no quita el rótulo
+      await p.focus('#map'); let n = 0; do { await p.keyboard.press('Tab'); n++; } while (n < TOPE && await p.evaluate(() => !!document.activeElement.closest('#map')));
+      return n;
+    });
+    debe(r[v] < 10, `${v}: tras ${r[v]} pulsaciones el tabulador sigue dentro del mapa`);
+  }
+  for (const [v, texto] of [['#renta-rnp-seccion-0401301001-2024', 'Saltar al contenido'], ['#renta-rnp-seccion-0401301001-2024~lang=en', 'Skip to content']]) {
+    r['saltar' + (v.endsWith('en') ? ' (en)' : '')] = await con(v, async p => {
+      const h0 = await p.evaluate(() => location.hash); await p.evaluate(() => { document.activeElement.blur(); scrollTo(0, 0); }); await p.keyboard.press('Tab');
+      const a = await p.evaluate(() => { const e = document.activeElement, q = e.getBoundingClientRect(); return { t: e.innerText.trim(), ancho: q.width, alto: q.height, x: q.left, y: q.top }; });
+      debe(a.t === texto, `la primera parada del tabulador es «${a.t.slice(0, 40)}», no «${texto}»`);
+      debe(a.ancho > 100 && a.alto >= 24 && a.x >= 0 && a.y >= 0, `el enlace no se ve con el foco: ${JSON.stringify(a)}`);
+      await p.keyboard.press('Enter');
+      const b = await p.evaluate(() => { const B = document.getElementById('barra'); return { foco: document.activeElement.id, hash: location.hash, y: Math.round(document.getElementById('main').getBoundingClientRect().top), barra: getComputedStyle(B).position === 'sticky' ? Math.round(B.getBoundingClientRect().bottom) : 0 }; });
+      debe(b.foco === 'main' && b.hash === h0, `el foco va a «${b.foco}» y la dirección pasa de ${h0} a ${b.hash}`);
+      debe(b.y >= b.barra - 1 && b.y < 500, `el contenido queda en ${b.y} px, con la barra hasta ${b.barra} px`);
+      await p.keyboard.press('Tab'); debe(await p.evaluate(() => !!document.activeElement.closest('main')), 'la siguiente parada no está en el contenido');
+      return b;
+    });
+  }
+  return r;
+} };
+
 // ---------- ejecución: de dos en dos, para no cargar la máquina
+const otras = SOLO.filter(k => !PRUEBAS[k]); if (otras.length) { console.error(`No hay ninguna prueba ${otras.join(', ')}.`); process.exit(2); }
 const lista = Object.entries(PRUEBAS).filter(([k]) => !SOLO.length || SOLO.includes(k)), res = {}; let i = 0;
 await Promise.all([0, 1].map(async () => { while (i < lista.length) { const [k, x] = lista[i++], t0 = Date.now();
   try { res[k] = { titulo: x.t, bien: true, medida: await x.f() }; } catch (e) { res[k] = { titulo: x.t, bien: false, fallo: e.message.split('\n')[0] }; } res[k].s = Math.round((Date.now() - t0) / 100) / 10; } }));

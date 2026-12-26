@@ -35,6 +35,7 @@ if(new URLSearchParams(location.search).get('lang')==='en')document.documentElem
 <link rel="stylesheet" href="estilos.css">
 </head>
 <body>
+<a class="saltar" href="#main"><span class="tes">Saltar al contenido</span><span class="ten" lang="en">Skip to content</span></a>
 <section id="portada" aria-labelledby="portada-t">
 <div class="lam">
 <div class="ptx">
@@ -66,7 +67,7 @@ if(new URLSearchParams(location.search).get('lang')==='en')document.documentElem
 </div>
 <p class="why band" id="wl" aria-live="polite"></p>
 <section class="head" id="head" aria-label="Información básica" tabindex="0"></section>
-<main class="band" id="main"><p id="status" aria-live="polite">Cargando los datos de la unidad…</p><div id="view" role="tabpanel"></div></main>
+<main class="band" id="main" tabindex="-1"><p id="status" aria-live="polite">Cargando los datos de la unidad…</p><div id="view" role="tabpanel"></div></main>
 <footer class="band notes" id="foot">
 <p id="pie">Seccionado cedido por el Instituto Nacional de Estadística.</p>
 <details id="fuentes"><summary>Fuentes (clic para saber más)</summary><div id="fuel"><p>Cargando las fuentes.</p></div></details>
