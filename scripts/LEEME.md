@@ -48,6 +48,8 @@ Las tablas originales del INE, del IECA, del Ministerio del Interior y del SIEL 
 | `atlas-auditoria5` | Seccionados completos de 2011 a 2026: contornos, superficies sin simplificar y pertenencia anual a barrio, zona de la capital, zona ERACIS y arciprestazgo; alquiler desde 2011; Padrón continuo de 2011 a 2022; empleo, pensiones y nacionalidad por país del IECA dentro de la cadena; nombres de lugar. Lo que hace cada script, en su [`LEEME.md`](atlas-auditoria5/LEEME.md) |
 | `atlas-agregados-pendientes` | Revisión de lo que no se agregaba: viviendas de 2011 por municipio, población del Padrón de 2022 por edad, malla del grado de urbanización, europeas de 2024 por sección, textos de procedencia y control del mínimo de 100 personas en segregación. Lo que hace cada script, en su [`LEEME.md`](atlas-agregados-pendientes/LEEME.md) |
 
+`atlas-ieca/tests/test_badea.py` son las ocho pruebas del cliente BADEA contra la API real. Piden `pytest`, `PyYAML`, red y el catálogo de su fase: `config/ieca_consultas_p1.yaml`, copiado como `config/ieca_consultas.yaml`.
+
 ## Lo que falta
 
 - Grado de urbanización por sección, clasificación propia (`ideg1`, `ideg2`, `idgau`, `idgcu`, `idgru`): no hay script en el proyecto. El municipal oficial sí (`atlas-github`).
@@ -55,6 +57,5 @@ Las tablas originales del INE, del IECA, del Ministerio del Interior y del SIEL 
 - Las 67 láminas de `fondo/` y su `indice.json`: no hay script.
 - `d4_no_calculable.py`: reconstruido en `construir/d4_no_calculable.py` (comprobado con la tabla 69109 en cm15, cm65, cdep y cenv; cmasc, cext y cnx necesitan 69106 y 69107).
 - `comprobar_clases.cjs`, citado en fases anteriores: no está.
-- `tests/test_badea.py` (pruebas del cliente BADEA, citado en `datos/comprobaciones.json`): no está.
 
 El control vigente del repositorio es `herramientas/comprueba_repositorio.py`, que avisa (regla A04) de cada script que `datos/` nombra y no está en `scripts/`, `herramientas/` ni `construir/`. Los `valida_datos.py` de esta carpeta son las versiones de cada fase, con esquemas anteriores a los niveles y estados añadidos después.

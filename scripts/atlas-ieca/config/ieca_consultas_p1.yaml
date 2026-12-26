@@ -1,0 +1,38 @@
+# Catálogo de consultas BADEA (IECA) para «Almería por secciones».
+# Estado provisional: solo las cuatro consultas de prueba del Prompt 1. El Anexo A
+# (lista completa) no se ha recibido; no se añaden ids sin fuente.
+# Título y actividad copiados de consulta/metainfo/{id} el 2026-12-13.
+# estado: incorporar | aplazado | solo consulta
+consultas:
+  - id: 118456
+    titulo: "Indicadores demográficos por secciones censales"
+    actividad: "Indicadores estadísticos de población de Andalucía basados en registros administrativos"
+    tema: demografía (EPABRA)
+    anio_referencia: 2024
+    jerarquia_esperada: {alias: D_SECCIONADO2024_0, des: "Seccionado 2024 Censo"}
+    secciones_esperadas: 462
+    estado: solo consulta   # prueba; el Prompt 2 decide qué entra
+  - id: 108535
+    titulo: "Año 2023. Indicadores trimestrales de actividad económica de la población de Andalucía"
+    actividad: "Indicadores trimestrales de actividad económica de la población de Andalucía por secciones censales"
+    tema: actividad económica trimestral (ITAEPA)
+    anio_referencia: 2023
+    jerarquia_esperada: {alias: D_SECCIONADO2023_0, des: "Seccionado 2023 Censo"}
+    secciones_esperadas: 459
+    estado: solo consulta
+  - id: 121064
+    titulo: "Índice alquiler de vivienda"
+    actividad: "Sistema de Información Multiterritorial de Andalucía (SIMA)"
+    tema: alquiler de vivienda
+    anio_referencia: 2024
+    jerarquia_esperada: {alias: D_SECC2021_0, des: "Seccionado 2021"}
+    secciones_esperadas: 463
+    estado: incorporar      # Prompt 3
+  - id: 120413
+    titulo: "Población por nacionalidad y sexo"
+    actividad: "Sistema de Información Multiterritorial de Andalucía (SIMA)"
+    tema: población por nacionalidad
+    anio_referencia: 2025
+    jerarquia_esperada: {alias: D_SECCIONADO2025_0, des: "Secciones censales de Almería"}
+    secciones_esperadas: 469
+    estado: solo consulta

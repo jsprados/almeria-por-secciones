@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-23",
+ "generado": "2026-12-26",
  "nota": "«nombra» = el script contiene el nombre del fichero como literal: puede escribirlo o solo leerlo. No es una prueba de que lo genere.",
  "scripts": [
   {
@@ -1437,6 +1437,15 @@
     "manifiesto",
     "np228"
    ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-ieca/tests/test_badea.py",
+   "origen": "/mnt/project-files/atlas-ieca/tests/test_badea.py",
+   "sha256": "065d8b467c05d1eb064d5ee45f1d6bce4e3f6e96848bbb10e53b228dd87a5702",
+   "lineas": 84,
+   "descripcion": "Pruebas contra la API real de BADEA (requieren red hacia www.juntadeandalucia.es).",
+   "nombra_datos": [],
    "nombra_geo": []
   },
   {
