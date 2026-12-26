@@ -11,7 +11,12 @@ function cambiaVista(v){const u=umbralDe(S.i),m=S.i.match(XRE);S.i=v==='total'?u
 const CHIP={rnp:'Neta media por persona',rnh:'Neta media por hogar',ruc:'Media por unidad de consumo',mduc:'Mediana por unidad de consumo',rbp:'Bruta media por persona',rbh:'Bruta media por hogar'};
 const chipT=k=>CHIP[k]||IND[k].ts||IND[k].t;
 const opt=(a,v)=>a.map(([k,t])=>`<option value="${k}"${k===v?' selected':''}>${esc(t)}</option>`).join('');
-const chips=(ks,id,lab)=>`<div class="grp" id="${id}" role="group" aria-labelledby="${lab}">${ks.map(k=>`<button class="ch" type="button" data-k="${k}" aria-pressed="${k===S.i}"${chipT(k)!==IND[k].t?` title="${esc(IND[k].t)}" aria-label="${esc(IND[k].t)}"`:''}>${esc(chipT(k))}</button>`).join('')}</div>`;
+// WCAG 2.5.3: el nombre accesible de un botón contiene lo que se lee en él, para poder pedirlo de viva voz
+const nomA=(v,t)=>t.toLowerCase().includes(v.toLowerCase())?t:`${v}: ${t}`;
+// texto que solo oye quien usa un lector de pantalla; en el ranking completa lo que se ve, sin sustituirlo
+const oye=t=>t?`<span class="sr">${esc(t)}</span>`:'';
+const oyePob=r=>{const v=pobTxt(r),l=pobTxt(r,true),i=l.indexOf(v);return i<0?esc(v)+oye(` (${l})`):oye(l.slice(0,i))+esc(v)+oye(l.slice(i+v.length))};
+const chips=(ks,id,lab)=>`<div class="grp" id="${id}" role="group" aria-labelledby="${lab}">${ks.map(k=>`<button class="ch" type="button" data-k="${k}" aria-pressed="${k===S.i}"${chipT(k)!==IND[k].t?` title="${esc(IND[k].t)}" aria-label="${esc(nomA(chipT(k),IND[k].t))}"`:''}>${esc(chipT(k))}</button>`).join('')}</div>`;
 function controles(B){
  if(B.cr){const v=vistaU(S.i),m=S.i.match(XRE);
   const seg=`<div class="fila solo-d"><span class="lbl" id="vul">Desglose</span><div class="grp" id="vu" role="group" aria-labelledby="vul">${VISTAS.map(([k,t])=>`<button class="ch" type="button" data-k="${k}" aria-pressed="${k===v}">${t}</button>`).join('')}</div></div><div class="solo-m"><label class="lbl" for="vus">Desglose</label><select id="vus">${opt(VISTAS,v)}</select></div>`;
@@ -174,7 +179,7 @@ function ranking(){
  // fuera de la ordenación: las unidades del seccionado actual sin valor ordenable; los códigos de los ficheros que no son unidades actuales y no tienen dato ese año no se listan
  const agg=!LOW.includes(lv),fuera=codes.filter(c=>!inR(c)&&st(R(c))!=='np'&&(st(R(c))!=='nd'||U[c])),npc=codes.filter(c=>st(R(c))==='np');
  const mx=ok.length?Math.max(...ok.map(c=>R(c)[0])):1,pos=ok.indexOf(S.c);
- const row=c=>{const r=R(c),e=emp(c)>1,p=PR(c),bp=peq(p);return `<li class="${[c===S.c?'on':'',bp?'bp':''].filter(Boolean).join(' ')}"><button type="button" data-c="${esc(c)}" aria-label="${esc(`${nm(c)}, ${e?`puestos ${rg(c)}, empate de ${emp(c)} unidades${cota(c)?' en el extremo':' con el mismo valor'}`:`puesto ${pt.get(c)}`}, ${fmt(I,r)}, ${pobTxt(p,true)}${bp?`, base pequeña`:''}`)}"><span class="p${e?' rg':''}">${rg(c)}</span><span class="n" title="${esc(nm(c))}">${esc(nm(c))}</span><span class="h">${esc(pobTxt(p))}${bp?`<b class="mk" aria-hidden="true">*</b>`:''}</span><span class="t"><i${st(r)==='ok'?'':` class="c"`} style="width:${(100*r[0]/mx).toFixed(1)}%"></i></span><span class="v">${esc(fmt(I,r))}</span></button></li>`};
+ const row=c=>{const r=R(c),e=emp(c)>1,p=PR(c),bp=peq(p);return `<li class="${[c===S.c?'on':'',bp?'bp':''].filter(Boolean).join(' ')}"><button type="button" data-c="${esc(c)}"><span class="p${e?' rg':''}">${oye(e?'Puestos ':'Puesto ')}${rg(c)}${oye((e?`, empate de ${emp(c)} unidades${cota(c)?' en el extremo':' con el mismo valor'}`:'')+', ')}</span><span class="n" title="${esc(nm(c))}">${esc(nm(c))}</span><span class="h">${oye(', ')}${oyePob(p)}${bp?`<b class="mk" aria-hidden="true">*</b>`:''}${oye((bp?', base pequeña':'')+', ')}</span><span class="t"><i${st(r)==='ok'?'':` class="c"`} style="width:${(100*r[0]/mx).toFixed(1)}%"></i></span><span class="v">${esc(fmt(I,r))}</span></button></li>`};
  // D2: si un empate de cotas cruza el corte de las 10 más altas o más bajas, la lista lo muestra entero
  let A=Math.min(10,ok.length),Z=Math.max(ok.length-10,0);while(A<ok.length&&emp(ok[A-1])>1&&key(ok[A])===key(ok[A-1]))A++;while(Z>0&&emp(ok[Z])>1&&key(ok[Z-1])===key(ok[Z]))Z--;
  const todo=RKALL||ok.length<=20||A>=Z,ext=!todo&&(A>10||Z<ok.length-10);
@@ -214,7 +219,7 @@ function rankingCat(I,lv,s,codes,R,PR){
  const ambT=ambitoT(fb,u);
  const ord=[...con].sort((a,b)=>orden.indexOf(ran(R(a)[0]))-orden.indexOf(ran(R(b)[0]))||nm(a).localeCompare(nm(b),'es'));
  const fila=q=>{const k=G.get(q).length;return `<li><div class="crow"><span class="p">${swP('pk'+q)}</span><span class="n">${esc(nombreQ(q))}</span><span class="h">${nf(k)}</span><span class="t"><i style="width:${(100*k/mx).toFixed(1)}%"></i></span><span class="v">${nf(100*k/N,1)} %</span></div></li>`};
- const uni=c=>`<li class="${c===S.c?'on':''}"><button type="button" data-c="${esc(c)}" aria-label="${esc(`${nm(c)}: ${fmt(I,R(c))}`)}"><span class="p">${swP('pk'+ran(R(c)[0]))}</span><span class="n" title="${esc(nm(c))}">${esc(nm(c))}</span><span class="h">${esc(pobTxt(PR(c)))}</span><span class="t"></span><span class="v">${esc(fmt(I,R(c)))}</span></button></li>`;
+ const uni=c=>`<li class="${c===S.c?'on':''}"><button type="button" data-c="${esc(c)}"><span class="p">${swP('pk'+ran(R(c)[0]))}</span><span class="n" title="${esc(nm(c))}">${esc(nm(c))}</span><span class="h">${oye(', ')}${oyePob(PR(c))}${oye(', ')}</span><span class="t"></span><span class="v">${esc(fmt(I,R(c)))}</span></button></li>`;
  $('rkt').textContent='Unidades por categoría';
  $('rk').innerHTML=N?`<li class="hd" aria-hidden="true"><span class="p"></span><span class="n">Categoría</span><span class="h">Unidades</span><span class="t"></span><span class="v">Porcentaje</span></li>`+orden.map(fila).join('')+(RKALL?`<li class="hd" aria-hidden="true"><span class="p"></span><span class="n">Unidad</span><span class="h">${pobL(s)}</span><span class="t"></span><span class="v">Categoría</span></li>`+ord.map(uni).join(''):''):`<li class="meta">Sin unidades con categoría publicada.</li>`;
  $('rk').onclick=e=>{const b=e.target.closest('button');if(b&&U[b.dataset.c]){S.c=b.dataset.c;S.l=lv;go()}};

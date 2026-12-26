@@ -3,6 +3,7 @@
 // Uso: node auditoria6.mjs --dir ../.. [--solo H02,H03] [--out auditoria6.json]
 import fs from 'fs';
 import path from 'path';
+import { createRequire } from 'module';
 import { lanza, sirve, escucha, estable, arg, resumen } from './comun.mjs';
 
 const DIR = path.resolve(arg('--dir') || '../..'), OUT = arg('--out'), SOLO = (arg('--solo') || '').split(',').filter(Boolean);
@@ -120,6 +121,25 @@ PRUEBAS.H12 = { t: 'La vista avisa si la fuente da más votantes que electores',
   await Promise.all([...con_, ...sin_].map(async v => { r[v] = await con(v, av); }));
   for (const v of con_) debe(cifras.every(x => r[v].includes(x)), `${v}: el aviso es «${r[v]}»`);
   for (const v of sin_) debe(!r[v].includes('más votantes'), `${v}: sale un aviso que no toca, «${r[v]}»`);
+  return r;
+} };
+
+// ---------- H10: el nombre accesible de cada control contiene lo que se lee en él (WCAG 2.5.3)
+PRUEBAS.H10 = { t: 'El nombre accesible de los botones contiene su texto visible', f: async () => {
+  const AXE = fs.readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8'), r = {}, movil = { ancho: 360, alto: 780, isMobile: true, hasTouch: true };
+  // la regla de axe es experimental: solo corre si se pide por su nombre
+  const axe = async p => { await p.evaluate(AXE); return p.evaluate(async () => (await window.axe.run(document, { runOnly: { type: 'rule', values: ['label-content-name-mismatch'] } })).violations.flatMap(v => v.nodes.map(n => n.target[0]))); };
+  // y la misma pregunta, sin axe, en todas las pestañas: controles con aria-label y texto a la vista
+  const nombres = p => p.evaluate(() => { const n = s => s.toLowerCase().replace(/[^\p{L}\p{N}%€]+/gu, ' ').trim();
+    return [...document.querySelectorAll('button[aria-label],a[aria-label],[role=button][aria-label]')].filter(e => e.offsetParent && n(e.innerText) && !n(e.getAttribute('aria-label')).includes(n(e.innerText))).map(e => `«${e.innerText.trim()}» se llama «${e.getAttribute('aria-label')}»`); });
+  for (const [v, o] of [['#ficha-rnp-municipio-04013-2024', movil], ['#renta-rnp-seccion-0401301001-2024', {}]]) { r[`axe ${v}`] = await con(v, axe, o); debe(!r[`axe ${v}`].length, `${v}: axe señala ${r[`axe ${v}`].length} controles (${r[`axe ${v}`].slice(0, 3).join(', ')})`); }
+  r.pestanas = await con('#ficha-rnp-municipio-04013-2024', async p => { const o = {};
+    for (const k of await p.evaluate(() => BLK.map(b => b.k))) { await p.evaluate(b => abrirB(b), k); await p.waitForFunction(b => S.b === b && document.querySelector('#view')?.children.length, k); await p.waitForTimeout(200); const m = await nombres(p); if (m.length) o[k] = m; }
+    return o; });
+  const mal = Object.values(r.pestanas).flat(); debe(!mal.length, `${mal.length} botones en ${Object.keys(r.pestanas).length} pestañas; por ejemplo, ${mal[0]}`);
+  // la fila del ranking dice todo lo que decía su etiqueta: puesto, unidad, habitantes y valor
+  r.fila = await con('#renta-rnp-seccion-0401301001-2024', p => p.evaluate(() => document.querySelector('#rk button[data-c]').textContent));
+  debe(/^Puesto 1, .+, [\d.]+ habitantes(, base pequeña)?, [\d.]+ €$/.test(r.fila.replace(/\u00a0/g, ' ').replace('*', '')), `la fila del ranking se lee «${r.fila}»`);
   return r;
 } };
 
