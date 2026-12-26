@@ -249,7 +249,7 @@ ${typeof metodoZona==='function'?metodoZona():''}
  // los enlaces del índice, del texto y del resumen en inglés (P17) abren el apartado, o el que contiene el párrafo enlazado, sin cambiar la dirección
  $('view').firstElementChild.addEventListener('click',e=>{const a=e.target.closest('a[href^="#m-"]');if(!a)return;e.preventDefault();const t=$(a.getAttribute('href').slice(1)),s=t?.closest('section[id^="m-"]');if(!s)return;abrirM(s,true);
   t.scrollIntoView({block:'start'});(s.querySelector('h3 button.mpl')||s.querySelector('h3'))?.focus({preventScroll:true})});
- plegarMetodo($('view'));
+ plegarMetodo($('view'));desborda($('view'));
  // cobertura de los cruces de edad, sexo y nacionalidad: se calcula con sus ficheros
  Promise.all(XK.map(loadF)).then(()=>{if(g!==GEN||!$('mx'))return;const mm={};for(const k of XK)for(const l of LR){const n=dato(k,l,MF(k).ultimo),o=mm[l]??=[n,n];o[0]=
  Math.min(o[0],n);o[1]=Math.max(o[1],n)}

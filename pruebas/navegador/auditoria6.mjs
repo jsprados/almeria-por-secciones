@@ -330,6 +330,27 @@ PRUEBAS.H09 = { t: 'robots.txt, sitemap.xml, hreflang y página 404 propia, cohe
   return r;
 } };
 
+// ---------- H19: teclado, regiones y contraste en lo que axe señalaba fuera de los fallos A y AA de color, nombre y rol
+PRUEBAS.H19 = { t: 'Las tablas que no caben se desplazan con el teclado, cada pantalla tiene su región principal y la fila activa del buscador se lee', f: async () => {
+  const r = {}, cajas = () => [...document.querySelectorAll('#view .scroll')].filter(d => d.checkVisibility()).map(d => ({ sobra: d.scrollWidth - d.clientWidth, foco: d.tabIndex === 0, nombre: d.getAttribute('aria-label') || document.getElementById(d.getAttribute('aria-labelledby'))?.textContent, rol: d.getAttribute('role') }));
+  for (const [v, ancho, abre] of [['#metodo-rnp-provincia-04-2024', 360, '#mtodo'], ['#metodo-rnp-provincia-04-2024', 1280, '#mtodo'], ['#renta-rnp-municipio-04013-2024', 360, '#evb details.mas>summary']]) {
+    r[`${v} a ${ancho}`] = await con(v, async p => {
+      await p.waitForSelector(abre); await p.evaluate(s => document.querySelector(s).click(), abre); await p.evaluate(() => { for (const d of document.querySelectorAll('#view details')) d.open = true; }); await p.waitForTimeout(400);
+      const c = await p.evaluate(cajas), sin = c.filter(x => x.sobra > 0 && !(x.foco && x.rol === 'region' && x.nombre)), demas = c.filter(x => x.sobra <= 0 && x.foco && /^Tabla desplazable: /.test(x.nombre || ''));
+      debe(c.some(x => x.sobra > 0), `${v} a ${ancho}: ninguna tabla desborda, no hay nada que comprobar`); debe(!sin.length, `${v} a ${ancho}: ${sin.length} de ${c.filter(x => x.sobra > 0).length} tablas que no caben no admiten el foco`); debe(!demas.length, `${v} a ${ancho}: ${demas.length} tablas que caben son una parada del tabulador`);
+      const x = await p.evaluate(async () => { const d = [...document.querySelectorAll('#view .scroll')].find(d => d.checkVisibility() && d.scrollWidth > d.clientWidth); d.scrollIntoView({ block: 'center' }); d.focus(); return document.activeElement === d; }); await p.keyboard.press('ArrowRight'); await p.waitForTimeout(250);
+      const y = await p.evaluate(() => document.activeElement.scrollLeft); debe(x && y > 0, `${v} a ${ancho}: la flecha no desplaza la tabla`); return { tablas: c.length, desbordan: c.filter(x => x.sobra > 0).length };
+    }, { ancho, alto: 800 });
+  }
+  for (const v of ['', '#renta-rnp-municipio-04013-2024']) { const n = await con(v, p => p.evaluate(() => [...document.querySelectorAll('main,[role=main]')].filter(e => e.checkVisibility()).map(e => e.id))); debe(n.length === 1, `«${v || 'la portada'}» tiene ${n.length} regiones principales a la vista`); r['principal ' + v] = n[0]; }
+  for (const colorScheme of ['light', 'dark']) r['contraste ' + colorScheme] = await con('#renta-rnp-municipio-04013-2024', async p => {
+    await p.click('#q'); await p.fill('#q', 'nijar'); await p.waitForSelector('#qlist li.todos'); await p.keyboard.press('End'); for (let i = 0; i < 30 && !await p.$('#qlist li.todos.act'); i++) await p.keyboard.press('ArrowDown');
+    const k = await p.evaluate(() => { const li = document.querySelector('#qlist li.todos.act'); if (!li) return null; const cv = document.createElement('canvas').getContext('2d', { willReadFrequently: true }), L = c => { cv.fillStyle = c; cv.fillRect(0, 0, 1, 1); return [...cv.getImageData(0, 0, 1, 1).data].slice(0, 3).map(v => v / 255).map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((a, v, i) => a + v * [.2126, .7152, .0722][i], 0); };
+      return [...li.children].map(e => { const [a, b] = [L(getComputedStyle(e).color), L(getComputedStyle(li).backgroundColor)].sort((x, y) => y - x); return +((a + .05) / (b + .05)).toFixed(2); }); });
+    debe(k && k.every(x => x >= 4.5), `la fila activa «Buscar en todos los ámbitos» tiene un contraste de ${k} (${colorScheme})`); return k; }, { colorScheme });
+  return r;
+} };
+
 // ---------- ejecución: de dos en dos, para no cargar la máquina
 const otras = SOLO.filter(k => !PRUEBAS[k]); if (otras.length) { console.error(`No hay ninguna prueba ${otras.join(', ')}.`); process.exit(2); }
 const lista = Object.entries(PRUEBAS).filter(([k]) => !SOLO.length || SOLO.includes(k)), res = {}; let i = 0;

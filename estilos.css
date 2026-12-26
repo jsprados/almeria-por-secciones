@@ -71,7 +71,7 @@ input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);b
 #qlist li.sz{height:1px;visibility:hidden}
 #qlist li.act,#qlist li[role=option]:hover{background:var(--bg)}#qlist li.act{box-shadow:inset 3px 0 0 var(--acc)}
 #qlist li.cur span{font-weight:700}
-#qlist li.todos{border-top:1px solid var(--line);flex-direction:column;justify-content:center;align-items:flex-start;gap:0;line-height:1.2}#qlist li.todos span{color:var(--acc);font-weight:600}#qlist li.todos span,#qlist li.todos small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#qlist li.todos{border-top:1px solid var(--line);flex-direction:column;justify-content:center;align-items:flex-start;gap:0;line-height:1.2}#qlist li.todos span{color:var(--acc);font-weight:600}#qlist li.todos.act span,#qlist li.todos:hover span{color:var(--ink)}#qlist li.todos span,#qlist li.todos small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #qlist li.vacio{position:static;cursor:default;color:var(--mute);padding:10px 12px}
 .qpop.hoja{position:fixed;left:0;right:0;bottom:0;width:auto;max-height:none;border-radius:10px 10px 0 0}
 nav.tabs{display:flex;overflow-x:auto;border-top:1px solid var(--line)}

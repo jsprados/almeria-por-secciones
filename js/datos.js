@@ -548,6 +548,12 @@ function prog(el,txt){if(!el)return null;return (n,t,fin)=>{const m=`${txt}: ${m
 // sin nombre: 473 pulsaciones para salir de un mapa por sección. Se quita el oyente; con el teclado, las mismas cifras están en «Ver como
 // tabla», en el ranking y en el buscador, y el mapa se sigue moviendo con las flechas y los botones + y −
 const LEAF=new Promise((ok,ko)=>{const s=document.createElement('script');s.src=`vendor/leaflet/leaflet.min.js`;s.onload=()=>{L.Layer.include({_addFocusListenersOnLayer(){}});ok()};s.onerror=()=>ko(new Error(`no cargó la biblioteca de mapas Leaflet`));document.head.appendChild(s)});
+// H19 (Auditoría 6): la caja de una tabla que no cabe se puede enfocar, con el título de la tabla por nombre, para desplazarla con las
+// flechas (Safari no lo hace por su cuenta). Solo mientras desborda: donde la tabla cabe no añade paradas al tabulador
+const DESB=new ResizeObserver(es=>{for(const {target:d} of es){const s=d.scrollWidth>d.clientWidth;if(s===(d.tabIndex===0))continue;
+ if(s){d.tabIndex=0;d.setAttribute('role','region');d.setAttribute('aria-label',`Tabla desplazable: ${(d.querySelector('caption')?.textContent||'datos').trim().split(/[.:;,(]/)[0].trim()}`)}
+ else for(const a of ['tabindex','role','aria-label'])d.removeAttribute(a)}});
+const desborda=box=>box.querySelectorAll('.scroll:not([tabindex])').forEach(d=>DESB.observe(d));
 let U={},UP={},CMP=null,CMPV=null,CL='anio',RKALL=false,S={b:'inicio',i:'rnp',l:RAIZ,c:RC,y:UA,a:RAIZ,fb:null};
 const ind=()=>IND[S.i];
 // ---------- unidades
