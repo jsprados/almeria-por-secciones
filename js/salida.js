@@ -11,7 +11,7 @@ try {
  const ENMARCO = (() => { try { return window.top !== window } catch (e) { return true } })();
  // estilos del módulo (fila de herramientas y hoja de impresión); hasta que no llegan, ni la fila ni la preparación se usan
  let hojaLista = false;
- const hoja = DOC.createElement('link'); hoja.rel = 'stylesheet'; hoja.href = 'salida.css';
+ const estilos = DOC.createElement('link'); estilos.rel = 'stylesheet'; estilos.href = 'salida.css'; // «hoja» es la función de js/datos.js que usa aCSV
  // ---------- fila de herramientas, junto al título (solo en pantallas de 900 px o más: clase solo-d de estilos.css)
  // dentro del visor, la misma vista en atlasalmeria.es (GitHub Pages, rama main, idéntica a la página publicada), donde el navegador
  // sí deja imprimir y descargar: un enlace normal, que el visor abre fuera, y «Copiar enlace» con esa dirección
@@ -22,8 +22,8 @@ try {
   : '<button type="button" class="ch" id="hlnk">Copiar enlace</button><button type="button" class="ch" id="himp">Imprimir</button><span class="meta" id="hmsg" aria-live="polite"></span>';
  const ponPag = () => { const a = $('hpag'); if (a) a.href = urlVista() };
  if (ENMARCO) addEventListener('hashchange', ponPag);
- hoja.onload = () => { hojaLista = true; fila.hidden = false; ponPag() };
- DOC.head.appendChild(hoja);
+ estilos.onload = () => { hojaLista = true; fila.hidden = false; ponPag() };
+ DOC.head.appendChild(estilos);
  DOC.querySelector('header.top h1')?.after(fila);
  let relojAviso = 0;
  const aviso = (t, ms) => { const m = $('hmsg'); if (!m) return; clearTimeout(relojAviso); m.textContent = t; if (t && ms) relojAviso = setTimeout(() => { m.textContent = '' }, ms) };

@@ -284,6 +284,29 @@ PRUEBAS.H16 = { t: 'Las frases generadas no traen erratas de número, género ni
   return r;
 }) };
 
+// ---------- H16, descargas: los seis botones «Descargar CSV» entregan su fichero, entero y con el guion que una hoja de cálculo lee
+// como signo. La 1.5.1 descargaba, con «−» en el informe; la primera versión del arreglo H16 no descargaba nada y ninguna prueba lo vio.
+PRUEBAS['H16-CSV'] = { t: 'Las seis tablas que se descargan en CSV llegan enteras y con números que una hoja de cálculo lee', f: async () => {
+  const r = {}, baja = async (p, id, filas) => {
+    await p.waitForSelector('#' + id, { state: 'attached' }); const n = await p.evaluate(filas);
+    const [d] = await Promise.all([p.waitForEvent('download', { timeout: 8000 }).catch(() => null), p.evaluate(i => document.getElementById(i).click(), id)]); await p.waitForTimeout(100);
+    debe(d, `#${id} no descarga nada; la página dice «${await p.evaluate(() => ['rkcp', 'mtm', 'evm', 'infm', 'ztm', 'fm'].map(i => document.getElementById(i)?.textContent).find(t => /navegador/.test(t || '')) || '')}»`);
+    const t = fs.readFileSync(await d.path(), 'utf8'), L = t.split('\r\n').filter(l => l.includes(';'));
+    debe(t.startsWith('\ufeff') && /^atlas-almeria_[\w-]+\.csv$/.test(d.suggestedFilename()), `#${id}: sin la marca que pide una hoja de cálculo, o con el nombre «${d.suggestedFilename()}»`);
+    debe(n > 0 && L.length >= n, `#${id}: el fichero trae ${L.length} filas y la página, ${n}`); debe(!/\u2212\d/.test(t), `#${id}: el signo menos no es el que lee una hoja de cálculo: ${/.{20}\u2212\d.{10}/.exec(t)?.[0]}`);
+    r[id] = { fichero: d.suggestedFilename(), filas: L.length, negativos: (t.match(/(?:^|;)-\d/gm) || []).length };
+  };
+  await con('#estudios-cedbg-seccion-0401302005-2021', async p => {
+    await p.evaluate(() => { for (const d of document.querySelectorAll('#evb details')) d.open = true; }); await p.click('#mtb'); await p.waitForSelector('#mtcap');
+    await baja(p, 'rkd', () => 300); await baja(p, 'mtd', () => document.querySelector('#mtw table').tBodies[0].rows.length); await baja(p, 'evd', () => document.querySelector('#evb details.mas table').tBodies[0].rows.length);
+  });
+  await con('#ficha-rnp-eracis-ZD049021-2024', p => baja(p, 'infd', () => document.querySelector('#inf').tBodies[0].rows.length));
+  await con('#zona-rnp-municipio-04013-2024', p => baja(p, 'ztd', () => document.querySelector('#zt table,table#zt').tBodies[0].rows.length), { antes: ctx => ctx.addInitScript(() => localStorage.setItem('almeria-por-secciones.zona.v1', JSON.stringify({ l: 'municipio', c: ['04013', '04902'] }))) });
+  await con('#renta-rnp-municipio-04013-2024', async p => { await p.evaluate(async () => { S = { ...S, b: 'buscar' }; await go(); FS.l = 'arciprestazgo'; FS.y = 'y'; FS.xo = ['bps']; FS.q = [{ k: 'x:bps', op: 'le', a: 0, b: null }]; await buscar(); }); await baja(p, 'fd', () => 2); });
+  debe(r.rkd.negativos > 0 && r.mtd.negativos > 0 && r.fd.negativos > 0, `ningún número negativo en los ficheros: ${JSON.stringify(r)}`);
+  return r;
+} };
+
 // ---------- H27: un índice no es un porcentaje, y una brecha en puntos se compara en puntos
 PRUEBAS.H27 = { t: 'El eje del índice de precios no dice «%» y las brechas en puntos se comparan en puntos', f: async () => con('#alquiler-ipva-municipio-04013-2024', async p => {
   const r = {}, ve = async v => { await p.evaluate(h => { location.hash = h; }, v); await p.waitForFunction(h => location.hash.split('~')[0] === h && $('fr')?.textContent && $('kp')?.children.length && !document.querySelector('#view.espera'), v); };
