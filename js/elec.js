@@ -47,8 +47,11 @@ if(EL)document.addEventListener('change',e=>{if(e.target&&e.target.id==='etipo')
 if(EL)window.addEventListener('hashchange',()=>{const m=decodeURIComponent(location.hash).match(/[gsmea]\d{8}/g)||[];const c=EL.convocatorias.find(x=>m.includes(x.id));if(c)ETIPO=c.tipo});
 // ---------- carga: las convocatorias se leen una vez y producen todos los ficheros virtuales a la vez
 let EBUILT=null;const ERES={};
+// H12 (auditoría 6): recuentos de origen con más votantes que electores, por convocatoria y nivel. Se publican como vienen y la vista lo dice
+const EMAS={};
+const masVotantes=()=>['epar','eabs','ecen'].includes(S.i)?(EMAS[S.y]?.[effLv()]||[]).map(([c,v,n])=>`El recuento de la fuente da más votantes (${nf(v)}) que electores (${nf(n)}) ${deUnidad(c).replace(/^del /,'en el ').replace(/^de /,'en ')}, así que su participación pasa del 100 % y su abstención sale negativa. Es la cifra de origen, sin corregir, y con ella ocupa su puesto en el ranking.`):[];
 // v1.1: una convocatoria con resultado provisional lleva aviso visible en el bloque (calc lo muestra en #av1)
-const avisoElec=()=>{const r=ERES[S.y],fa=EFAM.find(f=>'ep'+f.id===S.i),e=fa?.estados?.[S.y],t=[];
+const avisoElec=()=>{const r=ERES[S.y],fa=EFAM.find(f=>'ep'+f.id===S.i),e=fa?.estados?.[S.y],t=masVotantes();
  if(r&&r.estado==='sin_cuadre_oficial')t.push('Resultado del SIEL pendiente de contrastar con el resultado oficial publicado en el BOJA.');
  if(r&&r.estado==='provisional')t.push(`Resultado provisional (${r.fuente}, ${fechas([r.fecha])}): se sustituirá por el definitivo cuando se publique.`);
  if(e&&e.estado==='en_resto')t.push(`En ${perL(S.y)} ${e.nota}.`);return t.join(' ')};
@@ -63,6 +66,7 @@ async function elecBuild(){
    const par=D.parciales?.[lv]?.[c];
    if(par){for(const k of [...Object.keys(EMED),'ecen','efue',...EFAM.map(fa=>'ep'+fa.id)]){const V=out[k].valores[lv]??={};(V[c]??=ECONV.map(()=>[null,'sin_dato']))[i]=[null,'no_procede',par]}continue}
    const r={censo:a[ci('censo')],votantes:a[ci('votantes')],nulos:a[ci('nulos')],blancos:a[ci('blancos')],candidaturas:a[ci('votos_candidaturas')],validos:ci('validos')>=0?a[ci('validos')]:null};
+   if(r.votantes>r.censo)((EMAS[ECONV[i]]??={})[lv]??=[]).push([c,r.votantes,r.censo]);
    const put=(k,v)=>{const V=out[k].valores[lv]??={};(V[c]??=ECONV.map(()=>[null,'sin_dato']))[i]=v};
    put('ecen',[r.censo,'dato']);
    for(const k of Object.keys(EMED)){const d=EMED[k].den(r);put(k,d>0?[100*EMED[k].num(r)/d,'dato']:[null,'no_calculable',`${EMED[k].dn} 0`])}

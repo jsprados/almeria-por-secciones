@@ -11,7 +11,7 @@ try {
  const ENMARCO = (() => { try { return window.top !== window } catch (e) { return true } })();
  // estilos del módulo (fila de herramientas y hoja de impresión); hasta que no llegan, ni la fila ni la preparación se usan
  let hojaLista = false;
- const hoja = DOC.createElement('link'); hoja.rel = 'stylesheet'; hoja.href = 'salida.css';
+ const estilos = DOC.createElement('link'); estilos.rel = 'stylesheet'; estilos.href = 'salida.css'; // «hoja» es la función de js/datos.js que usa aCSV
  // ---------- fila de herramientas, junto al título (solo en pantallas de 900 px o más: clase solo-d de estilos.css)
  // dentro del visor, la misma vista en atlasalmeria.es (GitHub Pages, rama main, idéntica a la página publicada), donde el navegador
  // sí deja imprimir y descargar: un enlace normal, que el visor abre fuera, y «Copiar enlace» con esa dirección
@@ -22,8 +22,8 @@ try {
   : '<button type="button" class="ch" id="hlnk">Copiar enlace</button><button type="button" class="ch" id="himp">Imprimir</button><span class="meta" id="hmsg" aria-live="polite"></span>';
  const ponPag = () => { const a = $('hpag'); if (a) a.href = urlVista() };
  if (ENMARCO) addEventListener('hashchange', ponPag);
- hoja.onload = () => { hojaLista = true; fila.hidden = false; ponPag() };
- DOC.head.appendChild(hoja);
+ estilos.onload = () => { hojaLista = true; fila.hidden = false; ponPag() };
+ DOC.head.appendChild(estilos);
  DOC.querySelector('header.top h1')?.after(fila);
  let relojAviso = 0;
  const aviso = (t, ms) => { const m = $('hmsg'); if (!m) return; clearTimeout(relojAviso); m.textContent = t; if (t && ms) relojAviso = setTimeout(() => { m.textContent = '' }, ms) };
@@ -76,7 +76,7 @@ try {
 
  // ---------- CSV: punto y coma como separador (el mismo que ofrece el INE en sus descargas), comillas dobles donde hacen
  // falta y marca BOM, para que una hoja de cálculo en español lo abra sin asistente y con las tildes bien
- const aCSV = t => '\uFEFF' + t.split('\n').map(l => l.split('\t').map(c => /[";\r\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c).join(';')).join('\r\n') + '\r\n';
+ const aCSV = t => '\uFEFF' + hoja(t).split('\n').map(l => l.split('\t').map(c => /[";\r\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c).join(';')).join('\r\n') + '\r\n';
  // nombre del fichero: el estado de la dirección (bloque-indicador-ámbito-unidad-periodo), sin los sufijos de ajustes
  const nombre = suf => 'atlas-almeria_' + (location.hash.slice(1).split('~')[0].replace(/[^A-Za-z0-9_-]+/g, '_') || 'vista') + suf + '.csv';
  const baja = (texto, fichero) => { const u = URL.createObjectURL(new Blob([texto], {type: 'text/csv;charset=utf-8'})), a = DOC.createElement('a');
@@ -103,7 +103,7 @@ try {
   const p = DOC.createElement('p'); p.className = 'salt';
   p.innerHTML = (copiarBase ? `<button type="button" class="ch" id="${pre}c">Copiar tabla</button>` : '') + (ENMARCO ? '' : `<button type="button" class="ch" id="${pre}d">Descargar CSV</button>`) + `<span class="meta" id="${pre}m" aria-live="polite"></span>`;
   if (d.matches('details')) d.appendChild(p); else (tb0.closest('.scroll') || tb0).after(p);
-  if (copiarBase) p.querySelector(`#${pre}c`).onclick = () => { const tb = tabla(); if (tb) copiarBase(tablaTexto(tb), pre + 'm', `${tb.tBodies[0]?.rows.length || 0} filas copiadas, listas para pegar en una hoja de cálculo.`) };
+  if (copiarBase) p.querySelector(`#${pre}c`).onclick = () => { const tb = tabla(); if (tb) copiarBase(tablaTexto(tb), pre + 'm', filasC(tb.tBodies[0]?.rows.length || 0)) };
   if (!ENMARCO) p.querySelector(`#${pre}d`).onclick = () => { const tb = tabla(), m = p.querySelector(`#${pre}m`), f = nombre(suf); if (!tb) return; try { baja(aCSV(tablaTexto(tb)), f); m.textContent = `Descarga iniciada: ${f}` } catch (e) { m.textContent = NOBAJA } } };
  const ponEv = () => { ponT('#evb details.mas', 'ev', '_evolucion'); ponT('#zt', 'zt', '_zona'); ponT('#inf', 'inf', '_informe'); ponT('#mtw', 'mt', '_tabla_mapa') };
  // ---------- mapa en JPG: el mapa tal como se ve (fondo, relleno, rótulos), con título, leyenda y fuente debajo. Se dibuja en un
@@ -114,12 +114,19 @@ try {
   for (const x of String(t).split(/\s+/)) { if (l && !cabe(l + ' ' + x)) { out.push(l); l = '' } l = l ? l + ' ' + x : x;
    while (l.length > 1 && !cabe(l)) { let k = l.length - 1; while (k > 1 && !cabe(l.slice(0, k))) k--; out.push(l.slice(0, k)); l = l.slice(k) } }
   if (l) out.push(l); return out };
+ // un SVG suelto, como imagen que se puede dibujar en el lienzo
+ const imagenSvg = async k => { const u = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(k)], { type: 'image/svg+xml' }));
+  try { const im = new Image(); im.src = u; await im.decode(); return im } finally { URL.revokeObjectURL(u) } };
+ // la muestra de la leyenda con trama es un SVG (swP, en js/mapa.js): se dibuja igual que en la página
+ const muestra = async sw => { const k = sw.cloneNode(true); k.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); k.setAttribute('width', 52); k.setAttribute('height', 24); k.setAttribute('preserveAspectRatio', 'none');
+  k.prepend($('pat').cloneNode(true)); return imagenSvg(k) };
  const dibujaMapa = async () => {
   const m = $('map'); if (!m) return null; const R = m.getBoundingClientRect(), W = Math.round(R.width), Hm = Math.round(R.height), sc = 2;
   const box = m.closest('.box') || DOC, tit = (sinAy(box.querySelector('h2,h3')) || DOC.title).trim();
   const fu = ($('legm')?.childNodes[0]?.textContent || '').trim(), fat = ($('fat') && !$('fat').hidden) ? $('fat').textContent.trim() : '';
   const leg = [...($('leg')?.querySelectorAll('li') || [])].map(li => { const sw = li.querySelector('.sw'), cs = sw && getComputedStyle(sw), sp = [...li.children].filter(e => e !== sw && e.tagName !== 'SMALL').map(e => sinAy(e).trim()).filter(Boolean).join(' '), n = li.querySelector('small')?.textContent.trim();
-   return { sw: !!sw, sub: li.classList.contains('sub'), bg: cs ? cs.backgroundImage : 'none', col: cs ? cs.backgroundColor : '', t: sp + (n ? ` (${n})` : '') } });
+   return { sw: !!sw, svg: sw?.matches('svg') ? sw : null, sub: li.classList.contains('sub'), bg: cs ? cs.backgroundImage : 'none', col: cs ? cs.backgroundColor : '', t: sp + (n ? ` (${n})` : '') } });
+  for (const x of leg) if (x.svg) x.img = await muestra(x.svg);
   const fam = getComputedStyle(DOC.body).fontFamily, c0 = DOC.createElement('canvas').getContext('2d'); c0.font = `600 17px ${fam}`;
   const tl = lineas(c0, tit, W - 24); c0.font = `13px ${fam}`;
   const pie = [fu, fat, `ATLAS ALMERÍA: Estadísticas interactivas por sección censal, ${urlVista()}`, 'Seccionado cedido por el Instituto Nacional de Estadística.'].filter(Boolean).flatMap(t => lineas(c0, t, W - 24));
@@ -133,15 +140,16 @@ try {
   ctx.globalAlpha = 1;
   const sv = m.querySelector('.leaflet-overlay-pane svg');
   if (sv) { const r = sv.getBoundingClientRect(), k = sv.cloneNode(true); k.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); k.setAttribute('width', r.width); k.setAttribute('height', r.height); k.removeAttribute('style');
-   const u = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(k)], { type: 'image/svg+xml' }));
-   try { const im = new Image(); im.src = u; await im.decode(); ctx.drawImage(im, r.left, r.top, r.width, r.height) } finally { URL.revokeObjectURL(u) } }
+   // las tramas (cotas, ocultos y categorías) están definidas en otro SVG de la página, #pat: la imagen necesita su copia
+   k.prepend($('pat').cloneNode(true));
+   const im = await imagenSvg(k); ctx.drawImage(im, r.left, r.top, r.width, r.height) }
   for (const e of m.querySelectorAll('.leaflet-marker-pane .mlab')) { const r = e.getBoundingClientRect(), cs = getComputedStyle(e); if (!r.width || cs.display === 'none' || cs.visibility === 'hidden' || r.right < R.left || r.left > R.right || r.bottom < R.top || r.top > R.bottom) continue;
    ctx.font = `${cs.fontWeight} ${cs.fontSize} ${fam}`; const w = ctx.measureText(e.textContent).width, x = r.left + (r.width - w) / 2, y = r.top + (r.height - parseFloat(cs.fontSize)) / 2;
    ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.strokeText(e.textContent, x, y); ctx.fillStyle = '#141210'; ctx.fillText(e.textContent, x, y) }
   ctx.restore(); ctx.strokeStyle = '#d0ccc4'; ctx.lineWidth = 1; ctx.strokeRect(.5, H0 + .5, W - 1, Hm - 1);
   let y = H0 + Hm + 12; ctx.font = `13px ${fam}`;
-  for (const x of ll) { if (x.primera && x.sw) { const sx = x.sub ? 26 : 12; ctx.fillStyle = x.col && x.col !== 'rgba(0, 0, 0, 0)' ? x.col : rgbDe(x.bg); ctx.fillRect(sx, y + 2, 26, 12);
-    if (x.bg && x.bg !== 'none') { ctx.save(); ctx.beginPath(); ctx.rect(sx, y + 2, 26, 12); ctx.clip(); const cs = x.bg.match(/rgba?\([^)]*\)/g) || []; ctx.strokeStyle = cs.find(c => c !== cs[0]) || '#141210'; ctx.lineWidth = 1.5; for (let i = -12; i < 40; i += 5) { ctx.beginPath(); ctx.moveTo(sx + i, y + 14); ctx.lineTo(sx + i + 12, y + 2); ctx.stroke() } ctx.restore() }
+  for (const x of ll) { if (x.primera && x.sw) { const sx = x.sub ? 26 : 12; if (x.img) ctx.drawImage(x.img, sx, y + 2, 26, 12); else { ctx.fillStyle = x.col && x.col !== 'rgba(0, 0, 0, 0)' ? x.col : rgbDe(x.bg); ctx.fillRect(sx, y + 2, 26, 12);
+    if (x.bg && x.bg !== 'none') { ctx.save(); ctx.beginPath(); ctx.rect(sx, y + 2, 26, 12); ctx.clip(); const cs = x.bg.match(/rgba?\([^)]*\)/g) || []; ctx.strokeStyle = cs.find(c => c !== cs[0]) || '#141210'; ctx.lineWidth = 1.5; for (let i = -12; i < 40; i += 5) { ctx.beginPath(); ctx.moveTo(sx + i, y + 14); ctx.lineTo(sx + i + 12, y + 2); ctx.stroke() } ctx.restore() } }
     ctx.strokeStyle = '#d0ccc4'; ctx.strokeRect(sx + .5, y + 2.5, 25, 11) }
    ctx.fillStyle = '#141210'; ctx.fillText(x.t, (x.sub ? 26 : 12) + 34, y); y += 19 }
   y += 10; ctx.fillStyle = '#5c574f'; for (const t of pie) { ctx.fillText(t, 12, y); y += 17 }

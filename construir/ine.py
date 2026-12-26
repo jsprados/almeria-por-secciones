@@ -64,17 +64,21 @@ def descargar(tabla, carpeta):
     return {'tabla': tabla, **baja(URL.format(id=tabla), os.path.join(carpeta, f'{tabla}.json'), _json_completo)}
 
 
+# Lo que dicen las notas del INE sobre el valor, por el texto que las distingue
+NOTAS = (('cota inferior', 'cota_inferior'), ('cota superior', 'cota_superior'), ('Se oculta', 'oculto'))
+
+
 def estado(x):
-    notas = ' '.join(t.get('texto', '') for t in (x.get('Notas') or []))
-    if 'cota inferior' in notas:
-        return 'cota_inferior'
-    if 'cota superior' in notas:
-        return 'cota_superior'
-    if 'Se oculta' in notas or 'secreto' in notas:
-        return 'oculto'
-    if x.get('Valor') is None:
-        return 'sin_dato'
-    return 'dato'
+    """Estado de una observación. Una nota que no es ninguna de las conocidas para la cadena: pasarla por alto publicaría como
+    dato exacto lo que el INE solo acota."""
+    notas = ' '.join(t.get('texto') or '' for t in (x.get('Notas') or [])).strip()
+    for texto, e in NOTAS:
+        if texto in notas:
+            return e
+    if notas:
+        raise ValueError(f'el INE trae una nota que la cadena no conoce: «{notas}». Hay que leerla y decir en construir/ine.py '
+                         '(NOTAS) qué estado le corresponde')
+    return 'sin_dato' if x.get('Valor') is None else 'dato'
 
 
 def leer(ruta, solo_provincia=None):
@@ -93,8 +97,11 @@ def leer(ruta, solo_provincia=None):
         t = terr[0]
         dims = {m['T3_Variable']: m['Nombre'] for m in md if m['T3_Variable'] not in NIVELES_INE and m['T3_Variable'] != 'Total Nacional'}
         fila = {}
-        for x in s['Data']:
-            e = estado(x)
-            fila[x['Anyo']] = [None if e == 'oculto' else x.get('Valor'), e]
+        try:
+            for x in s['Data']:
+                e = estado(x)
+                fila[x['Anyo']] = [None if e == 'oculto' else x.get('Valor'), e]
+        except ValueError as e:
+            raise ValueError(f'{ruta}, serie {s.get("COD")}: {e}') from None
         series.append((NIVELES_INE[t['T3_Variable']], str(t['Codigo']), dims, s.get('T3_Unidad'), fila))
     return series

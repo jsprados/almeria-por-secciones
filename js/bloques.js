@@ -11,7 +11,12 @@ function cambiaVista(v){const u=umbralDe(S.i),m=S.i.match(XRE);S.i=v==='total'?u
 const CHIP={rnp:'Neta media por persona',rnh:'Neta media por hogar',ruc:'Media por unidad de consumo',mduc:'Mediana por unidad de consumo',rbp:'Bruta media por persona',rbh:'Bruta media por hogar'};
 const chipT=k=>CHIP[k]||IND[k].ts||IND[k].t;
 const opt=(a,v)=>a.map(([k,t])=>`<option value="${k}"${k===v?' selected':''}>${esc(t)}</option>`).join('');
-const chips=(ks,id,lab)=>`<div class="grp" id="${id}" role="group" aria-labelledby="${lab}">${ks.map(k=>`<button class="ch" type="button" data-k="${k}" aria-pressed="${k===S.i}"${chipT(k)!==IND[k].t?` title="${esc(IND[k].t)}" aria-label="${esc(IND[k].t)}"`:''}>${esc(chipT(k))}</button>`).join('')}</div>`;
+// WCAG 2.5.3: el nombre accesible de un botón contiene lo que se lee en él, para poder pedirlo de viva voz
+const nomA=(v,t)=>t.toLowerCase().includes(v.toLowerCase())?t:`${v}: ${t}`;
+// texto que solo oye quien usa un lector de pantalla; en el ranking completa lo que se ve, sin sustituirlo
+const oye=t=>t?`<span class="sr">${esc(t)}</span>`:'';
+const oyePob=r=>{const v=pobTxt(r),l=pobTxt(r,true),i=l.indexOf(v);return i<0?esc(v)+oye(` (${l})`):oye(l.slice(0,i))+esc(v)+oye(l.slice(i+v.length))};
+const chips=(ks,id,lab)=>`<div class="grp" id="${id}" role="group" aria-labelledby="${lab}">${ks.map(k=>`<button class="ch" type="button" data-k="${k}" aria-pressed="${k===S.i}"${chipT(k)!==IND[k].t?` title="${esc(IND[k].t)}" aria-label="${esc(nomA(chipT(k),IND[k].t))}"`:''}>${esc(chipT(k))}</button>`).join('')}</div>`;
 function controles(B){
  if(B.cr){const v=vistaU(S.i),m=S.i.match(XRE);
   const seg=`<div class="fila solo-d"><span class="lbl" id="vul">Desglose</span><div class="grp" id="vu" role="group" aria-labelledby="vul">${VISTAS.map(([k,t])=>`<button class="ch" type="button" data-k="${k}" aria-pressed="${k===v}">${t}</button>`).join('')}</div></div><div class="solo-m"><label class="lbl" for="vus">Desglose</label><select id="vus">${opt(VISTAS,v)}</select></div>`;
@@ -45,18 +50,18 @@ async function bloque(B){
  <p class="fr" id="fr"></p>
  <ul class="kpis" id="kp" aria-label="Valores de ${esc(nm(S.c))} y de las unidades que la contienen"></ul>
  <p class="why" id="av1"></p>
- <div class="grid"><div class="box"><h2 class="mt" id="mapt"></h2>${I.nomap?`<p class="meta" style="margin:0 0 4px">${esc(I.nomap)}</p>`:''}<p class="meta prog" id="mapst" aria-live="polite"></p><div id="map" role="region" aria-label="Mapa del indicador; «Ver como tabla», bajo la leyenda, ofrece las mismas unidades en texto"></div><ul class="leg" id="leg"></ul><div class="meta" id="legm"></div><p class="aviso" id="legav" role="note" hidden></p><div id="tramos"></div><div class="mtab" id="mtab"></div></div>
+ <div class="grid"><div class="box"><h2 class="mt" id="mapt"></h2>${I.nomap?`<p class="meta" style="margin:0 0 4px">${esc(I.nomap)}</p>`:''}<p class="meta prog" id="mapst" aria-live="polite"></p><div id="map" role="region" aria-label="Mapa del indicador; «Ver como tabla», bajo la leyenda, ofrece las mismas unidades en texto"></div><p class="meta lec" id="maplec">Cada color resume un área entera, no a cada persona que vive en ella.${AY('g:falacia_ecologica','falacia ecológica')} En otro nivel, el mapa cambia.${AY('g:unidad_espacial','efecto de la unidad espacial')}</p><ul class="leg" id="leg"></ul><div class="meta" id="legm"></div><p class="aviso" id="legav" role="note" hidden></p><div id="tramos"></div><div class="mtab" id="mtab"></div></div>
  <div class="box" id="rkb"><h2 id="rkt"></h2><div class="grp" id="amb" style="margin-bottom:8px"></div><div class="rkf"><label class="lbl" for="rkf">${I.elec?'Electores mínimos':ESALQ()?'Inmuebles mínimos':'Población mínima'} en el ranking</label><select id="rkf">${BASEO().map(v=>`<option value="${v}"${v===PMIN?` selected`:''}>${v?nf(v)+(I.elec?` electores o más`:` ${BASEU()} o más`):`Sin mínimo`}</option>`).join('')}</select></div><p class="aviso" id="rkav" role="note" hidden></p><ul class="rk" id="rk"></ul><div class="acc" id="rka"></div><p class="meta" id="rkm"></p><p class="meta" id="rkcp" aria-live="polite"></p><div id="rkfuera"></div></div></div>
  <div class="box" style="margin-top:14px" id="evb"></div>
  ${B.k==='poblacion'?'<div class="two"><div class="box" id="pyb"></div><div class="box" id="nab"></div></div>':''}
  ${B.k==='vulner'?'<div class="box" style="margin-top:14px" id="bvb"></div>':''}
  ${B.k==='vulner'?'<div class="box" style="margin-top:14px" id="erb"></div>':''}
  <details class="box calc" id="calc"><summary>Cómo se calcula</summary><div><div id="calc-i"></div><div id="calc-m"></div><div id="calc-e"></div></div></details>`;
- cablea(B);
+ $('view').classList.add('espera');cablea(B); // H07 (Auditoría 6): las cajas vacías no se enseñan hasta que hay con qué llenarlas
  $('rkf').onchange=e=>{const f=foco();PMIN=+e.target.value;ranking();marcaH();reFoco(f)};
  if($('ysel'))$('ysel').onchange=e=>{S.y=e.target.value;go()};
  await loadInd(S.i);await loadF('pob');await loadF('cpob');if(ESALQ())await loadF(ind().src[0].f.replace(/_[a-z0-9]+$/,'_n'));if(ind().src[0].g==='simap')await loadF('ppob');if(s?.g==='padron')await loadF('pdpob');if(g!==GEN)return;
- calc(ys);frase();kpis();ranking();evolucion();if(B.k==='poblacion')await perfil();if(g!==GEN)return;
+ $('view').classList.remove('espera');calc(ys);frase();kpis();ranking();evolucion();if(B.k==='poblacion')await perfil();if(g!==GEN)return;
  await thematic(I.nomap?I.mapa||'den':S.i);
  // P09: capa histórica del Catálogo de Barrios Vulnerables 2011, con su propio mapa (js/bbvv.js)
  if(B.k==='vulner'&&typeof bbvv==='function'&&g===GEN)await bbvv();
@@ -94,29 +99,30 @@ function ordenar(R,codes,X,s,lv){const inR=c=>{const x=st(R(c));return x==='ok'|
   return [nc?`${nc===1?'otra unidad':`otras ${nc} unidades`} ${cotPor(s,lv,nc)}`:'',np?(np===1?(nc?'una':'otra')+' unidad con el valor publicado igual al borde':`${np} unidades con el valor publicado igual al borde`):''].filter(Boolean).join(' y ')};
  return {ok,pt,emp,inR,key,rg,con,cota}}
 function frase(){
- const I=ind(),el=$('fr');if(!el)return;const [suj,gen]=sujeto(S.i),lv=effLv();
- if(S.fb){el.textContent=`En ${perL(S.y)}, ${suj} no tiene valor ${deUnidad(S.c).replace(/^del /,'para el ').replace(/^de /,'para ')}. ${levOff(I,S.l)}`;return}
+ // H16: la cifra y su «%» o su «€» no se parten entre dos líneas
+ const I=ind(),el=$('fr'),pon=x=>{el.textContent=x.replace(/(\d) (?=[%€])/g,'$1\u00a0')};if(!el)return;const [suj,gen]=sujeto(S.i),lv=effLv();
+ if(S.fb){pon(`En ${perL(S.y)}, ${suj} no tiene valor ${deUnidad(S.c).replace(/^del /,'para el ').replace(/^de /,'para ')}. ${levOff(I,S.l)}`);return}
  const s=srcFor(I,S.l,S.y),r=s?recF(s.f,S.l,S.c,S.y):null,x=st(r),du=deUnidad(S.c);
  // E13e: con un sujeto que acaba en «la mediana», la unidad va entre comas («…de la mediana, en Almería,») para que no se lea como «mediana de Almería»
  const SD=/mediana$/.test(suj)?`${suj}, ${du.replace(/^del /,'en el ').replace(/^de /,'en ')},`:`${suj} ${du}`;
- if(x==='nd'){const ag=s&&s.g==='adrh'&&PROP.includes(S.l)&&!s.ay.includes(S.y);const mt=s?motivoND(s.f,S.l,S.c,S.y):SIND;el.textContent=`En ${perL(S.y)}, ${SD} no tiene ${ag?`dato: el agregado de este indicador solo se calcula para ${rangoP(s.ay)}`:mt===SIND?`dato en el fichero`:mt.replace(/^sin valor: /,'valor: ')}.`;return}
- if(x==='oc'){el.textContent=`En ${perL(S.y)}, ${SD} está oculto por secreto estadístico.`;return}
- if(x==='nc'){el.textContent=`En ${perL(S.y)}, ${SD} no es calculable: ${r[2]||'el denominador es 0'}.`;return}
+ if(x==='nd'){const ag=s&&s.g==='adrh'&&PROP.includes(S.l)&&!s.ay.includes(S.y);const mt=s?motivoND(s.f,S.l,S.c,S.y):SIND;pon(`En ${perL(S.y)}, ${SD} no tiene ${ag?`dato: el agregado de este indicador solo se calcula para ${rangoP(s.ay)}`:mt===SIND?`dato en el fichero`:mt.replace(/^sin valor: /,'valor: ')}.`);return}
+ if(x==='oc'){pon(`En ${perL(S.y)}, ${SD} está ${gen==='f'?'oculta':'oculto'} por secreto estadístico.`);return}
+ if(x==='nc'){pon(`En ${perL(S.y)}, ${SD} no es calculable: ${r[2]||'el denominador es 0'}.`);return}
  // P04: lo que no procede se dice como tal (nunca como 0) y una categoría no se compara ni se ordena
- if(x==='np'){el.textContent=`En ${perL(S.y)}, ${SD} no procede${r[2]?`: ${r[2]}`:''}.`;return}
- if(typeof r[0]==='string'){el.textContent=`En ${perL(S.y)}, ${SD} es ${r[0]==='empate'?'un ':I.elec?'la candidatura ':''}${fmt(I,r)}.`;return}
+ if(x==='np'){pon(`En ${perL(S.y)}, ${SD} no procede${r[2]?`: ${motNP(r)}`:''}.`);return}
+ if(typeof r[0]==='string'){pon(`En ${perL(S.y)}, ${SD} es ${r[0]==='empate'?'un ':I.elec?'la candidatura ':''}${fmt(I,r)}.`);return}
  let t=`En ${perL(S.y)}, ${SD} es ${valF(S.i,I,r)}`;
  if(x==='ci'||x==='cs')t+=` (cota ${cotDe(s,S.l)}: no se calcula diferencia)`;
  else if(S.c!==RC){
   if(!okLev(I,RAIZ))t+='; la provincia no tiene valor comparable porque este indicador no se agrega';
   else{const sp=srcFor(I,RAIZ,S.y),rp=sp?recF(sp.f,RAIZ,RC,S.y):null,xp=st(rp);
    if(!sp||sp.f!==s.f)t+=`; la provincia tiene ${esAnio(S.y)?'este año':'en este periodo'} otra fuente, así que no se compara`;
-   else if(xp==='ok'){const d=difer(S.i,r,rp);if(d.parte)t+=`, el ${d.t} de la provincia`;else if(I.f===pct||I.pp)t+=d.cero?', igual que la provincia':`, ${nf(Math.abs(d.x),I.pp||1)} puntos ${d.x>0?`por encima`:`por debajo`} ${gen==='f'?`de la`:'del'} de la provincia`;else if(d.abs)t+=d.cero?`, igual ${gen==='f'?`que la`:`que el`} de la provincia`:`, ${I.f(Math.abs(d.x))}${I.u==='años'?' años':''} ${d.x>0?`por encima`:`por debajo`} ${gen==='f'?`de la`:'del'} de la provincia`;else t+=d.cero?`, igual ${gen==='f'?`que la`:`que el`} de la provincia`:`, un ${nf(Math.abs(d.x),1)} % ${d.x>0?`superior`:`inferior`} ${gen==='f'?`a la`:'al'} de la provincia`}
+   else if(xp==='ok'){const d=difer(S.i,r,rp);if(d.parte)t+=d.t?`, ${d.menos?'':'el '}${d.t} de la provincia`:'';else if(I.f===pct||I.pp)t+=d.cero?', igual que la provincia':`, ${nf(Math.abs(d.x),I.pp||1)} puntos ${d.x>0?`por encima`:`por debajo`} ${gen==='f'?`de la`:'del'} de la provincia`;else if(d.abs)t+=d.cero?`, igual ${gen==='f'?`que la`:`que el`} de la provincia`:`, ${I.f(Math.abs(d.x))}${I.u==='años'?' años':''} ${d.x>0?`por encima`:`por debajo`} ${gen==='f'?`de la`:'del'} de la provincia`;else t+=d.cero?`, igual ${gen==='f'?`que la`:`que el`} de la provincia`:`, un ${nf(Math.abs(d.x),1)} % ${d.x>0?`superior`:`inferior`} ${gen==='f'?`a la`:'al'} de la provincia`}
    else if(xp==='ci'||xp==='cs')t+=`; la provincia, ${valF(S.i,I,rp)}, es una cota, así que no se calcula diferencia`;
    else t+=sp.g==='adrh'&&!sp.ay.includes(S.y)?`; la provincia no tiene valor ${eseP(S.y)}: su agregado solo se calcula para ${rangoP(sp.ay)}`:`; la provincia no tiene valor comparable ${eseP(S.y)} (${fmt(I,rp).toLowerCase()})`}}
  if(S.c!==RC){const R=c=>recF(s.f,lv,c,S.y),codes=Object.keys(cache['d:'+s.f].valores[lv]||{}).filter(c=>R(c)),O=ordenar(R,codes,extremos(s.f,lv,S.y),s,lv);
-  if(O.pt.has(S.c)){const e=O.emp(S.c);t+=e>1?`; puestos ${O.rg(S.c)} de ${O.ok.length} ${PL[lv]}, ${FEM.includes(lv)?'empatada':'empatado'} con ${O.con(S.c)}`:`; puesto ${O.pt.get(S.c)} de ${O.ok.length} ${PL[lv]}`}}
- el.textContent=t+'.'}
+  if(O.pt.has(S.c)){const e=O.emp(S.c);t+=e>1?`; puestos ${O.rg(S.c)} de ${O.ok.length} ${PL[lv]}, ${FEM.includes(lv)?'empatada':'empatado'} con ${O.con(S.c)}`:O.ok.length===1?`; es ${solo(lv)} con valor`:`; puesto ${O.pt.get(S.c)} de ${O.ok.length} ${PL[lv]}`}}
+ pon(t+'.')}
 // E13j: «Provincia: Provincia de Almería» repite el nivel; si el nombre ya lo lleva, va solo
 const kpiT=(lv,c,n)=>n.toLowerCase().startsWith(LVN[lv].toLowerCase())?n:`${LVN[lv]}: ${n}`;
 // I08: el texto de la fórmula del agregado, el del esquema del nivel (los ficheros traen uno por esquema; la clave general es «agregado» o «agregados»)
@@ -139,7 +145,7 @@ function kpis(){
   // I16: una unidad que contiene a la elegida con su misma población (mismo territorio) no se compara consigo misma
   const pm=s?pobR(s,lv,c,S.y):null,pu=s0?pobR(s0,lv0,S.c,S.y):null,mismoT=j>0&&same&&!I.parte&&S.i!=='pob'&&st(pm)==='ok'&&st(pu)==='ok'&&pm[0]===pu[0]&&me&&r&&me[0]===r[0];
   let dif=mismoT?`<small class="dif">${esc(`Mismo territorio y valor que ${nm(S.c)}: no se compara`)}</small>`:'';if(!mismoT&&j>0&&same&&st(me)==='ok'&&st(r)==='ok'&&typeof me[0]==='number'&&typeof r[0]==='number'){const d=difer(S.i,me,r);
-   dif=`<small class="dif">${esc(d.parte?`${nm(S.c)}: ${d.t} de ${I.parteT||(I.parte?'los electores':'la población')}`:(d.cero?`${nm(S.c)}: igual que este valor`:`${nm(S.c)}: ${d.t} respecto a este valor`))}</small>`;dl.push(1)}
+   dif=`<small class="dif">${esc(d.parte?(d.t?`${nm(S.c)}: ${d.t} de ${I.parteT||(I.parte?'los electores':'la población')}`:`${nm(S.c)}: sin peso que calcular, porque el total es 0`):(d.cero?`${nm(S.c)}: igual que este valor`:`${nm(S.c)}: ${d.t} respecto a este valor`))}</small>`;dl.push(1)}
   const nota=j>0&&s&&s0&&!same?`<small>Otra fuente que ${esc(nm(S.c))}: no se compara</small>`:'';
   const cv=cov&&cov.acotados?cotaK(cov,s):cov&&typeof cov.pob_cubierta_pct==='number'&&cov.pob_cubierta_pct<100?(()=>{const ex=(cov.excluidos||[]).map(c=>nm(c)),lv1=ex.length>2?(cov.excluidos||[]).map(c=>U[c]?.l).filter(Boolean):[],mismo=lv1.length===ex.length&&lv1.every(l=>l===lv1[0]);
    // E4: con más de 2 unidades fuera, la tarjeta da el número y el title, la lista
@@ -148,7 +154,7 @@ function kpis(){
   const ax=['ok','ci','cs'].includes(st(r))&&aproxU(s,c,S.y),ct=ax?`<small>Territorio aproximado con el seccionado de ${esc(ax.k)}: ${esc([ax.fuera?`el ${nf(ax.fuera,1)} % de la población contada vive fuera`:'',ax.falta?`falta el ${nf(ax.falta,1)} % de la propia`:''].filter(Boolean).join(' y '))}</small>`:'';
   // E7: en un nivel propio, la marca dice «Agregado propio» y su title, la fórmula y la cobertura del fichero
   const pr=s&&orig(s,lv)==='propio'?(cache['d:'+s.f]?.procedencia||{}):null,fo=pr?[aggTxt(pr,lv),cov&&!cov.acotados&&typeof cov.pob_cubierta_pct==='number'?`Cubre el ${nf(+cov.pob_cubierta_pct,2)} % de la población${cobDe(s)}.`:''].filter(x=>typeof x==='string'&&x).join(' '):'';
-  return `<li class="kpi${j?'':' me'}"><small>${esc(kpiT(lv,c,nmLargo(c)))}${s?` <span class="srcg"><span class="src"${fo?` title="${esc(fo)}"`:''}>${esc(fuL(s,lv))}</span>${AY('f:'+selloF(s)+(['propio','suma'].includes(orig(s,lv))?':'+orig(s,lv):''),fuL(s,lv))}</span>`:''}</small><div class="v${['ok','ci','cs'].includes(st(r))?'':' na'}${fmt(I,r).length>24?' tx':''}">${esc(fmt(I,r))}</div>${dif}${nota}${cv}${ct}${bq}</li>`});
+  return `<li class="kpi${j?'':' me'}"><small>${esc(kpiT(lv,c,nmLargo(c)))}${s?` <span class="srcg"><span class="src"${fo?` title="${esc(fo)}"`:''}>${esc(fuL(s,lv))}</span>${AY('f:'+selloF(s)+(['propio','suma'].includes(orig(s,lv))?':'+orig(s,lv):''),fuL(s,lv))}</span>`:''}</small><div class="v${['ok','ci','cs'].includes(st(r))?'':' na'}${fmt(I,r).length>24?' tx':typeof r?.[0]==='string'?' pal':''}">${esc(fmt(I,r))}</div>${dif}${nota}${cv}${ct}${bq}</li>`});
  $('kp').innerHTML=tiles.join('');
 }
 // ---------- ranking (E8)
@@ -173,8 +179,9 @@ function ranking(){
  const X=extremos(s.f,lv,S.y),O=ordenar(R,codes,X,s,lv),{ok,pt,emp,inR,key,rg,cota}=O;
  // fuera de la ordenación: las unidades del seccionado actual sin valor ordenable; los códigos de los ficheros que no son unidades actuales y no tienen dato ese año no se listan
  const agg=!LOW.includes(lv),fuera=codes.filter(c=>!inR(c)&&st(R(c))!=='np'&&(st(R(c))!=='nd'||U[c])),npc=codes.filter(c=>st(R(c))==='np');
- const mx=ok.length?Math.max(...ok.map(c=>R(c)[0])):1,pos=ok.indexOf(S.c);
- const row=c=>{const r=R(c),e=emp(c)>1,p=PR(c),bp=peq(p);return `<li class="${[c===S.c?'on':'',bp?'bp':''].filter(Boolean).join(' ')}"><button type="button" data-c="${esc(c)}" aria-label="${esc(`${nm(c)}, ${e?`puestos ${rg(c)}, empate de ${emp(c)} unidades${cota(c)?' en el extremo':' con el mismo valor'}`:`puesto ${pt.get(c)}`}, ${fmt(I,r)}, ${pobTxt(p,true)}${bp?`, base pequeña`:''}`)}"><span class="p${e?' rg':''}">${rg(c)}</span><span class="n" title="${esc(nm(c))}">${esc(nm(c))}</span><span class="h">${esc(pobTxt(p))}${bp?`<b class="mk" aria-hidden="true">*</b>`:''}</span><span class="t"><i${st(r)==='ok'?'':` class="c"`} style="width:${(100*r[0]/mx).toFixed(1)}%"></i></span><span class="v">${esc(fmt(I,r))}</span></button></li>`};
+ // H38 (Auditoría 6): la barra sale del cero. Sin negativos, el cero es el borde izquierdo; con ellos, una raya lo marca y el valor negativo va hacia la izquierda
+ const vs=ok.map(c=>R(c)[0]),mn=Math.min(0,...vs),an=Math.max(0,...vs)-mn||1,pos=ok.indexOf(S.c),pc=v=>`${(100*v/an).toFixed(1)}%`,cero=mn<0?` style="--cero:${pc(-mn)}"`:'',ancho=v=>(mn<0?`margin-left:${pc(Math.min(v,0)-mn)};`:'')+`width:${pc(Math.abs(v))}`;
+ const row=c=>{const r=R(c),e=emp(c)>1,p=PR(c),bp=peq(p);return `<li class="${[c===S.c?'on':'',bp?'bp':''].filter(Boolean).join(' ')}"><button type="button" data-c="${esc(c)}"><span class="p${e?' rg':''}">${oye(e?'Puestos ':'Puesto ')}${rg(c)}${oye((e?`, empate de ${emp(c)} unidades${cota(c)?' en el extremo':' con el mismo valor'}`:'')+', ')}</span><span class="n" title="${esc(nm(c))}">${esc(nm(c))}</span><span class="h">${oye(', ')}${oyePob(p)}${bp?`<b class="mk" aria-hidden="true">*</b>`:''}${oye((bp?', base pequeña':'')+', ')}</span><span class="t${mn<0?' neg':''}"${cero}><i${st(r)==='ok'?'':` class="c"`} style="${ancho(r[0])}"></i></span><span class="v">${esc(fmt(I,r))}</span></button></li>`};
  // D2: si un empate de cotas cruza el corte de las 10 más altas o más bajas, la lista lo muestra entero
  let A=Math.min(10,ok.length),Z=Math.max(ok.length-10,0);while(A<ok.length&&emp(ok[A-1])>1&&key(ok[A])===key(ok[A-1]))A++;while(Z>0&&emp(ok[Z])>1&&key(ok[Z-1])===key(ok[Z]))Z--;
  const todo=RKALL||ok.length<=20||A>=Z,ext=!todo&&(A>10||Z<ok.length-10);
@@ -190,9 +197,9 @@ function ranking(){
  const motivo=c=>{const r=R(c),x=st(r);return x==='nc'?fmt(I,r).replace(/^N/,'n'):x==='oc'?'oculto por secreto estadístico':x==='nd'?motivoND(s.f,lv,c,S.y):`${fmt(I,r)}, cota ${cotDe(s,lv)} fuera de la ordenación por cambio de régimen: alguna cota de este indicador, ámbito y año cae dentro del intervalo de los valores publicados`};
  const av=avisoD2(X,I,cotDe(s,lv));$('rkav').textContent=av;$('rkav').hidden=!av;
  $('rkc').onclick=async()=>{const t=[`Puesto\tCódigo\tUnidad\t${pobL(s)}\tValor`,...ok.map(c=>[rg(c),c,nm(c),pobTxt(PR(c)),fmt(I,R(c))].join('\t')),...fuera.map(c=>[`fuera de la ordenación`,c,nm(c),pobTxt(PR(c)),motivo(c)].join('\t')),...npc.map(c=>[`no procede`,c,nm(c),pobTxt(PR(c)),fmt(I,R(c))].join('\t'))].join('\n')+`\nFuente: ${fuT(s)}${orT(s,lv)}, ${perC(S.y)}. ${I.t} (${I.u}); ${P} ${deX(ambT)}${PMIN?`, con ${nf(PMIN)} ${s.g==='elec'?'electores':BASEU()} o más`:''}. Seccionado cedido por el Instituto Nacional de Estadística.${IEG.includes(s.g)?' Datos del IECA bajo licencia CC BY 4.0: cítese «Instituto de Estadística y Cartografía de Andalucía (IECA)» y la actividad.':''}`;
-  await copiar(t,'rkcp',`${ok.length+fuera.length+npc.length} filas copiadas, listas para pegar en una hoja de cálculo.`)};
+  await copiar(t,'rkcp',filasC(ok.length+fuera.length+npc.length))};
  let t=`${P[0].toUpperCase()+P.slice(1)} ${deX(ambT)}, ${perC(S.y)} (${fuN(s,lv)}).`;
- if(pos>=0){const e=emp(S.c);t+=e>1?` ${nm(S.c)} comparte los puestos ${rg(S.c)} de ${ok.length} con ${O.con(S.c)}${cota(S.c)?': su orden entre ellas no se conoce':''}.`:` ${nm(S.c)} ocupa el puesto ${pt.get(S.c)} de ${ok.length}.`}
+ if(pos>=0){const e=emp(S.c);t+=e>1?` ${nm(S.c)} comparte los puestos ${rg(S.c)} de ${ok.length} con ${O.con(S.c)}${cota(S.c)?': su orden entre ellas no se conoce':''}.`:ok.length===1?` ${nm(S.c)} es ${solo(lv)} con valor.`:` ${nm(S.c)} ocupa el puesto ${pt.get(S.c)} de ${ok.length}.`}
  if(ncs)t+=X.bs?` ${ncs===1?'La unidad':`Las ${ncs} unidades`} ${cotPor(s,lv,ncs)} (≥) está${ncs===1?'':'n'}, con certeza, en el máximo publicado (${I.f(X.mx)}) o por encima, así que ${ncs===1?'empata':'empatan'} en los puestos ${rg(ok.find(c=>st(R(c))==='cs'))} con ${X.pbs===1?'la unidad':`las ${X.pbs} unidades`} cuyo valor publicado es ese máximo.`:` ${ncs===1?'La unidad':`Las ${ncs} unidades`} ${cotPor(s,lv,ncs)} (≥) está${ncs===1?'':'n'}, con certeza, por encima del máximo publicado (${I.f(X.mx)}): ${ncs===1?'ocupa el primer puesto':`empatan en los puestos ${rg(ok.find(c=>st(R(c))==='cs'))}`}.`;
  if(nci)t+=X.bi?` ${nci===1?'La unidad':`Las ${nci} unidades`} ${cotPor(s,lv,nci)} (≤) está${nci===1?'':'n'}, con certeza, en el mínimo publicado (${I.f(X.mn)}) o por debajo, así que ${nci===1?'empata':'empatan'} en los puestos ${rg(ok.find(c=>st(R(c))==='ci'))} con ${X.pbi===1?'la unidad':`las ${X.pbi} unidades`} cuyo valor publicado es ese mínimo.`:` ${nci===1?'La unidad':`Las ${nci} unidades`} ${cotPor(s,lv,nci)} (≤) está${nci===1?'':'n'}, con certeza, por debajo del mínimo publicado (${I.f(X.mn)}): ${nci===1?'ocupa el último puesto':`empatan en los puestos ${rg(ok.find(c=>st(R(c))==='ci'))}`}.`;
  if(fuera.length)t+=` Fuera de la ordenación: ${fuera.length===1?'1 unidad':fuera.length+' unidades'}, con su motivo debajo.`;
@@ -214,7 +221,7 @@ function rankingCat(I,lv,s,codes,R,PR){
  const ambT=ambitoT(fb,u);
  const ord=[...con].sort((a,b)=>orden.indexOf(ran(R(a)[0]))-orden.indexOf(ran(R(b)[0]))||nm(a).localeCompare(nm(b),'es'));
  const fila=q=>{const k=G.get(q).length;return `<li><div class="crow"><span class="p">${swP('pk'+q)}</span><span class="n">${esc(nombreQ(q))}</span><span class="h">${nf(k)}</span><span class="t"><i style="width:${(100*k/mx).toFixed(1)}%"></i></span><span class="v">${nf(100*k/N,1)} %</span></div></li>`};
- const uni=c=>`<li class="${c===S.c?'on':''}"><button type="button" data-c="${esc(c)}" aria-label="${esc(`${nm(c)}: ${fmt(I,R(c))}`)}"><span class="p">${swP('pk'+ran(R(c)[0]))}</span><span class="n" title="${esc(nm(c))}">${esc(nm(c))}</span><span class="h">${esc(pobTxt(PR(c)))}</span><span class="t"></span><span class="v">${esc(fmt(I,R(c)))}</span></button></li>`;
+ const uni=c=>`<li class="${c===S.c?'on':''}"><button type="button" data-c="${esc(c)}"><span class="p">${swP('pk'+ran(R(c)[0]))}</span><span class="n" title="${esc(nm(c))}">${esc(nm(c))}</span><span class="h">${oye(', ')}${oyePob(PR(c))}${oye(', ')}</span><span class="t"></span><span class="v">${esc(fmt(I,R(c)))}</span></button></li>`;
  $('rkt').textContent='Unidades por categoría';
  $('rk').innerHTML=N?`<li class="hd" aria-hidden="true"><span class="p"></span><span class="n">Categoría</span><span class="h">Unidades</span><span class="t"></span><span class="v">Porcentaje</span></li>`+orden.map(fila).join('')+(RKALL?`<li class="hd" aria-hidden="true"><span class="p"></span><span class="n">Unidad</span><span class="h">${pobL(s)}</span><span class="t"></span><span class="v">Categoría</span></li>`+ord.map(uni).join(''):''):`<li class="meta">Sin unidades con categoría publicada.</li>`;
  $('rk').onclick=e=>{const b=e.target.closest('button');if(b&&U[b.dataset.c]){S.c=b.dataset.c;S.l=lv;go()}};
@@ -223,7 +230,7 @@ function rankingCat(I,lv,s,codes,R,PR){
  const P=PL[lv],motivo=c=>{const r=R(c),x=st(r);return x==='nc'?fmt(I,r).replace(/^N/,'n'):x==='oc'?'oculto por secreto estadístico':motivoND(s.f,lv,c,S.y)};
  $('rkc').onclick=async()=>{const t=[`Código\tUnidad\t${pobL(s)}\tCategoría`,...ord.map(c=>[c,nm(c),pobTxt(PR(c)),fmt(I,R(c))].join('\t')),...npc.map(c=>[c,nm(c),pobTxt(
  PR(c)),fmt(I,R(c))].join('\t')),...fuera.map(c=>[c,nm(c),pobTxt(PR(c)),motivo(c)].join('\t'))].join('\n')+`\nFuente: ${fuT(s)}${orT(s,lv)}, ${perC(S.y)}. ${I.t}; ${P} ${deX(ambT)}. Seccionado cedido por el Instituto Nacional de Estadística.`;
-  await copiar(t,'rkcp',`${ord.length+npc.length+fuera.length} filas copiadas, listas para pegar en una hoja de cálculo.`)};
+  await copiar(t,'rkcp',filasC(ord.length+npc.length+fuera.length))};
  const ne=G.get('em')?.length||0,nc=new Set(con.map(c=>R(c)[0]).filter(v=>v!=='empate')).size;
  let t=`${P[0].toUpperCase()+P.slice(1)} ${deX(ambT)}, ${perC(S.y)} (${fuN(s,lv)}): ${nf(N-ne)} en ${nc===1?'una categoría':nc+` categorías distintas`}${ne?` y ${nf(ne)} en empate`:''}.`;
  if(con.includes(S.c))t+=` ${nm(S.c)}: ${fmt(I,R(S.c))}.`;

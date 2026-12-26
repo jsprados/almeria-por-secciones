@@ -31,6 +31,10 @@ details.sub{margin-top:2px}details.sub>summary{cursor:pointer;color:var(--ink);f
 .lbl{font-size:13px;color:var(--mute);display:block;margin-bottom:3px}
 .meta{color:var(--mute);font-size:13px}.meta p{margin:4px 0}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+/* H03 (Auditoría 6): «Saltar al contenido», primera parada del tabulador; solo se ve con el foco */
+.saltar{position:absolute;z-index:1300;top:8px;left:max(3vw,14px);padding:10px 16px;border-radius:6px;background:var(--ink);color:var(--pan);font-weight:600}
+.saltar:not(:focus){width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+main:focus{outline:none}
 /* barra territorial: ámbito, unidad y pestañas; fija por encima de 900 px */
 #barra{background:var(--pan);border-top:3px solid var(--ink);border-bottom:1px solid var(--line)}
 @media(min-width:900px){#barra{position:sticky;top:0;z-index:1100}html{scroll-padding-top:150px}}
@@ -67,7 +71,7 @@ input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);b
 #qlist li.sz{height:1px;visibility:hidden}
 #qlist li.act,#qlist li[role=option]:hover{background:var(--bg)}#qlist li.act{box-shadow:inset 3px 0 0 var(--acc)}
 #qlist li.cur span{font-weight:700}
-#qlist li.todos{border-top:1px solid var(--line);flex-direction:column;justify-content:center;align-items:flex-start;gap:0;line-height:1.2}#qlist li.todos span{color:var(--acc);font-weight:600}#qlist li.todos span,#qlist li.todos small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#qlist li.todos{border-top:1px solid var(--line);flex-direction:column;justify-content:center;align-items:flex-start;gap:0;line-height:1.2}#qlist li.todos span{color:var(--acc);font-weight:600}#qlist li.todos.act span,#qlist li.todos:hover span{color:var(--ink)}#qlist li.todos span,#qlist li.todos small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #qlist li.vacio{position:static;cursor:default;color:var(--mute);padding:10px 12px}
 .qpop.hoja{position:fixed;left:0;right:0;bottom:0;width:auto;max-height:none;border-radius:10px 10px 0 0}
 nav.tabs{display:flex;overflow-x:auto;border-top:1px solid var(--line)}
@@ -113,6 +117,7 @@ td small.ap{display:block;font-size:12px;color:var(--mute);font-weight:400}
 .grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;align-items:start}
 .box{background:var(--pan);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
 .mt{font-size:17px;margin:0 0 4px}
+.lec{color:var(--ink);margin:8px 0 10px}
 #map{height:min(60vh,560px);min-height:360px;border-radius:6px;background:var(--mar)}
 .leaflet-container{font:inherit;background:var(--mar)}
 .leaflet-bar a,.leaflet-touch .leaflet-bar a{width:44px;height:44px;line-height:44px;font-size:22px;background:var(--pan);color:var(--ink);border-color:var(--line)}
@@ -134,9 +139,10 @@ svg.sw{display:block}svg.sw.tz{border:0}
 .rk li.hd{cursor:default;font-size:13px;color:var(--mute);border-bottom:1px solid var(--line);margin-bottom:2px;min-height:0}.rk li.hd .t{background:none}
 .rk .h{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--mute)}.rk .mk{color:var(--ink);font-weight:700;margin-left:2px}
 .rk li button:focus-visible{outline:3px solid var(--acc);outline-offset:-1px}
-.rk .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rk .p{color:var(--mute);text-align:right}.rk .v{text-align:right;white-space:nowrap}
+.rk .n{overflow-wrap:anywhere;line-height:1.25}.rk .p{color:var(--mute);text-align:right}.rk .v{text-align:right;white-space:nowrap}
 .rk .t{height:10px;background:light-dark(#efebe6,#2c2824)}.rk .t i{display:block;height:100%;background:var(--ink);opacity:.72}
 .rk li.on .n{font-weight:700;color:var(--acc)}.rk li.on .t i{background:var(--acc);opacity:1}
+.rk .t.neg{position:relative}.rk .t.neg::after{content:'';position:absolute;left:var(--cero);top:-2px;bottom:-2px;border-left:1px solid var(--ink)}
 .rk .t i.c{background:repeating-linear-gradient(45deg,var(--ink) 0 3px,transparent 3px 5px)}.rk li.on .t i.c{background:repeating-linear-gradient(45deg,var(--acc) 0 3px,transparent 3px 5px)}
 .rk .gap{color:var(--mute);text-align:center;font-size:13px;padding:2px 0}
 .rkf{margin:0 0 8px}
@@ -162,7 +168,7 @@ details.mas>summary{font-weight:600;font-size:14px}
 .nac{list-style:none;margin:0;padding:0;font-size:14px}.nac li{display:grid;grid-template-columns:1.6em minmax(0,1.4fr) minmax(0,1fr) 5em;gap:8px;align-items:center;padding:2px 0}
 .nac .t{height:10px;background:light-dark(#efebe6,#2c2824)}.nac .t i{display:block;height:100%;background:var(--ink);opacity:.72}.nac .v{text-align:right}.nac .p{color:var(--mute);text-align:right}
 /* ficha */
-.ftab td,.ftab th{white-space:normal;vertical-align:middle}.ftab td.r,.ftab th.r,.ftab td.fu{white-space:nowrap}
+.ftab td,.ftab th{white-space:normal;vertical-align:middle}.ftab td.r,.ftab th.r,.ftab td.fu{white-space:nowrap}.ftab td.lg{white-space:normal}
 /* ficha en pantallas estrechas: cada indicador en un bloque, con el nombre de cada columna encima de su valor */
 @media(max-width:600px){.ftab thead tr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.ftab tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 10px;padding:4px 0 8px;border-bottom:1px solid var(--line)}.ftab tbody th{grid-column:1/-1;border:0;padding:0}.ftab td{border:0;padding:0;text-align:left!important;white-space:normal!important}.ftab td::before{content:attr(data-l);display:block;font-size:13px;color:var(--mute)}.ftab td:empty{display:none}}
 button.lnk{all:unset;cursor:pointer;font-weight:600;min-height:44px;display:inline-flex;align-items:center;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
@@ -228,10 +234,9 @@ footer{padding-top:8px;padding-bottom:16px}footer p{margin:0;max-width:110ch;fon
 .notes p,.notes dd,.notes li,.notes td,.notes caption,.meta{overflow-wrap:break-word}
 /* T03b: en pantallas estrechas, las filas que se desplazan en horizontal enseñan una barra fina */
 @media(max-width:899px){nav.tabs,.head,.kpis{scrollbar-width:thin}nav.tabs::-webkit-scrollbar,.head::-webkit-scrollbar,.kpis::-webkit-scrollbar{display:block;height:4px}nav.tabs::-webkit-scrollbar-thumb,.head::-webkit-scrollbar-thumb,.kpis::-webkit-scrollbar-thumb{background:var(--line);border-radius:2px}}
-/* T03c: en móvil, el nombre del ranking ocupa dos líneas en lugar de cortarse */
-@media(max-width:600px){.rk .n{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.25}}
-/* T03d: entre 861 y 1023 px, mapa y ranking a partes iguales y el nombre en dos líneas; con menos sitio, la columna del valor se salía de la página */
-@media(min-width:861px) and (max-width:1023px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.rk li button,.rk li.hd{grid-template-columns:4.2em minmax(0,1fr) 5.6em 6.6em}.rk .t{display:none}.rk .n{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.25}}
+/* T03c y H25 (Auditoría 6): el nombre del ranking ocupa dos líneas en lugar de cortarse, en cualquier ancho (.rk .n) */
+/* T03d: entre 861 y 1023 px, mapa y ranking a partes iguales; con menos sitio, la columna del valor se salía de la página */
+@media(min-width:861px) and (max-width:1023px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.rk li button,.rk li.hd{grid-template-columns:4.2em minmax(0,1fr) 5.6em 6.6em}.rk .t{display:none}}
 /* T04d: controles del panel de tramos con 44 px, como el resto */
 .tramos summary,.trf select,.trf input,.trf button{min-height:44px}
 /* T07a: cifras proporcionales en cabecera, tarjetas y leyenda, para que el punto de millares y la coma no se separen */
@@ -242,6 +247,7 @@ footer{padding-top:8px;padding-bottom:16px}footer p{margin:0;max-width:110ch;fon
 /* Auditoría: textos largos en la cabecera y en la marca de fuente no desbordan la página */
 .head b.tx{white-space:normal;font-size:15px;font-weight:600}
 .src{white-space:normal;max-width:100%}
+.kpi .v.pal{white-space:normal;overflow-wrap:anywhere} /* H18 (Auditoría 6): una categoría en palabras se parte; un número, no */
 .kpi .v.tx{white-space:normal;font-size:15px;font-weight:600;line-height:1.35}
 
 /* M12: Método plegable */
@@ -277,7 +283,8 @@ textarea.cpx:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
 .fat[hidden]{display:none}
 /* 16-12-2026: la barra de pestañas pasa a varias líneas desde 700 px para que se vean todos los bloques sin desplazarla (en pantallas estrechas sigue deslizándose) */
 @media(min-width:700px){nav.tabs{flex-wrap:wrap;overflow-x:visible;row-gap:0}nav.tabs button{padding:0 8px;min-height:38px;font-size:14px}nav.tabs.mas-d,nav.tabs.mas-i{-webkit-mask-image:none;mask-image:none}}
-@media(min-width:900px){html{scroll-padding-top:240px}}
+/* el hueco de la barra fija es para lo que va debajo de ella. Con el foco dentro de la barra sobra: a cada letra escrita en «Unidad» la página subía 200 px (H17, Auditoría 6) */
+@media(min-width:900px){html{scroll-padding-top:240px}html:has(#barra:focus-within){scroll-padding-top:0}}
 /* P12 (plan 18-12): menú de dos niveles. Fila de grupos sobre la fila de pestañas del grupo; portada «Empieza aquí» */
 nav.grupos{border-top:1px solid var(--line)}
 nav.grupos ul{list-style:none;margin:0;padding:6px 0;display:flex;flex-wrap:wrap;gap:6px}
@@ -296,7 +303,7 @@ nav.grupos button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .inicio{display:grid;gap:14px}
 .inicio .recg h3{margin:0 0 6px;font-size:17px}.inicio .recg details{border-top:1px solid var(--line);padding:6px 0}.inicio .recg summary{cursor:pointer;font-weight:600;min-height:44px}.inicio .recg summary::before{content:'';width:0;height:0;border:5px solid transparent;border-left:7px solid currentColor;border-right:0;transition:transform .15s}.inicio .recg details[open]>summary::before{transform:rotate(90deg)}
 .inicio .recg ol{margin:6px 0 0;padding-left:1.4em}.inicio .recg li{margin:0 0 8px}.inicio .recg a{font-weight:600;text-underline-offset:3px;color:inherit}.inicio .recg a:focus-visible,.inicio .recg summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.inicio .sr,#portada .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.inicio .sr,#portada .sr,.rk .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .inicio button.lnk{min-height:0;display:inline;line-height:inherit}
 /* P14: ayuda «?» junto a indicador, sello de fuente y estado (24 px: tamaño mínimo de WCAG 2.2, 2.5.8) */
 button.ayu{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;min-width:24px;margin:0 0 0 4px;border:1px solid var(--line);border-radius:50%;background:var(--pan);color:var(--ink);font:600 13px/1 inherit;cursor:pointer;vertical-align:middle;flex:none}
@@ -342,8 +349,9 @@ header.top{position:relative}header.top h1{padding-right:100px}
 .idio button.ch{min-height:32px;min-width:2.9em;padding:2px 8px;font-size:14px}
 .enav{margin:4px 0 0;font-size:14px;max-width:75em}
 @media(max-width:899px){.idio{top:6px}header.top h1{padding-right:94px}}
-/* con la fila de herramientas visible (salida.css pone la cabecera en fila), el selector va detrás de ella, en el flujo */
-@media(min-width:900px){header.top:has(#herr:not([hidden])) .idio{position:static;order:2;align-self:center}header.top:has(#herr:not([hidden])) h1{padding-right:0}}
+/* desde 900 px, título, resumen, herramientas (js/salida.js) y selector van en una fila desde el primer pintado (H07, Auditoría 6): lo que llega después no mueve nada */
+@media(min-width:900px){header.top{display:flex;flex-wrap:wrap;column-gap:16px;align-items:baseline}header.top h1{padding-right:0}header.top details.sub{order:1}header.top details.sub[open]{order:3;flex-basis:100%}
+ header.top .idio{position:static;order:2;align-self:center;margin-left:auto}header.top .herr:not([hidden])~.idio{margin-left:0}}
 @media print{.idio{display:none}}
 
 /* Portada de entrada (js/portada.js): la composición de compartir.png con texto de verdad. --u es el tamaño que toma un píxel de esa
@@ -390,3 +398,23 @@ html:not(.ingles) .ten,.ingles .tes{display:none}
 }
 /* en papel el navegador pasa los colores a los del tema claro, pero el mapa sigue siendo el que ya estaba cargado: la escala va con él */
 @media print{#entrar,#portada-idio{display:none}.lam{min-height:0}#portada.osc .pesc{color-scheme:dark}}
+
+/* H07 (Auditoría 6): la página no salta al llenarse. Fijo: el hueco de los botones de ámbito, el del enlace «Buscar la sección de una calle»
+   y un alto mínimo del contenido, que deja el pie fuera de la ventana. Mientras llegan los datos («.cargando» en <html>, con el ámbito de la
+   vista en data-n): el alto que tiene cada fila de la cabecera ya llena, medido de 320 a 1.920 px. pruebas/navegador/auditoria6.mjs lo vigila */
+#lv{min-height:44px}.srch{min-height:93.5px}main{min-height:100vh}
+@media(min-width:900px){#lv{min-width:524px}}
+/* las cajas de un bloque se enseñan cuando llegan sus datos: vacías, la frase y las tarjetas las empujaban hacia abajo */
+#view.espera>:is(.grid,.box,.two){visibility:hidden}
+.cargando .head{background:var(--pan)}
+.cargando #grupos{min-height:47px}.cargando #tabs{min-height:42px}.cargando #head{min-height:108px}.cargando[data-n=provincia] #head{min-height:89px}
+@media(max-width:1016px){.cargando #grupos{min-height:87px}}
+@media(max-width:899px){.cargando #head{min-height:186px}.cargando[data-n=provincia] #head{min-height:197px}}
+@media(max-width:753px){.cargando:not([data-n=provincia],[data-n=seccion]) #head{min-height:245px}}
+@media(max-width:699px){.cargando #grupos{min-height:82px}.cargando #tabs{min-height:48px}}
+@media(max-width:604px){.cargando #head,.cargando:not([data-n=provincia],[data-n=seccion]) #head{min-height:265px}.cargando[data-n=provincia] #head{min-height:217px}}
+@media(max-width:533px){.cargando #grupos{min-height:119px}}
+@media(max-width:451px){.cargando #head{min-height:245px}.cargando[data-n=provincia] #head{min-height:257px}.cargando:not([data-n=provincia],[data-n=seccion]) #head{min-height:305px}}
+@media(max-width:411px){.cargando #head{min-height:265px}.cargando[data-n=provincia] #head{min-height:276px}.cargando:not([data-n=provincia],[data-n=seccion]) #head{min-height:324px}}
+@media(max-width:383px){.cargando #grupos{min-height:156px}}
+@media print{main{min-height:0}}

@@ -42,7 +42,10 @@ fusiona, la vigilancia sigue avisando del mismo cambio.
 
 Salidas: vigilancia.json y vigilancia.md (informe). Código de salida 0 si se
 pudo comprobar todo y no hay cambios, 1 si hay cambios, 2 si algún servidor
-no respondió (y no hay cambios), 3 por error de uso.
+no respondió, o respondió con algo que no se puede leer (y no hay cambios), y 3
+si una comprobación ha fallado por otra causa o el programa no ha podido
+terminar, haya cambios o no: el flujo queda entonces en rojo. El fallo de una
+fuente no impide comprobar las demás.
 
 Solo biblioteca estándar. Respeta HTTPS_PROXY y SSL_CERT_FILE. La variable de
 entorno ATLAS_AGENTE cambia el agente HTTP con el que se identifica.
@@ -52,12 +55,14 @@ from __future__ import annotations
 import argparse
 import hashlib
 import html
+import http.client
 import json
 import os
 import re
 import ssl
 import sys
 import time
+import traceback
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -181,7 +186,7 @@ class Red:
                 ultimo = f"{type(razon).__name__}: {razon}"
                 if isinstance(razon, ssl.SSLCertVerificationError) and self._carga_intermedio():
                     continue
-            except (TimeoutError, ConnectionError, OSError) as e:
+            except (OSError, http.client.HTTPException) as e:  # sin respuesta a tiempo, conexión cortada, respuesta a medias
                 self._ultima = time.monotonic()
                 ultimo = type(e).__name__
             if n < intentos:
@@ -189,6 +194,24 @@ class Red:
                 espera *= 2
         self._anota(url, "error", ultimo)
         raise RuntimeError(f"{ultimo} en {url}")
+
+    def json(self, url, tipo=list, vacio=None, **pide):
+        """El JSON de la respuesta. Una página de mantenimiento, un JSON a medias o un mensaje de error en lugar de los datos
+        cuentan como un servidor que no responde, después de pedirlo otra vez. tipo: lo que tiene que ser. vacio: lo que se
+        devuelve si la respuesta viene sin nada, para las direcciones en las que eso es normal."""
+        for _ in range(2):
+            cuerpo = self.get(url, **pide)[2]
+            if not cuerpo.strip() and vacio is not None:
+                return vacio
+            try:
+                leido = json.loads(cuerpo)
+                if isinstance(leido, tipo):
+                    return leido
+                causa = f"la respuesta no trae los datos ({cuerpo[:80]!r})"
+            except ValueError:
+                causa = f"la respuesta no es un JSON completo ({len(cuerpo)} B)"
+            self._anota(url, "error", causa)
+        raise RuntimeError(f"{causa} en {url}")
 
     def existe(self, url) -> bool:
         """True si el fichero está publicado (200) y False si no (404). Otra respuesta es un fallo."""
@@ -207,7 +230,7 @@ class Red:
                 self._anota(url, "ok")
                 return False
             detalle = f"HTTP {e.code}"
-        except OSError as e:
+        except (OSError, http.client.HTTPException) as e:
             detalle = type(e).__name__
         self._anota(url, "error", detalle)
         raise RuntimeError(f"{detalle} en {url}")
@@ -248,13 +271,15 @@ def _fecha_ine(s: str) -> str | None:
 
 
 def ine_tablas_operacion(red: Red, op: int) -> dict:
-    _, _, b = red.get(INE_TEMPUS + f"TABLAS_OPERACION/{op}")
-    return {str(t["Id"]): t for t in json.loads(b)}
+    return {str(t["Id"]): t for t in red.json(INE_TEMPUS + f"TABLAS_OPERACION/{op}", vacio=[])}  # vacía: operación sin tablas
 
 
 def ine_ultimo(red: Red, tabla: str) -> dict:
-    _, _, b = red.get(INE_TEMPUS + f"DATOS_TABLA/{tabla}?nult=1", tiempo=240)
-    series = json.loads(b)
+    url = INE_TEMPUS + f"DATOS_TABLA/{tabla}?nult=1"
+    series = red.json(url, tiempo=240)
+    if not series:
+        red._anota(url, "error", "ninguna serie")
+        raise RuntimeError(f"la respuesta no trae ninguna serie en {url}")
     norm, anios, con_dato, secretos = [], {}, 0, 0
     for s in sorted(series, key=lambda x: x["COD"]):
         datos = [(x.get("Anyo"), x.get("FK_Periodo"), x.get("FK_TipoDato"), x.get("Valor"), bool(x.get("Secreto")))
@@ -323,13 +348,10 @@ def ine_catalogo(red: Red, avisos: list) -> dict:
     """Tablas por sección o distrito censal de todas las operaciones de Tempus:
     {id: {"operacion": nombre, "nombre": nombre de la tabla, "codigo": código territorial}}.
     El INE publica las tablas por sección en juegos de una por provincia, con el mismo nombre."""
-    _, _, b = red.get(INE_TEMPUS + "OPERACIONES_DISPONIBLES")
     out = {}
-    for op in json.loads(b):
+    for op in red.json(INE_TEMPUS + "OPERACIONES_DISPONIBLES"):
         try:
             tablas = ine_tablas_operacion(red, op["Id"])
-        except json.JSONDecodeError:  # operación sin tablas: respuesta vacía
-            continue
         except RuntimeError as e:
             avisos.append(f"INE: no responde TABLAS_OPERACION/{op['Id']} ({e})")
             continue
@@ -341,12 +363,11 @@ def ine_catalogo(red: Red, avisos: list) -> dict:
 
 def ine_es_de_almeria(red: Red, tabla: str) -> bool:
     """True si la tabla trae distritos o secciones de la provincia de Almería."""
-    _, _, b = red.get(INE_TEMPUS + f"GRUPOS_TABLA/{tabla}")
-    for g in json.loads(b):
+    for g in red.json(INE_TEMPUS + f"GRUPOS_TABLA/{tabla}"):
         if not re.search(r"territorial|municipio|secci|distrito|provincia", g["Nombre"], re.I):
             continue
-        _, _, v = red.get(INE_TEMPUS + f"VALORES_GRUPOSTABLA/{tabla}/{g['Id']}")
-        if any(re.fullmatch(r"04\d{5}(\d{3})?", str(x.get("Codigo") or "")) for x in json.loads(v)):
+        valores = red.json(INE_TEMPUS + f"VALORES_GRUPOSTABLA/{tabla}/{g['Id']}")
+        if any(re.fullmatch(r"04\d{5}(\d{3})?", str(x.get("Codigo") or "")) for x in valores):
             return True
     return False
 
@@ -356,7 +377,7 @@ def comprueba_catalogo(red, ref, cambios, avisos) -> dict:
     conocidas = set((ref.get("catalogo") or {}).get("tablas") or [])
     try:
         cat = ine_catalogo(red, avisos)
-    except (RuntimeError, json.JSONDecodeError) as e:
+    except RuntimeError as e:
         avisos.append(f"INE: no responde el catálogo de operaciones ({e})")
         return {}
     if not conocidas:
@@ -375,7 +396,7 @@ def comprueba_catalogo(red, ref, cambios, avisos) -> dict:
                 if ine_es_de_almeria(red, tid):
                     propia = tid
                     break
-            except (RuntimeError, json.JSONDecodeError) as e:
+            except RuntimeError as e:
                 avisos.append(f"INE: no se pudo leer el territorio de la tabla {tid} ({e})")
         cambios.append({"titulo": f"Tabla nueva por secciones: {nombre}"[:200], "origen": "INE", "tabla": propia or ids[0],
                         "nombre": nombre, "ficheros": [], "referencia": {}, "fila": {},
@@ -565,7 +586,7 @@ def comprueba_indices(red, m, ref, cambios, avisos) -> dict:
         nombre, url = ieca.NOMBRE[fuente], ieca.INDICE.format(nodo)
         cargadas = {int(a): set(v if isinstance(v, list) else [v]) for a, v in m["fuentes"][fuente]["consultas"].items()}
         try:
-            indice = json.loads(red.get(url)[2])
+            indice = red.json(url, tipo=dict)
             publicadas, temas = ieca.por_anio(fuente, indice), ieca.temas(indice)
         except (RuntimeError, ValueError, KeyError) as e:
             avisos.append(f"IECA: no se pudo leer el índice de {nombre} ({type(e).__name__}: {e})")
@@ -724,7 +745,7 @@ def referencia_catalogo(red: Red) -> dict:
     if avisos:
         raise RuntimeError("; ".join(avisos))
     return {"catalogo": {"fecha": ahora()[:10], "tablas": sorted(map(int, cat))},
-            "temas_ieca": {"fecha": ahora()[:10], **{f: ieca.temas(json.loads(red.get(ieca.INDICE.format(n))[2])) for f, n in ieca.NODO.items()}},
+            "temas_ieca": {"fecha": ahora()[:10], **{f: ieca.temas(red.json(ieca.INDICE.format(n), tipo=dict)) for f, n in ieca.NODO.items()}},
             "boja": {"hasta": ahora()[:10]}}
 
 
@@ -847,21 +868,35 @@ def comprueba(args) -> int:
     red = Red()
     m = manifiesto()
     ref = json.loads(REFERENCIA.read_text(encoding="utf-8")) if REFERENCIA.exists() else {}
-    cambios, avisos = [], []
+    cambios, avisos, fallos = [], [], []
+
+    def aparte(nombre, vacio, hace):
+        """Lo que devuelve hace(). Si falla por una causa imprevista, lo dice en el informe y las demás comprobaciones siguen."""
+        try:
+            return hace()
+        except Exception as e:  # noqa: BLE001
+            traceback.print_exc()
+            fallos.append(nombre)
+            avisos.append(f"{nombre}: ha fallado y no se sabe si hay algo nuevo ({type(e).__name__}: {e})")
+            return vacio
+
     if not ref:
         avisos.append("No hay referencia de huellas: solo se comparan años y fechas con datos/")
     res = {"fecha": ahora()[:10], "inicio": ahora(), "referencia": ref.get("fecha", "ninguna")}
-    res["ine"] = comprueba_ine(red, m, ref, cambios, avisos) if "ine" in args.fuentes else []
-    res["catalogo"] = comprueba_catalogo(red, ref, cambios, avisos) if "catalogo" in args.fuentes else {}
-    res["anuales"] = comprueba_anuales(red, m, cambios, avisos) if "anuales" in args.fuentes else {}
-    res["ediciones"] = comprueba_ediciones(red, m, cambios, avisos) if "ediciones" in args.fuentes else {}
-    res["normas"] = comprueba_normas(red, ref, cambios, avisos) if "normas" in args.fuentes else {}
-    res["vt"] = comprueba_vt(red, m, ref, cambios, avisos) if "vt" in args.fuentes else {}
-    res["serpavi"] = comprueba_serpavi(red, m, ref, cambios, avisos) if "serpavi" in args.fuentes else {}
-    res["indices"] = comprueba_indices(red, m, ref, cambios, avisos) if "indices" in args.fuentes else {}
     todas = ref.get("ieca") or {} if "ieca" in args.fuentes else {}
     toca = todas if args.completa else turno_ieca(todas, datetime.now(timezone.utc).date())
-    res["ieca"], res["consultas_ieca"] = comprueba_ieca(red, m, toca, cambios, avisos), {"hoy": len(toca), "todas": len(todas)}
+    res["consultas_ieca"] = {"hoy": len(toca), "todas": len(todas)}
+    for clave, nombre, vacio, hace in (
+            ("ine", "INE, tablas de la página", [], lambda: comprueba_ine(red, m, ref, cambios, avisos)),
+            ("catalogo", "INE, catálogo de tablas por sección", {}, lambda: comprueba_catalogo(red, ref, cambios, avisos)),
+            ("anuales", "INE, seccionado y callejero", {}, lambda: comprueba_anuales(red, m, cambios, avisos)),
+            ("ediciones", "IECA, ficheros que se descargan", {}, lambda: comprueba_ediciones(red, m, cambios, avisos)),
+            ("normas", "BOJA, normas", {}, lambda: comprueba_normas(red, ref, cambios, avisos)),
+            ("vt", "INE, viviendas turísticas", {}, lambda: comprueba_vt(red, m, ref, cambios, avisos)),
+            ("serpavi", "Ministerio de Vivienda, SERPAVI", {}, lambda: comprueba_serpavi(red, m, ref, cambios, avisos)),
+            ("indices", "IECA, índices de consultas", {}, lambda: comprueba_indices(red, m, ref, cambios, avisos)),
+            ("ieca", "IECA, consultas", [], lambda: comprueba_ieca(red, m, toca, cambios, avisos))):
+        res[clave] = aparte(nombre, vacio, hace) if clave in args.fuentes else vacio
     # tablas con cambios que la cadena sabe rehacer: el flujo solo la lanza si hay alguna, con los años del IECA que tocan
     res["tablas_cadena"] = [c["tabla"] for c in cambios if c.get("cadena")]
     res["anios_ieca"] = sorted({c["anio"] for c in cambios if c.get("cadena") and c.get("anio")})
@@ -871,7 +906,8 @@ def comprueba(args) -> int:
         if not (token and repo):
             avisos.append("--incidencias sin GITHUB_TOKEN o GITHUB_REPOSITORY: no se abre ninguna")
         else:
-            res["incidencias"] = abre_incidencias(res, repo, token)
+            res["incidencias"] = aparte("Incidencias en GitHub", [], lambda: abre_incidencias(res, repo, token))
+    res["fallos"] = fallos
     Path(args.json).write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
     md = informe_md(res)
     Path(args.md).write_text(md, encoding="utf-8")
@@ -889,6 +925,8 @@ def comprueba(args) -> int:
         print(f"::notice title=Vigilancia de datos nuevos::Cambios: {len(cambios)}. Avisos: {len(avisos)}. Peticiones correctas: "
               + "; ".join(f"{h}, {s['correctas']} de {s['peticiones']}" for h, s in sorted(red.servidores.items()))
               + f". Consultas del IECA repetidas: {len(toca)} de {len(todas)}")
+    if fallos:
+        return 3
     if cambios:
         return 1
     return 2 if any(s["correctas"] < s["peticiones"] for s in red.servidores.values()) else 0
@@ -905,7 +943,10 @@ def main(argv=None) -> int:
     ap.add_argument("--incidencias", action="store_true", help="abre o comenta incidencias en GitHub si hay cambios")
     ap.add_argument("--json", default="vigilancia.json")
     ap.add_argument("--md", default="vigilancia.md")
-    args = ap.parse_args(argv)
+    try:
+        args = ap.parse_args(argv)
+    except SystemExit as e:  # argparse sale con 2, que aquí es un servidor que no responde
+        return 3 if e.code else 0
     if args.orden == "comprueba":
         return comprueba(args)
     ref = json.loads(REFERENCIA.read_text(encoding="utf-8"))
@@ -927,4 +968,9 @@ def main(argv=None) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        codigo = main()
+    except Exception:  # noqa: BLE001  Python saldría con 1, que aquí es «hay cambios»
+        traceback.print_exc()
+        codigo = 3
+    sys.exit(codigo)

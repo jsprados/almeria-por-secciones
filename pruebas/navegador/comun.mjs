@@ -47,11 +47,14 @@ export const foto = () => {
       suma = filas.slice(0, -1).reduce((a, li) => { const s = (li.querySelector('small')?.innerText || '').replace(/\./g, '').trim(); return a + (/^\d+$/.test(s) ? Number(s) : 0); }, 0);
     }
   }
+  // el ranking se compara como se ve: sin lo que solo oye un lector de pantalla
+  const sr = document.createElement('style'); sr.textContent = '.rk .sr{display:none}'; document.head.append(sr);
+  const ranking = [...document.querySelectorAll('#rk > li')].slice(0, 20).map(li => li.innerText.trim()); sr.remove();
   return {
     cabecera: t(q('#head')), aviso: t(q('#wl')), frase: t(q('#fr')),
     kpi: [...document.querySelectorAll('#kp > li')].map(li => li.innerText.trim()),
     leyenda: { filas: filas.map(li => li.innerText.trim()), nota: t(q('#legm')), html: q('#leg') ? q('#leg').innerHTML : null, suma, dibujadas },
-    ranking: [...document.querySelectorAll('#rk > li')].slice(0, 20).map(li => li.innerText.trim()),
+    ranking,
     ranking_filas: document.querySelectorAll('#rk > li').length,
     // P15: filas del comparador de dos unidades de la Ficha (indicador, unidad A, unidad B, comparación)
     comparador: [...document.querySelectorAll('#cmpt tbody tr')].map(tr => [tr.querySelector('th'), ...tr.querySelectorAll('td')].map(e => e.innerText.replace(/\?$/, '').replace(/\s+/g, ' ').trim())),

@@ -18,9 +18,11 @@ jobs:
           python-version: '3.12'
       - uses: actions/setup-node@v5
         with:
-          node-version: '20'
+          node-version: '22'
       - name: Integridad de datos, manifiesto, geometría y fondo
         run: python3 herramientas/comprueba_repositorio.py --json comprobaciones.json
+      - name: Pruebas de la cadena y de la vigilancia con tablas de ejemplo
+        run: python3 pruebas/cadena/pruebas.py
       - name: Sintaxis de los módulos JavaScript
         run: for f in js/*.js; do node --check "$f"; done
       - name: Informe

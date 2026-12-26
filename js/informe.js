@@ -11,14 +11,15 @@ try {
  let infGen = -1;
  // valor con dato de una unidad en un año, con la fuente de ese año
  const infV = (k, lv, c, y) => { const s = srcFor(IND[k], lv, y), r = s ? recF(s.f, lv, c, y) : null; return { s, r, ok: st(r) === 'ok' && typeof r[0] === 'number' } };
- // puesto de una unidad entre codes, con el mismo orden que el ranking: las cotas entran en su extremo cuando es seguro (D2)
- const puestoEn = (f, lv, y, codes, c) => { const R = x => recF(f, lv, x, y), cs = codes.filter(x => R(x)), O = ordenar(R, cs, extremos(f, lv, y));
+ // puesto de una unidad entre codes, con el mismo orden que el ranking: las cotas entran en su extremo cuando es seguro (D2).
+ // H21 (Auditoría 6): los códigos de otros años que ya no son unidades y ese año no tienen dato no se cuentan como «fuera»
+ const puestoEn = (f, lv, y, codes, c) => { const R = x => recF(f, lv, x, y), cs = codes.filter(x => R(x) && (U[x] || st(R(x)) !== 'nd')), O = ordenar(R, cs, extremos(f, lv, y));
   if (!O.pt.has(c)) return null; const e = O.emp(c), p = O.pt.get(c); return { t: `${O.rg(c)} de ${O.ok.length}`, p, q: p + e - 1, n: O.ok.length, fuera: cs.length - O.ok.length } };
  // primer año con dato de la unidad en la fuente s, aunque ese año la página enseñe otra: el cambio recorre la serie entera
  const primero = (s, lv, c) => { const v = y => { const r = recF(s.f, lv, c, y); return st(r) === 'ok' && typeof r[0] === 'number' ? r[0] : null }, y = srcYears(s, lv).find(y => v(y) != null); return y == null ? null : { y, v: v(y) } };
  // cambio entre dos años: en puntos para porcentajes, en la unidad para años y edades, en porcentaje para el resto
- const sg = x => (x > 0 ? '+' : x < 0 ? '−' : '') ;
- const cambioT = (I, a, b) => { const d = a - b; if (/%/.test(I.u)) return `${sg(d)}${nf(Math.abs(d), 1)} puntos`; if (/años/.test(I.u)) return `${sg(d)}${nf(Math.abs(d), 1)} años`; if (!b) return ''; const r = 100 * d / b; return `${sg(r)}${nf(Math.abs(r), 1)} %` };
+ const cs = x => (Math.abs(x) < 0.05 ? '' : x > 0 ? '+' : '−') + nf(Math.abs(x), 1);
+ const cambioT = (I, a, b) => { const d = a - b; if (/%/.test(I.u)) return `${cs(d)} puntos`; if (/años/.test(I.u)) return `${cs(d)} años`; if (!b) return ''; return `${cs(100 * d / b)} %` };
  async function informe() {
   const v = $('view'), c = S.c, lv = U[c]?.l, N = INFN[lv]; if (S.b !== 'ficha' || !N || !v || $('infb')) return;
   const g = GEN; if (infGen === g) return; infGen = g;
@@ -31,9 +32,9 @@ try {
    const uL = infV(k, lv, c, yL), cotaU = ['ci', 'cs'].includes(st(uL.r)) ? `${fmt(I, uL.r)}; ` : ''; if (uL.ok) continue;
    const sS = srcFor(I, 'seccion', yL); if (!sS) continue;
    const rs = secs.map(x => recF(sS.f, 'seccion', x, yL)), n = { ok: 0, ci: 0, cs: 0, oc: 0, nd: 0 }; rs.forEach(x => { const e = st(x); n[e in n ? e : 'nd']++ });
-   const cotas = rs.filter(x => ['ci', 'cs'].includes(st(x))).map(x => fmt(I, x));
+   const cotas = rs.filter(x => ['ci', 'cs'].includes(st(x))).map(x => fmt(I, x)), sola = secs.length === 1, cu = q => sola ? '' : `${q} `;
    if (!n.ci && !n.cs && !n.oc) continue;
-   sinValor.push(`${I.t}, ${perC(yL)}: ${cotaU}de sus ${secs.length} secciones, ${[n.ok ? `${n.ok} con valor publicado` : '', n.ci + n.cs ? `${n.ci + n.cs} solo con cota del INE (${cotas.join('; ')})` : '', n.oc ? `${n.oc} ocultas por secreto estadístico` : '', n.nd ? `${n.nd} sin dato` : ''].filter(Boolean).join(', ')}`) }
+   sinValor.push(`${I.t}, ${perC(yL)}: ${cotaU}${sola ? 'su única sección, ' : `de sus ${secs.length} secciones, `}${[n.ok ? cu(n.ok) + 'con valor publicado' : '', n.ci + n.cs ? `${cu(n.ci + n.cs)}solo con cota del INE (${cotas.join('; ')})` : '', n.oc ? `${cu(n.oc)}oculta${n.oc === 1 ? '' : 's'} por secreto estadístico` : '', n.nd ? cu(n.nd) + 'sin dato' : ''].filter(Boolean).join(', ')}`) }
   for (const k of ks) { const I = IND[k], ys = yearsFor(I, lv); const yU = [...ys].reverse().find(y => infV(k, lv, c, y).ok); if (!yU) continue;
    const u = infV(k, lv, c, yU), p0 = primero(u.s, lv, c);
    const m = mun ? infV(k, 'municipio', mun, yU) : null, pr = infV(k, RAIZ, RC, yU), ps = puestoEn(u.s.f, lv, yU, kids(lv), c);
@@ -89,7 +90,7 @@ try {
   extremos_.sort((a, b) => a[0] - b[0]);
   const dest = extremos_.filter(([d, , r]) => d < r.n / 10).slice(0, 3).map(([, t, r]) => `${t}: puesto ${r.p === r.q ? r.p : r.p + '–' + r.q} de ${r.n}`);
   const nS = mun && clM ? kids('seccion').filter(z => U[z][clM] === mun).length : 0;
-  const html = `<div class="box" id="infb"><h2 class="mt">Informe de la sección: ${esc(nm(c))}${en.length ? ` (${esc(en.map(([l, x]) => `${l === 'barrio' ? 'barrio' : 'zona ERACIS'} ${nm(x)}`).join('; '))})` : ''}</h2>
+  const html = `<div class="box" id="infb"><h2 class="mt">Informe de la sección: ${esc(nm(c))}${en.length ? ` (${esc(en.map(([l, x]) => l === 'barrio' ? unidadT('barrio {n}', x) : `zona ERACIS ${nm(x)}`).join('; '))})` : ''}</h2>
  <p class="meta">Valores que publica la fuente para la sección${dis ? `, su distrito (${esc(nm(dis))})` : ''}${mun ? `, su municipio (${esc(nm(mun))}${nS ? `, ${nf(nS)} ${nS === 1 ? 'sección' : 'secciones'}` : ''})` : ''} y la provincia, en el último año con valor de cada indicador. El puesto ordena las secciones con valor publicado (1 es el valor más alto; no es un juicio: en unos indicadores más es mejor y en otros, peor) con la regla del ranking; las cotas solo entran en su extremo cuando la fuente lo garantiza.</p>
  ${dest.length ? `<p><b>Donde más se aparta de las demás secciones de la provincia.</b> ${esc(dest.join('; '))}.</p>` : ''}
  <div class="scroll" tabindex="0" role="region" aria-label="Tabla del informe, desplazable"><table id="inf"><caption class="meta" style="text-align:left;padding:0 0 6px">${esc(nm(c))}: valores del último año con dato de cada indicador.</caption><thead><tr><th scope="col">Indicador</th><th scope="col" class="r">Sección</th><th scope="col" class="r">${esc(dis ? nm(dis) : 'Distrito')}</th><th scope="col" class="r">${esc(mun ? nm(mun) : 'Municipio')}</th><th scope="col" class="r">Provincia</th><th scope="col" class="r">Puesto entre las secciones</th><th scope="col" class="r">Cambio</th><th scope="col" class="r">Año</th></tr></thead>

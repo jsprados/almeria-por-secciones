@@ -7,6 +7,8 @@ name: Vigilancia de datos nuevos
 # publicado alguna norma que pueda cambiar un ámbito. Si algo cambia, abre una
 # incidencia (o comenta la que ya esté abierta; no repite avisos). No toca datos/.
 # Si lo que cambia lo rehace la cadena, lanza «Actualización de datos».
+# Si una comprobación falla por una causa imprevista, las demás se hacen igual, se
+# abre una incidencia con el informe y la ejecución queda en rojo.
 # Las consultas del IECA de años anteriores se repasan por turnos de cuatro semanas:
 # su servidor las atiende de una en una y todas juntas rondan las dos horas.
 # En una pull request que cambie el vigilante se ejecuta sin abrir incidencias,
@@ -70,8 +72,7 @@ jobs:
           # lo que ha cambiado y la cadena sabe rehacer
           echo "cadena=$(python3 -c "import json; print(' '.join(json.load(open('vigilancia.json'))['tablas_cadena']))" 2>/dev/null)" >> "$GITHUB_OUTPUT"
           echo "ieca=$(python3 -c "import json; print(*json.load(open('vigilancia.json'))['anios_ieca'], sep=',')" 2>/dev/null)" >> "$GITHUB_OUTPUT"
-          # 0 sin cambios, 1 cambios (incidencia abierta), 2 algún servidor sin respuesta, 3 error
-          if [ "$codigo" -ge 3 ]; then exit "$codigo"; fi
+          # 0 sin cambios, 1 cambios (incidencia abierta), 2 algún servidor sin respuesta, 3 alguna comprobación ha fallado
           exit 0
       - name: Informe
         if: always()
@@ -91,3 +92,28 @@ jobs:
       - name: Aviso si algún servidor no respondió
         if: steps.vigila.outputs.codigo == '2'
         run: echo "::warning::Algún servidor no respondió; ver el informe vigilancia.md"
+      - name: Incidencia y ejecución en rojo si alguna comprobación ha fallado
+        # con cualquier código que no sea de los tres conocidos: también si el programa no ha llegado a escribir el informe
+        if: steps.vigila.outcome == 'success' && !contains(fromJSON('["0", "1", "2"]'), steps.vigila.outputs.codigo)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ABRIR: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.incidencias) }}
+        run: |
+          # solo lo que ha fallado, sin fechas: la incidencia no se comenta cada lunes con lo mismo
+          python3 - > aviso.md <<'PY'
+          import json
+          try:
+              d = json.load(open('vigilancia.json', encoding='utf-8'))
+              print('La vigilancia de los lunes no ha podido hacer estas comprobaciones. Las demás sí se han hecho:\n')
+              print(*('- ' + a for a in d['avisos'] if a.split(':')[0] in d['fallos']), sep='\n')
+          except (OSError, ValueError, KeyError):
+              print('La vigilancia de los lunes no ha llegado a escribir su informe: no se sabe si alguna fuente tiene datos nuevos.')
+          print('\nEl motivo completo está en el registro del paso «Comprobar las fuentes».')
+          PY
+          cat aviso.md
+          if [ "$ABRIR" = "true" ]; then
+            python3 herramientas/incidencia.py --insiste --titulo "Vigilancia: alguna fuente no se ha podido comprobar" --cuerpo aviso.md \
+              --pie "Ejecución: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          fi
+          echo "::error::La vigilancia no ha podido comprobar todas las fuentes"
+          exit 1

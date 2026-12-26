@@ -107,5 +107,9 @@ async function inicio(){
  <nav class="box" aria-labelledby="ini-blq"><h3 id="ini-blq" style="margin:0">Todos los bloques</h3><ul class="grpl">${gr.map(([G,bs])=>`<li><b>${esc(G.t)}</b>: ${bs.map(b=>`<button type="button" class="lnk" data-b="${b.k}">${esc(b.t)}</button>`).join(', ')}</li>`).join('')}</ul></nav>
  </div>`;
  $('view').querySelectorAll('button[data-b]').forEach(x=>x.onclick=()=>{abrirB(x.dataset.b);arriba()});
+ // H20 (Auditoría 6): un enlace hace lo mismo que esos botones: la vista se abre por su principio y el foco va a su pestaña. El enlace pulsado
+ // desaparece, así que la vista quedaba a la altura en la que estaba y el foco, en nada
+ const alBloque=()=>{arriba();$('tabs').querySelector('[aria-selected=true]')?.focus({preventScroll:true})};
+ $('view').querySelectorAll('a[href^="#"]').forEach(x=>x.onclick=e=>{if(!(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey))addEventListener('hashchange',alBloque,{once:true})});
  $('view').querySelectorAll('button[data-m]').forEach(x=>x.onclick=async()=>{const id=x.dataset.m;S.b='metodo';await go();const t=$(id);if(t){abrirM(t,true);t.scrollIntoView({block:'start'});(t.querySelector('h3 button.mpl')||t.querySelector('h3'))?.focus({preventScroll:true})}});
 }

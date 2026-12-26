@@ -6,7 +6,9 @@
 <title>ATLAS ALMERÍA: Estadísticas interactivas por sección censal</title>
 <meta name="description" content="Atlas estadístico de la provincia de Almería por sección censal: renta, desigualdad, población, estudios, empleo, alquiler, vivienda turística, actividad económica y elecciones, con datos oficiales del INE, el IECA, los ministerios del Interior y de Vivienda y la Junta de Andalucía.">
 <meta name="author" content="Juan Sebastián Fernández-Prados">
-<link rel="canonical" href="https://atlasalmeria.es/">
+<link rel="alternate" hreflang="es" href="https://atlasalmeria.es/">
+<link rel="alternate" hreflang="en" href="https://atlasalmeria.es/?lang=en">
+<link rel="alternate" hreflang="x-default" href="https://atlasalmeria.es/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="es_ES">
 <meta property="og:site_name" content="ATLAS ALMERÍA">
@@ -30,12 +32,18 @@ for(const h of ['vendor/schibsted-grotesk/schibsted-grotesk.css','vendor/leaflet
 <script>
 // Portada: sin vista en la dirección se ve la portada; la clase se pone aquí para que esté antes del primer pintado (el resto, en js/portada.js)
 if(!location.hash.slice(1))document.documentElement.classList.add('en-portada');
+// H07 (Auditoría 6): mientras llegan los datos, la cabecera reserva el alto que va a ocupar (estilos.css, «.cargando»); go() quita la clase al llenarla
+document.documentElement.classList.add('cargando');document.documentElement.dataset.n=location.hash.split('-')[2]||'provincia';
 if(new URLSearchParams(location.search).get('lang')==='en')document.documentElement.classList.add('ingles');
+// H09 (Auditoría 6): es un solo fichero en dos idiomas y cada uno es su propia dirección canónica (con una sola, un buscador descarta la otra
+// y su hreflang). Va aquí y no escrita en el HTML porque depende de ?lang, y Google pide no cambiar con un guion la que ya venga escrita
+{const l=document.createElement('link');l.rel='canonical';l.href='https://atlasalmeria.es/'+(document.documentElement.classList.contains('ingles')?'?lang=en':'');document.head.append(l)}
 </script>
 <link rel="stylesheet" href="estilos.css">
 </head>
 <body>
-<section id="portada" aria-labelledby="portada-t">
+<a class="saltar" href="#main"><span class="tes">Saltar al contenido</span><span class="ten" lang="en">Skip to content</span></a>
+<section id="portada" role="main" aria-labelledby="portada-t">
 <div class="lam">
 <div class="ptx">
 <h1 id="portada-t">ATLAS <br>ALMERÍA</h1>
@@ -48,7 +56,7 @@ if(new URLSearchParams(location.search).get('lang')==='en')document.documentElem
 <p class="pfue"><span class="tes">Quintiles; en gris, una sección con el valor oculto. INE, Atlas de distribución de renta de los hogares, tabla&nbsp;30842. <strong>Seccionado cedido por el Instituto Nacional de Estadística.</strong></span><span class="ten" lang="en">Quintiles; in grey, one tract with a hidden value. INE, Household Income Distribution Atlas, table&nbsp;30842. <strong>Boundaries provided by the INE (<span lang="es">Seccionado cedido por el Instituto Nacional de Estadística</span>).</strong></span></p>
 </div>
 <picture><source id="portada-osc" srcset="portada-oscura.webp" media="(prefers-color-scheme: dark)"><img id="portada-mapa" src="portada.webp" width="1452" height="1491" loading="lazy" data-valores="62b4a42eae01a8c5" alt="Mapa de la provincia de Almería por sección censal: renta neta media por persona en 2024, en quintiles." data-en="Map of the province of Almería by census tract: mean net income per person in 2024, in quintiles."></picture>
-<div class="idio" id="portada-idio" role="group" aria-label="Idioma · Language"><button type="button" class="ch" data-lang="es" lang="es" aria-label="Español" aria-pressed="true">ES</button><button type="button" class="ch" data-lang="en" lang="en" aria-label="English" aria-pressed="false">EN</button></div>
+<div class="idio" id="portada-idio" role="group" aria-label="Idioma · Language"><button type="button" class="ch" data-lang="es" lang="es" aria-label="ES, español" aria-pressed="true">ES</button><button type="button" class="ch" data-lang="en" lang="en" aria-label="EN, English" aria-pressed="false">EN</button></div>
 </div>
 </section>
 <header class="band top">
@@ -66,7 +74,7 @@ if(new URLSearchParams(location.search).get('lang')==='en')document.documentElem
 </div>
 <p class="why band" id="wl" aria-live="polite"></p>
 <section class="head" id="head" aria-label="Información básica" tabindex="0"></section>
-<main class="band" id="main"><p id="status" aria-live="polite">Cargando los datos de la unidad…</p><div id="view" role="tabpanel"></div></main>
+<main class="band" id="main" tabindex="-1"><p id="status" aria-live="polite">Cargando los datos de la unidad…</p><div id="view" role="tabpanel"></div></main>
 <footer class="band notes" id="foot">
 <p id="pie">Seccionado cedido por el Instituto Nacional de Estadística.</p>
 <details id="fuentes"><summary>Fuentes (clic para saber más)</summary><div id="fuel"><p>Cargando las fuentes.</p></div></details>

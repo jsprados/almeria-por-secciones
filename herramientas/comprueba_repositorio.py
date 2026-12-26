@@ -215,7 +215,7 @@ def main():
                         n_acotados += 1
                         if x.get('estado') != s or x.get('excluidos') or not x.get('acotados') or any(miembro(m, i) != s for m in x['acotados']):
                             E('E17', r_, f'{lv} {u} {y}: {s} sin unidades acotadas que la justifiquen')
-    info.append(f'{n_ind} indicadores, {n_val} valores, {n_cob} agregados propios con cobertura declarada, {n_acotados} con «≤» o «≥»')
+    info.append(f'{n_ind} series de indicadores en datos/ (un indicador con dos o tres fuentes tiene una por fuente), {n_val} valores, {n_cob} agregados propios con cobertura declarada, {n_acotados} con «≤» o «≥»')
     if n_cota_origen:
         info.append(f'{n_cota_origen} cotas sin valor que el INE publica así (tabla 37680, comprobadas el 15-12-2026)')
 

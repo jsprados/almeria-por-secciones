@@ -1,5 +1,37 @@
 # Registro de cambios
 
+## Después de la 1.5.1
+
+Correcciones de la Auditoría 6 (25 y 26 de diciembre de 2026), cada una en su commit y con una prueba que falla con la 1.5.1. No cambia ningún valor de los datos ni ningún método. Lo que sí cambia de cifra es la diferencia entre dos brechas, que se escribía mal (H27), y la diferencia entre dos porcentajes de nacionalidad, que pasa a puntos (H39).
+
+### En la página
+- **Brechas en puntos (H27).** La diferencia entre dos brechas de pobreza o de estudios se daba en porcentaje relativo y, con una referencia negativa, con el signo al revés: El Ejido Centro (1,9 puntos) salía «−337,5 %» respecto a El Ejido (−0,8). Pasaba en 801 de las 35.750 comparaciones de brechas que escribe la página; ahora se restan y se dan en puntos («+2,7 puntos»). El eje del índice de precios del alquiler (2015 = 100) ya no dice «%».
+- **Porcentajes de nacionalidad en puntos (H39).** La página dice que los porcentajes se comparan en puntos, y 52 de 304 se comparaban en porcentaje: «20,07 %, un 131,2 % superior al de la provincia». Ahora dice «11,39 puntos por encima del de la provincia».
+- **Signo doble (H37).** La diferencia entre dos trayectorias se escribía con dos signos, «−+8,5 puntos», en 5.195 comparaciones.
+- **Barras del ranking con valores negativos (H38).** Salían enteras: −4,7 puntos se veía como 1,9. Ahora la barra parte del cero, marcado con una raya. Eran 906 filas de 53 clasificaciones.
+- **Electores, no habitantes (H40).** En Elecciones, el rótulo del mapa y la tarjeta de base pequeña llamaban habitantes a los electores: «Almería · 66,9 % · 144.881 habitantes». Ahora dicen «144.881 electores». Eran 13 indicadores y 44.785 rótulos.
+- **Imagen del mapa (H02).** Las categorías, las cotas y los ocultos salían sin color al guardar el mapa como imagen, y su leyenda en gris. Ahora llevan su trama.
+- **Teclado y lectores de pantalla (H03, H10, H19).** Hacían falta 473 pulsaciones del tabulador para salir de un mapa por sección; ahora, 4. Hay un enlace «Saltar al contenido», los botones dicen a un lector de pantalla lo mismo que se ve y las tablas que no caben se desplazan con las flechas.
+- **Saltos al cargar (H07).** La página reserva el alto de lo que va a llegar: el desplazamiento acumulado (CLS) baja de 1,26 a menos de 0,05 en la peor vista medida.
+- **Título de cada vista (H08).** La pestaña, el historial y los marcadores dicen el indicador, el año y la unidad.
+- **Avisos.** Un enlace a una unidad, un indicador o un bloque que no existe lo dice (H11). La participación o la abstención imposibles por un error del escrutinio llevan una nota: Senado de 2016, Almería 04-006, 679 votantes con 678 electores (H12). Cada mapa recuerda que un área no describe a cada persona que vive en ella y que otro nivel da otro mapa; el glosario explica la falacia ecológica y el efecto de la unidad espacial (H15).
+- **Textos.** Seis umbrales por sexo dicen «% de los hombres» o «% de las mujeres» y no «% de la población» (H22). Las frases generadas ya no escriben «NaN %», «1 personas», «barrio Barrio Alto» ni un guion por signo menos, y los números negativos del informe que se descarga en CSV llegan a la hoja de cálculo como números (H16). El resumen en inglés de Método describe bien cuándo una cota entra en un agregado (H26). El informe de sección no cuenta como «fuera» secciones que ya no existen (H21).
+- **Móvil y pantallas estrechas.** Las tablas de categorías caben desde 320 px (H18), los nombres del ranking no se cortan entre 1.100 y 1.440 px (H25), escribir en «Unidad» no mueve la página (H17) y los enlaces de «Empieza aquí» llevan al principio de la vista (H20).
+- **Carga (H24).** Los módulos se piden a la vez que los datos y no después y de uno en uno.
+- **Buscadores (H09).** `robots.txt`, `sitemap.xml`, página 404 propia y direcciones alternativas para la versión en inglés. Solo sirven en atlasalmeria.es.
+
+### En la cadena y la vigilancia
+- **Etiquetas y unidades de la fuente (H05).** Una categoría renombrada, una nota desconocida o un cambio de euros a miles paran la actualización con su motivo. De 14 cambios simulados, antes pasaban 6 sin aviso; ahora 5 se paran y el sexto, dos etiquetas permutadas, sale en el informe.
+- **Año incompleto (H06).** Un año nuevo que llega sin secciones o sin distritos queda pendiente, y el informe de la actualización tiene un apartado con lo ya publicado que cambia.
+- **Vigilancia (H04).** Si una fuente contesta con una página de error o un fichero cortado, las demás se siguen comprobando; un fallo imprevisto deja la ejecución en rojo y abre incidencia.
+
+### En las pruebas y el repositorio
+- `pruebas/navegador/auditoria6.mjs` y `pruebas/cadena/pruebas.py`, nuevas, con un paso en los flujos.
+- Una sola versión de Node en los flujos, la 22: la 20 no tiene soporte desde abril de 2026 (H23).
+- Archivadas la prueba del cliente del IECA y su configuración, que `datos/comprobaciones.json` nombraba y no estaban (H14).
+- El README explica por qué hay 461 indicadores y el comprobador cuenta 482 series (H13).
+- La prueba de la portada no sirve los datos hasta que se ha pulsado «Entrar en el atlas». Antes esperaba dos segundos y, con la máquina cargada, el resultado dependía de lo que tardara el clic (H24).
+
 ## 1.5.1, 23 de diciembre de 2026
 
 Página pública: versión del artefacto que publica esta entrada (su número va en el mensaje del commit). Recoge lo publicado después de la etiqueta v1.5.0 (commit 087d630), en las PR 45 a 48. Entre todos los niveles hay 1.532.426 valores publicados donde había 1.417.373, sin contar elecciones. No se pierde ninguno, y de los que había cambian 49: 28 recuentos de viviendas alquiladas, que pasan a enteros, y 21 cotas que se redondeaban hacia el lado contrario.

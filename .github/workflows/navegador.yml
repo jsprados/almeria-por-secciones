@@ -69,6 +69,9 @@ jobs:
       - name: Fuentes del pie y sus enlaces
         if: always() && steps.dependencias.outcome == 'success'
         run: node fuentes.mjs --dir ../.. --out fuentes.json
+      - name: Arreglos de la Auditoría 6, uno por hallazgo
+        if: always() && steps.dependencias.outcome == 'success'
+        run: node auditoria6.mjs --dir ../.. --out auditoria6.json
       - name: Comparación con la versión anterior (informativa)
         if: always() && steps.dependencias.outcome == 'success'
         env:
@@ -100,5 +103,6 @@ jobs:
             pruebas/navegador/niveles.json
             pruebas/navegador/zona.json
             pruebas/navegador/fuentes.json
+            pruebas/navegador/auditoria6.json
             pruebas/navegador/comparacion.md
           if-no-files-found: ignore

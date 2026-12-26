@@ -40,6 +40,7 @@ const lee = p => p.evaluate(() => { const v = e => !!e && getComputedStyle(e).di
     boton: q('#entrar').innerText.trim(), enlace: q('#entrar').getAttribute('href'), texto: q('#portada').innerText, alt: q('#portada-mapa').alt, imagen: q('#portada-mapa').currentSrc.split('/').pop(),
     pulsado: q('#portada-idio [aria-pressed=true]').dataset.lang, h1: q('header.top h1').innerText }; });
 const DESTINO = /^#inicio-rnp-provincia-04-(\d{4})$/, PORTADA = /^portada.*\.webp$/;
+let sirveDatos; const pulsado = new Promise(ok => { sirveDatos = ok; });
 
 await Promise.all([
   // 1, 2 y 5
@@ -106,14 +107,15 @@ await Promise.all([
     mal(s.portada && s.boton === 'Enter the atlas' && /\?lang=en$/.test(s.url), `el selector de la portada no cambia el idioma: ${JSON.stringify([s.boton, s.url])}`);
     await p.reload(); await estable(p); mal((await lee(p)).boton === 'Enter the atlas', 'al recargar se pierde el idioma elegido en la portada');
   }),
-  // 6
+  // 6: los datos no se sirven hasta que se ha pulsado. Con una espera fija de dos segundos, el resultado dependía de la carga de la
+  // máquina: con las 19 páginas de esta prueba abiertas a la vez, el clic podía llegar después que los datos
   con('entrada temprana', async p => {
     await p.goto(RAIZ, { waitUntil: 'commit' }); await p.waitForFunction(() => typeof PORTADA !== 'undefined');
-    await p.click('#entrar'); const a = await p.evaluate(() => [enPortada(), document.getElementById('status').innerText]);
-    mal(!a[0] && /^Cargando/.test(a[1]), `antes de cargar, el clic no enseña el atlas cargando: ${JSON.stringify(a)}`);
+    await p.click('#entrar'); await p.waitForFunction(() => !enPortada()); const a = await p.evaluate(() => [!!M, document.getElementById('status').innerText]);
+    mal(!a[0] && /^Cargando/.test(a[1]), `antes de cargar, el clic no enseña el atlas cargando: ${JSON.stringify(a)}`); sirveDatos();
     await p.waitForFunction(() => document.querySelector('#head .big'), null, { timeout: 30000 }); await estable(p); const e = r.temprana = await lee(p);
     mal(DESTINO.test(e.url.replace('/index.html', '')) && e.unidad === 'Provincia de Almería' && e.pestana === 'inicio', `tras cargar no queda el inicio de la provincia: ${JSON.stringify([e.url, e.unidad, e.pestana])}`);
-  }, {}, async ctx => ctx.route('**/datos/unidades.json', async q => { await new Promise(z => setTimeout(z, 2000)); await q.fallback(); })),
+  }, {}, async ctx => ctx.route('**/datos/unidades.json', async q => { await pulsado; await q.fallback(); })),
   // 7: ventanas habituales; los altos son los que deja libres el navegador
   ...[[1920, 950], [1366, 650], [1280, 900], [1024, 700], [960, 900], [768, 950], [720, 800], [844, 340], [667, 331], [414, 720], [390, 664], [375, 553], [320, 480]].map(([width, height], k) => con(`${width} × ${height}`, async p => {
     for (const q of ['', '?lang=en']) {

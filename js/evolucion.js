@@ -12,7 +12,7 @@ function marcas(lo,hi){const r=hi-lo||Math.abs(hi)||1,e=Math.pow(10,Math.floor(M
  lo/p)*p,b=Math.ceil(hi/p)*p,t=[];for(let v=a;v<=b+p/2;v+=p)t.push(+v.toFixed(10));return {t,p}}
 // decimales que hacen falta para escribir las marcas sin redondearlas: con paso 2,5, la de 22,5 no puede leerse 23
 const decPaso=p=>{let d=0;while(d<4&&Math.abs(p*10**d-Math.round(p*10**d))>1e-6)d++;return d};
-const unidadEje=I=>I.f===eur?' €':I.f===pct||I.pp?' %':I.u==='años'?' años':I.u==='veces'?' veces':'';
+const unidadEje=I=>I.f===eur?' €':I.f===pct||I.pp&&/%/.test(I.u)?' %':I.u==='años'?' años':I.u==='veces'?' veces':'';
 function resumenEstados(sts,ys){const g={};sts.forEach((x,i)=>{if(x==='ok')return;const k=x==='ci'||x==='cs'?'acotada':x==='oc'?'oculta':x==='nc'?`no calculable`:x==='np'?`no procede`:`sin dato`;(g[k]??=[]).push(ys[i])});return Object.entries(g).map(([k,a])=>{const t=todosAnios(a)?tramos(a.map(Number)):a.map(perC);return `${k} ${t.length===1&&t[
  0].includes(' a ')?'de '+t[0]:'en '+lista(t)}`}).join('; ')}
 // M15: control «Comparar con otra unidad»: lista de todas las unidades, con su nivel; la elección viaja en la dirección (~v=)
@@ -22,7 +22,7 @@ let CMPI=null;
 function cmpEngancha(fn){const q=$('cmpq');if(!q)return;
  if(!$('cmpl')){const d=document.createElement('datalist');d.id='cmpl';document.body.appendChild(d)}
  if(!CMPI){CMPI=new Map();for(const c of Object.keys(U))CMPI.set(cmpNom(c).toLowerCase(),c);$('cmpl').innerHTML=[...Object.keys(U)].sort((a,b)=>nmINE(a).localeCompare(nmINE(b),'es')).map(c=>`<option value="${esc(cmpNom(c))}"></option>`).join('')}
- const pon=v=>{const f={id:v?'cmpx':'cmpq'};CMPV=v;try{history.replaceState(null,'','#'+H())}catch(e){}if(fn)Promise.resolve(fn()).then(()=>reFoco(f));else{evolucion();reFoco(f)}};
+ const pon=v=>{const f={id:v?'cmpx':'cmpq'};CMPV=v;marcaH();if(fn)Promise.resolve(fn()).then(()=>reFoco(f));else{evolucion();reFoco(f)}};
  const ap=()=>{const t=q.value.trim().toLowerCase();if(!t){pon(null);return}const c=CMPI.get(t)||(U[q.value.trim()]?q.value.trim():null)||[...CMPI].find(([k])=>k.startsWith(t))?.[1];
   if(!c){$('cmpe').textContent='No encuentro esa unidad: elige una de la lista.';return}if(c===S.c){$('cmpe').textContent='Es la unidad elegida: elige otra.';return}pon(c)};
  $('cmpa').onclick=ap;q.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ap()}};q.onchange=()=>{if(CMPI.get(q.value.trim().toLowerCase()))ap()};
@@ -62,7 +62,7 @@ function evolucion(){
  const pts=ser.flatMap(x=>[...x.v.filter(v=>v!=null),...x.cot.filter(Boolean).map(r=>r[0])]);
  const lg=`<ul class="leg">${ley.map(x=>`<li>${x.tz!=null?muestraT(x.col,x.tz):`<span class="sw" style="background:${x.col};border:2px solid ${x.col}"></span>`}<span>${esc(x.txt)}</span><small></small></li>`).join('')}</ul>`+cmpCtl();
  if(XS.length<2||!pts.length){box.innerHTML=`<h2>Evolución</h2>${lg}<p class="meta">Sin serie de varios años para esta unidad e indicador: algunos indicadores solo se publican o se ofrecen para un año, y en algunos años un agregado propio no llega al 95 % de la población cubierta.</p>`;if($(`calc-e`))$(`calc-e`).innerHTML='';cmpEngancha();return}
- box.innerHTML=`<h2>Evolución, ${esc(perC(XS[0]))} a ${esc(perC(XS[XS.length-1]))}</h2>${lg}<div class="fig"><svg id="evs" role="img" aria-label="Evolución ${esc(deX(sujeto(S.i)[0]))}; los valores de cada línea están en la tabla de datos que sigue al gráfico"></svg></div><p class="meta">${I.elec?`Recuentos oficiales de cada convocatoria (${esc(ind().src[0].fu)}) y sumas propias a partir de ellos`:`Valores publicados por el INE o agregados propios a partir de ellos`}. Círculo hueco: cota (≤ o ≥), sin unir a la línea; en blanco, los años ocultos o sin dato.</p>${tablaEv(I,XS,ser,dos)}`;cmpEngancha();
+ box.innerHTML=`<h2>Evolución, ${esc(perC(XS[0]))} a ${esc(perC(XS[XS.length-1]))}</h2>${lg}<div class="fig"><svg id="evs" role="img" aria-label="Evolución ${esc(deX(sujeto(S.i)[0]))}; los valores de cada línea están en la tabla de datos que sigue al gráfico"></svg></div><p class="meta">${I.elec?`Recuentos oficiales de cada convocatoria (${esc(ind().src[0].fu)}) y sumas propias a partir de ellos`:`Valores publicados por el INE o agregados propios a partir de ellos`}. Círculo hueco: cota (≤ o ≥), sin unir a la línea; en blanco, los años ocultos o sin dato.</p>${tablaEv(I,XS,ser,dos)}`;desborda(box);cmpEngancha();
  if($('calc-e'))$('calc-e').innerHTML=`<p><b>Evolución.</b> ${dos?`${lista(I.src.map(x=>fteC(x,'')))} miden poblaciones distintas (${I.src.map(x=>QUE_MIDE[x.g]).join('; ')}), así que sus valores no se encadenan: cada fuente lleva su propia línea, ${lista(I.src.map((x,i)=>`${TRAZON[i]} la del ${fteC(x,'')}`))}. `:''}Colores fijos por papel: la unidad elegida, en el color de acento; ${listaC([...new Set([...ALL].reverse().map(l=>LV[
  l].intermedio).filter(Boolean))].map(l=>`${art(l)} ${cto(l)}`),'o')} que la contiene, en tinta; ${art(RAIZ)} ${cto(RAIZ)}, en azul${CMPV&&U[CMPV]?`; ${esc(nm(CMPV))}, la unidad comparada, en morado (no tiene por qué contener ni estar contenida en la elegida)`:''}. ${I.elec?`Recuentos oficiales de cada convocatoria (${esc(ind().src[0].fu)}) y sumas propias a partir de ellos`:`Valores publicados por el INE o agregados propios a partir de ellos`}; los años con cota se marcan con un círculo hueco y los ocultos o sin dato quedan en blanco. ${ANUAL.includes(u.l)?`La serie de ${listaC(ANUAL.map(l=>`${uno(l)} ${cto(l)}`),'o')} sigue a su código: su contorno ha podido cambiar entre años.`:''}</p>`;
  // serie que la fuente parte en un periodo (manifiesto: corte): la línea no une lo de antes con lo de después
@@ -148,7 +148,7 @@ function setF(){F=FB.slice();FI={...FI0};FF={...FF0};FS.xo=[];const xs=[...new S
  for(const q of xs){const k=q.slice(2),o=FXK(k);if(!o){FS.xo.push(k);continue}F.push([q,o.y,o.t]);FI[q]=IND[k];FF[q]=o.f}FY=Object.fromEntries(F.map(([k,y])=>[k,y]))}
 // filtros de Buscar: uno por nivel marcado «filtro» en el registro, con su clave de pertenencia
 let FS={l:'municipio',fx:Object.fromEntries(NIV.filter(n=>n.filtro).map(n=>[n.clave,''])),q:[{k:'',op:'ge',a:null,b:null}],y:'y',sort:'rnp',dir:-1,xo:[]};
-const fnum=v=>v==null?'':nf(v,v%1?2:0);
+const fnum=v=>v==null?'':hoja(nf(v,v%1?2:0));
 async function buscar(foco){
  // E8: el ámbito de Buscar sigue al de la barra hasta que se aplica uno propio
  if(!FS.propio&&S.l!==RAIZ&&ALL.includes(S.l))FS.l=S.l;
@@ -206,9 +206,9 @@ function res(){
  const qk=[...new Set(qs.map(q=>q.k))],COL=[...qk.map(k=>F.find(f=>f[0]===k)),...F.filter(f=>!qk.includes(f[0]))];
  const th=(k,t,r)=>`<th scope="col" class="${r?'r':''}" aria-sort="${FS.sort===k?(FS.dir>0?'ascending':'descending'):'none'}"><button type="button" data-s="${k}">${esc(t)}${FS.sort===k?(FS.dir>0?' ▲':' ▼'):''}</button></th>`;
  $('ft').innerHTML=`<thead><tr><th scope="col">Código</th>${th('n','Unidad')}${COL.map(([k,y,t])=>th(k,t,1)).join('')}</tr></thead><tbody>${FR.map(c=>`<tr><td>${esc(c)}</td><td><button type="button" class="ch" data-c="${esc(c)}">${esc(nm(c))}</button></td>${COL.map(([k])=>`<td class="r">${esc(fmt(FI[k],fr(k,lv,c)))}</td>`).join('')}</tr>`).join('')}</tbody>`;
- const ent=qs.map(q=>{const t=F.find(f=>f[0]===q.k)[2];return `${t} ${q.op==='bt'?`entre ${fnum(Math.min(q.a,q.b))} y ${fnum(Math.max(q.a,q.b))}`:`${FOPT[q.op]} ${fnum(q.a)}`}`});
+ const ent=qs.map(q=>{const t=F.find(f=>f[0]===q.k)[2],v=x=>fnum(x).replace('-','−');return `${t} ${q.op==='bt'?`entre ${v(Math.min(q.a,q.b))} y ${v(Math.max(q.a,q.b))}`:`${FOPT[q.op]} ${v(q.a)}`}`});
  const inc=FS.q.filter(q=>(q.k||q.a!=null)&&!fcomp(q)).length;
- $('fm').textContent=`${FR.length} de ${cs.length} ${PL[lv]} ${qs.length?'cumplen las condiciones':'en el ámbito (sin condiciones aplicadas)'}${ne?`; ${ne} no se ${ne===1?'puede':'pueden'} evaluar (${[[NE.cota,'con cota'],[NE.oculto,'con valor oculto por secreto estadístico'],[NE.otro,'sin dato (o no calculable, o no procede)']].filter(x=>x[0]).map(([n,t])=>`${n} ${t}`).join('; ')})`:''}.${ent.length?` Condiciones aplicadas${ent.length>1?(Y?', todas a la vez':', basta una'):''}: ${ent.join(Y?'; y ':'; o ')}.`:''}${inc?` ${inc===1?'Una condición está incompleta y no se aplica':inc+' condiciones están incompletas y no se aplican'}.`:''}`;
+ $('fm').textContent=`${FR.length} de ${cs.length} ${PL[lv]} ${qs.length?`${FR.length===1?'cumple':'cumplen'} las condiciones`:'en el ámbito (sin condiciones aplicadas)'}${ne?`; ${ne} no se ${ne===1?'puede':'pueden'} evaluar (${[[NE.cota,'con cota'],[NE.oculto,'con valor oculto por secreto estadístico'],[NE.otro,'sin dato (o no calculable, o no procede)']].filter(x=>x[0]).map(([n,t])=>`${n} ${t}`).join('; ')})`:''}.${ent.length?` Condiciones aplicadas${ent.length>1?(Y?', todas a la vez':', basta una'):''}: ${ent.join(Y?'; y ':'; o ')}.`:''}${inc?` ${inc===1?'Una condición está incompleta y no se aplica':inc+' condiciones están incompletas y no se aplican'}.`:''}`;
  $('ft').querySelector('thead').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.s;if(FS.sort===k)FS.dir=-FS.dir;else{FS.sort=k;FS.dir=k==='n'?1:-1}res();$('ft').querySelector(`button[data-s="${k}"]`)?.focus()};
  // T06c: el resultado abre el bloque de la primera condición aplicada (o de la columna ordenada), no siempre Renta
  $('ft').querySelector('tbody').onclick=e=>{const b=e.target.closest('button');if(b){const k0=qs[0]?.k||(FS.sort!=='n'&&FY[FS.sort]?FS.sort:'rnp'),ki=k0==='cpob'?'pob':k0.replace(/^x:/,''),B=BLK.find(x=>x.ind&&x.ind.includes(ki))||BLK.find(x=>x.k==='renta');S.c=b.dataset.c;S.l=lv;S.b=B.k;S.i=B.ind.includes(ki)?ki:'rnp';go()}};
@@ -218,4 +218,4 @@ const fuF=g=>{const fs=F.filter(([k])=>MF(FF[k]).fuente===g);return `(${[...new 
 const FUN={adrh:'INE, Atlas de distribución de renta de los hogares',censo:'INE, Censo Anual de Población',vt:'INE, estadística experimental de viviendas turísticas'};
 const fuentesF=()=>Object.keys(FUN).filter(g=>F.some(([k])=>MF(FF[k]).fuente===g)).map(g=>`${FUN[g]} ${fuF(g)}`).join('; ');
 async function copy(){const lv=FS.l,t=['Código\tUnidad\t'+F.map(f=>f[2]).join('\t'),...FR.map(c=>[c,nm(c),...F.map(([k])=>fmt(FI[k],fr(k,lv,c)))].join('\t'))].join('\n')+`\nFuentes: ${fuentesF()}. Seccionado cedido por el Instituto Nacional de Estadística.`;
- await copiar(t,'fm',FR.length+' filas copiadas, listas para pegar en una hoja de cálculo.')}
+ await copiar(t,'fm',filasC(FR.length))}

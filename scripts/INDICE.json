@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-23",
+ "generado": "2026-12-26",
  "nota": "«nombra» = el script contiene el nombre del fichero como literal: puede escribirlo o solo leerlo. No es una prueba de que lo genere.",
  "scripts": [
   {
@@ -1440,6 +1440,15 @@
    "nombra_geo": []
   },
   {
+   "ruta": "scripts/atlas-ieca/tests/test_badea.py",
+   "origen": "/mnt/project-files/atlas-ieca/tests/test_badea.py",
+   "sha256": "065d8b467c05d1eb064d5ee45f1d6bce4e3f6e96848bbb10e53b228dd87a5702",
+   "lineas": 84,
+   "descripcion": "Pruebas contra la API real de BADEA (requieren red hacia www.juntadeandalucia.es).",
+   "nombra_datos": [],
+   "nombra_geo": []
+  },
+  {
    "ruta": "scripts/atlas-llegada/scripts/build_llegada.py",
    "origen": "/mnt/project-files/atlas-llegada/scripts/build_llegada.py",
    "sha256": "14019e7200a1abdfd876dccfcadde189747555bc31afcc63cc574faa45c5b38b",
@@ -2686,8 +2695,8 @@
   {
    "ruta": "scripts/atlas-p14/glosario_fuente.py",
    "origen": "repositorio (fase P14)",
-   "sha256": "75764e051e648cf12cb3452dd9c2f991db0e65103bb86aa3e675b25cb1dc62e1",
-   "lineas": 158,
+   "sha256": "8d0babe991259a7ba40057885c628ce4c08c4457d89a1db36e8bfb7d576c7b53",
+   "lineas": 165,
    "descripcion": "Almería por secciones · fase P14 (plan de mejora del 18-12-2026)",
    "nombra_datos": [
     "est",

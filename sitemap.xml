@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Las dos direcciones que un buscador puede distinguir: la portada en español y en inglés. Las vistas (#…) no son direcciones aparte. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+ <url>
+  <loc>https://atlasalmeria.es/</loc>
+  <xhtml:link rel="alternate" hreflang="es" href="https://atlasalmeria.es/"/>
+  <xhtml:link rel="alternate" hreflang="en" href="https://atlasalmeria.es/?lang=en"/>
+  <xhtml:link rel="alternate" hreflang="x-default" href="https://atlasalmeria.es/"/>
+ </url>
+ <url>
+  <loc>https://atlasalmeria.es/?lang=en</loc>
+  <xhtml:link rel="alternate" hreflang="es" href="https://atlasalmeria.es/"/>
+  <xhtml:link rel="alternate" hreflang="en" href="https://atlasalmeria.es/?lang=en"/>
+  <xhtml:link rel="alternate" hreflang="x-default" href="https://atlasalmeria.es/"/>
+ </url>
+</urlset>

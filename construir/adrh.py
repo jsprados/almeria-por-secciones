@@ -26,6 +26,9 @@ CD = 'Conceptos demógraficos'
 
 # unidad esperada por la definición del indicador (para avisar si la etiqueta del INE la contradice)
 EURO, PCT, PERS, ANIOS_U, IND = 'Euros', 'Porcentaje', 'Personas', 'Años', 'Número'
+# El INE rotula como «Porcentaje» series de euros, años o personas: es un error suyo conocido y queda en un aviso. Otra unidad
+# distinta de la esperada (miles de euros, por ejemplo) para la cadena.
+UNIDAD_EQUIVOCADA = PCT
 
 UMBRAL_FIJO = {'u5': '5.000', 'u75': '7.500', 'u10': '10.000'}
 UMBRAL_REL = {'r40': 'debajo 40%', 'r50': 'debajo 50%', 'r60': 'debajo 60%',
@@ -124,15 +127,19 @@ def niveles_ine(series_por_tabla, todos, dibujadas=None):
             raise ValueError(f'{k}: ninguna serie casa con el filtro {sp["filtro"]}')
         tp = TABLAS_PROVINCIA.get(sp['tabla'])
         if tp and tp in series_por_tabla and not sp.get('solo_dibujadas') and anios == todos:
-            hits = [fila for nivel, cod, dims, unidad, fila in series_por_tabla[tp]
+            hits = [(unidad, fila) for nivel, cod, dims, unidad, fila in series_por_tabla[tp]
                     if all(dims.get(a) == b for a, b in sp['filtro'].items())]
             if len(hits) != 1:
                 raise ValueError(f'{k}: {len(hits)} series de la provincia en la tabla {tp}')
-            r = [list(hits[0].get(y, [None, 'sin_dato'])) for y in anios]
+            etiquetas[hits[0][0]] += 1
+            r = [list(hits[0][1].get(y, [None, 'sin_dato'])) for y in anios]
             if sp.get('transforma') == 'complemento_100':
                 r = [_complemento_100(c) for c in r]
             V['provincia'] = {PROVINCIA: r}
         otras = {u: n for u, n in etiquetas.items() if u != sp['unidad']}
+        if set(otras) - {UNIDAD_EQUIVOCADA}:
+            raise ValueError(f'{k}: la tabla {sp["tabla"]} trae {otras} y por la definición del indicador son {sp["unidad"]}. Hay que ver '
+                             'si el INE ha cambiado la unidad de los valores')
         if otras:
             avisos[k].append(f'etiqueta de unidad del INE {otras} distinta de la esperada por la definición ({sp["unidad"]})')
         out[k] = V
