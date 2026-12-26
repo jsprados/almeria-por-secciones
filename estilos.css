@@ -142,6 +142,7 @@ svg.sw{display:block}svg.sw.tz{border:0}
 .rk .n{overflow-wrap:anywhere;line-height:1.25}.rk .p{color:var(--mute);text-align:right}.rk .v{text-align:right;white-space:nowrap}
 .rk .t{height:10px;background:light-dark(#efebe6,#2c2824)}.rk .t i{display:block;height:100%;background:var(--ink);opacity:.72}
 .rk li.on .n{font-weight:700;color:var(--acc)}.rk li.on .t i{background:var(--acc);opacity:1}
+.rk .t.neg{position:relative}.rk .t.neg::after{content:'';position:absolute;left:var(--cero);top:-2px;bottom:-2px;border-left:1px solid var(--ink)}
 .rk .t i.c{background:repeating-linear-gradient(45deg,var(--ink) 0 3px,transparent 3px 5px)}.rk li.on .t i.c{background:repeating-linear-gradient(45deg,var(--acc) 0 3px,transparent 3px 5px)}
 .rk .gap{color:var(--mute);text-align:center;font-size:13px;padding:2px 0}
 .rkf{margin:0 0 8px}

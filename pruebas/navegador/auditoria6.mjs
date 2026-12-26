@@ -340,6 +340,19 @@ PRUEBAS.H37 = { t: 'La diferencia entre dos trayectorias se escribe con un solo 
   debe(r.todas[0] > 5000 && !r.todas[1], `${r.todas[1]} de ${r.todas[0]} comparaciones mal escritas, como «${r.todas[2]}»`); return r;
 }) };
 
+// ---------- H38: la barra de cada fila del ranking mide su valor desde el cero, a la izquierda si es negativo
+PRUEBAS.H38 = { t: 'Las barras del ranking salen del cero y miden su valor, también con valores negativos', f: async () => {
+  const r = {};
+  for (const [v, negativos] of [['#umbrales-bps-eracis-ZD049021-2024', true], ['#trayect-itdif-municipio-04902-2024', true], ['#renta-rnp-municipio-04013-2024', false]]) r[v] = await con(v, async p => {
+    const F = await p.evaluate(() => [...document.querySelectorAll('#rk li button')].map(b => { const t = b.querySelector('.t'), i = t.querySelector('i'), T = t.getBoundingClientRect(), I = i.getBoundingClientRect(), n = +b.querySelector('.v').textContent.replace(/[^\d,−-]/g, '').replace('−', '-').replace(',', '.'); return { n, ini: (I.left - T.left) / T.width, fin: (I.right - T.left) / T.width }; }));
+    const mx = Math.max(0, ...F.map(f => f.n)), mn = Math.min(0, ...F.map(f => f.n)), an = mx - mn, cero = -mn / an; // la lista enseña los extremos, así que el máximo y el mínimo están en ella
+    debe(F.length > 5 && F.some(f => f.n < 0) === negativos, `${v}: ${F.length} filas, no hay lo que había que comprobar`);
+    const mal = F.filter(f => Math.abs(f.ini - (cero + Math.min(f.n, 0) / an)) > .03 || Math.abs(f.fin - (cero + Math.max(f.n, 0) / an)) > .03);
+    debe(!mal.length, `${v}: ${mal.length} de ${F.length} barras no miden su valor; la de ${mal[0]?.n} va del ${Math.round(100 * mal[0]?.ini)} al ${Math.round(100 * mal[0]?.fin)} % del hueco`); return F.length;
+  });
+  return r;
+} };
+
 // ---------- H09: buscadores y direcciones que no existen
 PRUEBAS.H09 = { t: 'robots.txt, sitemap.xml, hreflang y página 404 propia, coherentes entre sí', f: async () => {
   const r = {}, lee = f => { debe(fs.existsSync(path.join(DIR, f)), `falta ${f}`); return fs.readFileSync(path.join(DIR, f), 'utf8'); }, rob = lee('robots.txt'), map = lee('sitemap.xml'), nf = lee('404.html');
