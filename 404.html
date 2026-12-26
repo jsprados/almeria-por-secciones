@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Página no encontrada · ATLAS ALMERÍA</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/icono.svg" type="image/svg+xml">
+<!-- La sirve GitHub Pages cuando una dirección no existe, a cualquier profundidad: por eso no usa rutas relativas ni otros ficheros. -->
+<style>
+:root{color-scheme:light dark;--bg:#e7e4df;--pan:#fff;--ink:#141210;--mute:#5c5650;--line:#cfc9c1;--acc:#c8371e}
+@media(prefers-color-scheme:dark){:root{--bg:#171513;--pan:#221f1c;--ink:#f1ede7;--mute:#a9a298;--line:#3a3530;--acc:#ff7a5c}}
+*{box-sizing:border-box}
+body{margin:0;padding:max(6vh,24px) max(4vw,16px);background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,sans-serif}
+main{max-width:42rem;margin:0 auto;padding:clamp(20px,5vw,40px);background:var(--pan);border:1px solid var(--line);border-radius:8px}
+.n{margin:0 0 6px;font-weight:700;color:var(--mute)}
+h1{margin:0 0 14px;font-size:clamp(26px,5vw,34px);line-height:1.15;text-wrap:balance}
+a{color:inherit;text-underline-offset:3px}
+a:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.b{display:inline-block;margin:8px 0;padding:11px 20px;border-radius:6px;background:var(--ink);color:var(--pan);font-weight:700;text-decoration:none}
+li{padding:5px 0}
+.e{margin:22px 0 0;padding-top:16px;border-top:1px solid var(--line);color:var(--mute)}
+</style>
+</head>
+<body>
+<main>
+<p class="n">ATLAS ALMERÍA</p>
+<h1>Esta dirección no existe en el atlas</h1>
+<p>Puede que el enlace esté mal copiado o que el fichero haya cambiado de sitio. Todas las vistas se abren desde la portada: lo que distingue a cada una va en la dirección detrás de la almohadilla (#).</p>
+<p><a class="b" id="ir" href="/">Abrir el atlas</a></p>
+<ul>
+<li><a href="/#buscar-rnp-provincia-04-2024">Buscar unidades con condiciones</a></li>
+<li><a href="/#metodo-rnp-provincia-04-2024">Método, fuentes y cómo citar</a></li>
+<li><a href="https://github.com/jsprados/atlasalmeria.es">Datos y código en GitHub</a></li>
+</ul>
+<p class="e" lang="en">This address does not exist in the atlas. <a href="/?lang=en">Open the atlas in English</a>.</p>
+</main>
+<script>
+// si la dirección llevaba una vista (#renta-…), el botón la conserva
+if(location.hash.length>1){const a=document.getElementById('ir');a.href='/'+location.hash;a.textContent='Abrir esta vista en el atlas'}
+</script>
+</body>
+</html>

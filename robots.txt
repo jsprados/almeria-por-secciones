@@ -1,0 +1,5 @@
+# ATLAS ALMERÍA: todo se puede rastrear. Cada vista es un fragmento (#…) de la portada y no una dirección aparte.
+User-agent: *
+Allow: /
+
+Sitemap: https://atlasalmeria.es/sitemap.xml

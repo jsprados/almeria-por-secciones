@@ -101,6 +101,9 @@ atlasalmeria.es/
 ├── fondo/            # índice y 67 teselas .webp de fondo cartográfico
 ├── vendor/           # Leaflet 1.9.4 y tipografía Schibsted Grotesk, alojados en el repositorio
 ├── compartir.png     # imagen de la vista previa al compartir el enlace
+├── 404.html          # página de atlasalmeria.es para una dirección que no existe
+├── robots.txt        # para los buscadores: qué se rastrea y dónde está sitemap.xml
+├── sitemap.xml       # las dos direcciones de la página, en español y en inglés
 ├── datos-abiertos/   # tablas CSV: series por sección y equivalencias entre seccionados
 ├── construir/        # cadena que regenera los datos desde las fuentes con una orden
 ├── herramientas/     # comprobador de integridad, comprobador de los enlaces a las fuentes, vigilancia de las fuentes y generador de las imágenes de la portada y de compartir
@@ -109,7 +112,7 @@ atlasalmeria.es/
 └── .github/          # comprobaciones, vigilancia semanal y actualización de datos
 ```
 
-La página solo usa las nueve primeras entradas. Sin dependencias que instalar ni paso de compilación. Leaflet 1.9.4 y la tipografía van en [`vendor/`](vendor/LEEME.md), así que la página no pide nada a otros sitios.
+La página solo usa las nueve primeras entradas; `404.html`, `robots.txt` y `sitemap.xml` solo sirven en atlasalmeria.es y no hacen falta en otra copia. Sin dependencias que instalar ni paso de compilación. Leaflet 1.9.4 y la tipografía van en [`vendor/`](vendor/LEEME.md), así que la página no pide nada a otros sitios.
 
 ## Uso en local
 

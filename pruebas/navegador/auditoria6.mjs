@@ -306,6 +306,30 @@ PRUEBAS.H27 = { t: 'El eje del índice de precios no dice «%» y las brechas en
   return r;
 }) };
 
+// ---------- H09: buscadores y direcciones que no existen
+PRUEBAS.H09 = { t: 'robots.txt, sitemap.xml, hreflang y página 404 propia, coherentes entre sí', f: async () => {
+  const r = {}, lee = f => { debe(fs.existsSync(path.join(DIR, f)), `falta ${f}`); return fs.readFileSync(path.join(DIR, f), 'utf8'); }, rob = lee('robots.txt'), map = lee('sitemap.xml'), nf = lee('404.html');
+  debe(/^Sitemap: https:\/\/atlasalmeria\.es\/sitemap\.xml$/m.test(rob) && !/^Disallow: *\S/mi.test(rob), 'robots.txt no lleva al mapa del sitio o cierra el paso');
+  // el mapa del sitio y la página declaran lo mismo: cada idioma, su dirección canónica y todas las alternativas, incluida la suya
+  for (const [q, url] of [['', 'https://atlasalmeria.es/'], ['?lang=en', 'https://atlasalmeria.es/?lang=en']]) {
+    const [pag, sit] = await con(q, p => p.evaluate(([x, u]) => {
+      const D = new DOMParser().parseFromString(x, 'text/xml'); if (D.querySelector('parsererror')) throw new Error('sitemap.xml no se puede leer');
+      const alt = L => [...L].map(l => l.getAttribute('hreflang') + ' ' + l.getAttribute('href')).sort(), U = [...D.getElementsByTagName('url')].find(e => e.querySelector('loc').textContent === u);
+      return [{ canonica: [...document.querySelectorAll('link[rel=canonical]')].map(l => l.href), alt: alt(document.querySelectorAll('link[rel=alternate][hreflang]')) }, U && alt(U.getElementsByTagNameNS('http://www.w3.org/1999/xhtml', 'link'))]; }, [map, url]));
+    debe(pag.canonica.join() === url, `«/${q}» declara como canónica ${pag.canonica.join(' y ') || 'ninguna'}, no ${url}`);
+    debe(sit && pag.alt.join() === sit.join() && pag.alt.length === 3 && pag.alt.some(a => a.endsWith(' ' + url)), `«/${q}»: la página declara [${pag.alt.join(', ')}] y el mapa del sitio [${(sit || []).join(', ')}]`); r['/' + q] = pag;
+  }
+  // GitHub Pages sirve 404.html en la dirección pedida, a cualquier profundidad: los enlaces no pueden depender de ella
+  r['404'] = await con('', async p => {
+    await p.goto('http://atlas.test/almeria-por-secciones/no/existe.html#renta-rnp-municipio-04013-2024');
+    const x = await p.evaluate(() => ({ titulo: document.title, h1: document.querySelector('main h1').textContent, sobra: document.documentElement.scrollWidth - document.documentElement.clientWidth, enlaces: [...document.links].map(a => a.href) }));
+    debe(/ATLAS ALMERÍA/.test(x.titulo) && x.h1 && x.sobra <= 0, `la página 404 no se entiende: ${JSON.stringify(x)}`); debe(x.enlaces[0] === 'http://atlas.test/#renta-rnp-municipio-04013-2024', `el botón pierde la vista pedida: ${x.enlaces[0]}`);
+    debe(x.enlaces.every(a => /^http:\/\/atlas\.test\/(\?lang=en)?(#|$)|^https:\/\/github\.com\//.test(a)), `enlaces que dependen de dónde se pidió: ${x.enlaces.join(', ')}`);
+    for (const a of x.enlaces.filter(a => a.includes('/#'))) { await p.goto('about:blank'); await p.goto(a.replace('/#', '/index.html#')); await estable(p); const e = await p.evaluate(() => [H(), $('wl').textContent.trim()]); debe('#' + e[0] === new URL(a).hash && !e[1], `${a} abre #${e[0]} con el aviso «${e[1]}»`); }
+    return x; }, { ancho: 360, alto: 740, antes: ctx => ctx.route('**/no/existe.html*', q => q.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: nf })) });
+  return r;
+} };
+
 // ---------- ejecución: de dos en dos, para no cargar la máquina
 const otras = SOLO.filter(k => !PRUEBAS[k]); if (otras.length) { console.error(`No hay ninguna prueba ${otras.join(', ')}.`); process.exit(2); }
 const lista = Object.entries(PRUEBAS).filter(([k]) => !SOLO.length || SOLO.includes(k)), res = {}; let i = 0;

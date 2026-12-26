@@ -6,7 +6,9 @@
 <title>ATLAS ALMERÍA: Estadísticas interactivas por sección censal</title>
 <meta name="description" content="Atlas estadístico de la provincia de Almería por sección censal: renta, desigualdad, población, estudios, empleo, alquiler, vivienda turística, actividad económica y elecciones, con datos oficiales del INE, el IECA, los ministerios del Interior y de Vivienda y la Junta de Andalucía.">
 <meta name="author" content="Juan Sebastián Fernández-Prados">
-<link rel="canonical" href="https://atlasalmeria.es/">
+<link rel="alternate" hreflang="es" href="https://atlasalmeria.es/">
+<link rel="alternate" hreflang="en" href="https://atlasalmeria.es/?lang=en">
+<link rel="alternate" hreflang="x-default" href="https://atlasalmeria.es/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="es_ES">
 <meta property="og:site_name" content="ATLAS ALMERÍA">
@@ -33,6 +35,9 @@ if(!location.hash.slice(1))document.documentElement.classList.add('en-portada');
 // H07 (Auditoría 6): mientras llegan los datos, la cabecera reserva el alto que va a ocupar (estilos.css, «.cargando»); go() quita la clase al llenarla
 document.documentElement.classList.add('cargando');document.documentElement.dataset.n=location.hash.split('-')[2]||'provincia';
 if(new URLSearchParams(location.search).get('lang')==='en')document.documentElement.classList.add('ingles');
+// H09 (Auditoría 6): es un solo fichero en dos idiomas y cada uno es su propia dirección canónica (con una sola, un buscador descarta la otra
+// y su hreflang). Va aquí y no escrita en el HTML porque depende de ?lang, y Google pide no cambiar con un guion la que ya venga escrita
+{const l=document.createElement('link');l.rel='canonical';l.href='https://atlasalmeria.es/'+(document.documentElement.classList.contains('ingles')?'?lang=en':'');document.head.append(l)}
 </script>
 <link rel="stylesheet" href="estilos.css">
 </head>
