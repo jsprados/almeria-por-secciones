@@ -353,6 +353,14 @@ PRUEBAS.H38 = { t: 'Las barras del ranking salen del cero y miden su valor, tamb
   return r;
 } };
 
+// ---------- H39: todo porcentaje se compara en puntos, que es lo que la página dice que hace
+PRUEBAS.H39 = { t: 'Todos los indicadores en porcentaje se comparan en puntos', f: async () => con('#nacion-np228-municipio-04902-2025', async p => {
+  const r = await p.evaluate(() => ({ frase: $('fr').textContent.replace(/\u00a0/g, ' '), tarjetas: [...document.querySelectorAll('#kp .dif')].map(e => e.textContent).filter(t => /respecto a este valor$/.test(t)), eje: [...document.querySelectorAll('#evb svg text')].map(t => t.textContent.trim()).filter(t => /^\d+([.,]\d+)?( ?%)?$/.test(t) && !/^20\d\d$/.test(t)) }));
+  debe(/ 20,07 %, 11,39 puntos por encima del de la provincia/.test(r.frase), `la frase dice «${r.frase}»`); debe(r.tarjetas.length && r.tarjetas.every(t => /: [+−][\d,]+ puntos respecto a este valor$/.test(t)), `las tarjetas dicen «${r.tarjetas.join('; ')}»`); debe(r.eje.length > 2 && r.eje.every(t => t.endsWith('%')), `el eje dice ${r.eje.join(', ')}`);
+  r.todos = await p.evaluate(() => { const L = Object.keys(IND).filter(k => /^%/.test(IND[k].u || '') && !IND[k].parte && !IND[k].elec); return [L.length, L.filter(k => !/ puntos$/.test(difer(k, [10, 0], [5, 0]).t))]; });
+  debe(r.todos[0] > 250 && !r.todos[1].length, `${r.todos[1].length} de ${r.todos[0]} indicadores en porcentaje se comparan de otra forma: ${r.todos[1].slice(0, 6).join(', ')}…`); return r;
+}) };
+
 // ---------- H09: buscadores y direcciones que no existen
 PRUEBAS.H09 = { t: 'robots.txt, sitemap.xml, hreflang y página 404 propia, coherentes entre sí', f: async () => {
   const r = {}, lee = f => { debe(fs.existsSync(path.join(DIR, f)), `falta ${f}`); return fs.readFileSync(path.join(DIR, f), 'utf8'); }, rob = lee('robots.txt'), map = lee('sitemap.xml'), nf = lee('404.html');
