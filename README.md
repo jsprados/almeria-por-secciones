@@ -104,7 +104,7 @@ atlasalmeria.es/
 ├── datos-abiertos/   # tablas CSV: series por sección y equivalencias entre seccionados
 ├── construir/        # cadena que regenera los datos desde las fuentes con una orden
 ├── herramientas/     # comprobador de integridad, comprobador de los enlaces a las fuentes, vigilancia de las fuentes y generador de las imágenes de la portada y de compartir
-├── pruebas/          # pruebas de la página en el navegador
+├── pruebas/          # pruebas de la página en el navegador y de la cadena con tablas de ejemplo
 ├── scripts/          # scripts con los que se hizo cada fase, archivados con su huella
 └── .github/          # comprobaciones, vigilancia semanal y actualización de datos
 ```
@@ -131,6 +131,12 @@ python3 herramientas/comprueba_repositorio.py
 ```
 
 Las pruebas de [`pruebas/navegador/`](pruebas/navegador/LEEME.md) abren la página en Chromium en cada cambio (`.github/workflows/navegador.yml`): 109 vistas fijas cuya leyenda tiene que sumar las unidades dibujadas, portada de entrada, accesibilidad (axe-core, WCAG 2.2 AA), ayuda, tablas, versión en inglés, recorridos guiados, buscador de calles, fuentes del pie, que cada indicador se ofrece en todos los niveles para los que hay datos y que una zona a medida da las cifras publicadas de los ámbitos que se pueden formar así.
+
+Las de [`pruebas/cadena/`](pruebas/cadena/pruebas.py) (Python 3, sin dependencias, menos de un segundo) comprueban con tablas de ejemplo que la cadena se para, y no da una cifra falsa, si el INE cambia una etiqueta, una nota o una unidad:
+
+```bash
+python3 pruebas/cadena/pruebas.py
+```
 
 Los enlaces de las fuentes que enseña el pie de la página están en [`datos/enlaces.json`](datos/enlaces.json), con lo que tiene que decir cada página de destino. `herramientas/comprueba_enlaces.py` (Python 3, sin dependencias; lee los PDF si `pdftotext` está instalado) los abre uno a uno y lo comprueba, para detectar tanto el enlace roto como el que ya lleva a otra página:
 

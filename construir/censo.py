@@ -27,6 +27,18 @@ import ine
 TABLAS = ['69106', '69107', '69109']
 JOVEN = [f'De {a} a {a + 4} años' for a in (0, 5, 10)]
 ADULTO = [f'De {a} a {a + 4} años' for a in range(15, 65, 5)]
+MAYOR = [f'De {a} a {a + 4} años' for a in range(65, 100, 5)] + ['100 y más años']
+# Todas las categorías que traen las tres tablas. Con otra cualquiera la cadena se para (comprueba_categorias): dejarla pasar
+# daría un cero donde hay población o sumaría a un grupo lo que es de otro.
+SEXOS = ('Total', 'Hombres', 'Mujeres')
+CATEGORIAS = {
+    '69106': {'Sexo': SEXOS, 'Nacionalidad': ('Total', 'Española', 'Extranjera')},
+    '69107': {'Sexo': SEXOS, 'Países': ('Total', 'España', 'Extranjero')},
+    '69109': {'Sexo': SEXOS, 'Nacionalidad': ('Total',), 'Grupos de edad': JOVEN + ADULTO + MAYOR, 'Semiintervalos de edad': MAYOR},
+}
+COMUNES = {'Totales de edad': ('Todas las edades',), 'Tipo de dato': ('Dato base',)}
+RECUENTOS = {'T': 'población total', 'EXT': 'extranjeros', 'H': 'hombres', 'M': 'mujeres', 'NX': 'nacidos en el extranjero',
+             'T9': 'todas las edades', 'A014': 'de 0 a 14 años', 'A1564': 'de 15 a 64 años', 'A65': 'de 65 y más años'}
 FUENTE = 'INE, Censo Anual de Población (CAP), resultados por secciones censales'
 
 # fichero: (tabla, indicador, unidad, numerador, denominador, factor, decimales, motivo D4, texto del derivado)
@@ -63,23 +75,49 @@ def series(ruta):
             if e != 'dato':
                 raise ValueError(f'{ruta}: {s.get("COD")} {x["Anyo"]} en estado {e}; el Censo Anual no lo traía al construir esta fase')
             fila[x['Anyo']] = x['Valor']
+        if s.get('T3_Unidad') != 'Personas':
+            raise ValueError(f'{ruta}: {s.get("COD")} viene en «{s.get("T3_Unidad")}» y no en personas')
         yield ine.NIVELES_INE[terr[0]], str(md[terr[0]]['Codigo']), dims, fila
+
+
+def series_conocidas(crudos, tabla):
+    """Las series de una de las tres tablas, si todas sus categorías son las que la cadena conoce."""
+    esperadas = {**CATEGORIAS[tabla], **COMUNES}
+    for lv, c, d, fila in series(os.path.join(crudos, f'{tabla}.json')):
+        for variable, nombre in d.items():
+            if nombre not in esperadas.get(variable, ()):
+                raise ValueError(f'tabla {tabla}: el INE trae «{nombre}» en «{variable}», que la cadena no conoce. Hay que ver si es una '
+                                 'etiqueta cambiada o una categoría nueva y decirlo en construir/censo.py (CATEGORIAS)')
+        yield lv, c, d, fila
+
+
+def comprueba_recuentos(R):
+    """Cada unidad y año tiene los nueve recuentos, y las partes suman el total en las tres tablas."""
+    for (lv, c), por_anio in R.items():
+        for y, r in por_anio.items():
+            faltan = [n for k, n in RECUENTOS.items() if k not in r]
+            if faltan:
+                raise ValueError(f'Censo Anual, {lv} {c}, {y}: faltan los recuentos de {", ".join(faltan)}')
+            for nombre, v in (('hombres y mujeres', r['H'] + r['M']), ('todas las edades', r['T9']),
+                              ('los grupos de edad', r['A014'] + r['A1564'] + r['A65'])):
+                if abs(v - r['T']) > 0.5:
+                    raise ValueError(f'Censo Anual, {lv} {c}, {y}: {nombre} suman {v:.0f} personas y la población es {r["T"]:.0f}')
 
 
 def recuentos(crudos):
     """{(nivel, código): {año: {variable: personas}}} de las tres tablas."""
     R = collections.defaultdict(lambda: collections.defaultdict(lambda: collections.defaultdict(float)))
-    for lv, c, d, fila in series(os.path.join(crudos, '69106.json')):
+    for lv, c, d, fila in series_conocidas(crudos, '69106'):
         sx, na = d.get('Sexo'), d.get('Nacionalidad')
         clave = {('Total', 'Total'): 'T', ('Total', 'Extranjera'): 'EXT', ('Hombres', 'Total'): 'H', ('Mujeres', 'Total'): 'M'}.get((sx, na))
         if clave:
             for y, v in fila.items():
                 R[(lv, c)][y][clave] += v
-    for lv, c, d, fila in series(os.path.join(crudos, '69107.json')):
+    for lv, c, d, fila in series_conocidas(crudos, '69107'):
         if d.get('Sexo') == 'Total' and d.get('Países') == 'Extranjero':
             for y, v in fila.items():
                 R[(lv, c)][y]['NX'] += v
-    for lv, c, d, fila in series(os.path.join(crudos, '69109.json')):
+    for lv, c, d, fila in series_conocidas(crudos, '69109'):
         if d.get('Sexo') != 'Total' or d.get('Nacionalidad', 'Total') != 'Total':
             continue
         g = d.get('Grupos de edad') or d.get('Semiintervalos de edad')
@@ -93,9 +131,10 @@ def recuentos(crudos):
                 r['A1564'] += v
             else:
                 r['A65'] += v
+    comprueba_recuentos(R)
     for k in R:
         for y, r in R[k].items():
-            r['DEP'] = r.get('A014', 0) + r.get('A65', 0)
+            r['DEP'] = r['A014'] + r['A65']
     return R
 
 
