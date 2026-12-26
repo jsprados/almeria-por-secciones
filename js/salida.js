@@ -114,12 +114,19 @@ try {
   for (const x of String(t).split(/\s+/)) { if (l && !cabe(l + ' ' + x)) { out.push(l); l = '' } l = l ? l + ' ' + x : x;
    while (l.length > 1 && !cabe(l)) { let k = l.length - 1; while (k > 1 && !cabe(l.slice(0, k))) k--; out.push(l.slice(0, k)); l = l.slice(k) } }
   if (l) out.push(l); return out };
+ // un SVG suelto, como imagen que se puede dibujar en el lienzo
+ const imagenSvg = async k => { const u = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(k)], { type: 'image/svg+xml' }));
+  try { const im = new Image(); im.src = u; await im.decode(); return im } finally { URL.revokeObjectURL(u) } };
+ // la muestra de la leyenda con trama es un SVG (swP, en js/mapa.js): se dibuja igual que en la página
+ const muestra = async sw => { const k = sw.cloneNode(true); k.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); k.setAttribute('width', 52); k.setAttribute('height', 24); k.setAttribute('preserveAspectRatio', 'none');
+  k.prepend($('pat').cloneNode(true)); return imagenSvg(k) };
  const dibujaMapa = async () => {
   const m = $('map'); if (!m) return null; const R = m.getBoundingClientRect(), W = Math.round(R.width), Hm = Math.round(R.height), sc = 2;
   const box = m.closest('.box') || DOC, tit = (sinAy(box.querySelector('h2,h3')) || DOC.title).trim();
   const fu = ($('legm')?.childNodes[0]?.textContent || '').trim(), fat = ($('fat') && !$('fat').hidden) ? $('fat').textContent.trim() : '';
   const leg = [...($('leg')?.querySelectorAll('li') || [])].map(li => { const sw = li.querySelector('.sw'), cs = sw && getComputedStyle(sw), sp = [...li.children].filter(e => e !== sw && e.tagName !== 'SMALL').map(e => sinAy(e).trim()).filter(Boolean).join(' '), n = li.querySelector('small')?.textContent.trim();
-   return { sw: !!sw, sub: li.classList.contains('sub'), bg: cs ? cs.backgroundImage : 'none', col: cs ? cs.backgroundColor : '', t: sp + (n ? ` (${n})` : '') } });
+   return { sw: !!sw, svg: sw?.matches('svg') ? sw : null, sub: li.classList.contains('sub'), bg: cs ? cs.backgroundImage : 'none', col: cs ? cs.backgroundColor : '', t: sp + (n ? ` (${n})` : '') } });
+  for (const x of leg) if (x.svg) x.img = await muestra(x.svg);
   const fam = getComputedStyle(DOC.body).fontFamily, c0 = DOC.createElement('canvas').getContext('2d'); c0.font = `600 17px ${fam}`;
   const tl = lineas(c0, tit, W - 24); c0.font = `13px ${fam}`;
   const pie = [fu, fat, `ATLAS ALMERÍA: Estadísticas interactivas por sección censal, ${urlVista()}`, 'Seccionado cedido por el Instituto Nacional de Estadística.'].filter(Boolean).flatMap(t => lineas(c0, t, W - 24));
@@ -133,15 +140,16 @@ try {
   ctx.globalAlpha = 1;
   const sv = m.querySelector('.leaflet-overlay-pane svg');
   if (sv) { const r = sv.getBoundingClientRect(), k = sv.cloneNode(true); k.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); k.setAttribute('width', r.width); k.setAttribute('height', r.height); k.removeAttribute('style');
-   const u = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(k)], { type: 'image/svg+xml' }));
-   try { const im = new Image(); im.src = u; await im.decode(); ctx.drawImage(im, r.left, r.top, r.width, r.height) } finally { URL.revokeObjectURL(u) } }
+   // las tramas (cotas, ocultos y categorías) están definidas en otro SVG de la página, #pat: la imagen necesita su copia
+   k.prepend($('pat').cloneNode(true));
+   const im = await imagenSvg(k); ctx.drawImage(im, r.left, r.top, r.width, r.height) }
   for (const e of m.querySelectorAll('.leaflet-marker-pane .mlab')) { const r = e.getBoundingClientRect(), cs = getComputedStyle(e); if (!r.width || cs.display === 'none' || cs.visibility === 'hidden' || r.right < R.left || r.left > R.right || r.bottom < R.top || r.top > R.bottom) continue;
    ctx.font = `${cs.fontWeight} ${cs.fontSize} ${fam}`; const w = ctx.measureText(e.textContent).width, x = r.left + (r.width - w) / 2, y = r.top + (r.height - parseFloat(cs.fontSize)) / 2;
    ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.strokeText(e.textContent, x, y); ctx.fillStyle = '#141210'; ctx.fillText(e.textContent, x, y) }
   ctx.restore(); ctx.strokeStyle = '#d0ccc4'; ctx.lineWidth = 1; ctx.strokeRect(.5, H0 + .5, W - 1, Hm - 1);
   let y = H0 + Hm + 12; ctx.font = `13px ${fam}`;
-  for (const x of ll) { if (x.primera && x.sw) { const sx = x.sub ? 26 : 12; ctx.fillStyle = x.col && x.col !== 'rgba(0, 0, 0, 0)' ? x.col : rgbDe(x.bg); ctx.fillRect(sx, y + 2, 26, 12);
-    if (x.bg && x.bg !== 'none') { ctx.save(); ctx.beginPath(); ctx.rect(sx, y + 2, 26, 12); ctx.clip(); const cs = x.bg.match(/rgba?\([^)]*\)/g) || []; ctx.strokeStyle = cs.find(c => c !== cs[0]) || '#141210'; ctx.lineWidth = 1.5; for (let i = -12; i < 40; i += 5) { ctx.beginPath(); ctx.moveTo(sx + i, y + 14); ctx.lineTo(sx + i + 12, y + 2); ctx.stroke() } ctx.restore() }
+  for (const x of ll) { if (x.primera && x.sw) { const sx = x.sub ? 26 : 12; if (x.img) ctx.drawImage(x.img, sx, y + 2, 26, 12); else { ctx.fillStyle = x.col && x.col !== 'rgba(0, 0, 0, 0)' ? x.col : rgbDe(x.bg); ctx.fillRect(sx, y + 2, 26, 12);
+    if (x.bg && x.bg !== 'none') { ctx.save(); ctx.beginPath(); ctx.rect(sx, y + 2, 26, 12); ctx.clip(); const cs = x.bg.match(/rgba?\([^)]*\)/g) || []; ctx.strokeStyle = cs.find(c => c !== cs[0]) || '#141210'; ctx.lineWidth = 1.5; for (let i = -12; i < 40; i += 5) { ctx.beginPath(); ctx.moveTo(sx + i, y + 14); ctx.lineTo(sx + i + 12, y + 2); ctx.stroke() } ctx.restore() } }
     ctx.strokeStyle = '#d0ccc4'; ctx.strokeRect(sx + .5, y + 2.5, 25, 11) }
    ctx.fillStyle = '#141210'; ctx.fillText(x.t, (x.sub ? 26 : 12) + 34, y); y += 19 }
   y += 10; ctx.fillStyle = '#5c574f'; for (const t of pie) { ctx.fillText(t, 12, y); y += 17 }
