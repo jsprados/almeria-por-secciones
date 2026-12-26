@@ -85,6 +85,18 @@ PRUEBAS.H08 = { t: 'El título de la pestaña dice el indicador, el periodo y la
   return r;
 } };
 
+// ---------- H11: un enlace que pide algo que no existe lo dice, en vez de abrir otra vista en silencio
+PRUEBAS.H11 = { t: 'Un enlace a una unidad, un indicador o un bloque que no existe da un aviso', f: async () => {
+  const wl = p => p.evaluate(() => document.getElementById('wl').textContent), r = {};
+  const malos = { '#renta-rnp-seccion-0401302003-2024': 'la unidad «0401302003»', '#renta-noexiste-municipio-04013-2024': 'el indicador «noexiste»', '#vivtur-vtp-municipio-04013-2024': 'el bloque «vivtur»', '#hola': '«#hola»' };
+  const buenos = ['#renta-rnp-seccion-0401301001-2024', '#fuentes-rnp-provincia-04-2024']; // la segunda lleva el nombre antiguo de un bloque, que sigue valiendo
+  await Promise.all([...Object.entries(malos).map(async ([v, t]) => { r[v] = await con(v, wl); debe(r[v].includes(t) && r[v].includes('Se muestra la Ficha de la provincia'), `${v}: el aviso es «${r[v]}»`); }),
+    ...buenos.map(async v => { r[v] = await con(v, wl); debe(r[v] === '', `${v}: sale un aviso que no toca, «${r[v]}»`); })]);
+  r.dentro = await con(buenos[0], async p => { await p.evaluate(() => { location.hash = '#renta-rnp-municipio-99999-2024'; }); await p.waitForFunction(() => document.getElementById('wl').textContent); return [await wl(p), await p.evaluate(() => location.hash)]; });
+  debe(r.dentro[0].includes('la unidad «99999»') && r.dentro[0].includes('última vista') && r.dentro[1] === buenos[0], `dentro del atlas: ${r.dentro.join(' | ')}`);
+  return r;
+} };
+
 // ---------- ejecución: de dos en dos, para no cargar la máquina
 const otras = SOLO.filter(k => !PRUEBAS[k]); if (otras.length) { console.error(`No hay ninguna prueba ${otras.join(', ')}.`); process.exit(2); }
 const lista = Object.entries(PRUEBAS).filter(([k]) => !SOLO.length || SOLO.includes(k)), res = {}; let i = 0;
