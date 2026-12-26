@@ -284,6 +284,28 @@ PRUEBAS.H16 = { t: 'Las frases generadas no traen erratas de número, género ni
   return r;
 }) };
 
+// ---------- H27: un índice no es un porcentaje, y una brecha en puntos se compara en puntos
+PRUEBAS.H27 = { t: 'El eje del índice de precios no dice «%» y las brechas en puntos se comparan en puntos', f: async () => con('#alquiler-ipva-municipio-04013-2024', async p => {
+  const r = {}, ve = async v => { await p.evaluate(h => { location.hash = h; }, v); await p.waitForFunction(h => location.hash.split('~')[0] === h && $('fr')?.textContent && $('kp')?.children.length && !document.querySelector('#view.espera'), v); };
+  r.eje = await p.evaluate(() => [...document.querySelectorAll('#evb svg text')].map(t => t.textContent.trim()).filter(t => /^\d{2,3}([.,]\d+)?( ?%)?$/.test(t)));
+  debe(r.eje.length > 2 && !r.eje.some(t => t.includes('%')), `el eje de un índice (2015 = 100) dice ${r.eje.join(', ')}`);
+  await ve('#umbrales-bps-eracis-ZD049021-2024'); r.bps = await p.evaluate(() => [...$('kp').children].find(l => /^Municipio/.test(l.textContent.trim())).querySelector('.dif').textContent);
+  debe(/: \+2,7 puntos respecto a este valor$/.test(r.bps), `1,9 puntos frente a −0,8 en El Ejido, y la página dice «${r.bps}»`);
+  await ve('#estudios-cedbg-municipio-04023-2021'); r.cedbg = await p.evaluate(() => $('fr').textContent); debe(/5,4 puntos por debajo de la de la provincia/.test(r.cedbg), `la frase dice «${r.cedbg}»`);
+  // todas las comparaciones de los indicadores que pueden ser negativos: el signo escrito es el de la resta
+  r.todas = await p.evaluate(async () => {
+    const o = {};
+    for (const k of ['bpn', 'bps', 'cedbg', 'itdif', 'ipvav']) { await loadInd(k); const I = IND[k]; let n = 0, mal = 0;
+      for (const lv of ALL) if (okLev(I, lv) && lv !== RAIZ) for (const y of yearsFor(I, lv)) { const s = srcFor(I, lv, y); if (!s) continue; await loadF(s.f);
+        for (const c of Object.keys(U)) { if (U[c].l !== lv) continue; const me = recF(s.f, lv, c, y); if (st(me) !== 'ok' || typeof me[0] !== 'number') continue;
+          for (const l of ALL) { const cc = l === RAIZ ? RC : l !== lv && (LV[lv].contenido_en || []).includes(l) ? U[c][LV[l].clave] : null; if (!cc || !okLev(I, l) || srcFor(I, l, y)?.f !== s.f) continue;
+            const q = recF(s.f, l, cc, y); if (st(q) !== 'ok' || typeof q[0] !== 'number') continue; const d = difer(k, me, q), v = me[0] - q[0]; n++; if (!d.cero && (d.t[0] === '+' ? 1 : -1) !== Math.sign(v)) mal++; } } }
+      o[k] = [n, mal]; }
+    return o; });
+  const mal = Object.entries(r.todas).filter(([, x]) => x[1]); debe(r.todas.bps[0] > 3000 && r.todas.cedbg[0] > 20000 && !mal.length, `comparaciones con el signo al revés: ${mal.map(([k, x]) => `${k}, ${x[1]} de ${x[0]}`).join('; ')}`);
+  return r;
+}) };
+
 // ---------- ejecución: de dos en dos, para no cargar la máquina
 const otras = SOLO.filter(k => !PRUEBAS[k]); if (otras.length) { console.error(`No hay ninguna prueba ${otras.join(', ')}.`); process.exit(2); }
 const lista = Object.entries(PRUEBAS).filter(([k]) => !SOLO.length || SOLO.includes(k)), res = {}; let i = 0;

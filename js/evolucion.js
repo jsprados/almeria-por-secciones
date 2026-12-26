@@ -12,7 +12,7 @@ function marcas(lo,hi){const r=hi-lo||Math.abs(hi)||1,e=Math.pow(10,Math.floor(M
  lo/p)*p,b=Math.ceil(hi/p)*p,t=[];for(let v=a;v<=b+p/2;v+=p)t.push(+v.toFixed(10));return {t,p}}
 // decimales que hacen falta para escribir las marcas sin redondearlas: con paso 2,5, la de 22,5 no puede leerse 23
 const decPaso=p=>{let d=0;while(d<4&&Math.abs(p*10**d-Math.round(p*10**d))>1e-6)d++;return d};
-const unidadEje=I=>I.f===eur?' €':I.f===pct||I.pp?' %':I.u==='años'?' años':I.u==='veces'?' veces':'';
+const unidadEje=I=>I.f===eur?' €':I.f===pct||I.pp&&/%/.test(I.u)?' %':I.u==='años'?' años':I.u==='veces'?' veces':'';
 function resumenEstados(sts,ys){const g={};sts.forEach((x,i)=>{if(x==='ok')return;const k=x==='ci'||x==='cs'?'acotada':x==='oc'?'oculta':x==='nc'?`no calculable`:x==='np'?`no procede`:`sin dato`;(g[k]??=[]).push(ys[i])});return Object.entries(g).map(([k,a])=>{const t=todosAnios(a)?tramos(a.map(Number)):a.map(perC);return `${k} ${t.length===1&&t[
  0].includes(' a ')?'de '+t[0]:'en '+lista(t)}`}).join('; ')}
 // M15: control «Comparar con otra unidad»: lista de todas las unidades, con su nivel; la elección viaja en la dirección (~v=)
