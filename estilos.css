@@ -346,8 +346,9 @@ header.top{position:relative}header.top h1{padding-right:100px}
 .idio button.ch{min-height:32px;min-width:2.9em;padding:2px 8px;font-size:14px}
 .enav{margin:4px 0 0;font-size:14px;max-width:75em}
 @media(max-width:899px){.idio{top:6px}header.top h1{padding-right:94px}}
-/* con la fila de herramientas visible (salida.css pone la cabecera en fila), el selector va detrás de ella, en el flujo */
-@media(min-width:900px){header.top:has(#herr:not([hidden])) .idio{position:static;order:2;align-self:center}header.top:has(#herr:not([hidden])) h1{padding-right:0}}
+/* desde 900 px, título, resumen, herramientas (js/salida.js) y selector van en una fila desde el primer pintado (H07, Auditoría 6): lo que llega después no mueve nada */
+@media(min-width:900px){header.top{display:flex;flex-wrap:wrap;column-gap:16px;align-items:baseline}header.top h1{padding-right:0}header.top details.sub{order:1}header.top details.sub[open]{order:3;flex-basis:100%}
+ header.top .idio{position:static;order:2;align-self:center;margin-left:auto}header.top .herr:not([hidden])~.idio{margin-left:0}}
 @media print{.idio{display:none}}
 
 /* Portada de entrada (js/portada.js): la composición de compartir.png con texto de verdad. --u es el tamaño que toma un píxel de esa
@@ -394,3 +395,23 @@ html:not(.ingles) .ten,.ingles .tes{display:none}
 }
 /* en papel el navegador pasa los colores a los del tema claro, pero el mapa sigue siendo el que ya estaba cargado: la escala va con él */
 @media print{#entrar,#portada-idio{display:none}.lam{min-height:0}#portada.osc .pesc{color-scheme:dark}}
+
+/* H07 (Auditoría 6): la página no salta al llenarse. Fijo: el hueco de los botones de ámbito, el del enlace «Buscar la sección de una calle»
+   y un alto mínimo del contenido, que deja el pie fuera de la ventana. Mientras llegan los datos («.cargando» en <html>, con el ámbito de la
+   vista en data-n): el alto que tiene cada fila de la cabecera ya llena, medido de 320 a 1.920 px. pruebas/navegador/auditoria6.mjs lo vigila */
+#lv{min-height:44px}.srch{min-height:93.5px}main{min-height:100vh}
+@media(min-width:900px){#lv{min-width:524px}}
+/* las cajas de un bloque se enseñan cuando llegan sus datos: vacías, la frase y las tarjetas las empujaban hacia abajo */
+#view.espera>:is(.grid,.box,.two){visibility:hidden}
+.cargando .head{background:var(--pan)}
+.cargando #grupos{min-height:47px}.cargando #tabs{min-height:42px}.cargando #head{min-height:108px}.cargando[data-n=provincia] #head{min-height:89px}
+@media(max-width:1016px){.cargando #grupos{min-height:87px}}
+@media(max-width:899px){.cargando #head{min-height:186px}.cargando[data-n=provincia] #head{min-height:197px}}
+@media(max-width:753px){.cargando:not([data-n=provincia],[data-n=seccion]) #head{min-height:245px}}
+@media(max-width:699px){.cargando #grupos{min-height:82px}.cargando #tabs{min-height:48px}}
+@media(max-width:604px){.cargando #head,.cargando:not([data-n=provincia],[data-n=seccion]) #head{min-height:265px}.cargando[data-n=provincia] #head{min-height:217px}}
+@media(max-width:533px){.cargando #grupos{min-height:119px}}
+@media(max-width:451px){.cargando #head{min-height:245px}.cargando[data-n=provincia] #head{min-height:257px}.cargando:not([data-n=provincia],[data-n=seccion]) #head{min-height:305px}}
+@media(max-width:411px){.cargando #head{min-height:265px}.cargando[data-n=provincia] #head{min-height:276px}.cargando:not([data-n=provincia],[data-n=seccion]) #head{min-height:324px}}
+@media(max-width:383px){.cargando #grupos{min-height:156px}}
+@media print{main{min-height:0}}

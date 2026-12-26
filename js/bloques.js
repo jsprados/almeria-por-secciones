@@ -52,11 +52,11 @@ async function bloque(B){
  ${B.k==='vulner'?'<div class="box" style="margin-top:14px" id="bvb"></div>':''}
  ${B.k==='vulner'?'<div class="box" style="margin-top:14px" id="erb"></div>':''}
  <details class="box calc" id="calc"><summary>Cómo se calcula</summary><div><div id="calc-i"></div><div id="calc-m"></div><div id="calc-e"></div></div></details>`;
- cablea(B);
+ $('view').classList.add('espera');cablea(B); // H07 (Auditoría 6): las cajas vacías no se enseñan hasta que hay con qué llenarlas
  $('rkf').onchange=e=>{const f=foco();PMIN=+e.target.value;ranking();marcaH();reFoco(f)};
  if($('ysel'))$('ysel').onchange=e=>{S.y=e.target.value;go()};
  await loadInd(S.i);await loadF('pob');await loadF('cpob');if(ESALQ())await loadF(ind().src[0].f.replace(/_[a-z0-9]+$/,'_n'));if(ind().src[0].g==='simap')await loadF('ppob');if(s?.g==='padron')await loadF('pdpob');if(g!==GEN)return;
- calc(ys);frase();kpis();ranking();evolucion();if(B.k==='poblacion')await perfil();if(g!==GEN)return;
+ $('view').classList.remove('espera');calc(ys);frase();kpis();ranking();evolucion();if(B.k==='poblacion')await perfil();if(g!==GEN)return;
  await thematic(I.nomap?I.mapa||'den':S.i);
  // P09: capa histórica del Catálogo de Barrios Vulnerables 2011, con su propio mapa (js/bbvv.js)
  if(B.k==='vulner'&&typeof bbvv==='function'&&g===GEN)await bbvv();

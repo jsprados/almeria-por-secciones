@@ -30,6 +30,8 @@ for(const h of ['vendor/schibsted-grotesk/schibsted-grotesk.css','vendor/leaflet
 <script>
 // Portada: sin vista en la dirección se ve la portada; la clase se pone aquí para que esté antes del primer pintado (el resto, en js/portada.js)
 if(!location.hash.slice(1))document.documentElement.classList.add('en-portada');
+// H07 (Auditoría 6): mientras llegan los datos, la cabecera reserva el alto que va a ocupar (estilos.css, «.cargando»); go() quita la clase al llenarla
+document.documentElement.classList.add('cargando');document.documentElement.dataset.n=location.hash.split('-')[2]||'provincia';
 if(new URLSearchParams(location.search).get('lang')==='en')document.documentElement.classList.add('ingles');
 </script>
 <link rel="stylesheet" href="estilos.css">

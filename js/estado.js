@@ -43,7 +43,9 @@ async function go(aviso){
  const f=foco(),g=++GEN,av=norm();if(aviso)av.unshift(aviso);
  const B=BLK.find(b=>b.k===S.b);tabs();head();bar();$('wl').textContent=av.join(' ');$('status').textContent='';
  marcaH();if(!enPortada())titula(tituloVista());
+ document.documentElement.classList.remove('cargando'); // H07: la cabecera ya tiene su alto
  reFoco(f);
+ $('view').classList.remove('espera'); // la pone bloque() mientras espera los datos; si se cambia de vista entre medias, no se queda puesta
  try{if(S.b==='inicio')await inicio();else if(S.b==='ficha')await ficha();else if(S.b==='buscar')await buscar();else if(S.b==='zona')await zona();else if(S.b==='metodo')await metodo();else await bloque(B)}
  catch(e){if(g===GEN)$('status').textContent='No se pudo cargar ('+e.message+').'}
  if(g===GEN)reFoco(f);

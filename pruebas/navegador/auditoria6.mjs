@@ -97,6 +97,21 @@ PRUEBAS.H11 = { t: 'Un enlace a una unidad, un indicador o un bloque que no exis
   return r;
 } };
 
+// ---------- H07: al abrir una vista, lo que ya se ve no se mueve
+// Suma de saltos (CLS) con la definición de web.dev: la peor ventana de hasta 5 s con menos de 1 s entre saltos; hasta 0,1 es «bueno».
+// Los módulos llegan de uno en uno, con 30 ms de espera, para que se pinten todos los pasos intermedios.
+PRUEBAS.H07 = { t: 'La página no salta al abrir una vista (CLS de 0,1 como mucho)', f: async () => {
+  const r = {}, V = ['#ficha-rnp-provincia-04-2024', '#renta-rnp-seccion-0401301001-2024', '#desig-gini-municipio-04902-2024', '#metodo-rnp-provincia-04-2024'], casos = [1280, 768, 360].flatMap(w => V.map(v => [w, v])); let i = 0;
+  const antes = async ctx => { await ctx.route('**/js/*.js', async x => { await new Promise(s => setTimeout(s, 30)); await x.fallback(); });
+    await ctx.addInitScript(() => { window.__saltos = []; new PerformanceObserver(l => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__saltos.push([e.startTime, e.value, (e.sources || []).map(s => s.node?.id || s.node?.className || s.node?.nodeName).join(' ')]); }).observe({ type: 'layout-shift', buffered: true }); }); };
+  await Promise.all([0, 1, 2].map(async () => { while (i < casos.length) { const [w, v] = casos[i++];
+    const L = await con(v, async p => { await p.waitForTimeout(400); return p.evaluate(() => window.__saltos); }, { ancho: w, alto: w < 700 ? 780 : 800, antes, ...(w < 700 ? { isMobile: true, hasTouch: true } : {}) });
+    let peor = 0, suma = 0, ini = 0, ult = -1e9; for (const [t, x] of L) { if (t - ult < 1000 && t - ini < 5000) suma += x; else { suma = x; ini = t; } ult = t; peor = Math.max(peor, suma); }
+    r[`${w} ${v}`] = { cls: Math.round(peor * 1e4) / 1e4, mayor: L.sort((a, b) => b[1] - a[1])[0]?.[2] || '' }; } }));
+  const mal = Object.entries(r).filter(([, x]) => x.cls > .1); debe(!mal.length, `${mal.length} de ${casos.length} vistas saltan; la peor, ${mal.sort((a, b) => b[1].cls - a[1].cls).slice(0, 1).map(([k, x]) => `${k}, con ${String(x.cls).replace('.', ',')} (${x.mayor})`)}`);
+  return r;
+} };
+
 // ---------- ejecución: de dos en dos, para no cargar la máquina
 const otras = SOLO.filter(k => !PRUEBAS[k]); if (otras.length) { console.error(`No hay ninguna prueba ${otras.join(', ')}.`); process.exit(2); }
 const lista = Object.entries(PRUEBAS).filter(([k]) => !SOLO.length || SOLO.includes(k)), res = {}; let i = 0;
