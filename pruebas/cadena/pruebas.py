@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Pruebas de la cadena de datos con tablas de ejemplo: sin red y sin descargar nada.
 
-Cada una estropea una sola cosa en una tabla pequeña, con la forma de las del INE (una etiqueta, una nota, una unidad), y comprueba que la cadena se para o lo dice, en lugar de dar por buena una cifra falsa.
+Cada una estropea una sola cosa en una tabla pequeña, con la forma de las del INE (una etiqueta, una nota, una unidad, un año
+a medias), y comprueba que la cadena se para o lo dice, en lugar de dar por buena una cifra falsa.
 
 Uso:
   python3 pruebas/cadena/pruebas.py [-v] [prueba…]
@@ -21,7 +22,9 @@ if '--repo' in sys.argv:
     del sys.argv[i:i + 2]
 sys.dont_write_bytecode = True
 sys.path[:0] = [os.path.join(REPO, 'construir'), os.path.join(REPO, 'herramientas')]
+import actualiza  # noqa: E402
 import adrh  # noqa: E402
+import altas  # noqa: E402
 import censo  # noqa: E402
 import ine  # noqa: E402
 
@@ -160,6 +163,71 @@ class UnidadesDelAtlas(unittest.TestCase):
     def test_miles_de_euros_para_la_cadena(self):
         with self.assertRaises(ValueError):
             self.niveles(lambda k, u: 'Miles de euros' if k == 'rnp' else u)
+
+
+class AnioNuevo(unittest.TestCase):
+    """H06: un año nuevo del Atlas con dos secciones, un distrito y un municipio."""
+    SECCIONES = ('0401301001', '0401301002')
+
+    def setUp(self):
+        carpeta = tempfile.TemporaryDirectory()
+        self.addCleanup(carpeta.cleanup)
+        self.raiz, self.crudos = os.path.join(carpeta.name, 'repo'), os.path.join(carpeta.name, 'crudos')
+        capa = lambda cc: {'features': [{'properties': {'c': c}} for c in cc]}
+        for nivel, cc in (('seccion', self.SECCIONES), ('distrito', ('0401301',))):
+            guarda(self.raiz + '/geo', f'{nivel}_anual.json', {'anios': {'2025': {'f': list(range(len(cc)))}}, **capa(cc)})
+            guarda(self.raiz + '/geo', f'{nivel}_2026.json', capa(cc))
+        guarda(self.raiz + '/geo', 'municipio_lim2026.json', capa(('04013',)))
+        self.man = {'fuentes': {'adrh': {'casado': {'seccion': {'2024': {'seccionado': 2025}}}}}}
+
+    def decide(self, renta):
+        """renta(nivel, código): la observación de 2025 de la renta, o None. La población viene siempre completa."""
+        unidades = [('seccion', c) for c in self.SECCIONES] + [('distrito', '0401301'), ('municipio', '04013')]
+        guarda(self.crudos, '30850.json', [serie(nv, c, {'Conceptos demógraficos': 'Población'}, [observacion(2025, 9), observacion(2024, 8)]) for nv, c in unidades])
+        guarda(self.crudos, '30842.json', [serie(nv, c, {'SALDOS CONTABLES': r}, [x for x in (renta(nv, c), observacion(2024, 8)) if x], 'Euros')
+                                           for nv, c in unidades for r in ('Renta neta media por persona', 'Renta neta media por hogar')])
+        return altas.decide(self.raiz, self.crudos, self.man, {'adrh': ['30850', '30842']})
+
+    def test_completo_entra(self):
+        nuevas, pendientes = self.decide(lambda nv, c: observacion(2025, 9))
+        self.assertEqual(pendientes, [])
+        self.assertEqual({nv: u['casadas'] for nv, u in nuevas['adrh'][2025].items()}, {'seccion': 2, 'distrito': 1, 'municipio': 1})
+
+    def test_un_valor_oculto_cuenta_como_publicado(self):
+        nuevas, _ = self.decide(lambda nv, c: observacion(2025, None, OCULTO) if nv == 'seccion' else observacion(2025, 9))
+        self.assertIn(2025, nuevas['adrh'])
+
+    def test_renta_solo_por_municipios_no_entra(self):
+        nuevas, pendientes = self.decide(lambda nv, c: observacion(2025, 9) if nv == 'municipio' else None)
+        self.assertEqual(nuevas, {})
+        self.assertIn('tabla 30842, seccion 0 de 2', pendientes[0]['motivo'])
+
+    def test_falta_una_seccion_en_la_renta_no_entra(self):
+        nuevas, pendientes = self.decide(lambda nv, c: None if c == '0401301002' else observacion(2025, 9))
+        self.assertEqual(nuevas, {})
+        self.assertIn('0401301002', pendientes[0]['motivo'])
+
+
+class Informe(unittest.TestCase):
+    """H06: lo que el informe de la actualización dice de lo ya publicado y del año nuevo."""
+
+    @staticmethod
+    def documento(anios, *filas):
+        return {'anios': anios, 'valores': {'seccion': {f'040130100{i}': f for i, f in enumerate(filas, 1)}}}
+
+    def test_valores_publicados_que_cambian_o_se_pierden(self):
+        antes = self.documento([2023, 2024], [[1, 'dato'], [2, 'dato']], [[3, 'dato'], [None, 'oculto']])
+        ahora = self.documento([2023, 2024], [[1, 'dato'], [9, 'dato']], [[None, 'oculto'], [4, 'dato']])
+        self.assertEqual(dict(actualiza.revision(ahora, antes)), {'con_valor': 3, 'distintas': 1, 'pierden: oculto': 1, 'ganan': 1})
+        texto = '\n'.join(actualiza.revision_md({'rnp': dict(actualiza.revision(ahora, antes))}))
+        self.assertIn('Cambian de valor 1 (33,3 %), se quedan sin él 1 (oculto 1) y lo ganan 1.', texto)
+        self.assertEqual(actualiza.revision_md({}), [])
+
+    def test_anio_nuevo_con_muchos_ocultos(self):
+        antes = self.documento([2024], [[1, 'dato']], [[2, 'dato']])
+        ahora = self.documento([2024, 2025], [[1, 'dato'], [1, 'dato']], [[2, 'dato'], [None, 'oculto']])
+        self.assertIn('rnp, 1 (en 2024, 2)', actualiza.avisos_cobertura({'rnp': ahora}, {'rnp': antes})[0])
+        self.assertEqual(actualiza.avisos_cobertura({'rnp': self.documento([2024, 2025], [[1, 'dato'], [1, 'dato']], [[2, 'dato'], [2, 'dato']])}, {'rnp': antes}), [])
 
 
 if __name__ == '__main__':

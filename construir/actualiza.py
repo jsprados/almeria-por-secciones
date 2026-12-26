@@ -21,8 +21,9 @@ Salvaguardas (terminan con código 2 sin escribir nada):
 - un nivel, un código o un año que está en datos/ y no en lo generado (la cadena no puede borrar lo publicado);
 - un indicador generado que no existe en datos/ (uno nuevo entra a mano, con su procedencia y su texto de método).
 
-Informe: <informe>.md y <informe>.json, con las celdas cambiadas por indicador y nivel, los años nuevos, la huella de
-los valores que cambian y lo que queda para una persona: los textos de la página que llevan escrito el último año.
+Informe: <informe>.md y <informe>.json, con las celdas cambiadas por indicador y nivel, los años nuevos y su cobertura, lo
+ya publicado que cambia o se queda sin valor, la huella de los valores que cambian y lo que queda para una persona: los
+textos de la página que llevan escrito el último año.
 """
 import argparse
 import collections
@@ -99,6 +100,58 @@ def cambios(g, m):
                 if vieja.get(y) != celda:
                     cc[nv] += 1
     return cc, errores
+
+
+def _con_valor(celda):
+    return celda is not None and celda[1] in ('dato', 'cota_inferior', 'cota_superior')
+
+
+def revision(g, m):
+    """Qué pasa con las celdas ya publicadas: cuántas tenían valor, cuántas cambian de valor, cuántas se quedan sin él (por el
+    estado al que pasan) y cuántas lo ganan."""
+    r, pg, pm = collections.Counter(), compara.periodos(g), compara.periodos(m)
+    for nv, mv in m['valores'].items():
+        for c, fila in mv.items():
+            nueva = dict(zip(pg, g['valores'].get(nv, {}).get(c, [])))
+            for y, antes in zip(pm, fila):
+                ahora = nueva.get(y)
+                if _con_valor(antes):
+                    r['con_valor'] += 1
+                    if not _con_valor(ahora):
+                        r['pierden: ' + (ahora[1] if ahora else 'no generada')] += 1
+                    elif ahora != antes:
+                        r['distintas'] += 1
+                elif _con_valor(ahora):
+                    r['ganan'] += 1
+    return r
+
+
+def cobertura_nueva(g, m, nivel):
+    """(año nuevo, unidades con valor, último año publicado, unidades con valor) del nivel, o None si no hay año nuevo."""
+    nuevos = [y for y in compara.periodos(g) if y not in compara.periodos(m)]
+    if not nuevos or nivel not in g['valores'] or nivel not in m['valores']:
+        return None
+    cuenta = lambda d, y: sum(_con_valor(f[compara.periodos(d).index(y)]) for f in d['valores'][nivel].values())
+    y0, y1 = compara.periodos(m)[-1], nuevos[-1]
+    return y1, cuenta(g, y1), y0, cuenta(m, y0)
+
+
+def avisos_cobertura(cambiados, pub):
+    """Un aviso por nivel y año nuevo con los indicadores que traen menos unidades con valor que en el último año publicado."""
+    out = []
+    for nivel, nombre in (('seccion', 'sección'), ('distrito', 'distrito'), ('municipio', 'municipio')):
+        casos = collections.defaultdict(list)
+        for k, d in cambiados.items():
+            x = cobertura_nueva(d, pub[k], nivel)
+            if x:
+                casos[x[0], x[2]].append((x[1] - x[3], k, x[1], x[3]))
+        for (y1, y0), xx in sorted(casos.items()):
+            menos = sorted(x for x in xx if x[0] < 0)
+            if menos:
+                peores = '; '.join(f'{k}, {a} (en {y0}, {b})' for _, k, a, b in menos[:5])
+                out.append(f'cobertura de {y1} por {nombre}: {len(menos)} de {len(xx)} indicadores tienen valor en menos unidades que en {y0}. '
+                           f'Los que más pierden: {peores}')
+    return out
 
 
 def actualiza_documento(doc, g):
@@ -199,6 +252,30 @@ def huella(cambiados, perfil_u, controles_u):
     return hashlib.sha256(json.dumps(partes, ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:16]
 
 
+def _pierden(r):
+    return sum(v for c, v in r.items() if c.startswith('pierden: '))
+
+
+def revision_md(revisiones):
+    """El apartado del informe sobre lo ya publicado que cambia, o nada si no cambia."""
+    if not revisiones:
+        return []
+    n, total = (lambda x: f'{x:,}'.replace(',', '.')), collections.Counter()
+    for r in revisiones.values():
+        total.update(r)
+    parte = f'{100 * total["distintas"] / max(1, total["con_valor"]):.1f}'.replace('.', ',')
+    destinos = ', '.join(f'{c.split(": ")[1]} {n(v)}' for c, v in sorted(total.items()) if c.startswith('pierden: '))
+    L = ['## Lo ya publicado que cambia', '',
+         f'Los {len(revisiones)} indicadores tenían {n(total["con_valor"])} celdas con valor. Cambian de valor {n(total["distintas"])} ({parte} %), '
+         f'se quedan sin él {n(_pierden(total))}{f" ({destinos})" if destinos else ""} y lo ganan {n(total["ganan"])}. Antes de fusionar hay que '
+         'comprobar en la tabla de origen que es una revisión de la fuente y no un cambio de etiqueta, de unidad o de nota.', '']
+    for titulo, cuantas in (('Cambian de valor', lambda r: r.get('distintas', 0)), ('Se quedan sin valor', _pierden)):
+        casos = sorted((-cuantas(r) / r['con_valor'], k, cuantas(r), r['con_valor']) for k, r in revisiones.items() if r.get('con_valor') and cuantas(r))
+        if casos:
+            L.append(f'- {titulo} en {len(casos)} indicadores. Los que más: ' + '; '.join(f'{k}, {n(a)} de {n(b)}' for _, k, a, b in casos[:8]))
+    return L + ['']
+
+
 def informe_md(inf):
     L = [f'# Actualización de datos/ desde la cadena ({inf["fecha"]})', '',
          f'- Indicadores regenerados: {inf["indicadores_generados"]}',
@@ -212,6 +289,7 @@ def informe_md(inf):
     L.append('')
     if inf['errores']:
         L += ['## Salvaguardas (no se escribe nada)', ''] + [f'- {k}: {"; ".join(v)}' for k, v in sorted(inf['errores'].items())] + ['']
+    L += revision_md(inf['revisiones'])
     if inf['altas']:
         L += ['## Años nuevos', '', 'Los traen todas las tablas de la fuente y sus códigos casan uno a uno con el seccionado cargado.', '']
         for f, por_anio in inf['altas'].items():
@@ -252,7 +330,7 @@ def main():
     cadena = _carga(os.path.join(a.salida, 'informe_diferencias.json'))
     nuevas = {f: {int(y): u for y, u in x.items()} for f, x in cadena['altas'].items()}
     gen, pub, loc = compara.indicadores(os.path.join(a.salida, 'datos')), compara.indicadores(a.datos), donde(a.datos)
-    cambiados, errores, resumen = {}, {}, {}
+    cambiados, errores, resumen, revisiones = {}, {}, {}, {}
     for k in sorted(gen):
         if k not in pub:
             errores[k] = ['indicador generado que no existe en datos/']
@@ -264,6 +342,9 @@ def main():
         cobertura = compara.coberturas_distintas(gen[k], pub[k])
         if cc or cobertura or antes != despues:
             cambiados[k] = actualiza_documento(pub[k], gen[k])
+            r = revision(gen[k], pub[k])
+            if set(r) - {'con_valor'}:
+                revisiones[k] = dict(r)
             resumen[k] = {'celdas': sum(cc.values()), 'por_nivel': dict(cc), 'cobertura': cobertura, 'anios_antes': antes,
                           'anios_despues': despues, 'fichero': loc[k][0]}
     perfil, perfil_g = (_carga(os.path.join(c, 'perfil.json')) for c in (a.datos, os.path.join(a.salida, 'datos')))
@@ -278,7 +359,8 @@ def main():
     inf = {'fecha': datetime.date.today().isoformat(), 'indicadores_generados': len(gen), 'indicadores_cambiados': len(cambiados),
            'celdas_cambiadas': sum(r['celdas'] for r in resumen.values()), 'perfil_cambiado': dif_perfil['distintas'],
            'controles_cambiados': sorted(dif_controles),
-           'cambios': resumen, 'errores': errores, 'altas': nuevas, 'pendientes': cadena['pendientes'], 'avisos': [], 'rehechos': [],
+           'cambios': resumen, 'revisiones': revisiones, 'errores': errores, 'altas': nuevas, 'pendientes': cadena['pendientes'],
+           'avisos': avisos_cobertura(cambiados, pub), 'rehechos': [],
            'textos': textos_con_anio(sorted(set(antes.values()))) if antes else [], 'escrito': False,
            'huella': huella(cambiados, perfil_g['u'] if dif_perfil['distintas'] else None, dif_controles)}
 
@@ -303,7 +385,7 @@ def main():
         sensibilidad = cadena['sensibilidad_trayectoria']
         if sensibilidad['generada'] != sensibilidad['main']:
             man['ficheros']['ittipo']['sensibilidad'] = sensibilidad['generada']
-        inf['avisos'] = controles.rehace(comprobaciones, indicadores, man, altas.dibujados(RAIZ), nuevas)
+        inf['avisos'] += controles.rehace(comprobaciones, indicadores, man, altas.dibujados(RAIZ), nuevas)
         comprobaciones.update(dif_controles)
         escrito.update({'manifiesto.json': man, 'comprobaciones.json': comprobaciones})
         for f, d in escrito.items():
