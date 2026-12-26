@@ -410,7 +410,7 @@ const IND={
  fopr:{t:'Peso de otras prestaciones en la renta',ts:'Otras prestaciones',f:pct,u:'%',src:[A('fopr',ALL)],der:'Peso de cada fuente en la renta bruta media de la unidad. '+AGGF('fopr')},
  fotr:{t:'Peso de otros ingresos en la renta',ts:'Otros ingresos',f:pct,u:'%',src:[A('fotr',ALL)],der:'Peso de cada fuente en la renta bruta media de la unidad. '+AGGF('fotr')},
  itniv:{t:'Nivel 2022-2024 (posición media entre las secciones)',ts:'Nivel',f:d1,u:'posición de 0 a 100',src:[IT('itniv')],der:ITD,aviso:ITAV},
- itdif:{t:'Trayectoria entre 2015-2017 y 2022-2024',ts:'Trayectoria',f:v=>(v>0?'+':v<0?'−':'')+nf(Math.abs(v),1)+' puntos',u:'puntos de posición',src:[IT('itdif')],der:ITD,aviso:ITAV},
+ itdif:{t:'Trayectoria entre 2015-2017 y 2022-2024',ts:'Trayectoria',f:v=>(v>0?'+':v<0?'−':'')+nf(Math.abs(v),1)+' puntos',pp:1,u:'puntos de posición',src:[IT('itdif')],der:ITD,aviso:ITAV},
  ittipo:{t:'Tipo de trayectoria',ts:'Tipo',f:v=>catN(v),u:'categoría',src:[IT('ittipo')],der:ITD,aviso:ITAV},
  gini:{t:'Índice de Gini',f:d1,u:'índice 0-100',src:[AP('gini',LOW)],noagg:'No se agrega: un índice de desigualdad necesita las rentas individuales.'+PRVP('gini'),aviso:`El INE lo rotula como porcentaje; es un índice en escala de 0 a 100, calculado sin el 1,5 % de rentas más bajas y más altas.`},
  p8020:{t:'Razón P80/P20',f:v=>nf(v,1)+' veces',u:'veces',src:[AP('p8020',LOW)],noagg:'No se agrega: una razón entre percentiles necesita las rentas individuales.'+PRVP('p8020')},

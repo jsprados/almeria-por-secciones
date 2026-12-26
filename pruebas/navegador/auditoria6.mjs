@@ -329,6 +329,17 @@ PRUEBAS.H27 = { t: 'El eje del índice de precios no dice «%» y las brechas en
   return r;
 }) };
 
+// ---------- H37: la diferencia entre dos trayectorias lleva un solo signo
+PRUEBAS.H37 = { t: 'La diferencia entre dos trayectorias se escribe con un solo signo', f: async () => con('#trayect-itdif-municipio-04902-2024', async p => {
+  const r = { tarjetas: await p.evaluate(() => [...document.querySelectorAll('#kp .dif')].map(e => e.textContent).filter(t => /respecto a este valor$/.test(t))) }; debe(r.tarjetas.length, 'ninguna tarjeta con diferencia que comprobar');
+  const mal = r.tarjetas.filter(t => !/: [+−]\d[\d.]*,\d puntos respecto a este valor$/.test(t)); debe(!mal.length, `la página dice «${mal[0]}»`);
+  r.todas = await p.evaluate(async () => { const I = IND.itdif; await loadInd('itdif'); let n = 0; const mal = [];
+    for (const lv of ALL) if (okLev(I, lv)) for (const y of yearsFor(I, lv)) for (const c of kids(lv)) { const me = rec('itdif', lv, c, y); if (st(me) !== 'ok') continue;
+      for (const q of parents(c)) { const l = U[q].l, z = okLev(I, l) ? rec('itdif', l, q, y) : null; if (st(z) !== 'ok') continue; const d = difer('itdif', me, z); n++; if (!d.cero && (!/^[+−]\d[\d.]*,\d puntos$/.test(d.t) || (d.t[0] === '+') !== (me[0] > z[0]))) mal.push(d.t); } }
+    return [n, mal.length, mal[0]]; });
+  debe(r.todas[0] > 5000 && !r.todas[1], `${r.todas[1]} de ${r.todas[0]} comparaciones mal escritas, como «${r.todas[2]}»`); return r;
+}) };
+
 // ---------- H09: buscadores y direcciones que no existen
 PRUEBAS.H09 = { t: 'robots.txt, sitemap.xml, hreflang y página 404 propia, coherentes entre sí', f: async () => {
   const r = {}, lee = f => { debe(fs.existsSync(path.join(DIR, f)), `falta ${f}`); return fs.readFileSync(path.join(DIR, f), 'utf8'); }, rob = lee('robots.txt'), map = lee('sitemap.xml'), nf = lee('404.html');
