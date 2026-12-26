@@ -351,6 +351,21 @@ PRUEBAS.H19 = { t: 'Las tablas que no caben se desplazan con el teclado, cada pa
   return r;
 } };
 
+// ---------- H24: los módulos llegan a la vez que los datos
+PRUEBAS.H24 = { t: 'Los módulos se piden a la vez que los datos, una vez cada uno, y en la portada después de su imagen', f: async () => {
+  const r = {};
+  for (const [v, esperas] of [['#renta-rnp-municipio-04013-2024', { '/datos/unidades.json': 1500 }], ['', { '/portada.webp': 800, '/datos/unidades.json': 2500 }]]) {
+    const pedido = {}, llego = {};
+    await con(v, async p => { await p.waitForFunction(() => typeof S !== 'undefined' && document.querySelectorAll('#tabs button').length > 0); await p.waitForTimeout(300); }, { sin: !v, colorScheme: 'light', antes: async ctx => {
+      ctx.on('request', q => { const m = /\/js\/(\w+)\.js$/.exec(new URL(q.url()).pathname); if (m && !['portada', 'carga'].includes(m[1])) (pedido[m[1]] ??= []).push(Object.keys(llego)); });
+      for (const [f, ms] of Object.entries(esperas)) await ctx.route('**' + f, async q => { await new Promise(ok => setTimeout(ok, ms)); llego[f] = 1; await q.fallback(); }); } });
+    const L = Object.entries(pedido), n = `${v || 'la portada'}: `, tarde = L.filter(([, x]) => x[0].includes('/datos/unidades.json')).map(([k]) => k), pronto = v ? [] : L.filter(([, x]) => !x[0].includes('/portada.webp')), dos = L.filter(([, x]) => x.length > 1).map(([k]) => k);
+    debe(L.length > 18, `${n}solo se han pedido ${L.length} módulos`); debe(!tarde.length, `${n}${tarde.length} de ${L.length} módulos no se piden hasta que llegan los datos: ${tarde.join(', ')}`);
+    debe(!pronto.length, `${n}${pronto.length} módulos compiten con la imagen de la portada`); debe(!dos.length, `${n}módulos pedidos dos veces: ${dos.join(', ')}`); r[v || 'portada'] = L.length;
+  }
+  return r;
+} };
+
 // ---------- ejecución: de dos en dos, para no cargar la máquina
 const otras = SOLO.filter(k => !PRUEBAS[k]); if (otras.length) { console.error(`No hay ninguna prueba ${otras.join(', ')}.`); process.exit(2); }
 const lista = Object.entries(PRUEBAS).filter(([k]) => !SOLO.length || SOLO.includes(k)), res = {}; let i = 0;

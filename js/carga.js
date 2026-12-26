@@ -9,6 +9,10 @@ const nf=(v,d=0)=>{const t=v.toLocaleString('es-ES',{minimumFractionDigits:d,max
 let M, UJ;
 {
  const MODULOS = ["datos", "fuentes", "idioma", "ayuda", "barra", "fondo", "mapa", "tabla", "bloques", "evolucion", "compara", "metodo", "zona", "elec", "bbvv", "eracis", "inicio", "estado", "informe", "salida", "calle"];
+ // H24 (Auditoría 6): los módulos se piden a la vez que los datos y se ejecutan después, en su orden; antes se pedían de uno en uno y cuando
+ // los datos ya habían llegado. En la portada esperan a su imagen, que es lo que se ve: en una red lenta la retrasaban 1,4 segundos
+ const pide = () => { for (const n of MODULOS) { const l = document.createElement('link'); l.rel = 'preload'; l.as = 'script'; l.href = 'js/' + n + '.js'; document.head.appendChild(l); } };
+ const foto = $('portada-mapa'); if (enPortada() && !foto.naturalWidth) foto.addEventListener('load', pide, { once: true }); else pide();
  const fallo = e => { $('status').textContent = 'No se pudo cargar (' + e.message + ').'; };
  // un error al ejecutar un módulo se muestra como antes (estado de la página, sin error en consola) y detiene la carga
  let roto = null;
