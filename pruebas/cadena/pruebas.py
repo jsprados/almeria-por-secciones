@@ -1,19 +1,24 @@
 #!/usr/bin/env python3
-"""Pruebas de la cadena de datos con tablas de ejemplo: sin red y sin descargar nada.
+"""Pruebas de la cadena de datos y de la vigilancia con tablas de ejemplo: sin red y sin descargar nada.
 
 Cada una estropea una sola cosa en una tabla pequeña, con la forma de las del INE (una etiqueta, una nota, una unidad, un año
-a medias), y comprueba que la cadena se para o lo dice, en lugar de dar por buena una cifra falsa.
+a medias, una respuesta cortada), y comprueba que la cadena se para o lo dice, en lugar de dar por buena una cifra falsa.
 
 Uso:
   python3 pruebas/cadena/pruebas.py [-v] [prueba…]
   python3 pruebas/cadena/pruebas.py --repo <otra copia del repositorio>   # para ver que una prueba falla sin su arreglo
 """
 import collections
+import contextlib
+import http.client
+import io
 import json
 import os
+import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 if '--repo' in sys.argv:
@@ -27,6 +32,7 @@ import adrh  # noqa: E402
 import altas  # noqa: E402
 import censo  # noqa: E402
 import ine  # noqa: E402
+import vigila_fuentes as vigila  # noqa: E402
 
 VARIABLE = {n: v for v, n in ine.NIVELES_INE.items()}
 OCULTO = 'Dato bajo secreto estadístico, por tamaño de la Unidad Territorial. Se oculta'
@@ -228,6 +234,89 @@ class Informe(unittest.TestCase):
         ahora = self.documento([2024, 2025], [[1, 'dato'], [1, 'dato']], [[2, 'dato'], [None, 'oculto']])
         self.assertIn('rnp, 1 (en 2024, 2)', actualiza.avisos_cobertura({'rnp': ahora}, {'rnp': antes})[0])
         self.assertEqual(actualiza.avisos_cobertura({'rnp': self.documento([2024, 2025], [[1, 'dato'], [1, 'dato']], [[2, 'dato'], [2, 'dato']])}, {'rnp': antes}), [])
+
+
+class Respuesta(io.BytesIO):
+    """Lo que devuelve urlopen."""
+    status, headers = 200, {'Content-Type': 'application/json'}
+
+
+class Vigilancia(unittest.TestCase):
+    """H04: una fuente que contesta mal no se lleva por delante a las demás ni pasa por «hay cambios»."""
+
+    def setUp(self):
+        carpeta = tempfile.TemporaryDirectory()
+        self.addCleanup(carpeta.cleanup)
+        self.carpeta = carpeta.name
+        self.tablas = list(vigila.tablas_ine(vigila.manifiesto()))
+
+    def ejecuta(self, contesta, fuentes, *cambios):
+        """(código, informe) de la vigilancia con las respuestas que da contesta(url)."""
+        ruta = os.path.join(self.carpeta, 'vigilancia.json')
+        pone = [mock.patch('urllib.request.urlopen', lambda peticion, **_: contesta(peticion.full_url)), mock.patch('time.sleep'), *cambios]
+        with contextlib.ExitStack() as pila, contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            for x in pone:
+                pila.enter_context(x)
+            codigo = vigila.main(['--fuentes', fuentes, '--json', ruta, '--md', os.path.join(self.carpeta, 'vigilancia.md')])
+        with open(ruta, encoding='utf-8') as f:
+            return codigo, json.load(f)
+
+    def ine(self, mala, respuesta):
+        """El INE, con una respuesta estropeada en la tabla «mala» y una serie de prueba en las demás."""
+        def contesta(url):
+            if 'TABLAS_OPERACION' in url:
+                return Respuesta(b'[]')
+            if f'DATOS_TABLA/{mala}?' in url:
+                return respuesta()
+            return Respuesta(json.dumps([{'COD': 'X', 'Data': [{'Anyo': 2015, 'Valor': 1}]}]).encode())
+        return contesta
+
+    def comprueba_una_mala(self, respuesta):
+        mala = self.tablas[0]
+        codigo, inf = self.ejecuta(self.ine(mala, respuesta), 'ine')
+        self.assertEqual([f['tabla'] for f in inf['ine']], self.tablas)
+        self.assertTrue(any(f'DATOS_TABLA/{mala}' in a for a in inf['avisos']), inf['avisos'])
+        self.assertNotIn(mala, inf['tablas_cadena'])
+        self.assertEqual(codigo, 1)  # las demás tablas, con una serie de prueba, sí cambian
+
+    def test_json_a_medias(self):
+        self.comprueba_una_mala(lambda: Respuesta(b'[{"COD": "X", "Data": [{"An'))
+
+    def test_pagina_de_mantenimiento(self):
+        self.comprueba_una_mala(lambda: Respuesta(b'<!DOCTYPE html><html><body>En mantenimiento</body></html>'))
+
+    def test_mensaje_en_lugar_de_datos(self):
+        self.comprueba_una_mala(lambda: Respuesta(b'{"status": "El servicio no esta disponible"}'))
+
+    def test_sin_series(self):
+        self.comprueba_una_mala(lambda: Respuesta(b'[]'))
+
+    def test_descarga_cortada(self):
+        class Cortada(Respuesta):
+            def read(self, *_):
+                raise http.client.IncompleteRead(b'<html>', 900)
+        codigo, inf = self.ejecuta(lambda url: Cortada(), 'serpavi,vt')
+        self.assertEqual(codigo, 2)
+        self.assertEqual(len(inf['avisos']), 2)
+
+    def test_un_fallo_imprevisto_no_para_las_demas(self):
+        def falla(*_):
+            raise TypeError('imprevisto')
+        codigo, inf = self.ejecuta(self.ine('ninguna', None), 'vt,ine', mock.patch.object(vigila, 'comprueba_vt', falla))
+        self.assertEqual(codigo, 3)
+        self.assertEqual(len(inf['ine']), len(self.tablas))
+        self.assertTrue(any('TypeError: imprevisto' in a for a in inf['avisos']))
+
+    def orden(self, *argumentos):
+        return subprocess.run([sys.executable, '-B', os.path.join(REPO, 'herramientas', 'vigila_fuentes.py'), *argumentos], capture_output=True, cwd=self.carpeta).returncode
+
+    def test_si_el_programa_se_cae_no_sale_como_hay_cambios(self):
+        with open(os.path.join(self.carpeta, 'ieca_epabra_2025.json'), 'w', encoding='utf-8') as f:
+            f.write('{"anio": 20')
+        self.assertEqual(self.orden('referencia-ieca', '--crudos', self.carpeta, '--destino', os.path.join(self.carpeta, 'referencia.json')), 3)
+
+    def test_una_orden_mal_escrita_no_sale_como_servidor_sin_respuesta(self):
+        self.assertEqual(self.orden('--no-existe'), 3)
 
 
 if __name__ == '__main__':

@@ -132,7 +132,7 @@ python3 herramientas/comprueba_repositorio.py
 
 Las pruebas de [`pruebas/navegador/`](pruebas/navegador/LEEME.md) abren la página en Chromium en cada cambio (`.github/workflows/navegador.yml`): 109 vistas fijas cuya leyenda tiene que sumar las unidades dibujadas, portada de entrada, accesibilidad (axe-core, WCAG 2.2 AA), ayuda, tablas, versión en inglés, recorridos guiados, buscador de calles, fuentes del pie, que cada indicador se ofrece en todos los niveles para los que hay datos y que una zona a medida da las cifras publicadas de los ámbitos que se pueden formar así.
 
-Las de [`pruebas/cadena/`](pruebas/cadena/pruebas.py) (Python 3, sin dependencias, menos de un segundo) comprueban con tablas de ejemplo que la cadena se para, y no da una cifra falsa, si el INE cambia una etiqueta, una nota o una unidad o publica un año a medias:
+Las de [`pruebas/cadena/`](pruebas/cadena/pruebas.py) (Python 3, sin dependencias, menos de un segundo) comprueban con tablas de ejemplo que la cadena se para, y no da una cifra falsa, si el INE cambia una etiqueta, una nota o una unidad o publica un año a medias, y que la vigilancia sigue con las demás fuentes si una contesta mal:
 
 ```bash
 python3 pruebas/cadena/pruebas.py
@@ -150,7 +150,7 @@ El flujo **Enlaces de las fuentes** (`enlaces.yml`) hace ese repaso cada lunes y
 
 La cadena de [`construir/`](construir/LEEME.md) descarga las tablas de origen y regenera con una orden 374 de los 461 indicadores: los del Atlas de renta y el Censo Anual, las densidades, el índice de trayectoria, el índice de precios del alquiler, los alquileres, las viviendas turísticas, el empleo y las pensiones, y la nacionalidad por país. Son 407 series, porque hay indicadores con más de una fuente (Atlas, Censo o Padrón). Los 87 restantes no tienen serie que actualizar (elecciones, consultas a medida del Censo de 2021, Padrón por país, grado de urbanización) o llegan como un fichero que hay que tratar aparte (establecimientos). Dos flujos de GitHub la ejecutan sin intervención hasta el momento de revisar:
 
-1. **Vigilancia de datos nuevos** (cada lunes, `vigila-fuentes.yml`) compara las fuentes con la última referencia y, si algo cambia, abre una incidencia con el motivo, las fechas y los recuentos.
+1. **Vigilancia de datos nuevos** (cada lunes, `vigila-fuentes.yml`) compara las fuentes con la última referencia y, si algo cambia, abre una incidencia con el motivo, las fechas y los recuentos. Si una fuente contesta mal, las demás se comprueban igual; si una comprobación falla por otra causa, la ejecución queda en rojo y abre una incidencia.
 2. **Actualización de datos** (`actualiza-datos.yml`; la lanza la vigilancia y, por si acaso, el día 3 de cada mes) regenera los ficheros, los comprueba y abre una *pull request* en borrador con el informe de lo que cambia. Un dato revisado o un año nuevo completo entran solos en esa propuesta. Un año incompleto, una etiqueta cambiada o un código que no casa con el mapa se quedan fuera, con una incidencia que dice por qué.
 
 Nada se publica sin revisión. Cada lunes se repasa lo que han encontrado esos dos flujos y el de los enlaces. Lo claro y sencillo (un año nuevo o un dato revisado que entra solo en la propuesta, un documento que ha cambiado de dirección) se publica si pasa todas las comprobaciones, a la vez en la versión de Claude y en `main`, y el autor recibe el aviso de lo que cambia. Lo complejo, lo dudoso y lo que da algún problema espera su decisión.
