@@ -246,6 +246,7 @@ footer{padding-top:8px;padding-bottom:16px}footer p{margin:0;max-width:110ch;fon
 /* Auditoría: textos largos en la cabecera y en la marca de fuente no desbordan la página */
 .head b.tx{white-space:normal;font-size:15px;font-weight:600}
 .src{white-space:normal;max-width:100%}
+.kpi .v.pal{white-space:normal;overflow-wrap:anywhere} /* H18 (Auditoría 6): una categoría en palabras se parte; un número, no */
 .kpi .v.tx{white-space:normal;font-size:15px;font-weight:600;line-height:1.35}
 
 /* M12: Método plegable */

@@ -153,7 +153,7 @@ function kpis(){
   const ax=['ok','ci','cs'].includes(st(r))&&aproxU(s,c,S.y),ct=ax?`<small>Territorio aproximado con el seccionado de ${esc(ax.k)}: ${esc([ax.fuera?`el ${nf(ax.fuera,1)} % de la población contada vive fuera`:'',ax.falta?`falta el ${nf(ax.falta,1)} % de la propia`:''].filter(Boolean).join(' y '))}</small>`:'';
   // E7: en un nivel propio, la marca dice «Agregado propio» y su title, la fórmula y la cobertura del fichero
   const pr=s&&orig(s,lv)==='propio'?(cache['d:'+s.f]?.procedencia||{}):null,fo=pr?[aggTxt(pr,lv),cov&&!cov.acotados&&typeof cov.pob_cubierta_pct==='number'?`Cubre el ${nf(+cov.pob_cubierta_pct,2)} % de la población${cobDe(s)}.`:''].filter(x=>typeof x==='string'&&x).join(' '):'';
-  return `<li class="kpi${j?'':' me'}"><small>${esc(kpiT(lv,c,nmLargo(c)))}${s?` <span class="srcg"><span class="src"${fo?` title="${esc(fo)}"`:''}>${esc(fuL(s,lv))}</span>${AY('f:'+selloF(s)+(['propio','suma'].includes(orig(s,lv))?':'+orig(s,lv):''),fuL(s,lv))}</span>`:''}</small><div class="v${['ok','ci','cs'].includes(st(r))?'':' na'}${fmt(I,r).length>24?' tx':''}">${esc(fmt(I,r))}</div>${dif}${nota}${cv}${ct}${bq}</li>`});
+  return `<li class="kpi${j?'':' me'}"><small>${esc(kpiT(lv,c,nmLargo(c)))}${s?` <span class="srcg"><span class="src"${fo?` title="${esc(fo)}"`:''}>${esc(fuL(s,lv))}</span>${AY('f:'+selloF(s)+(['propio','suma'].includes(orig(s,lv))?':'+orig(s,lv):''),fuL(s,lv))}</span>`:''}</small><div class="v${['ok','ci','cs'].includes(st(r))?'':' na'}${fmt(I,r).length>24?' tx':typeof r?.[0]==='string'?' pal':''}">${esc(fmt(I,r))}</div>${dif}${nota}${cv}${ct}${bq}</li>`});
  $('kp').innerHTML=tiles.join('');
 }
 // ---------- ranking (E8)

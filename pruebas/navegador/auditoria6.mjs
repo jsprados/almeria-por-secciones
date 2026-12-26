@@ -173,6 +173,16 @@ PRUEBAS.H20 = { t: 'Un enlace de «Empieza aquí» abre la vista por el principi
   return r;
 } };
 
+// ---------- H18: las tarjetas con una categoría en palabras no ensanchan la página
+PRUEBAS.H18 = { t: 'Las vistas de categorías caben en la pantalla', f: async () => {
+  const r = {}, V = ['#trayect-ittipo-seccion-0401301001-2024', '#trayect-ittipo-municipio-04013-2024', '#urban-ideg2-seccion-0401301001-2024', '#elec-efue-seccion-0401301001-g20230723'];
+  await Promise.all([[320, 640], [360, 768]].map(async W => { for (const w of W) await con(V[0], async p => { for (const v of V) {
+    await p.evaluate(h => { location.hash = h; }, v); await p.waitForFunction(h => location.hash === h && S.i === h.split('-')[1], v); await estable(p);
+    r[`${w} ${v}`] = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth); } }, { ancho: w, alto: 800 }); }));
+  const mal = Object.entries(r).filter(([, x]) => x > 0); debe(!mal.length, `${mal.length} vistas se salen de la pantalla: ${mal.map(([k, x]) => `${k}, ${x} px`).join('; ')}`);
+  return r;
+} };
+
 // ---------- ejecución: de dos en dos, para no cargar la máquina
 const otras = SOLO.filter(k => !PRUEBAS[k]); if (otras.length) { console.error(`No hay ninguna prueba ${otras.join(', ')}.`); process.exit(2); }
 const lista = Object.entries(PRUEBAS).filter(([k]) => !SOLO.length || SOLO.includes(k)), res = {}; let i = 0;
