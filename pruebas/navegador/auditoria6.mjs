@@ -159,6 +159,20 @@ PRUEBAS.H17 = { t: 'Escribir en la barra fija no desplaza la página', f: async 
   return r;
 }) };
 
+// ---------- H20: los enlaces de «Empieza aquí» abren la vista por su principio y con el foco
+PRUEBAS.H20 = { t: 'Un enlace de «Empieza aquí» abre la vista por el principio y lleva el foco', f: async () => {
+  const r = {}, casos = [['pregunta', '#ini-cur ~ ul li:first-child a'], ['paso de un recorrido', '.recg details:first-of-type li:nth-child(3) a'], ['bloque del índice', '.grpl button[data-b=alquiler]']];
+  await Promise.all([1280, 360].map(async w => { for (const [n, s] of casos) {
+    r[`${w} ${n}`] = await con('#inicio-rnp-provincia-04-2024', async p => {
+      await p.evaluate(s => { const e = document.querySelector(s); e.scrollIntoView({ block: 'center' }); e.focus({ preventScroll: true }); }, s); await p.keyboard.press('Enter');
+      await p.waitForFunction(() => S.b !== 'inicio'); await estable(p);
+      return p.evaluate(() => { const b = document.getElementById('barra'), fija = getComputedStyle(b).position === 'sticky' ? b.getBoundingClientRect().bottom : 0; return { sobre: Math.round(document.getElementById('wl').getBoundingClientRect().top - fija), foco: document.activeElement.id || document.activeElement.tagName, pestana: document.querySelector('#tabs [aria-selected=true]').id, vista: location.hash }; });
+    }, { ancho: w, alto: w < 700 ? 780 : 900, ...(w < 700 ? { isMobile: true, hasTouch: true } : {}) });
+  } }));
+  for (const [k, x] of Object.entries(r)) { debe(x.sobre >= -2, `${k}: la vista empieza ${-x.sobre} px por encima de lo que se ve`); debe(x.foco === x.pestana, `${k}: el foco queda en ${x.foco}, no en la pestaña de la vista`); }
+  return r;
+} };
+
 // ---------- ejecución: de dos en dos, para no cargar la máquina
 const otras = SOLO.filter(k => !PRUEBAS[k]); if (otras.length) { console.error(`No hay ninguna prueba ${otras.join(', ')}.`); process.exit(2); }
 const lista = Object.entries(PRUEBAS).filter(([k]) => !SOLO.length || SOLO.includes(k)), res = {}; let i = 0;
