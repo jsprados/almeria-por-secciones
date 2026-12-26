@@ -215,6 +215,14 @@ PRUEBAS.H22 = { t: 'Los umbrales de renta por sexo llevan la base que les corres
   debe(r.calculo.includes('(% de los hombres)'), `«Cómo se calcula» dice «${r.calculo}»`); return r;
 }) };
 
+// ---------- H26: el resumen en inglés de Método dice lo mismo que el español sobre cotas y agregados
+PRUEBAS.H26 = { t: 'El resumen en inglés dice cuándo entra una cota en un agregado', f: async () => {
+  const t = (v, s) => con(v, p => p.evaluate(s => document.querySelector(s).textContent, s)), es = await t('#metodo-rnp-provincia-04-2024', '#m-secreto'), en = await t('#metodo-rnp-provincia-04-2024~lang=en', '#m-en');
+  debe(/en un agregado solo cuando el resultado es también una cota/.test(es), 'el texto en español ha cambiado: hay que revisar el inglés y esta prueba');
+  debe(/enter an aggregate only when the result is also a bound/.test(en) && !/means, aggregates or filters/.test(en), 'el texto en inglés dice otra cosa que el español');
+  return { es: true, en: true };
+} };
+
 // ---------- ejecución: de dos en dos, para no cargar la máquina
 const otras = SOLO.filter(k => !PRUEBAS[k]); if (otras.length) { console.error(`No hay ninguna prueba ${otras.join(', ')}.`); process.exit(2); }
 const lista = Object.entries(PRUEBAS).filter(([k]) => !SOLO.length || SOLO.includes(k)), res = {}; let i = 0;
