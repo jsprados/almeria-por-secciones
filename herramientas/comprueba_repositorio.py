@@ -29,6 +29,10 @@ Errores (salida con código 1):
        secciones con la pertenencia vigente (se rehacen con python3 construir/ambitos.py --escribe)
   E17  «≤» o «≥» de un agregado propio sin justificar: su cobertura no da las unidades acotadas, deja alguna fuera o nombra
        alguna que no lleva esa misma cota (salvo DE_AGREGADOS, que heredan la de los agregados de los que salen)
+  E18  contornos del INE que no son los de su código (construir/insumos/contornos_corregidos.json): una fuente no casa con la
+       cartografía que le toca, la ficha o Método no hablan de las mismas secciones, o una sección cambia de superficie en la
+       mitad o más con la misma población, en una fuente que cuenta por código, y nadie ha mirado por qué. Se mira con
+       scripts/atlas-auditoria6/prueba_portales.py y se anota en CASOS o en REVISADOS de contornos_corregidos.py
 Avisos (no cambian el código de salida):
   A01  fichero de datos/ que el manifiesto no lista (auxiliares conocidos aparte)
   A02  cota sin valor publicado (la cota es el valor publicado: debería traerlo), salvo las de COTAS_SIN_VALOR_EN_ORIGEN,
@@ -58,6 +62,7 @@ ESTADOS = {'dato', 'cota_inferior', 'cota_superior', 'oculto', 'sin_dato', 'no_p
 SIN_VALOR = {'oculto', 'sin_dato', 'no_procede', 'no_calculable'}
 COTAS = {'cota_inferior', 'cota_superior'}
 DE_AGREGADOS = {'den', 'rrh', 'bpn', 'bps'}
+SALTO, MISMA = 1.5, 1.25  # E18: veces que cambia la superficie, y las que como mucho cambia la población
 COD_INE = {'provincia': r'04', 'municipio': r'04\d{3}', 'distrito': r'04\d{5}', 'seccion': r'04\d{8}'}
 PROPIOS = {'comarca', 'provincia', 'arciprestazgo', 'areass', 'zonass', 'zonacap', 'pjud', 'dsalud', 'zbs', 'barrio', 'eracis'}
 PROC = ('fuente', 'indicador', 'unidad', 'niveles', 'consulta')
@@ -333,6 +338,10 @@ def main():
         except (OSError, KeyError, ValueError) as e:
             E('E16', 'datos/', f'no se pueden rehacer los ámbitos propios: {type(e).__name__}: {e}')
 
+    # E18: contornos que el seccionado del INE da a otro código
+    if 'construir/insumos/contornos_corregidos.json' in J:
+        info.append(f'{contornos(J, M, E)} superficies de sección comparadas con las del seccionado anterior')
+
     # E13: una sola versión en los metadatos
     V = versiones(R)
     for n, x in V.items():
@@ -342,6 +351,37 @@ def main():
         E('E13', 'CHANGELOG.md', 'versiones distintas: ' + ', '.join(f'{n} {x}' for n, x in V.items()))
     info.append('versión de los metadatos: ' + ', '.join(f'{n} {x}' for n, x in V.items()))
     return fin(err, av, info, salida)
+
+
+def contornos(J, M, E):
+    """E18. Devuelve cuántas superficies compara."""
+    X, km2 = J['construir/insumos/contornos_corregidos.json'], J['construir/insumos/superficies.json']['seccion']
+    casado = {f: x.get('casado', {}).get('seccion', {}) for f, x in M['fuentes'].items()}
+    for f, periodos in casado.items():
+        for y, x in periodos.items():
+            k = f'{x["seccionado"]}{X["fuentes"].get(f, {}).get("cartografia", "")}'
+            if x.get('cartografia', str(x['seccionado'])) != (k if k in X['cartografias'] else str(x['seccionado'])):
+                E('E18', 'datos/manifiesto.json', f'{f} {y} casa con {x.get("cartografia", x["seccionado"])} y le toca {k}')
+    casos = {(c, y) for k in X['casos'] for c in k['de'] for y in range(k['seccionados'][0], k['seccionados'][1] + 1)}
+    for n, bloque in (('datos/manifiesto.json', M['geometria'].get('contornos_corregidos')), ('datos/comprobaciones.json', J.get('datos/comprobaciones.json', {}).get('contornos'))):
+        dice = {(c, y) for c, filas in (bloque or {}).get('secciones', {}).items() if c != 'campos' for x in filas for y in range(x[0], x[1] + 1)}
+        if dice != casos:
+            E('E18', n, f'no corrige las mismas secciones y años que el insumo: {sorted(dice ^ casos)[:4]}')
+    n = 0
+    for f, k in (('padron', 'pdpob'), ('adrh', 'pob')):
+        paquete = M['ficheros'][k].get('paquete')
+        d = J[f'datos/{paquete}.json']['indicadores'][k] if paquete else J[f'datos/{k}.json']
+        poblacion = [{c: fila[i][0] for c, fila in d['valores']['seccion'].items() if fila[i][0]} for i in range(len(d['anios']))]
+        for i in range(1, len(d['anios'])):
+            antes, ahora = (casado[f][str(y)] for y in d['anios'][i - 1:i + 1])
+            A, B = (km2[str(x.get('cartografia', x['seccionado']))] for x in (antes, ahora))
+            for c in set(A) & set(B) & set(poblacion[i - 1]) & set(poblacion[i]):
+                n += 1
+                veces, gente = B[c] / A[c], poblacion[i][c] / poblacion[i - 1][c]
+                if max(veces, 1 / veces) >= SALTO and max(gente, 1 / gente) <= MISMA and c not in X['revisados'].get(str(ahora['seccionado']), {}):
+                    E('E18', f'datos/{paquete or k}.json', f'sección {c}: {A[c]:.3g} km² en el seccionado de {antes["seccionado"]} y {B[c]:.3g} en el de '
+                                                           f'{ahora["seccionado"]}, con {poblacion[i - 1][c]:.0f} y {poblacion[i][c]:.0f} habitantes, sin revisar')
+    return n
 
 
 def lee_modulo(nombre):

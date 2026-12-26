@@ -226,7 +226,7 @@ def construye_aparte(crudos, registro, faltan, man, TC, cpob, perfil, G, anios_i
 
     def de_vt():
         publicadas = turisticas.publicadas(_procedencia_publicada('vtn'))
-        dd, controles['viv_turistica'], sin_entrar = turisticas.construye(RAIZ, ins, crudos, publicadas, altas.dibujados(RAIZ), cpob)
+        dd, controles['viv_turistica'], sin_entrar = turisticas.construye(RAIZ, ins, crudos, publicadas, {sd: x for sd, x in altas.dibujados(RAIZ).items() if isinstance(sd, int)}, cpob)
         pendientes.extend(sin_entrar)
         for d in dd.values():
             anota_origen(d, registro, [t for t in d['procedencia']['tabla'].split(', ') if t in turisticas.TABLAS] + compara.periodos(d))
@@ -235,7 +235,7 @@ def construye_aparte(crudos, registro, faltan, man, TC, cpob, perfil, G, anios_i
     def de_ieca(fuente):
         rehacer, casado = sorted(anios_ieca[fuente]), altas.casados(man, fuente)
         dd, uniones, sin_entrar, control = (
-            ieca.construye_epabra(RAIZ, crudos, rehacer, casado, altas.dibujados(RAIZ), G) if fuente == 'epabra'
+            ieca.construye_epabra(RAIZ, crudos, rehacer, casado, altas.dibujados(RAIZ), grupos.EnContorno(G, ins)) if fuente == 'epabra'
             else ieca.construye_sima(RAIZ, crudos, rehacer, casado, TC, cpob, perfil))
         for d in dd.values():
             d['procedencia']['consulta'] = max(registro[f'{fuente} {y}']['fecha'] for y in rehacer)[:10]
@@ -275,7 +275,7 @@ def construye(crudos, registro, faltan, man, anios_ieca):
     perfil = {'procedencia': {'fuente': pub['procedencia']['fuente'], 'tabla': '69109, 66475, 69107', 'anios': anios},
               'grupos': pub['grupos'], 'nacionalidades': pub['nacionalidades'], 'u': u}
     G = grupos.Grupos(grupos.lee_insumo(ins), perfil, _publicado('perfil_padron'), extranjeros)
-    docs, avisos = construye_adrh(TA, crudos, registro, G)
+    docs, avisos = construye_adrh(TA, crudos, registro, grupos.EnCodigo(G, ins))
     for k, d in propios.items():
         docs[k] = anota_origen(d, registro)
     aparte, controles, nuevas, pendientes, hechas = construye_aparte(crudos, registro, faltan, man, TC, docs['cpob'], perfil, G, anios_ieca)

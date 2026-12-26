@@ -412,9 +412,14 @@ def comprueba_catalogo(red, ref, cambios, avisos) -> dict:
 
 # ------------------------------------------------------------------ ficheros anuales, ediciones y normas
 
+def ultimo_seccionado(m) -> int:
+    """El del INE más reciente que está cargado; «2016c» es el de 2016 con contornos corregidos."""
+    return max(int(a) for a in m["geometria"]["seccion"] if a.isdigit())
+
+
 def comprueba_anuales(red, m, cambios, avisos) -> dict:
     """Seccionado y callejero del INE del año siguiente al último cargado."""
-    ultimo = max(int(a) for a in m["geometria"]["seccion"])
+    ultimo = ultimo_seccionado(m)
     callejero = json.loads((DATOS / "callejero.json").read_text(encoding="utf-8"))["procedencia"]["seccionado"] \
         if (DATOS / "callejero.json").exists() else ultimo
     out = {}

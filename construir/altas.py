@@ -17,6 +17,7 @@ import json
 import os
 import re
 
+import contornos
 import ine
 
 SECCIONADO = {'adrh': lambda t: t + 1, 'censo': lambda t: t}
@@ -35,18 +36,18 @@ def anios_de(ruta):
 
 
 def casados(man, fuente):
-    """{año: seccionado} del manifiesto para la fuente."""
-    return {int(y): v['seccionado'] for y, v in man['fuentes'][fuente]['casado']['seccion'].items()}
+    """{año: seccionado} del manifiesto para la fuente, o la cartografía corregida de ese seccionado (contornos.py)."""
+    return {int(y): contornos.de_casado(v) for y, v in man['fuentes'][fuente]['casado']['seccion'].items()}
 
 
 def dibujados(raiz):
-    """{seccionado: {nivel: códigos dibujados}} de geo/."""
+    """{seccionado: {nivel: códigos dibujados}} de geo/. Las cartografías corregidas («2016c») llevan su clave como texto."""
     lee = lambda n: json.load(open(os.path.join(raiz, 'geo', n), encoding='utf-8'))
     out = {}
     for nivel in ('seccion', 'distrito'):
         alm = lee(f'{nivel}_anual.json')
         for y, v in alm['anios'].items():
-            out.setdefault(int(y), {})[nivel] = {alm['features'][i]['properties']['c'] for i in v['f']}
+            out.setdefault(int(y) if y.isdigit() else y, {})[nivel] = {alm['features'][i]['properties']['c'] for i in v['f']}
         for n in os.listdir(os.path.join(raiz, 'geo')):
             m = re.fullmatch(nivel + r'_(\d{4})\.json', n)
             if m:
@@ -54,6 +55,7 @@ def dibujados(raiz):
     municipios = {f['properties']['c'] for f in lee('municipio_lim2026.json')['features']}
     for v in out.values():
         v['municipio'] = municipios
+        v.setdefault('distrito', {c[:7] for c in v['seccion']})
     return out
 
 

@@ -619,8 +619,8 @@
   },
   {
    "ruta": "scripts/atlas-auditoria5/seccionado_ine.py",
-   "sha256": "71d1dbe1225f523807cb2f83881274ac4424c55045301e78a223f6568a4b4e37",
-   "lineas": 49,
+   "sha256": "549aa2bd2fe878273dc2644a1cdf8afd73743bc7ddf60cc0b90e8df3eb2db7e1",
+   "lineas": 59,
    "descripcion": "Lectura de los seccionados censales anuales del INE (https://www.ine.es/prodyser/cartografia/seccionado_<año>.zip).",
    "nombra_datos": [],
    "nombra_geo": []
@@ -649,11 +649,12 @@
   },
   {
    "ruta": "scripts/atlas-auditoria5/territorio_anual.py",
-   "sha256": "d3efa8edb1a18419d0457c6d5d5b719da4f2ffdd15194b070e2db982f08d2b59",
-   "lineas": 281,
+   "sha256": "5afc070fb243c9d04fb0da03c78fde4817aa6660f54a4295860678be8cff3576",
+   "lineas": 336,
    "descripcion": "Secciones de cada seccionado anual con las que se calculan los ámbitos propios que parten un municipio: barrio, zona de la",
    "nombra_datos": [
     "cpob",
+    "manifiesto",
     "unidades"
    ],
    "nombra_geo": []
@@ -675,6 +676,54 @@
    "lineas": 29,
    "descripcion": "Recuentos por sección de la consulta a medida de viviendas del Censo 2021 que publica el atlas (la primera de las cinco",
    "nombra_datos": [],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-auditoria6/contornos_corregidos.py",
+   "sha256": "55bdbabf59a881c69f7aa4a7ae9f877e68e825a0e7aafc86b8d0d788eec411bb",
+   "lineas": 253,
+   "descripcion": "Contornos que los seccionados del INE de 2011 a 2022 asignan a otro código, y cartografías corregidas para las fuentes que",
+   "nombra_datos": [
+    "cambios_seccionado",
+    "den",
+    "manifiesto",
+    "padron_poblacion"
+   ],
+   "nombra_geo": [
+    "seccion_anual"
+   ]
+  },
+  {
+   "ruta": "scripts/atlas-auditoria6/direcciones.py",
+   "sha256": "2e40e23221d28068380469eb49e3f3b362c837b1f2bd8fcf9afb6d96363fa768",
+   "lineas": 134,
+   "descripcion": "Direcciones con coordenadas de la provincia, con las que prueba_portales.py sitúa en el mapa los portales del callejero del INE.",
+   "nombra_datos": [
+    "unidades"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-auditoria6/prueba_contornos.py",
+   "sha256": "a63fc22cd9a74db2f5729cc2d5c945e019c31d496dd95c6e40409cc509febf19",
+   "lineas": 227,
+   "descripcion": "Segunda prueba de los contornos corregidos (contornos_corregidos.py), aparte de la que los decide (prueba_portales.py): si los",
+   "nombra_datos": [
+    "callejero",
+    "perfil_padron"
+   ],
+   "nombra_geo": []
+  },
+  {
+   "ruta": "scripts/atlas-auditoria6/prueba_portales.py",
+   "sha256": "3c1c22deae683009430f030a6074f11367daff77e34f51f0bcdd1f96cdce9d76",
+   "lineas": 281,
+   "descripcion": "¿Dibuja cada seccionado del INE a cada código donde están sus portales? La prueba con la que se decide qué contornos se corrigen.",
+   "nombra_datos": [
+    "callejero",
+    "comprobaciones",
+    "manifiesto"
+   ],
    "nombra_geo": []
   },
   {
@@ -2695,8 +2744,8 @@
   {
    "ruta": "scripts/atlas-p14/glosario_fuente.py",
    "origen": "repositorio (fase P14)",
-   "sha256": "8d0babe991259a7ba40057885c628ce4c08c4457d89a1db36e8bfb7d576c7b53",
-   "lineas": 165,
+   "sha256": "2681ad73f1f75f8a9f77efeddbe2dbf0c979c2d261099b210c80a35b108b3c50",
+   "lineas": 167,
    "descripcion": "Almería por secciones · fase P14 (plan de mejora del 18-12-2026)",
    "nombra_datos": [
     "est",

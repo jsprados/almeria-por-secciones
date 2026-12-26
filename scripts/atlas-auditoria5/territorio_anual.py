@@ -34,8 +34,14 @@ La zona a medida, que el visitante forma con secciones de referencia, necesita l
 «equivalencia» dice, por el mismo camino y desde el seccionado de EQUIVALENCIA, qué parte de la población de cada sección vive en
 cada sección de referencia. Solo lleva las que no son una sección de referencia entera con el mismo código.
 
+Las fuentes que asignan la población por el código de la sección, y no por su contorno, casan con las cartografías corregidas de
+construir/insumos/contornos_corregidos.json («2016c»), y las que siguen al contorno, con las del INE. Cada serie se recorre
+entera por separado, con la población que vive dentro de sus contornos: la del Padrón va por código, y en los contornos del INE
+que llevan otro código se reparte como dice ese insumo. EPABRA de 2022 lleva la suya, «2022f».
+
 Uso: python3 territorio_anual.py CARPETA_DE_ZIPS REPO REFERENCIA AÑO [AÑO…]
-Los años son todos los seccionados anteriores a la referencia que usa algún dato: cada uno se calcula con el siguiente. Escribe
+Los años son todos los seccionados anteriores a la referencia que usa algún dato: cada uno se calcula con el siguiente. El del INE
+que solo usan fuentes que siguen al código no se escribe: va su cartografía corregida. Escribe
 construir/insumos/territorio_anual.json, que lee construir/agregados.py (así la cadena no necesita shapely), y en
 datos/unidades.json, para la página, la parte ajena y la que falta de cada unidad (clave «aproximacion»)."""
 import collections
@@ -48,6 +54,9 @@ from concurrent.futures import ProcessPoolExecutor
 from shapely.strtree import STRtree
 
 import seccionado_ine as si
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir, os.pardir, 'construir'))
+import contornos  # noqa: E402
 
 TOLERANCIA = {'arciprestazgo': 0.05, 'barrio': 0.01, 'eracis': 0.01, 'zonacap': 0.01}
 CLAVE = {'arciprestazgo': 'a', 'barrio': 'ba', 'eracis': 'zd', 'zonacap': 'zc'}
@@ -129,13 +138,17 @@ def poligonos(carpeta, y):
     return y, {c: g for c, (g, _) in si.secciones(carpeta, y).items()}
 
 
+def que_parten(U):
+    """{nivel: municipios que reparte entre sus unidades}."""
+    return {nv: sorted({c[:5] for c, u in U.items() if u['l'] == 'seccion' and u.get(k) and k not in U[c[:5]]}) for nv, k in CLAVE.items()}
+
+
 def calcula(G, U, cuotas, habitantes):
-    """({seccionado: {nivel: composición}}, {seccionado: {nivel: {unidad: {sección del Censo de 2021: parte}}}}, {seccionado:
-    equivalencia()}). En el segundo solo están las unidades que no son las mismas secciones enteras que en 2021; en el tercero, las
-    secciones que no son una de referencia entera con el mismo código. G: {seccionado: {sección: polígono}}, con el de referencia;
-    cuotas: {sección de referencia: {centro: cuota}}; habitantes: {seccionado: {sección: personas}}."""
+    """({seccionado: {nivel: composición}}, {seccionado: equivalencia()}). En el segundo solo están las secciones que no son una de
+    referencia entera con el mismo código. G: {seccionado: {sección: polígono}}, con el de referencia; cuotas: {sección de
+    referencia: {centro: cuota}}; habitantes: {seccionado: {sección: personas}}."""
     referencia, *anteriores = sorted(G, reverse=True)
-    municipios = {nv: sorted({c[:5] for c, u in U.items() if u['l'] == 'seccion' and u.get(k) and k not in U[c[:5]]}) for nv, k in CLAVE.items()}
+    municipios = que_parten(U)
     en = lambda q, m: {c: g for c, g in G[q].items() if c[:5] == m}
     partes = {nv: partes_de_hoy(U, k, G[referencia]) for nv, k in CLAVE.items()}
     partes['zonass'] = cuotas
@@ -169,7 +182,15 @@ def calcula(G, U, cuotas, habitantes):
         partes['zonass'] = reparto(con_sig[CAPITAL], partes['zonass'], habitantes[siguiente])
         x['zonass'] = {s: redondea(pp) for s, pp in sorted(partes['zonass'].items())}
         out[y], siguiente = x, y
+    return dict(sorted(out.items())), dict(sorted(equivalen.items()))
 
+
+def reparte_viviendas(G, U, out, habitantes):
+    """{seccionado: {nivel: {unidad: {sección del Censo de 2021: parte}}}}, solo con las unidades que no son las mismas secciones
+    enteras que en 2021. out: las composiciones de calcula()."""
+    referencia, municipios = max(G), que_parten(U)
+    todos = sorted({m for mm in municipios.values() for m in mm} | {CAPITAL})
+    en = lambda q, m: {c: g for c, g in G[q].items() if c[:5] == m}
     asignada = {nv: {referencia: partes_de_hoy(U, k, G[referencia])} for nv, k in CLAVE.items()}
     for y, x in out.items():
         for nv in CLAVE:
@@ -188,7 +209,7 @@ def calcula(G, U, cuotas, habitantes):
                         unidades.setdefault(u, {})[s] = round(p, 4)
             viviendas[y][nv] = {u: dict(sorted(ss.items())) for u, ss in sorted(unidades.items())
                                 if ss != dict.fromkeys(out[CENSO][nv]['componen'].get(u, ()), 1.0)}
-    return dict(sorted(out.items())), dict(sorted(viviendas.items())), dict(sorted(equivalen.items()))
+    return dict(sorted(viviendas.items()))
 
 
 def partes_de_hoy(U, clave, secciones):
@@ -203,9 +224,9 @@ def redondea(pp):
     return r
 
 
-def con_poblacion_de_hoy(G, U, por_anio, habitantes, referencia):
+def con_poblacion_de_hoy(G, U, por_anio, habitantes, referencia, letra=''):
     """Secciones que irían a otra unidad si contara la población actual de sus partes: [[nivel, sección, primer seccionado, último,
-    unidad asignada, su parte, unidad con la población actual, su parte]]."""
+    unidad asignada, su parte, unidad con la población actual, su parte]]. letra: la de las cartografías corregidas."""
     out = {}
     for y, x in por_anio.items():
         for nv, k in CLAVE.items():
@@ -216,7 +237,25 @@ def con_poblacion_de_hoy(G, U, por_anio, habitantes, referencia):
                 u, v = max(pp, key=pp.get), hoy.most_common(1)[0][0]
                 if u != v:
                     out.setdefault((nv, s, u, pp[u], v, round(hoy[v] / sum(hoy.values()), 4)), []).append(y)
-    return [[nv, s, min(yy), max(yy), *resto] for (nv, s, *resto), yy in out.items()]
+    return [[nv, s, f'{min(yy)}{letra}', f'{max(yy)}{letra}', *resto] for (nv, s, *resto), yy in out.items()]
+
+
+def series(G, poblacion, ins, cartografias):
+    """{letra: ({seccionado: polígonos}, {seccionado: habitantes dentro de ellos})} de las tres series: la del INE, «c» y «f». G: los
+    seccionados del INE; poblacion: {'codigo': {año: Padrón por código}, 'contorno': {año: Censo Anual}}."""
+    codigo, contorno = poblacion['codigo'], poblacion['contorno']
+    dentro = lambda y: {**codigo[y], **contornos.en_contorno(ins, y, codigo[y].get)}
+    corregida = lambda clave: si.corregida(cartografias[clave], G)
+    con = {letra: {int(k[:-1]) for k in cartografias if k.endswith(letra)} for letra in 'cf'}
+    padron = [y for y in G if y not in contorno]
+    # el Censo de 2022 va por contorno: en las secciones corregidas de ese año, el Padrón
+    c22 = {y: {c: codigo[y][c] for c in cartografias[f'{y}c']['cambia']} for y in con['c'] if y in contorno}
+    primero = min(con['f'])
+    return {'': (G, {**contorno, **{y: dentro(y) for y in padron}}),
+            'c': ({y: corregida(f'{y}c') if y in con['c'] else g for y, g in G.items()},
+                  {**{y: {**h, **c22.get(y, {})} for y, h in contorno.items()}, **{y: codigo[y] for y in padron}}),
+            'f': ({y: corregida(f'{y}f') if y in con['f'] else g for y, g in G.items() if y >= primero},
+                  {**contorno, **{y: dentro(y) for y in con['f']}})}
 
 
 def main():
@@ -225,29 +264,45 @@ def main():
     referencia, anios, unidades = int(referencia), sorted(map(int, anios)), L('datos', 'unidades.json')
     U, censo, padron = unidades['unidades'], L('datos', 'cpob.json'), L('construir', 'insumos', 'padron.json')
     cuotas = {s: x['pesos'] for s, x in L('construir', 'insumos', 'asignacion_capital_p07.json')['secciones'].items()}
+    ins = os.path.join(repo, 'construir', 'insumos')
+    cartografias, fuentes = contornos.lee(ins)['cartografias'], L('datos', 'manifiesto.json')['fuentes']
     i, j = (padron['columnas'].index(k) for k in ('hombres', 'mujeres'))
-    habitantes = {int(y): {c: f[i] + f[j] for c, f in ss.items()} for y, ss in padron['secciones'].items() if int(y) <= 2021}
-    for n, y in enumerate(censo['anios']):
-        if y > 2021:
-            habitantes[y] = {c: f[n][0] for c, f in censo['valores']['seccion'].items() if f[n][1] == 'dato'}
-    salida = os.path.join(repo, 'construir', 'insumos', 'territorio_anual.json')
-    faltan = {int(y) for y in L('construir', 'insumos', 'territorio_anual.json')['seccionado']} - {*anios} if os.path.exists(salida) else ()
+    poblacion = {'codigo': {int(y): {c: f[i] + f[j] for c, f in ss.items()} for y, ss in padron['secciones'].items()},
+                 'contorno': {y: {c: f[n][0] for c, f in censo['valores']['seccion'].items() if f[n][1] == 'dato'} for n, y in enumerate(censo['anios']) if y > 2021}}
+    salida = os.path.join(ins, 'territorio_anual.json')
+    faltan = {contornos.anio(y) for y in L('construir', 'insumos', 'territorio_anual.json')['seccionado']} - {*anios} if os.path.exists(salida) else ()
     if faltan:
         raise SystemExit(f'cada seccionado se calcula con el siguiente: pásalos todos. Faltan {" ".join(map(str, sorted(faltan)))}')
 
     seccionados = [*anios, referencia]
     with ProcessPoolExecutor(2) as ex:  # cada fichero nacional ocupa varios cientos de MB mientras se lee
         G = dict(ex.map(poligonos, [carpeta] * len(seccionados), seccionados))
-    for y in seccionados:
-        sin = [c for c in G[y] if c not in habitantes[y]]
-        if sin:
-            raise SystemExit(f'{y}: secciones sin población: {sin}')
-    por_anio, viviendas, equivalen = calcula(G, U, cuotas, habitantes)
-    otra = con_poblacion_de_hoy(G, U, por_anio, habitantes, referencia)
+    S = series(G, poblacion, ins, cartografias)
+    for letra, (g, habitantes) in S.items():
+        for y in g:
+            sin = [c for c in g[y] if c not in habitantes[y]]
+            if sin:
+                raise SystemExit(f'{y}{letra}: secciones sin población: {sin}')
+    with ProcessPoolExecutor(3) as ex:
+        hechas = dict(zip(S, ex.map(calcula, *zip(*((g, U, cuotas, h) for g, h in S.values())))))
+    # el seccionado del INE que tiene cartografía corregida solo va si lo usa alguna fuente; y las corregidas, igual
+    usa = {str(contornos.de_casado(x)) for f in fuentes.values() for x in f.get('casado', {}).get('seccion', {}).values()}
+    va = lambda y, letra: f'{y}{letra}' in usa or not letra and f'{y}c' not in cartografias
+    por_anio, equivalen, otra = {}, {}, []
+    for letra, (g, habitantes) in S.items():
+        out, equivale = hechas[letra]
+        out = {y: x for y, x in out.items() if va(y, letra)}
+        por_anio.update({f'{y}{letra}': x for y, x in out.items()})
+        equivalen.update({f'{y}{letra}': x for y, x in equivale.items() if va(y, letra)})
+        otra += con_poblacion_de_hoy(g, U, out, habitantes, referencia, letra)
+    por_anio, equivalen = (dict(sorted(x.items())) for x in (por_anio, equivalen))
+    viviendas = reparte_viviendas(G, U, hechas[''][0], S[''][1])
     doc = {'procedencia': {'contenido': 'Secciones de cada seccionado con las que se calculan barrios, zonas de la capital, zonas ERACIS, arciprestazgos (solo '
                                         'su parte en municipios repartidos) y centros de servicios sociales de Almería capital',
                            'fuente': 'INE, seccionado censal anual, Padrón continuo y Censo Anual de Población', 'enlace': si.URL,
                            'mencion': 'Seccionado cedido por el Instituto Nacional de Estadística',
+                           'claves': 'cada seccionado del INE («2016») y, para las fuentes que asignan la población por el código de la sección, su cartografía '
+                                     'corregida («2016c»); «2022f», la de EPABRA de 2022 (construir/insumos/contornos_corregidos.json)',
                            'regla': 'componen: secciones de cada unidad, con al menos 1 - tolerancia de su superficie dentro o, si cruzan el límite, con la mayoría '
                                     'de su población dentro. parten: secciones que cruzan, con la parte de su población en cada unidad; «» es fuera de todas. '
                                     'aproximan: unidades con secciones que cruzan: cuántas, qué porcentaje de la población reunida es de fuera y qué porcentaje '
@@ -258,15 +313,15 @@ def main():
                            'con_poblacion_de_hoy': 'secciones que irían a otra unidad con la población actual de sus partes: nivel, sección, primer y último '
                                                    'seccionado, unidad asignada y su parte, unidad con la población actual y su parte',
                            'script': 'scripts/atlas-auditoria5/territorio_anual.py', 'consulta': datetime.date.today().isoformat()},
-           'referencia': referencia, 'censo_viviendas': CENSO, 'tolerancia': TOLERANCIA, 'con_poblacion_de_hoy': otra, 'seccionado': {str(y): x for y, x in por_anio.items()},
-           'viviendas': {str(y): x for y, x in viviendas.items()}, 'equivalencia': {str(y): x for y, x in equivalen.items()}}
+           'referencia': referencia, 'censo_viviendas': CENSO, 'tolerancia': TOLERANCIA, 'con_poblacion_de_hoy': otra, 'seccionado': por_anio,
+           'viviendas': {str(y): x for y, x in viviendas.items()}, 'equivalencia': equivalen}
     with open(salida, 'w', encoding='utf-8') as f:
         json.dump(doc, f, ensure_ascii=False, separators=(',', ':'))
     aproximacion = collections.defaultdict(dict)
     for y, x in por_anio.items():
         for nv in CLAVE:
             for u, valor in x[nv]['aproximan'].items():
-                aproximacion[u][str(y)] = valor
+                aproximacion[u][y] = valor
     unidades['aproximacion'] = dict(sorted(aproximacion.items()))
     with open(os.path.join(repo, 'datos', 'unidades.json'), 'w', encoding='utf-8', newline='') as f:
         f.write(json.dumps(unidades, ensure_ascii=False, separators=(',', ':')))

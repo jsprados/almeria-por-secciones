@@ -23,6 +23,7 @@ import statistics
 import agregados as ag
 import censo
 import censo_seccion as cs
+import contornos
 import densidad
 
 FUENTE = 'INE, Estadística del Padrón continuo, resultados por secciones censales'
@@ -122,7 +123,7 @@ def construye(raiz, insumos, del_censo):
     """Devuelve ({indicador: documento}, controles para datos/comprobaciones.json). del_censo: documentos del Censo Anual, con los
     que se mide la distancia entre las dos fuentes."""
     R, origen = lee(insumos)
-    casado = {y: origen['controles'][str(y)]['seccionado'] for y in R}
+    casado = {y: contornos.cartografia(insumos, 'padron', origen['controles'][str(y)]['seccionado']) for y in R}
     T, anios = ag.Territorio(raiz, insumos, casado), list(R)
     docs = {'pdpob': _documento('pdpob', poblacion(T, R), anios, origen)}
     docs['pdden'] = _documento('pdden', densidad.construye(densidad.Superficies(raiz, insumos), docs['pdpob'], casado, 'padron')['valores'], anios, origen)
@@ -190,7 +191,9 @@ def _documento(k, valores, anios, origen):
          'otra_fuente': 'Fuente distinta del Censo Anual de Población, que la sustituye desde 2021: no se encadena con él.',
          'construido_por': 'construir/padron.py'}
     p['formula'] = (f'La de {como}, con los recuentos del Padrón.' if como else 'La de cden, con la población del Padrón.') + (
-        ' La nacionalidad no europea incluye a los apátridas, que el Padrón no separa de Oceanía.' if k == 'pdnoe' else '')
+        ' La nacionalidad no europea incluye a los apátridas, que el Padrón no separa de Oceanía.' if k == 'pdnoe' else
+        ' Las secciones a las que el seccionado del INE da el contorno de otra llevan la superficie del suyo (datos/manifiesto.json, '
+        'geometria.contornos_corregidos).' if k == 'pdden' else '')
     return {'procedencia': p, 'anios': anios, 'valores': valores}
 
 

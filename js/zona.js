@@ -91,12 +91,13 @@ const zAnios=f=>MF(f).agregado_propio.map(String);
 // hab: habitantes en la fecha del dato, los del Censo o, si no casan con el mismo seccionado, los del Padrón.
 // ajena y falta: % de la población contada que vive fuera de la zona y % de la propia que queda en secciones de fuera
 function zTerr(g,y){
- const K=f=>M.fuentes[f].casado.seccion,s=K(g)[y].seccionado,f=g==='censo'?y:String(+y+1),pop=g==='censo'||K('censo')[f]?.seccionado===s?'cpob':'pdpob';
- const hab=c=>recF(pop,Z.l,c,f)?.[0]??null;
+ // k: el seccionado, o su cartografía corregida; con ella, los habitantes de cada código en el Censo, que cuenta por el contorno, van en ZD.habitantes
+ const K=f=>M.fuentes[f].casado.seccion,s=K(g)[y].seccionado,k=cartoK(K(g)[y]),f=g==='censo'?y:String(+y+1),pop=g==='censo'||K('censo')[f]?.seccionado===s?'cpob':'pdpob';
+ const hab=c=>(Z.l===BASEN&&pop==='cpob'?ZD.habitantes?.[k]?.[c]:null)??recF(pop,Z.l,c,f)?.[0]??null;
  if(Z.l==='municipio')return {s,hab,mm:[...Z.c].sort(),km2:c=>U[c].km2,ajena:0,falta:0};
- const {mm,cruzan}=zMiembros(Z.c,ZD.equivalencia[s]||{}),en=new Set(mm),dentro=zSum(mm.map(hab)),de=(q,h)=>zSum(cruzan.filter(([c])=>en.has(c)===q).map(([c,p])=>h(p)*hab(c)));
+ const {mm,cruzan}=zMiembros(Z.c,ZD.equivalencia[k]||{}),en=new Set(mm),dentro=zSum(mm.map(hab)),de=(q,h)=>zSum(cruzan.filter(([c])=>en.has(c)===q).map(([c,p])=>h(p)*hab(c)));
  const ajena=de(true,p=>1-p),falta=de(false,p=>p),propia=dentro-ajena+falta;
- return {s,hab,mm,km2:c=>ZD.km2[s][c]??ZD.km2[ZD.referencia][c],ajena:dentro?100*ajena/dentro:0,falta:propia?100*falta/propia:0}}
+ return {s,hab,mm,km2:c=>ZD.km2[k][c]??ZD.km2[ZD.referencia][c],ajena:dentro?100*ajena/dentro:0,falta:propia?100*falta/propia:0}}
 const zVacia=s=>`Ninguna sección del seccionado de ${s} tiene dentro de la zona a la mayoría de su población.`;
 function zFila(k){
  const I=IND[k],f=zF(k),y=ZYA,b={k,t:I.t,g:'adrh'};

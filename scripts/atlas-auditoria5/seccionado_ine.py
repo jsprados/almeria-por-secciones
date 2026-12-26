@@ -12,6 +12,7 @@ import pyproj
 import shapefile
 import shapely
 from shapely.geometry import shape
+from shapely.ops import unary_union
 
 URL = 'https://www.ine.es/prodyser/cartografia/seccionado_{anio}.zip'
 A_3035 = pyproj.Transformer.from_crs(25830, 3035, always_xy=True)
@@ -37,6 +38,15 @@ def secciones(carpeta, anio, provincia='04'):
     if not out:
         raise ValueError(f'{anio}: ninguna sección de la provincia {provincia}')
     return out
+
+
+def corregida(cartografia, por_anio):
+    """Polígonos {código: polígono} de una cartografía de construir/insumos/contornos_corregidos.json: los de su seccionado, con los
+    de otro año en los códigos que cambian. por_anio: {seccionado: {código: polígono}}, con todos los años que cita."""
+    G = {c: g for c, g in por_anio[cartografia['seccionado']].items() if c not in cartografia['quita']}
+    for c, x in cartografia['cambia'].items():
+        G[c] = unary_union([por_anio[x['de']][d] for d in x.get('une', [c])])
+    return G
 
 
 def proyecta(g, transformador):

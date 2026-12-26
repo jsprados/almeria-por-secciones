@@ -32,6 +32,8 @@ T = [
  ('seccion', None, None, None, 'nivel'),
  ('distrito', None, None, None, 'nivel'),
  ('seccionado', 'Seccionado', 'El mapa de secciones de un año. El Atlas del año t casa con el seccionado del año t+1, porque su población es la de 1 de enero de t+1; el Censo a 1 de enero del año t, con el del año t.', None, 'pagina'),
+ ('contorno_corregido', 'Contorno corregido', 'En catorce grupos de secciones, el seccionado del INE de algún año da a un código un contorno que no es el suyo. El Atlas, el Padrón y las elecciones, que cuentan por código, se dibujan con el de un seccionado posterior; las demás fuentes, con el del INE.',
+  'En catorce grupos de secciones de nueve municipios, los seccionados del INE de 2011 a 2022 dan a un código el contorno de la sección vecina o ponen la linde en otro sitio, y uno posterior lo arregla: los portales que el INE da a cada código caen fuera de su contorno de ese año y dentro del posterior. El Atlas de renta, el Padrón y las mesas electorales asignan la población por el código: su dato se dibuja, y su densidad se calcula, con el contorno que el propio INE publica después. El Censo Anual, el alquiler, la vivienda turística y la EPABRA la asignan por el contorno y van con el del INE de su año. No cambia ningún código ni ningún dato publicado. La lista, el criterio y la prueba están en Método, «Contornos corregidos».', 'pagina'),
  ('niveles', None, None, None, 'niveles'),
  ('agregado_propio', 'Agregado propio', 'Valor que la página calcula a partir de los publicados por la fuente, con la regla de la tabla de fuentes; no lo publica la fuente.',
   'Valor de {propios} que calcula la página a partir de los publicados, con la regla de la tabla de fuentes.', 'pagina'),

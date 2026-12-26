@@ -22,6 +22,7 @@ import json
 import os
 import sys
 
+import contornos
 import densidad
 
 # Ficheros que lee la pestaña Ficha (constante FICHA de js/barra.js: pob, ext, edad, cm65, rnp, mduc, gini, r60 y u10).
@@ -154,25 +155,34 @@ def zona(datos):
     """Con qué secciones de cada seccionado se calcula una zona formada por secciones de hoy, y su superficie."""
     T, S = (_lee(os.path.join(INSUMOS, f)) for f in ('territorio_anual.json', 'superficies.json'))
     fuentes, hoy, km2 = _lee(os.path.join(datos, 'manifiesto.json'))['fuentes'], str(T['referencia']), S['seccion']
-    usados = sorted({str(x['seccionado']) for f in ('adrh', 'censo') for x in fuentes[f]['casado']['seccion'].values()})
+    usados = sorted({str(contornos.de_casado(x)) for f in ('adrh', 'censo') for x in fuentes[f]['casado']['seccion'].values()})
     faltan = [y for y in usados if y not in km2 or y != hoy and y not in T['equivalencia']]
     if faltan:
         raise ValueError(f'faltan los seccionados {faltan} en construir/insumos/: scripts/atlas-auditoria5/superficies.py y territorio_anual.py')
+    cpob, habitantes = _lee(os.path.join(datos, 'cpob.json')), {}
+    for x in fuentes['adrh']['casado']['seccion'].values():
+        k, s = contornos.de_casado(x), x['seccionado']
+        if k != s and fuentes['censo']['casado']['seccion'].get(str(s), {}).get('seccionado') == s:
+            i = cpob['anios'].index(s)
+            habitantes[k] = {c: round(v, 1) for c, v in contornos.en_codigo(INSUMOS, s, lambda d: cpob['valores']['seccion'][d][i][0]).items()}
     return {
         'procedencia': {
             'contenido': 'Secciones de otros años con las que se calcula una zona a medida formada por secciones de hoy, y superficie de cada sección en cada '
                          'seccionado',
             'fuente': S['procedencia']['fuente'], 'enlace': S['procedencia']['enlace'], 'mencion': S['procedencia']['mencion'],
-            'equivalencia': 'por seccionado, {sección: {sección de hoy: parte de su población que vive en ella}}. La que falta es una sección de hoy '
+            'equivalencia': 'por seccionado («2016c» es el de 2016 con los contornos corregidos que usa el Atlas, construir/contornos.py), {sección: {sección de hoy: parte de su población que vive en ella}}. La que falta es una sección de hoy '
                             'entera con el mismo código; la que va vacía es una de hoy cuyo código no existía. Se calcula con el Padrón continuo y el Censo '
                             'Anual, seccionado a seccionado (scripts/atlas-auditoria5/territorio_anual.py)',
             'km2': f'superficie en km² del polígono sin simplificar en EPSG:3035. Completa en el seccionado de {hoy}; en los demás, solo las que tienen otra',
+            'habitantes': 'por seccionado corregido, población de cada código en el Censo Anual, que la cuenta por el contorno del INE: solo donde los dos '
+                          'difieren (contornos.en_codigo)',
             'sin_superficie': 'por fuente y año, secciones cuya población no corresponde a la superficie del seccionado con el que casa el dato '
                               '(construir/densidad.py)',
             'derivado': 'copia de construir/insumos/territorio_anual.json y superficies.json, rehecha con construir/compendios.py'},
         'referencia': T['referencia'],
         'equivalencia': {y: {**{c: {} for c in km2[hoy] if c not in km2[y]}, **T['equivalencia'][y]} for y in usados if y != hoy},
         'km2': {y: {c: v for c, v in km2[y].items() if y == hoy or v != km2[hoy].get(c)} for y in usados},
+        'habitantes': habitantes,
         'sin_superficie': {f: {str(y): [c]} for f, c, y in sorted(densidad.SIN_SUPERFICIE) if f == 'adrh'}}
 
 

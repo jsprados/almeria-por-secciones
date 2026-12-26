@@ -40,6 +40,7 @@ sys.path.insert(0, AQUI)
 import agregados as ag  # noqa: E402
 import altas  # noqa: E402
 import censo_medida  # noqa: E402
+import contornos  # noqa: E402
 import epabra  # noqa: E402
 import grupos  # noqa: E402
 import manifiesto  # noqa: E402
@@ -294,7 +295,8 @@ def elecciones(D, raiz):
     """La convocatoria D con los recuentos de los ámbitos que parten municipios. No la modifica: devuelve otra."""
     D = copy.deepcopy(D)
     V = D['valores']
-    T = ag.Territorio(raiz, os.path.join(AQUI, 'insumos'), {0: D['procedencia']['casado']['seccionado']})
+    ins = os.path.join(AQUI, 'insumos')
+    T = ag.Territorio(raiz, ins, {0: contornos.cartografia(ins, 'elec', D['procedencia']['casado']['seccionado'])})
     for bloque in ('no_procede', 'sin_dato'):
         for nv in ELECTORALES:
             D.get(bloque, {}).pop(nv, None)
@@ -444,7 +446,8 @@ def documentos(raiz):
     perfil = {**perfil, 'u': perfil_padron(ag.Territorio(raiz, ins, altas.casados(man, 'padron')), pdpob, perfil)}
     out['perfil_padron.json'] = perfil
     tasas = {k: D(k) for k in epabra.INDICADORES}
-    epabra.completa(tasas, ag.Territorio(raiz, ins, altas.casados(man, 'epabra')), grupos.Grupos(grupos.lee_insumo(ins), D('perfil'), perfil))
+    epabra.completa(tasas, ag.Territorio(raiz, ins, altas.casados(man, 'epabra')),
+                    grupos.EnContorno(grupos.Grupos(grupos.lee_insumo(ins), D('perfil'), perfil), ins))
     out.update({k + '.json': d for k, d in tasas.items()})
     return out
 

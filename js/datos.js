@@ -584,6 +584,18 @@ const lvx=lv=>LV[lv]?.se_dibuja_con||lv;
 function okLev(I,lv){return I.src.some(s=>s.niv.includes(lv))}
 // seccionado con el que casa cada año del dato: tabla del manifiesto, tomada del casado de códigos (datos/comprobaciones.json)
 function geoYear(s,lv,y){if(!ANUAL.includes(lv))return 0;const c=M.fuentes[s.g]?.casado?.[lv]?.[y];return c?c.seccionado:null}
+// H01 (auditoría 6): en unas pocas secciones, el seccionado del INE de algún año da al código el contorno de la vecina. Las fuentes que
+// siguen al código (Atlas, Padrón y elecciones) casan con ese seccionado corregido, «cartografia» en el manifiesto («2016c»); las que
+// siguen al contorno (Censo Anual, alquiler, vivienda turística y EPABRA), con el del INE. Ver Método, «Contornos corregidos»
+const cartoK=x=>x&&(x.cartografia||String(x.seccionado)),casoG=(s,lv,y)=>M.fuentes[s?.g]?.casado?.[lv]?.[y],conCorr=(s,lv,y)=>/c$/.test(casoG(s,lv,y)?.cartografia||'');
+// nombre de una cartografía («2016c», «2016 con contornos corregidos») y del seccionado de un periodo, como se dice en la leyenda, en la tabla y en Método
+const cartoL=k=>{const y=String(k).slice(0,4);return y+(/c$/.test(k)?' con contornos corregidos':/f$/.test(k)?` con las altas y bajas del de ${+y+1}`:'')},seccT=(s,lv,y)=>geoYear(s,lv,y)?`seccionado de ${cartoL(cartoK(casoG(s,lv,y)))}`:'';
+// el contorno del INE que no es el de una sección en ese periodo: seccionado (k), el que da el suyo (de), km² de los dos, % de portales fuera y si la fuente usa el corregido
+function contornoU(s,lv,c,y){const x=lv===BASEN&&casoG(s,lv,y),z=x&&(M.geometria.contornos_corregidos?.secciones[c]||[]).find(([a,b])=>x.seccionado>=a&&x.seccionado<=b);return z?{k:x.seccionado,de:z[2],km2:[z[3],z[4]],fuera:z[5],corr:conCorr(s,lv,y)}:null}
+// lo que dice la ficha de esas secciones, si el contorno del INE deja fuera al menos la quinta parte de sus portales o mide un 10 % más o menos que el suyo
+function contornoT(s,lv,c,y){const z=contornoU(s,lv,c,y),q=z?Math.max(z.km2[0]/z.km2[1],z.km2[1]/z.km2[0]):1;if(!z||z.fuera<20&&q<1.1)return '';
+ const km=v=>nf(v,v<10?2:v<100?1:0),que=z.fuera>99?'deja fuera todos sus portales':z.fuera>=20?`deja fuera el ${nf(z.fuera)} % de sus portales`:`mide ${km(z.km2[0])} km², y el suyo, ${km(z.km2[1])}`;
+ return z.corr?`El contorno que da a este código el seccionado del INE de ${z.k} ${que}. El mapa y la densidad usan el de ${z.de}.`:`Valor de otro territorio: esta fuente sitúa sus datos con los contornos del INE, y el que da a este código el seccionado de ${z.k} ${que}.`}
 // A4 (auditoría 2): no se ofrece un periodo en el que ninguna unidad del nivel tiene valor (datos/manifiesto.json, periodos_sin_valor)
 function srcYears(s,lv){if(!s.niv.includes(lv))return [];let ys=s.per.filter(y=>geoYear(s,lv,y)!==null);if(s.g==='adrh'&&PROP.includes(lv))ys=ys.filter(y=>s.ay.includes(y));const sv=M.ficheros[s.f]?.periodos_sin_valor?.[lv];if(sv)ys=ys.filter(y=>!sv.includes(String(y)));return ys}
 function yearsFor(I,lv){return [...new Set(I.src.flatMap(s=>srcYears(s,lv)))].sort(cmpP)}
@@ -595,7 +607,7 @@ function bajaCob(f,lv,c,y){const ca=cache['d:'+f]?.cobertura_agregado;if(!ca)ret
 function cobMot(f,lv,c,y){const ca=cache['d:'+f]?.cobertura_agregado;if(!ca)return null;const o=ca[lv]?ca[lv][c]?.[String(y)]:ca[c];if(!o||o.pob_cubierta_pct!=null||!(o.excluidos||[]).length||o.estado!=='sin_dato')return null;const ex=o.excluidos.map(nm);return `sin valor: el recuento quedaría incompleto, porque ${ex.length>3?ex.length+' unidades tienen':lista(ex)+(ex.length===1?' tiene':' tienen')} cota u oculto del ${ORG()}, y una suma sin ${ex.length===1?'esa unidad':'esas unidades'} no es el total`}
 // territorio aproximado (datos/unidades.json, «aproximacion»): con el seccionado del periodo, alguna sección cruza el límite de la unidad. Porcentaje de
 // la población contada que vive fuera y de la propia que falta; por debajo del 0,5 % no se avisa
-function aproxU(s,c,y){const K=M.fuentes[s?.g]?.casado,k=(K?.seccion||K?.distrito)?.[y]?.seccionado,a=UJ.aproximacion?.[c]?.[k];return a&&a[1]!=null&&Math.max(a[1],a[2])>=.5?{k,fuera:a[1],falta:a[2]}:null}
+function aproxU(s,c,y){const x=casoG(s,'seccion',y)||casoG(s,'distrito',y),a=UJ.aproximacion?.[c]?.[cartoK(x)];return a&&a[1]!=null&&Math.max(a[1],a[2])>=.5?{k:x.seccionado,fuera:a[1],falta:a[2]}:null}
 // motivo de un «sin dato»: el de la cobertura, el que trae la propia celda o ninguno
 const SIND='sin dato en el fichero',motivoND=(f,lv,c,y)=>{const o=bajaCob(f,lv,c,y),r2=recF(f,lv,c,y)?.[2];if(!o)return cobMot(f,lv,c,y)||(r2?`sin valor: ${r2}`:SIND);const ex=(o.excluidos||[]).map(nm);return `sin valor: el agregado cubriría solo el ${nf(o.pob_cubierta_pct,1)} % de la población${ex.length?` (${ex.length===1?'queda':'quedan'} fuera ${ex.length>3?ex.length+' unidades con cota u oculto':lista(ex)})`:''}, por debajo del 95 % exigido`};
 function levOff(I,lv){if(I&&!okLev(I,lv))return I.noagg||'Sin dato en este ámbito.';return null}

@@ -17,6 +17,7 @@ import collections
 import os
 
 import agregados
+import contornos
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -53,9 +54,9 @@ def territorio():
         unidades = T.unidades(nivel)
         anios = sorted(T.anual['seccionado'])
         out[nivel] = {'unidades': len(unidades), 'tolerancia': T.anual['tolerancia'][nivel],
-                      'sin_secciones': {s: [] if nivel == 'arciprestazgo' else [c for c in unidades if not T.secciones(nivel, c, int(s))]
+                      'sin_secciones': {s: [] if nivel == 'arciprestazgo' else [c for c in unidades if not T.secciones(nivel, c, s)]
                                         for s in anios},
-                      'aproximadas': {s: sum(T.aproximada(nivel, c, int(s)) for c in unidades) for s in anios}}
+                      'aproximadas': {s: sum(T.aproximada(nivel, c, s) for c in unidades) for s in anios}}
     return out
 
 
@@ -132,7 +133,7 @@ def rehace(comprobaciones, indicadores, man, dibujados, altas):
         d, casado = indicadores[k], man['fuentes'][man['ficheros'][k]['fuente']]['casado']
         for nivel in ('seccion', 'distrito'):
             for i, y in enumerate(d['anios']):
-                utt[f'{k}|{nivel}|{y}'] = _ratio(d, nivel, i, dibujados[casado[nivel][str(y)]['seccionado']][nivel])
+                utt[f'{k}|{nivel}|{y}'] = _ratio(d, nivel, i, dibujados[contornos.de_casado(casado[nivel][str(y)])][nivel])
     ultimo = {}
     for x in cobertura:
         k, nivel, y = x.split('|')

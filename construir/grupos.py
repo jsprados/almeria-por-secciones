@@ -4,9 +4,15 @@ agrega un porcentaje de ese grupo cuando la fuente publica la tasa y no los recu
 Cada fecha lleva la población que casa con el mismo seccionado que los datos a los que da peso: el Padrón continuo de 2016 a
 2020 y en 2022 (que casa con el seccionado de 2023) y el Censo Anual en los demás años. Las edades son grupos quinquenales: el
 que queda partido se reparte por igual entre sus cinco años.
+
+El Padrón cuenta la población por el código de la sección y el Censo, por su contorno. Donde el INE dio a un código el contorno de
+otro (contornos.py), la fuente que sigue al contorno, como EPABRA, se pondera con EnContorno en los años del Padrón, y la que sigue
+al código, como el Atlas de renta, con EnCodigo en los del Censo.
 """
 import json
 import os
+
+import contornos
 
 
 def lee_insumo(insumos):
@@ -54,6 +60,39 @@ class Grupos:
             if grupo == 'esp' and None not in n:
                 n = [self.personas(y, c, sexo=s) - x for s, x in zip('HM', n)]
         return None if None in n or not sum(n) else n['HM'.index(sexo)] / sum(n)
+
+
+class EnContorno(Grupos):
+    """Los mismos grupos dentro del contorno que da el INE a cada sección, para una fuente que asigna la población por el contorno:
+    en los años del Padrón, la población de cada código se reparte entre los contornos en los que vive."""
+    def __init__(self, grupos, insumos):
+        self.__dict__.update(grupos.__dict__)
+        self.insumos, self._reparto = insumos, {}
+
+    def piramide(self, y, c):
+        if len(c) == 10 and (y in self.sueltas or y <= self.ultimo_padron):
+            if y not in self._reparto:
+                self._reparto[y] = contornos.en_contorno(self.insumos, y, lambda s: Grupos.piramide(self, y, s))
+            if c in self._reparto[y]:
+                return self._reparto[y][c]
+        return super().piramide(y, c)
+
+
+class EnCodigo(Grupos):
+    """Los mismos grupos de la población de cada código, para una fuente que la asigna por el código: en los años del Censo, la de
+    cada contorno se reparte entre los códigos que viven en él."""
+    def __init__(self, grupos, insumos):
+        self.__dict__.update(grupos.__dict__)
+        self.insumos, self._reparto = insumos, {}
+        self.extranjeros = {y: {**x, **contornos.en_codigo(insumos, y, x.get)} for y, x in self.extranjeros.items()}
+
+    def piramide(self, y, c):
+        if len(c) == 10 and y not in self.sueltas and y > self.ultimo_padron:
+            if y not in self._reparto:
+                self._reparto[y] = contornos.en_codigo(self.insumos, y, lambda s: Grupos.piramide(self, y, s))
+            if c in self._reparto[y]:
+                return self._reparto[y][c]
+        return super().piramide(y, c)
 
 
 def _partes(desde, hasta):

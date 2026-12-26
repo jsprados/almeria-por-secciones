@@ -39,6 +39,7 @@ import agregados  # noqa: E402
 import altas  # noqa: E402
 import ambitos  # noqa: E402
 import compara  # noqa: E402
+import contornos  # noqa: E402
 import epabra  # noqa: E402
 import escritura  # noqa: E402
 import grupos  # noqa: E402
@@ -408,7 +409,7 @@ def construye_epabra(raiz, crudos, rehacer, casado, dibujados, G):
             _pon(doc, anio, {c: _celda(v.get(c), extremos) for c in dibujadas})
             p = doc['procedencia']
             p['consultas_badea'][str(anio)] = {'consulta': consulta, 'medida': medida}
-            p['casado'][str(anio)] = {'seccionado': seccionado, 'ratio': union['seccion']['ratio'], 'sin_fila': union['seccion']['solo_geometria']}
+            p['casado'][str(anio)] = {'seccionado': contornos.anio(seccionado), 'ratio': union['seccion']['ratio'], 'sin_fila': union['seccion']['solo_geometria']}
             p['anios'] = doc['anios']
             if anio == doc['anios'][-1]:
                 p['definicion_literal'] = _definicion(notas[consulta], MEDIDAS[k][1])
@@ -536,7 +537,8 @@ def main():
                 r = descargar(a.fuente, anio, publicadas[anio], a.crudos)
                 print(f'{r["tabla"]}: {r["bytes"]} B en {time.monotonic() - t:.0f} s', flush=True)
     if a.fuente == 'epabra':
-        G = grupos.Grupos(grupos.lee_insumo(os.path.join(AQUI, 'insumos')), _lee(raiz, 'perfil'), _lee(raiz, 'perfil_padron'))
+        ins = os.path.join(AQUI, 'insumos')
+        G = grupos.EnContorno(grupos.Grupos(grupos.lee_insumo(ins), _lee(raiz, 'perfil'), _lee(raiz, 'perfil_padron')), ins)
         docs, uniones, pendientes, control = construye_epabra(raiz, a.crudos, pedidos, casado, altas.dibujados(raiz), G)
     else:
         T = agregados.Territorio(raiz, os.path.join(AQUI, 'insumos'), altas.casados(man, 'censo'))

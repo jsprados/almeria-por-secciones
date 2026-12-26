@@ -334,5 +334,65 @@ class Vigilancia(unittest.TestCase):
         self.assertEqual(self.orden('--no-existe'), 3)
 
 
+class Contornos(unittest.TestCase):
+    """H01: el seccionado del INE da a algunos códigos el contorno de la sección vecina."""
+    INSUMOS = os.path.join(REPO, 'construir', 'insumos')
+
+    def lee(self, *ruta):
+        with open(os.path.join(REPO, *ruta), encoding='utf-8') as f:
+            return json.load(f)
+
+    def test_cada_fuente_lleva_la_cartografia_que_le_toca(self):
+        import contornos
+        for fuente, seccionado, clave in (('adrh', 2016, '2016c'), ('padron', 2013, '2013c'), ('simap', 2021, '2021c'), ('elec', 2019, '2019c'),
+                                          ('censo', 2021, 2021), ('alq', 2021, 2021), ('vt', 2011, 2011), ('epabra', 2021, 2021), ('epabra', 2022, '2022f'),
+                                          ('adrh', 2023, 2023)):
+            self.assertEqual(contornos.cartografia(self.INSUMOS, fuente, seccionado), clave, f'{fuente} {seccionado}')
+
+    def test_la_densidad_no_sale_de_la_superficie_de_la_vecina(self):
+        padron = self.lee('datos', 'padron_poblacion.json')['indicadores']['pdden']
+        atlas = self.lee('datos', 'den.json')
+        for d, c, anio, minimo, maximo in ((atlas, '0410201011', 2020, 200, 400), (atlas, '0410201001', 2020, 1500, 3000), (atlas, '0490201028', 2015, 15000, 25000),
+                                           (padron, '0409801001', 2012, 2500, 4000), (padron, '0403801002', 2013, 5, 50), (padron, '0404701001', 2013, 5, 50)):
+            valor = d['valores']['seccion'][c][d['anios'].index(anio)][0]
+            self.assertTrue(minimo < valor < maximo, f'{c} {anio}: {valor}')
+
+    def comprueba(self, cambia):
+        """Errores E18 del comprobador tras estropear algo en una copia de lo que lee."""
+        import comprueba_repositorio
+        rutas = ('construir/insumos/contornos_corregidos.json', 'construir/insumos/superficies.json', 'datos/manifiesto.json', 'datos/comprobaciones.json',
+                 'datos/padron_poblacion.json', 'datos/pob.json')
+        J, errores = {r: self.lee(*r.split('/')) for r in rutas}, []
+        cambia(J)
+        comprueba_repositorio.contornos(J, J['datos/manifiesto.json'], lambda regla, fichero, detalle: errores.append(detalle))
+        return errores
+
+    def test_el_comprobador_no_ve_nada_que_revisar(self):
+        self.assertEqual(self.comprueba(lambda J: None), [])
+
+    def test_el_comprobador_ve_un_contorno_cambiado(self):
+        def cambia(J):
+            km2 = J['construir/insumos/superficies.json']['seccion']['2024']
+            km2['0410201001'], km2['0410201011'] = km2['0410201011'], km2['0410201001']
+        errores = ' '.join(self.comprueba(cambia))
+        self.assertIn('0410201001', errores)
+        self.assertIn('0410201011', errores)
+
+    def test_el_comprobador_ve_una_fuente_con_el_contorno_que_no_es(self):
+        def cambia(J):
+            del J['datos/manifiesto.json']['fuentes']['adrh']['casado']['seccion']['2015']['cartografia']
+        self.assertTrue(any('adrh 2015' in e for e in self.comprueba(cambia)))
+
+    def test_el_comprobador_ve_que_la_ficha_no_avisa(self):
+        def cambia(J):
+            del J['datos/manifiesto.json']['geometria']['contornos_corregidos']['secciones']['0410201011']
+        self.assertEqual(len(self.comprueba(cambia)), 1)
+
+    def test_la_vigilancia_no_toma_por_anio_una_cartografia_corregida(self):
+        m = self.lee('datos', 'manifiesto.json')
+        self.assertIn('2021c', m['geometria']['seccion'])
+        self.assertEqual(vigila.ultimo_seccionado(m), 2026)
+
+
 if __name__ == '__main__':
     unittest.main(warnings='ignore')

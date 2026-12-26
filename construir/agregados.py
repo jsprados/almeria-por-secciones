@@ -31,6 +31,8 @@ import json
 import math
 import os
 
+import contornos
+
 REGLA = 'regla 4: cotas y ocultos fuera'
 REGLA_COTA = 'regla 4: el agregado es una cota, porque alguna unidad solo tiene cota, todas del mismo signo, y ninguna está oculta ni sin dato'
 MINIMO = 95  # cobertura mínima de un agregado, en porcentaje de la población
@@ -45,7 +47,8 @@ MOTIVO_SIN_SECCION = 'en el seccionado de {s} ninguna sección tiene dentro de l
 
 
 class Territorio:
-    """Miembros de cada ámbito propio en cada año. casado: {año: seccionado} de la fuente de los datos."""
+    """Miembros de cada ámbito propio en cada año. casado: {año: seccionado, o su cartografía corregida (contornos.py)} de la
+    fuente de los datos."""
     def __init__(self, raiz, insumos, casado):
         L = lambda p: json.load(open(p, encoding='utf-8'))
         self.U = L(os.path.join(raiz, 'datos', 'unidades.json'))['unidades']
@@ -102,7 +105,7 @@ class Territorio:
         if nivel not in PARTEN:
             return municipios, None
         mm = municipios + [('seccion', s, 1.0) for s in self.secciones(nivel, c, sd)]
-        return (mm, None) if mm else (None, MOTIVO_SIN_SECCION.format(s=sd))
+        return (mm, None) if mm else (None, MOTIVO_SIN_SECCION.format(s=contornos.anio(sd)))
 
 
 def _celda(V, nivel, c, i):
