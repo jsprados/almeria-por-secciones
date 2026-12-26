@@ -281,7 +281,8 @@ textarea.cpx:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
 .fat[hidden]{display:none}
 /* 16-12-2026: la barra de pestañas pasa a varias líneas desde 700 px para que se vean todos los bloques sin desplazarla (en pantallas estrechas sigue deslizándose) */
 @media(min-width:700px){nav.tabs{flex-wrap:wrap;overflow-x:visible;row-gap:0}nav.tabs button{padding:0 8px;min-height:38px;font-size:14px}nav.tabs.mas-d,nav.tabs.mas-i{-webkit-mask-image:none;mask-image:none}}
-@media(min-width:900px){html{scroll-padding-top:240px}}
+/* el hueco de la barra fija es para lo que va debajo de ella. Con el foco dentro de la barra sobra: a cada letra escrita en «Unidad» la página subía 200 px (H17, Auditoría 6) */
+@media(min-width:900px){html{scroll-padding-top:240px}html:has(#barra:focus-within){scroll-padding-top:0}}
 /* P12 (plan 18-12): menú de dos niveles. Fila de grupos sobre la fila de pestañas del grupo; portada «Empieza aquí» */
 nav.grupos{border-top:1px solid var(--line)}
 nav.grupos ul{list-style:none;margin:0;padding:6px 0;display:flex;flex-wrap:wrap;gap:6px}

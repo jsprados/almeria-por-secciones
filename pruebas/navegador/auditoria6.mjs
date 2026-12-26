@@ -143,6 +143,22 @@ PRUEBAS.H10 = { t: 'El nombre accesible de los botones contiene su texto visible
   return r;
 } };
 
+// ---------- H17: escribir en «Unidad» con la página desplazada no mueve la página
+PRUEBAS.H17 = { t: 'Escribir en la barra fija no desplaza la página', f: async () => con('#renta-rnp-seccion-0401301001-2024', async p => {
+  const y = () => p.evaluate(() => Math.round(scrollY)), r = [];
+  await p.evaluate(() => document.querySelector('#mapt').scrollIntoView({ block: 'start' })); await p.waitForTimeout(150); r.push(['antes', await y()]);
+  debe(r[0][1] > 300, `la página no se ha desplazado (${r[0][1]} px)`);
+  // con las coordenadas: p.click() desplazaría la página por su cuenta
+  const q = await p.evaluate(() => { const b = document.querySelector('#q').getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2]; }); await p.mouse.click(...q); r.push(['clic', await y()]);
+  for (const k of 'nijar') { await p.keyboard.type(k); await p.waitForTimeout(80); r.push([k, await y()]); }
+  await p.keyboard.press('Escape'); await p.keyboard.press('Tab'); await p.waitForTimeout(80); r.push(['Tab', await y()]);
+  debe(r.every(x => x[1] === r[0][1]), `la página se mueve: ${r.map(x => x.join(' ')).join(', ')}`);
+  // y lo que queda debajo de la barra sigue sin taparse al llegar con el foco
+  r.push(['tapado', await p.evaluate(async () => { scrollTo(0, document.documentElement.scrollHeight); const t = document.querySelector('#ii button'); t.focus(); await new Promise(s => setTimeout(s, 80)); return Math.round(t.getBoundingClientRect().top - document.getElementById('barra').getBoundingClientRect().bottom); })]);
+  debe(r.at(-1)[1] >= 0, `la barra tapa ${-r.at(-1)[1]} px del control enfocado`);
+  return r;
+}) };
+
 // ---------- ejecución: de dos en dos, para no cargar la máquina
 const otras = SOLO.filter(k => !PRUEBAS[k]); if (otras.length) { console.error(`No hay ninguna prueba ${otras.join(', ')}.`); process.exit(2); }
 const lista = Object.entries(PRUEBAS).filter(([k]) => !SOLO.length || SOLO.includes(k)), res = {}; let i = 0;
