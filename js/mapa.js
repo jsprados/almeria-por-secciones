@@ -174,7 +174,7 @@ function tmPanel(k,E,v,F){const el=$('tramos');if(!el)return;if(E==='categorica'
  (TM.m==='m'?`<label class="lbl" for="trc">Cortes, de 2 a 4, separados por «;»${dv?', con el 0':''}</label><input id="trc" type="text" inputmode="decimal" autocomplete="off" value="${esc(TM.c.map(x=>String(x).replace('.',',')).join('; '))}" aria-describedby="trh trerr"><button type="button" id="tra">Aplicar</button><small id="trh" class="meta">Entre ${esc(F(Math.min(...v)))} (excluido) y ${esc(F(Math.max(...v)))}, los valores publicados que se pintan. Las cotas no cuentan.</small>`:'')+
  `<p id="trerr" class="err" role="alert">${esc(TMERR)}</p>${TM.m!=='q'?'<button type="button" id="trq">Volver a quintiles</button>':''}</div>`+
  `${dv?'<p class="meta">Escala divergente: solo los quintiles simétricos o cortes manuales con el 0.</p>':''}</details>`;
- const re=()=>{TMERR='';const f=foco();TM.i=S.i;try{history.replaceState(null,'','#'+H())}catch(e){}thematic(k).then(()=>reFoco(f))};
+ const re=()=>{TMERR='';const f=foco();TM.i=S.i;marcaH();thematic(k).then(()=>reFoco(f))};
  el.querySelector('details').ontoggle=e=>{TMOPEN=e.target.open};
  $('trm').onchange=e=>{const m=e.target.value;if(m==='m'){TM={m:'m',k:TM.k,c:TM.c.length?TM.c:[],i:S.i};TMERR='';const f=foco();tmPanel(k,E,v,F);reFoco(f);$('trc')?.focus();return}
   TM={m,k:m==='q'?5:m==='d'?4:Math.min(TM.k,5)||5,c:[],i:S.i};if(m==='c'&&TM.k===5)TM.k=4;re()};
@@ -197,7 +197,7 @@ async function thematic(k){
  const keep=S.fb?new Set(S.fb.codes):null,gj=keep?{type:'FeatureCollection',features:gj0.features.filter(f=>keep.has(f.properties.c))}:gj0;
  // P04: clases con cortes únicos (o categorías), color de cada clase y tramas con los colores de las clases extremas
  const VM=E==='categorica'?[]:valoresMapa(s.f,lv,bys);
- if(TM.m!=='q'&&(TM.i&&TM.i!==S.i||(TM.m==='m'&&tmValida(TM.c,VM,E,I.f))||(E==='divergente'&&TM.m!=='m'))){if(TM.m==='m'||TM.i!==S.i)TMERR=TM.i&&TM.i!==S.i?'':`Los cortes manuales (${TM.c.map(I.f).join('; ')}) no valen para ${perC(S.y)}: ${tmValida(TM.c,VM,E,I.f)}. Se vuelve a los quintiles.`;TM={m:'q',k:5,c:[],i:S.i};try{history.replaceState(null,'','#'+H())}catch(e){}}
+ if(TM.m!=='q'&&(TM.i&&TM.i!==S.i||(TM.m==='m'&&tmValida(TM.c,VM,E,I.f))||(E==='divergente'&&TM.m!=='m'))){if(TM.m==='m'||TM.i!==S.i)TMERR=TM.i&&TM.i!==S.i?'':`Los cortes manuales (${TM.c.map(I.f).join('; ')}) no valen para ${perC(S.y)}: ${tmValida(TM.c,VM,E,I.f)}. Se vuelve a los quintiles.`;TM={m:'q',k:5,c:[],i:S.i};marcaH()}
  brk=E==='categorica'?null:clasificarTM(VM,E,I.f);mkMap(true);const TON=brk?colores(brk,E):[],K=TON.length,U1=K-1;patrones(TON[0],TON[U1]);SELC=css('--acc');
  const R=c=>recF(s.f,lv,c,S.y),agg=!LOW.includes(lv),cls=x=>brk.clase(x);
  const codes=gj.features.map(f=>f.properties.c),n={ok:Array(K).fill(0),t:Array(K).fill(0),ci:0,cs:0,oc:0,nd:0,nb:0,np:0,nc:{},sd:{},cat:{}};

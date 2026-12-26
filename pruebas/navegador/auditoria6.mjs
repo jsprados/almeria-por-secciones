@@ -1,5 +1,5 @@
 // Pruebas de los arreglos de la Auditoría 6 (25-12-2026). Cada una lleva el identificador del hallazgo que vigila, falla con la
-// versión 1.5.1 y pasa con el arreglo.
+// versión 1.5.1 y pasa con el arreglo. H11-DIR pasa también con la 1.5.1: vigila que un arreglo no estropee lo que ya iba bien.
 // Uso: node auditoria6.mjs --dir ../.. [--solo H02,H03] [--out auditoria6.json]
 import fs from 'fs';
 import path from 'path';
@@ -95,6 +95,26 @@ PRUEBAS.H11 = { t: 'Un enlace a una unidad, un indicador o un bloque que no exis
     ...buenos.map(async v => { r[v] = await con(v, wl); debe(r[v] === '', `${v}: sale un aviso que no toca, «${r[v]}»`); })]);
   r.dentro = await con(buenos[0], async p => { await p.evaluate(() => { location.hash = '#renta-rnp-municipio-99999-2024'; }); await p.waitForFunction(() => document.getElementById('wl').textContent); return [await wl(p), await p.evaluate(() => location.hash)]; });
   debe(r.dentro[0].includes('la unidad «99999»') && r.dentro[0].includes('última vista') && r.dentro[1] === buenos[0], `dentro del atlas: ${r.dentro.join(' | ')}`);
+  return r;
+} };
+
+// ---------- H11, dirección: tras tocar un control que la cambia, la dirección sigue a la vista, y una dirección abierta después manda.
+// La 1.5.1 cumplía; la primera versión del arreglo H11 dejaba de escribirla al cambiar los tramos o la comparación y ninguna prueba lo vio.
+PRUEBAS['H11-DIR'] = { t: 'La dirección sigue a la vista tras cambiar los tramos, la comparación, el ranking o el idioma, y otra dirección los quita', f: async () => {
+  const V = '#renta-rnp-seccion-0401301001-2024', r = {}, CORTES = '12000; 15000,5; 19000';
+  const CAMBIOS = [
+    ['método de los tramos', '~t=n5', p => p.selectOption('#trm', 'n')], ['número de clases', '~t=n4', async p => { await p.selectOption('#trm', 'n'); await p.waitForSelector('#trk'); await p.selectOption('#trk', '4'); }],
+    ['cortes a mano', '~t=m:12000,15000.5,19000', async p => { await p.selectOption('#trm', 'm'); await p.fill('#trc', CORTES); await p.click('#tra'); }], ['comparación', '~v=04902', async p => { await p.fill('#cmpq', '04902'); await p.click('#cmpa'); }],
+    ['ámbito del ranking', '~r=municipio.0', p => p.click('#amb button[data-k="municipio"]')], ['mínimo del ranking', '~r=provincia.1000', p => p.selectOption('#rkf', '1000')], ['idioma', '~lang=en', p => p.click('#idio button[data-lang="en"]')]];
+  const lee = p => p.evaluate(() => [location.hash, '#' + H(), document.title]), es = (p, f, a) => p.waitForFunction(f, a, { timeout: 4000 }).catch(() => {});
+  const caso = async ([n, suf, hace]) => { r[n] = await con(V, async p => {
+    await p.evaluate(() => { for (const d of document.querySelectorAll('#view details')) d.open = true; }); await hace(p); await es(p, x => decodeURIComponent(location.hash).endsWith(x), suf); const [a] = await lee(p);
+    debe(decodeURIComponent(a) === V + suf, `${n}: la dirección es «${a}» y falta «${suf}»`);
+    await estable(p); await p.evaluate(() => [...document.querySelectorAll('#rk li button')].find(b => b.textContent && !b.closest('li.yo,li.sel') && !/0401301001/.test(b.outerHTML)).click()); await es(p, () => S.c !== '0401301001' && location.hash === '#' + H()); const [b, vista] = await lee(p);
+    debe(b === vista && !b.includes('0401301001'), `${n} y luego otra unidad: la dirección es «${b}» y la vista, «${vista}»`);
+    await p.evaluate(v => { location.hash = v; }, V); await es(p, () => S.c === '0401301001'); await estable(p); const [c, d] = await lee(p), quiere = V + (suf.startsWith('~lang') ? suf : ''); // el idioma es de la página, no de la vista
+    debe(c === quiere && d === quiere, `${n} y luego la dirección de antes: la dirección es «${c}» y la vista, «${d}»`); return b; }); };
+  for (let i = 0; i < CAMBIOS.length; i += 3) await Promise.all(CAMBIOS.slice(i, i + 3).map(caso));
   return r;
 } };
 
