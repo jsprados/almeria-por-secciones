@@ -232,6 +232,24 @@ PRUEBAS.H13 = { t: 'Los recuentos de indicadores y de series de README son los d
   return r;
 } };
 
+// ---------- H15: cada mapa avisa de que un área no es cada persona que vive en ella y de que otro nivel da otro mapa
+PRUEBAS.H15 = { t: 'Cada mapa temático lleva el aviso de lectura, con sus dos términos en el glosario', f: async () => con('#renta-rnp-seccion-0401301001-2024', async p => {
+  const r = { con_aviso: 0, sin_aviso: [] };
+  for (const k of await p.evaluate(() => BLK.map(b => b.k))) {
+    await p.evaluate(b => abrirB(b), k); await p.waitForFunction(b => S.b === b && document.querySelector('#view')?.children.length && !document.querySelector('#view.espera'), k);
+    const x = await p.evaluate(() => { const m = document.querySelector('#view #map'), a = $('maplec'); if (!m || !$('mapt')) return null;
+      return !!a && a.offsetHeight > 0 && a.closest('.box') === m.closest('.box') && /no a cada persona que vive en ella/.test(a.textContent) && ['g:falacia_ecologica', 'g:unidad_espacial'].every(q => a.querySelector(`button.ayu[data-ayu="${q}"]`)); });
+    if (x === null) continue; if (x) r.con_aviso++; else r.sin_aviso.push(k);
+  }
+  debe(!r.sin_aviso.length, `sin aviso junto al mapa en ${r.sin_aviso.length} bloques: ${r.sin_aviso.join(', ')}`); debe(r.con_aviso >= 15, `solo ${r.con_aviso} bloques con mapa temático`);
+  await p.evaluate(() => abrirB('renta')); await p.waitForSelector('#maplec button.ayu'); r.ayuda = [];
+  for (const q of ['g:falacia_ecologica', 'g:unidad_espacial']) { await p.click(`#maplec button[data-ayu="${q}"]`); await p.waitForSelector('#ayupop'); r.ayuda.push(await p.evaluate(() => $('ayupt').textContent.trim())); await p.keyboard.press('Escape'); }
+  debe(r.ayuda.join('; ') === 'Falacia ecológica; Efecto de la unidad espacial', `la ayuda se titula «${r.ayuda.join('; ')}»`);
+  await p.evaluate(() => abrirB('metodo')); await p.waitForSelector('#m-lectura');
+  r.metodo = await p.evaluate(() => ({ lectura: /Falacia ecológica.*Efecto de la unidad espacial/s.test($('m-lectura').textContent), glosario: ['g-falacia_ecologica', 'g-unidad_espacial'].filter(i => $(i)).length }));
+  debe(r.metodo.lectura && r.metodo.glosario === 2, 'faltan en «Lectura» de Método o en el Glosario'); return r;
+}) };
+
 // ---------- ejecución: de dos en dos, para no cargar la máquina
 const otras = SOLO.filter(k => !PRUEBAS[k]); if (otras.length) { console.error(`No hay ninguna prueba ${otras.join(', ')}.`); process.exit(2); }
 const lista = Object.entries(PRUEBAS).filter(([k]) => !SOLO.length || SOLO.includes(k)), res = {}; let i = 0;

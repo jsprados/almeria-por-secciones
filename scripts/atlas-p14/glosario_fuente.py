@@ -5,6 +5,7 @@
 #   pagina  -> textos de método y fórmulas que la página ya publicaba (js/datos.js, js/metodo.js) a 19-12-2026
 #   adrh    -> INE, metodología del Atlas de distribución de renta de los hogares (metodologia_adrh.pdf)
 #   censo21 -> INE, glosario de la consulta de tablas a medida del Censo de 2021 y metodología del Censo Anual
+#   robinson, fotheringham -> las dos cautelas de lectura que acompañan a cada mapa (H15, Auditoría 6)
 # Uso: python3 scripts/atlas-p14/glosario_fuente.py   (desde la raíz del repositorio)
 # El glosario se cambia aquí, no en el JSON: el comprobador avisa (A06) si no coinciden.
 import json, os, sys
@@ -16,6 +17,10 @@ FUENTES = {
              'url': 'https://www.ine.es/metodologia/metodologia_adrh.pdf', 'consulta': '2026-12-19'},
     'censo21': {'cita': 'INE, Censos de Población y Viviendas 2021, glosario de la consulta de tablas a medida, y Censo de Población Anual, metodología (variables de la operación)',
                 'url': 'https://www.ine.es/Censo2021/Glosario.do?reqCode=sacarGlosario', 'consulta': '2026-12-22'},
+    'robinson': {'cita': 'W. S. Robinson (1950), «Ecological correlations and the behavior of individuals», American Sociological Review 15(3), 351-357',
+                 'url': 'https://doi.org/10.2307/2087176', 'consulta': '2026-12-26'},
+    'fotheringham': {'cita': 'A. S. Fotheringham y D. W. S. Wong (1991), «The modifiable areal unit problem in multivariate statistical analysis», Environment and Planning A 23(7), 1025-1044',
+                     'url': 'https://doi.org/10.1068/a231025', 'consulta': '2026-12-26'},
 }
 
 # id, término, definición corta (la del botón «?», dos líneas), definición larga (Método; si falta, la corta), fuente
@@ -91,6 +96,8 @@ T = [
  ('no_procede', 'No procede', 'El indicador no se aplica a la unidad: por ejemplo, un índice de segregación donde solo hay una sección, o plazas por vivienda donde no hay viviendas turísticas. No entra en ordenaciones ni recuentos.', None, 'pagina'),
  ('cobertura_95', 'Agregado sin valor por cobertura', 'Un agregado propio solo se publica si las unidades con valor publicado cubren al menos el 95 % de su población; las cotas y los ocultos no entran. Si no llegan, lleva «≤» o «≥» cuando todas tienen valor o una cota del mismo signo.', None, 'pagina'),
  ('ipva', 'Índice de Precios de Vivienda en Alquiler (INE)', 'Índice del INE que mide la evolución del precio de la vivienda alquilada como residencia habitual, con fuentes tributarias; base 2015 = 100. Mide cuánto ha subido el precio desde 2015, no cuál es más caro.', 'Índice del INE (estadística experimental, anual) que mide la evolución del precio de la vivienda alquilada como residencia habitual, a partir de fuentes tributarias; base 2015 = 100, fórmula de Paasche encadenada. Mide cuánto ha cambiado el precio desde 2015, no su nivel: un índice de 120 no indica un alquiler más caro que uno de 110, sino una subida mayor.', 'pagina'),
+ ('falacia_ecologica', 'Falacia ecológica', 'Atribuir a cada persona lo que solo se ha medido en su área. Que una sección tenga la renta media más baja no dice cuánto gana cada vecino, y que dos mapas se parezcan no prueba que los dos rasgos coincidan en las mismas personas.', 'Atribuir a cada persona lo que solo se ha medido en el área donde vive. El valor de una sección resume a todos sus habitantes y dentro puede haber situaciones muy distintas. Tampoco que dos indicadores suban juntos de una sección a otra prueba que vayan juntos en las mismas personas: para saberlo hacen falta datos individuales, que esta página no tiene. Referencia: W. S. Robinson (1950), American Sociological Review 15(3), doi 10.2307/2087176.', 'robinson'),
+ ('unidad_espacial', 'Efecto de la unidad espacial', 'Los mismos datos dan otro mapa según las áreas en que se repartan: de secciones a distritos o municipios cambian los extremos, los puestos y la relación entre dos indicadores. En inglés, MAUP (modifiable areal unit problem).', 'Los mismos datos dan otro resultado según las áreas en que se repartan. Al pasar de secciones a distritos o municipios, las diferencias internas se compensan: cambian los extremos, los puestos y la relación entre dos indicadores. También cuenta por dónde pasan los límites, y los del seccionado se mueven de un año a otro. Por eso conviene mirar un indicador en más de un nivel antes de sacar una conclusión. En inglés, modifiable areal unit problem (MAUP). Referencia: A. S. Fotheringham y D. W. S. Wong (1991), Environment and Planning A 23(7), doi 10.1068/a231025.', 'fotheringham'),
 ]
 
 # Indicador -> términos (el primero es el que da la definición del botón). Por orden: gana la primera expresión que casa.

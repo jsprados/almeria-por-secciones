@@ -2695,8 +2695,8 @@
   {
    "ruta": "scripts/atlas-p14/glosario_fuente.py",
    "origen": "repositorio (fase P14)",
-   "sha256": "75764e051e648cf12cb3452dd9c2f991db0e65103bb86aa3e675b25cb1dc62e1",
-   "lineas": 158,
+   "sha256": "8d0babe991259a7ba40057885c628ce4c08c4457d89a1db36e8bfb7d576c7b53",
+   "lineas": 165,
    "descripcion": "Almería por secciones · fase P14 (plan de mejora del 18-12-2026)",
    "nombra_datos": [
     "est",

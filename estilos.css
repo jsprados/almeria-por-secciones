@@ -117,6 +117,7 @@ td small.ap{display:block;font-size:12px;color:var(--mute);font-weight:400}
 .grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;align-items:start}
 .box{background:var(--pan);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
 .mt{font-size:17px;margin:0 0 4px}
+.lec{color:var(--ink);margin:8px 0 10px}
 #map{height:min(60vh,560px);min-height:360px;border-radius:6px;background:var(--mar)}
 .leaflet-container{font:inherit;background:var(--mar)}
 .leaflet-bar a,.leaflet-touch .leaflet-bar a{width:44px;height:44px;line-height:44px;font-size:22px;background:var(--pan);color:var(--ink);border-color:var(--line)}
