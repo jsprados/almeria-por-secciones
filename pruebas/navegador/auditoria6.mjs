@@ -112,6 +112,17 @@ PRUEBAS.H07 = { t: 'La página no salta al abrir una vista (CLS de 0,1 como much
   return r;
 } };
 
+// ---------- H12: un recuento de origen con más votantes que electores se dice en la vista
+PRUEBAS.H12 = { t: 'La vista avisa si la fuente da más votantes que electores', f: async () => {
+  const av = p => p.evaluate(() => document.getElementById('av1').textContent), r = {}, cifras = ['679', '678', 'Almería 04-006'];
+  const con_ = ['#elec-epar-seccion-0401304006-s20160626', '#elec-eabs-seccion-0401301001-s20160626', '#elec-ecen-seccion-0401304006-s20160626'];
+  const sin_ = ['#elec-epar-seccion-0401304006-g20160626', '#elec-epar-municipio-04013-s20160626', '#elec-eblc-seccion-0401304006-s20160626'];
+  await Promise.all([...con_, ...sin_].map(async v => { r[v] = await con(v, av); }));
+  for (const v of con_) debe(cifras.every(x => r[v].includes(x)), `${v}: el aviso es «${r[v]}»`);
+  for (const v of sin_) debe(!r[v].includes('más votantes'), `${v}: sale un aviso que no toca, «${r[v]}»`);
+  return r;
+} };
+
 // ---------- ejecución: de dos en dos, para no cargar la máquina
 const otras = SOLO.filter(k => !PRUEBAS[k]); if (otras.length) { console.error(`No hay ninguna prueba ${otras.join(', ')}.`); process.exit(2); }
 const lista = Object.entries(PRUEBAS).filter(([k]) => !SOLO.length || SOLO.includes(k)), res = {}; let i = 0;
