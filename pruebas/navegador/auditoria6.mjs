@@ -205,6 +205,16 @@ PRUEBAS.H21 = { t: 'El informe de una sección cuenta fuera de la ordenación so
   return r;
 } };
 
+// ---------- H22: los umbrales por sexo dicen sobre quién se calcula el porcentaje
+PRUEBAS.H22 = { t: 'Los umbrales de renta por sexo llevan la base que les corresponde', f: async () => con('#umbrales-u5H-municipio-04013-2024', async p => {
+  const r = { calculo: await p.evaluate(() => document.querySelector('#calc-i p').textContent), base: await p.evaluate(async () => { const o = {}; // con los datos: el total queda entre hombres y mujeres, así que cada uno se calcula sobre los de su sexo
+    for (const u of ['u5', 'u75', 'u10']) { const v = []; for (const k of [u, u + 'H', u + 'M']) { await loadInd(k); v.push(recF(srcFor(IND[k], 'provincia', '2024').f, 'provincia', '04', '2024')[0]); } o[u] = v; } return o; }),
+    rotulos: await p.evaluate(() => Object.fromEntries(['u5H', 'u5M', 'u75H', 'u75M', 'u10H', 'u10M'].map(k => [k, IND[k].u]))) };
+  for (const [u, [t, h, m]] of Object.entries(r.base)) debe(t >= Math.min(h, m) && t <= Math.max(h, m), `${u}: el total (${t}) no queda entre hombres (${h}) y mujeres (${m})`);
+  for (const [k, u] of Object.entries(r.rotulos)) debe(u === (k.endsWith('H') ? '% de los hombres' : '% de las mujeres'), `${k} se rotula «${u}»`);
+  debe(r.calculo.includes('(% de los hombres)'), `«Cómo se calcula» dice «${r.calculo}»`); return r;
+}) };
+
 // ---------- ejecución: de dos en dos, para no cargar la máquina
 const otras = SOLO.filter(k => !PRUEBAS[k]); if (otras.length) { console.error(`No hay ninguna prueba ${otras.join(', ')}.`); process.exit(2); }
 const lista = Object.entries(PRUEBAS).filter(([k]) => !SOLO.length || SOLO.includes(k)), res = {}; let i = 0;
