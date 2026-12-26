@@ -14,6 +14,7 @@ import http.client
 import io
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -234,6 +235,20 @@ class Informe(unittest.TestCase):
         ahora = self.documento([2024, 2025], [[1, 'dato'], [1, 'dato']], [[2, 'dato'], [None, 'oculto']])
         self.assertIn('rnp, 1 (en 2024, 2)', actualiza.avisos_cobertura({'rnp': ahora}, {'rnp': antes})[0])
         self.assertEqual(actualiza.avisos_cobertura({'rnp': self.documento([2024, 2025], [[1, 'dato'], [1, 'dato']], [[2, 'dato'], [2, 'dato']])}, {'rnp': antes}), [])
+
+
+class Flujos(unittest.TestCase):
+    """H23: los flujos de GitHub usan la misma versión de Node, que tiene que seguir con soporte."""
+
+    def test_una_sola_version_de_node(self):
+        carpeta = os.path.join(REPO, '.github', 'workflows')
+        versiones = {}
+        for f in sorted(os.listdir(carpeta)):
+            with open(os.path.join(carpeta, f), encoding='utf-8') as g:
+                for v in re.findall(r"node-version: '?(\d+)", g.read()):
+                    versiones[f] = int(v)
+        self.assertEqual(len(set(versiones.values())), 1, versiones)
+        self.assertGreaterEqual(min(versiones.values()), 22, versiones)  # la 20 dejó de tener soporte el 30-4-2026
 
 
 class Respuesta(io.BytesIO):
