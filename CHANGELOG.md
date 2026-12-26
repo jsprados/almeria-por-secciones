@@ -18,6 +18,7 @@ Correcciones de la Auditoría 6 (25 y 26 de diciembre de 2026), cada una en su c
 - **Textos.** Seis umbrales por sexo dicen «% de los hombres» o «% de las mujeres» y no «% de la población» (H22). Las frases generadas ya no escriben «NaN %», «1 personas», «barrio Barrio Alto» ni un guion por signo menos, y los números negativos del informe que se descarga en CSV llegan a la hoja de cálculo como números (H16). El resumen en inglés de Método describe bien cuándo una cota entra en un agregado (H26). El informe de sección no cuenta como «fuera» secciones que ya no existen (H21).
 - **Móvil y pantallas estrechas.** Las tablas de categorías caben desde 320 px (H18), los nombres del ranking no se cortan entre 1.100 y 1.440 px (H25), escribir en «Unidad» no mueve la página (H17) y los enlaces de «Empieza aquí» llevan al principio de la vista (H20).
 - **Carga (H24).** Los módulos se piden a la vez que los datos y no después y de uno en uno.
+- **Una dirección por unidad.** `https://atlasalmeria.es/?u=<código>` abre la Ficha de esa unidad, con su título, su descripción y su dirección canónica, en español y con `&lang=en` en inglés. Es la dirección que puede guardar un buscador, que no distingue lo que va detrás de `#`. `sitemap.xml` pasa de 2 a 1.546 direcciones: la portada y las 772 unidades de provincia, comarcas, municipios, distritos, secciones, barrios y zonas ERACIS, en los dos idiomas. Las demás agrupaciones tienen Ficha pero no entran en el mapa del sitio. Al pasar a otra unidad, `?u=` desaparece de la dirección. Las direcciones con `#` siguen valiendo igual.
 - **Buscadores (H09).** `robots.txt`, `sitemap.xml`, página 404 propia y direcciones alternativas para la versión en inglés. Solo sirven en atlasalmeria.es.
 
 ### En la cadena y la vigilancia
@@ -26,6 +27,7 @@ Correcciones de la Auditoría 6 (25 y 26 de diciembre de 2026), cada una en su c
 - **Vigilancia (H04).** Si una fuente contesta con una página de error o un fichero cortado, las demás se siguen comprobando; un fallo imprevisto deja la ejecución en rojo y abre incidencia.
 
 ### En las pruebas y el repositorio
+- `herramientas/sitemap/genera_sitemap.py` escribe `sitemap.xml` desde `datos/unidades.json`; Comprobaciones falla si no coinciden. `pruebas/navegador/unidades_u.mjs`, nueva, con su paso en Navegador.
 - `pruebas/navegador/auditoria6.mjs` y `pruebas/cadena/pruebas.py`, nuevas, con un paso en los flujos.
 - Una sola versión de Node en los flujos, la 22: la 20 no tiene soporte desde abril de 2026 (H23).
 - Archivadas la prueba del cliente del IECA y su configuración, que `datos/comprobaciones.json` nombraba y no estaban (H14).

@@ -1,4 +1,4 @@
-# ATLAS ALMERÍA: todo se puede rastrear. Cada vista es un fragmento (#…) de la portada y no una dirección aparte.
+# ATLAS ALMERÍA: todo se puede rastrear. Las vistas (#…) no son direcciones aparte; cada unidad tiene la suya, ?u=<código>, en sitemap.xml.
 User-agent: *
 Allow: /
 

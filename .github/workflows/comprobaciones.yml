@@ -23,6 +23,8 @@ jobs:
         run: python3 herramientas/comprueba_repositorio.py --json comprobaciones.json
       - name: Pruebas de la cadena y de la vigilancia con tablas de ejemplo
         run: python3 pruebas/cadena/pruebas.py
+      - name: sitemap.xml al día con datos/unidades.json
+        run: python3 herramientas/sitemap/genera_sitemap.py --comprueba
       - name: Sintaxis de los módulos JavaScript
         run: for f in js/*.js; do node --check "$f"; done
       - name: Informe

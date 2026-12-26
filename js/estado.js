@@ -15,7 +15,7 @@ const H=()=>[S.b,S.i,S.l,S.c,S.y].join('-')+tmSuf()+rkSuf()+cvSuf()+langSuf();
 // HV: la última dirección que la página ha leído o escrito. Si la del navegador es otra, hay un cambio por atender y lo pinta hashchange:
 // mientras tanto no se sobrescribe. Con la portada a la vista (js/portada.js) la dirección se queda sin vista
 let HV=location.hash;
-const marcaH=()=>{try{if(enPortada()||location.hash!==HV)return;if(HV.slice(1)!==H())history.replaceState(null,'','#'+H())}catch(e){}HV=location.hash};
+const marcaH=()=>{try{if(enPortada()||location.hash!==HV)return;if(HV.slice(1)!==H())history.replaceState(null,'','#'+H())}catch(e){}HV=location.hash;if(uQ()&&uQ()!==S.c)uSuelta()};
 function rkLee(sufs){S.a=RAIZ;PMIN=0;const r=sufs.find(x=>x.startsWith('r='));if(!r)return;const m=/^r=([a-z]+)\.(\d+)$/.exec(r);if(!m)return;if(LV[m[1]])S.a=m[1];if([0,BASE,2*BASE,10*BASE,25,50,250].includes(+m[2]))PMIN=+m[2]}
 // H08 (Auditoría 6): título de la vista, de lo particular a lo general: indicador y periodo (o pestaña), unidad y nombre del atlas
 const tituloVista=()=>{const B=BLK.find(b=>b.k===S.b),u=['inicio','buscar','zona','metodo'].includes(S.b)?'':nm(S.c)+' · ';return `${B.ind?`${ind().t}, ${perC(S.y)}`:tB(B)} · ${u}ATLAS ALMERÍA`};
@@ -55,7 +55,13 @@ window.addEventListener('hashchange',()=>{if(enPortada()){HV='';return}if(!Objec
 const reTema=()=>{if(Object.keys(U).length)go()};
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',reTema)}catch(e){}
 new MutationObserver(reTema).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+// ?u=<código> sin vista (index.html): la Ficha de esa unidad, con su descripción para los buscadores. Un código que no existe
+// deja la Ficha de la provincia, quita ?u= y lo dice
+function deU(u){S.b='ficha';if(!U[u]){uSuelta();return `La dirección pide la unidad «${u}», que no existe en esta versión del atlas${/^\d{10}$/.test(u)?' (los códigos de las secciones cambian con el seccionado de cada año)':''}.`}
+ S.c=u;S.l=U[u].l;const d=document.querySelector('meta[name=description]'),n=nm(u);
+ if(d)d.content=LANG==='en'?`${n}: ATLAS ALMERÍA profile with population, household income, inequality and other official indicators, compared with the units that contain it.`
+  :`${n}: ficha de ATLAS ALMERÍA con población, renta de los hogares, desigualdad y demás indicadores oficiales, comparada con las unidades que la contienen.`;return ''}
 // P12: sin dirección se ve la portada (js/portada.js), que lleva a «Empieza aquí» con la provincia y el último año; con una dirección que no se puede leer (unidad que ya no existe), la Ficha
 // T01: unidades.json ya lo leyó carga.js (UJ); comprobaciones.json solo lo usa Método y se pide al abrirlo
 Promise.all([loadF('pob'),loadF('den'),loadF('cpob')]).then(()=>{U=UJ.unidades;UP=UJ.procedencia||{};
- indexar();indexQ();PORTADA.vista([S.b,S.i,S.l,S.c,S.y].join('-'));HV=location.hash;if(HV.length>1)S.b='ficha';const av=fromHash();go(av&&`${av} Se muestra la Ficha de ${art(RAIZ)} ${cto(RAIZ)}.`)}).catch(e=>{$(`status`).textContent=`No se pudo cargar (`+e.message+').'});
+ indexar();indexQ();PORTADA.vista([S.b,S.i,S.l,S.c,S.y].join('-'));HV=location.hash;if(HV.length>1)S.b='ficha';let av=fromHash();if(!av&&HV.length<2&&uQ())av=deU(uQ());go(av&&`${av} Se muestra la Ficha de ${art(RAIZ)} ${cto(RAIZ)}.`)}).catch(e=>{$(`status`).textContent=`No se pudo cargar (`+e.message+').'});

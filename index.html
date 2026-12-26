@@ -30,14 +30,26 @@
 for(const h of ['vendor/schibsted-grotesk/schibsted-grotesk.css','vendor/leaflet/leaflet.min.css']){const l=document.createElement('link');l.rel='stylesheet';l.href=h;document.head.appendChild(l)}
 </script>
 <script>
-// Portada: sin vista en la dirección se ve la portada; la clase se pone aquí para que esté antes del primer pintado (el resto, en js/portada.js)
-if(!location.hash.slice(1))document.documentElement.classList.add('en-portada');
+// Direcciones por unidad: https://atlasalmeria.es/?u=<código> abre la Ficha de esa unidad. Es la dirección que puede guardar un buscador,
+// que no distingue lo que va detrás de #; la lista está en sitemap.xml (herramientas/sitemap/genera_sitemap.py). Al pasar a otra unidad,
+// uSuelta() quita ?u= para que la dirección no diga una unidad y la página enseñe otra
+function uQ(){const u=new URLSearchParams(location.search).get('u');return u&&/^[A-Za-z0-9]{2,12}$/.test(u)?u:''}
+function uDir(u,en){return 'https://atlasalmeria.es/'+(u?'?u='+u+(en?'&lang=en':''):en?'?lang=en':'')}
+function uCanon(){const u=uQ(),en=document.documentElement.classList.contains('ingles');let l=document.querySelector('link[rel=canonical]');
+ if(!l){l=document.createElement('link');l.rel='canonical';document.head.append(l)}l.href=uDir(u,en);document.querySelector('meta[property="og:url"]')?.setAttribute('content',uDir(u,en));
+ for(const a of document.querySelectorAll('link[rel=alternate][hreflang]'))a.href=uDir(u,a.hreflang==='en')}
+const UDESC=document.querySelector('meta[name=description]').content; // la de la portada: vuelve con uSuelta()
+function uSuelta(){if(!uQ())return;document.querySelector('meta[name=description]').content=UDESC;const s=new URLSearchParams(location.search);s.delete('u');const q=String(s);
+ try{history.replaceState(null,'',location.pathname+(q?'?'+q:'')+location.hash)}catch(e){}uCanon()}
+// Portada: sin vista en la dirección (ni ?u=) se ve la portada; la clase se pone aquí para que esté antes del primer pintado (el resto, en js/portada.js)
+if(!location.hash.slice(1)&&!uQ())document.documentElement.classList.add('en-portada');
 // H07 (Auditoría 6): mientras llegan los datos, la cabecera reserva el alto que va a ocupar (estilos.css, «.cargando»); go() quita la clase al llenarla
-document.documentElement.classList.add('cargando');document.documentElement.dataset.n=location.hash.split('-')[2]||'provincia';
+document.documentElement.classList.add('cargando');document.documentElement.dataset.n=location.hash.split('-')[2]||(/^\d+$/.test(uQ())&&{10:'seccion',7:'distrito',5:'municipio'}[uQ().length])||'provincia';
 if(new URLSearchParams(location.search).get('lang')==='en')document.documentElement.classList.add('ingles');
 // H09 (Auditoría 6): es un solo fichero en dos idiomas y cada uno es su propia dirección canónica (con una sola, un buscador descarta la otra
 // y su hreflang). Va aquí y no escrita en el HTML porque depende de ?lang, y Google pide no cambiar con un guion la que ya venga escrita
-{const l=document.createElement('link');l.rel='canonical';l.href='https://atlasalmeria.es/'+(document.documentElement.classList.contains('ingles')?'?lang=en':'');document.head.append(l)}
+// Con ?u= la canónica, og:url y las alternativas de idioma son las de la unidad
+uCanon();
 </script>
 <link rel="stylesheet" href="estilos.css">
 </head>

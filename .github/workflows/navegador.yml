@@ -72,6 +72,9 @@ jobs:
       - name: Arreglos de la Auditoría 6, uno por hallazgo
         if: always() && steps.dependencias.outcome == 'success'
         run: node auditoria6.mjs --dir ../.. --out auditoria6.json
+      - name: Direcciones por unidad (?u=) y mapa del sitio
+        if: always() && steps.dependencias.outcome == 'success'
+        run: node unidades_u.mjs --dir ../.. --out unidades_u.json
       - name: Comparación con la versión anterior (informativa)
         if: always() && steps.dependencias.outcome == 'success'
         env:
@@ -104,5 +107,6 @@ jobs:
             pruebas/navegador/zona.json
             pruebas/navegador/fuentes.json
             pruebas/navegador/auditoria6.json
+            pruebas/navegador/unidades_u.json
             pruebas/navegador/comparacion.md
           if-no-files-found: ignore

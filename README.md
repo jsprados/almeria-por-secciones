@@ -103,7 +103,7 @@ atlasalmeria.es/
 ├── compartir.png     # imagen de la vista previa al compartir el enlace
 ├── 404.html          # página de atlasalmeria.es para una dirección que no existe
 ├── robots.txt        # para los buscadores: qué se rastrea y dónde está sitemap.xml
-├── sitemap.xml       # las dos direcciones de la página, en español y en inglés
+├── sitemap.xml       # la portada y una dirección por unidad (?u=código), en español y en inglés; lo escribe herramientas/sitemap/
 ├── datos-abiertos/   # tablas CSV: series por sección y equivalencias entre seccionados
 ├── construir/        # cadena que regenera los datos desde las fuentes con una orden
 ├── herramientas/     # comprobador de integridad, comprobador de los enlaces a las fuentes, vigilancia de las fuentes y generador de las imágenes de la portada y de compartir

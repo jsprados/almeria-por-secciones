@@ -28,7 +28,7 @@ const PORTADA=(()=>{
  // qué mapa está cargado: al imprimir con tema oscuro, los colores pasan a los del claro y el mapa no, así que la escala va con él (estilos.css)
  const mapa=()=>sec.classList.toggle('osc',img.currentSrc.includes('oscura'));img.addEventListener('load',mapa);
  // la dirección manda: sin vista, la portada; con vista, el atlas. Al cambiar, el foco pasa a lo que se acaba de abrir
- const ver=()=>{const p=!location.hash.slice(1);if(p===enPortada())return;R.classList.toggle('en-portada',p);
+ const ver=()=>{const p=!location.hash.slice(1)&&!uQ();if(p===enPortada())return;R.classList.toggle('en-portada',p);
   if(p){titula(TIT[lang]);urlLang(lang);a.focus({preventScroll:true})}else{const h=document.querySelector('header.top h1');scrollTo(0,0);h.tabIndex=-1;h.focus({preventScroll:true})}};
  sec.querySelector('.idio').onclick=e=>{const l=e.target.closest('button')?.dataset.lang;if(!l||l===lang)return;if(typeof ponLang==='function')ponLang(l);else{idioma(l);urlLang(l)}};
  addEventListener('hashchange',()=>{visto=location.hash;ver()});
