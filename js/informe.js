@@ -11,8 +11,9 @@ try {
  let infGen = -1;
  // valor con dato de una unidad en un año, con la fuente de ese año
  const infV = (k, lv, c, y) => { const s = srcFor(IND[k], lv, y), r = s ? recF(s.f, lv, c, y) : null; return { s, r, ok: st(r) === 'ok' && typeof r[0] === 'number' } };
- // puesto de una unidad entre codes, con el mismo orden que el ranking: las cotas entran en su extremo cuando es seguro (D2)
- const puestoEn = (f, lv, y, codes, c) => { const R = x => recF(f, lv, x, y), cs = codes.filter(x => R(x)), O = ordenar(R, cs, extremos(f, lv, y));
+ // puesto de una unidad entre codes, con el mismo orden que el ranking: las cotas entran en su extremo cuando es seguro (D2).
+ // H21 (Auditoría 6): los códigos de otros años que ya no son unidades y ese año no tienen dato no se cuentan como «fuera»
+ const puestoEn = (f, lv, y, codes, c) => { const R = x => recF(f, lv, x, y), cs = codes.filter(x => R(x) && (U[x] || st(R(x)) !== 'nd')), O = ordenar(R, cs, extremos(f, lv, y));
   if (!O.pt.has(c)) return null; const e = O.emp(c), p = O.pt.get(c); return { t: `${O.rg(c)} de ${O.ok.length}`, p, q: p + e - 1, n: O.ok.length, fuera: cs.length - O.ok.length } };
  // primer año con dato de la unidad en la fuente s, aunque ese año la página enseñe otra: el cambio recorre la serie entera
  const primero = (s, lv, c) => { const v = y => { const r = recF(s.f, lv, c, y); return st(r) === 'ok' && typeof r[0] === 'number' ? r[0] : null }, y = srcYears(s, lv).find(y => v(y) != null); return y == null ? null : { y, v: v(y) } };

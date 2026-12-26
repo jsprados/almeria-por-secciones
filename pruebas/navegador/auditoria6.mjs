@@ -195,6 +195,16 @@ PRUEBAS.H25 = { t: 'Los nombres del ranking no se cortan en ningún ancho', f: a
   return r;
 } };
 
+// ---------- H21: el informe no cuenta como «fuera» las secciones que ya no existen
+PRUEBAS.H21 = { t: 'El informe de una sección cuenta fuera de la ordenación solo secciones que existen', f: async () => {
+  const r = await con('#ficha-rnp-seccion-0401301001-2024', async p => { await p.waitForSelector('#inf tbody tr');
+    return p.evaluate(async () => { const o = {}; for (const [i, y] of [['pob', '2024'], ['edad', '2024'], ['rnp', '2024']]) { await loadInd(i); const s = srcFor(IND[i], 'seccion', y), f = c => recF(s.f, 'seccion', c, y); // las del ranking: secciones de hoy, con cota, oculto o sin dato
+        const cs = kids('seccion'), O = ordenar(f, cs, extremos(s.f, 'seccion', y), s, 'seccion'); const fila = [...document.querySelectorAll('#inf tbody tr')].find(t => t.cells[0].textContent.startsWith(IND[i].t));
+        o[i] = { ranking: cs.length - O.ok.length, informe: Number((/\((\d+) fuera/.exec(fila.textContent) || [0, 0])[1]), fila: fila.textContent.replace(/\s+/g, ' ').slice(0, 160) }; } return o; }); });
+  for (const [k, x] of Object.entries(r)) debe(x.informe === x.ranking, `${k}: el informe deja fuera ${x.informe} secciones y el ranking, ${x.ranking} («${x.fila}»)`);
+  return r;
+} };
+
 // ---------- ejecución: de dos en dos, para no cargar la máquina
 const otras = SOLO.filter(k => !PRUEBAS[k]); if (otras.length) { console.error(`No hay ninguna prueba ${otras.join(', ')}.`); process.exit(2); }
 const lista = Object.entries(PRUEBAS).filter(([k]) => !SOLO.length || SOLO.includes(k)), res = {}; let i = 0;
